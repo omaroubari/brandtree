@@ -5,20 +5,23 @@
   "scripts": {
     "prepare:assets": "node scripts/prepare.mjs",
     "dev": "pnpm prepare:assets && remotion studio src/index.ts",
-    "check": "pnpm prepare:assets && tsc --noEmit",
+    "check": "pnpm prepare:assets && tsc --noEmit && pnpm test",
     "render": "pnpm prepare:assets && node scripts/render.mjs",
     "render:opener": "pnpm prepare:assets && remotion render src/index.ts BrandtreeOpener out/brandtree-opener.mp4 --codec=h264 --crf=16",
-    "stills": "pnpm prepare:assets && node scripts/render.mjs --stills"
+    "stills": "pnpm prepare:assets && node scripts/render.mjs --stills",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.536",
     "@remotion/bundler": "4.0.536",
+    "@remotion/cli": "4.0.536",
+    "@remotion/fonts": "4.0.536",
     "@remotion/renderer": "4.0.536",
     "brandtree": "workspace:*",
     "jiti": "^2.7.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "remotion": "4.0.536"
+    "remotion": "4.0.536",
+    "zod": "4.5.4"
   },
   "devDependencies": {
     "@types/react": "^19.2.18",

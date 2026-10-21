@@ -1,81 +1,194 @@
-import { mkdir, copyFile, writeFile } from "node:fs/promises";
+import { mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { resolve, basename } from "node:path";
+import { resolve, dirname, extname } from "node:path";
 import { createJiti } from "jiti";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const docs = resolve(root, "../docs");
 const jiti = createJiti(import.meta.url);
-const { default: config } = await jiti.import(
-  resolve(docs, "brandtree.config.ts"),
+const videoConfigPath = resolve(
+  root,
+  process.env.VIDEO_CONFIG ?? "video.config.ts",
 );
-const { brandtreeConfigSchema, resolveBrand, resolveColor, colorCss } =
-  await jiti.import("brandtree");
-const parsed = brandtreeConfigSchema.parse(config);
-const brand = resolveBrand(parsed.brand, "en", parsed.i18n);
-const assets = resolve(root, "public/generated");
-await mkdir(assets, { recursive: true });
-await mkdir(resolve(root, "src/generated"), { recursive: true });
-const fonts = [];
-for (const font of parsed.fonts) {
-  for (const variant of font.options.variants) {
-    const source = variant.src[0];
-    const name = basename(source);
-    await copyFile(resolve(docs, source), resolve(assets, name));
-    fonts.push({
-      family: font.name,
-      weight: String(variant.weight),
-      path: `generated/${name}`,
-    });
+const { default: video } = await jiti.import(videoConfigPath);
+const { exampleScenes } = await jiti.import(resolve(root, "src/config.ts"));
+const {
+  brandtreeConfigSchema,
+  resolveBrand,
+  resolveColor,
+  colorCss,
+  contrastRatio,
+} = await jiti.import("brandtree");
+for (const id of [
+  video.presentation,
+  ...exampleScenes.map((s) => video.examples[s]),
+]) {
+  if (!Object.hasOwn(video.brands, id))
+    throw new Error(`Unknown video brand: ${id}`);
+}
+const brands = {};
+for (const [id, source] of Object.entries(video.brands)) {
+  if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`Invalid brand ID: ${id}`);
+  const configPath = resolve(dirname(videoConfigPath), source.config);
+  const base = dirname(configPath);
+  const { default: config } = await jiti.import(configPath);
+  const parsed = brandtreeConfigSchema.parse(config);
+  if (
+    parsed.i18n?.locales.length &&
+    !parsed.i18n.locales.some((l) => l.code === source.locale)
+  ) {
+    throw new Error(`${id}: unknown locale ${source.locale}`);
   }
-}
-const logo = {};
-for (const [key, path] of Object.entries({
-  light: brand.logo.logotype.onLight,
-  dark: brand.logo.logotype.onDark,
-  mark: brand.logo.brandmark.onLight,
-})) {
-  await copyFile(
-    resolve(docs, `public${path}`),
-    resolve(assets, basename(path)),
-  );
-  logo[key] = `generated/${basename(path)}`;
-}
-const theme = (scheme) =>
-  Object.fromEntries(
-    Object.entries(brand.theme[scheme]).map(([key, value]) => [
-      key,
-      colorCss(resolveColor(brand, value).value),
-    ]),
-  );
-const familyName = (id) => {
-  const family = brand.typography.families.find(
-    (candidate) => candidate.id === id,
-  );
-  if (!family) throw new Error(`Video requires typography family: ${id}`);
-  return family.name;
-};
-const data = {
-  name: brand.meta.name,
-  fonts,
-  typography: {
-    sans: familyName("display"),
-    mono: familyName("mono"),
-  },
-  logo,
-  light: theme("light"),
-  dark: theme("dark"),
-  swatches: brand.colors.swatches.map((s) => ({
+  const brand = resolveBrand(parsed.brand, source.locale, parsed.i18n);
+  const assets = resolve(root, "public/generated", id);
+  await mkdir(assets, { recursive: true });
+  const fonts = [];
+  for (const [index, font] of parsed.fonts.entries()) {
+    if (font.provider !== "local")
+      throw new Error(`${id}: video requires local fonts (${font.name})`);
+    for (const [variantIndex, variant] of font.options.variants.entries()) {
+      const path = variant.src[0];
+      const name = `font-${index}-${variantIndex}${extname(path)}`;
+      await copyFile(resolve(base, path), resolve(assets, name));
+      fonts.push({
+        family: `${id}-${font.cssVariable}`,
+        weight: String(variant.weight),
+        style: variant.style ?? "normal",
+        path: `generated/${id}/${name}`,
+      });
+    }
+  }
+  const fontFamily = (variable) => {
+    if (!parsed.fonts.some((f) => f.cssVariable === variable)) {
+      throw new Error(
+        `${id}: font ${variable} is not declared in the source config`,
+      );
+    }
+    return `${id}-${variable}`;
+  };
+  const logo = {};
+  for (const [key, path] of Object.entries({
+    light: brand.logo.logotype.onLight,
+    dark: brand.logo.logotype.onDark,
+    mark: brand.logo.brandmark.onLight,
+  })) {
+    if (!path.startsWith("/") || path.startsWith("//"))
+      throw new Error(`${id}: logo must be a local public path`);
+    const name = `${key}${extname(path)}`;
+    await copyFile(resolve(base, `public${path}`), resolve(assets, name));
+    logo[key] = `generated/${id}/${name}`;
+  }
+  const theme = (scheme) =>
+    Object.fromEntries(
+      Object.entries(brand.theme[scheme]).map(([key, value]) => [
+        key,
+        colorCss(resolveColor(brand, value).value),
+      ]),
+    );
+  const swatches = brand.colors.swatches.map((s) => ({
     name: s.name,
     color: colorCss(resolveColor(brand, s.color).value),
-    on: colorCss(resolveColor(brand, s.on).value),
-  })),
-  source: "apps/docs/brandtree.config.ts (documentation example identity)",
-};
+    on: colorCss(
+      resolveColor(
+        brand,
+        s.on ??
+          [brand.theme.light.foreground, brand.theme.light.background].sort(
+            (a, b) =>
+              contrastRatio(
+                resolveColor(brand, s.color).value,
+                resolveColor(brand, b).value,
+              ) -
+              contrastRatio(
+                resolveColor(brand, s.color).value,
+                resolveColor(brand, a).value,
+              ),
+          )[0],
+      ).value,
+    ),
+  }));
+  if (!swatches.length) throw new Error(`${id}: add at least one brand swatch`);
+  const displayFont = parsed.fonts.find(
+    (f) => f.cssVariable === source.displayFont,
+  );
+  if (!displayFont)
+    throw new Error(`${id}: unknown display font ${source.displayFont}`);
+  let voice = "";
+  if (source.voiceSource) {
+    const mdx = await readFile(
+      resolve(dirname(videoConfigPath), source.voiceSource),
+      "utf8",
+    );
+    // This exhibit intentionally uses a plain-text Statement, not arbitrary MDX.
+    const statement = mdx.match(/<Statement>\s*([^<]+?)\s*<\/Statement>/);
+    if (!statement)
+      throw new Error(`${id}: voiceSource needs a plain-text Statement`);
+    voice = statement[1].replace(/\s+/g, " ").trim();
+  }
+  const images = [];
+  if (source.moodboardSource) {
+    const manifestPath = resolve(
+      dirname(videoConfigPath),
+      source.moodboardSource,
+    );
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    for (const [index, image] of manifest.images.entries()) {
+      const name = `moodboard-${index}${extname(image.file)}`;
+      await copyFile(
+        resolve(dirname(manifestPath), image.file),
+        resolve(assets, name),
+      );
+      images.push({ path: `generated/${id}/${name}`, alt: image.title });
+    }
+  }
+  brands[id] = {
+    name: brand.meta.name,
+    url: brand.meta.url,
+    version: brand.meta.version,
+    fonts,
+    typography: {
+      sans: fontFamily(source.displayFont),
+      mono: source.monoFont
+        ? fontFamily(source.monoFont)
+        : brand.typography.mono,
+      displayName: displayFont.name,
+    },
+    logo,
+    light: theme("light"),
+    dark: theme("dark"),
+    swatches,
+    assets: { voice, images },
+    // A real source excerpt, not a claimed API response or invented endpoint.
+    agentExcerpt: [
+      "{",
+      `  "name": ${JSON.stringify(brand.meta.name)},`,
+      '  "colors": [',
+      ...swatches
+        .slice(0, 3)
+        .map(
+          ({ name, color }, index, values) =>
+            `    ${JSON.stringify({ name, color })}${index < values.length - 1 ? "," : ""}`,
+        ),
+      "  ],",
+      '  "typography": {',
+      `    "display": ${JSON.stringify(brand.typography.display)},`,
+      `    "text": ${JSON.stringify(brand.typography.text)}`,
+      "  }",
+      "}",
+    ].join("\n"),
+    source: source.config,
+  };
+}
+await mkdir(resolve(root, "src/generated"), { recursive: true });
 await writeFile(
-  resolve(root, "src/generated/brand.json"),
-  JSON.stringify(data, null, 2) + "\n",
+  resolve(root, "src/generated/video.json"),
+  JSON.stringify(
+    {
+      brands,
+      presentation: video.presentation,
+      examples: video.examples,
+      destination: video.destination,
+    },
+    null,
+    2,
+  ) + "\n",
 );
-console.log(
-  "Staged Brandtree documentation identity, local fonts, and SVG artwork.",
-);
+console.log(`Staged video identities: ${Object.keys(brands).join(", ")}`);

@@ -106,6 +106,9 @@ importers:
       '@remotion/cli':
         specifier: 4.0.536
         version: 4.0.536(csso@5.0.5)(lightningcss@1.33.0)(postcss@8.5.29)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(supports-color@10.2.2)(typescript@6.0.3)
+      '@remotion/fonts':
+        specifier: 4.0.536
+        version: 4.0.536(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@remotion/renderer':
         specifier: 4.0.536
         version: 4.0.536(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -124,6 +127,9 @@ importers:
       remotion:
         specifier: 4.0.536
         version: 4.0.536(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      zod:
+        specifier: 4.5.4
+        version: 4.5.4
     devDependencies:
       '@types/react':
         specifier: ^19.2.18
@@ -2259,6 +2265,10 @@ packages:
 
   '@remotion/elevenlabs@4.0.536':
     resolution: {integrity: sha512-Anj3etnBHjGw88pCxiMDPm6ZzKU9Zcnc83wPq2zbC5s2vGTOy7zd/N3eVxHmDctC32rV1wQyHisOaImEPh6EJg==}
+
+  '@remotion/fonts@4.0.536':
+    resolution: {integrity: sha512-red61dzjsMXqCqALLI4g+4Gwcg3mSIfij6LkZSSC4UVhHpkX4Ci1NvGt8gvqM3eSiEXVaozut7MeC/D9uIJAbw==}
+
 
   '@remotion/licensing@4.0.536':
     resolution: {integrity: sha512-ZNf4gnH0N5V427Onom8/0sura0+aoJxiIzprDfTmDqYh0/X7y4ua076tnxPwsH9EBkIzwWegaOIdfSZGRzpSAA==}
@@ -9581,6 +9591,14 @@ snapshots:
     dependencies:
       '@remotion/captions': 4.0.536
       zod: 4.5.4
+
+  '@remotion/fonts@4.0.536(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+    dependencies:
+      remotion: 4.0.536(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
 
   '@remotion/licensing@4.0.536': {}
 

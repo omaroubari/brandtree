@@ -1,0 +1,28 @@
+export const exampleScenes = [
+  "handoff",
+  "versions",
+  "pdf",
+  "structure",
+  "sharing",
+  "agents",
+] as const;
+export type ExampleScene = (typeof exampleScenes)[number];
+export interface VideoConfig {
+  presentation: string;
+  brands: Record<
+    string,
+    {
+      config: string;
+      locale: string;
+      /** cssVariable of a local font in the source config. */
+      displayFont: string;
+      monoFont?: string;
+      /** First Statement in the source MDX; prose stays in the content file. */
+      voiceSource?: string;
+      /** Unsplash source manifest, relative to this video config. */
+      moodboardSource?: string;
+    }
+  >;
+  examples: Record<ExampleScene, string>;
+  destination: string;
+}

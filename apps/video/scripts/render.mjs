@@ -11,13 +11,23 @@ const serveUrl = await bundle({
   entryPoint: resolve("src/index.ts"),
   publicDir: resolve("public"),
 });
+const composition = await selectComposition({ serveUrl, id: "Teaser" });
+const sampleFrame = (frame) =>
+  Math.min(frame, composition.durationInFrames - 1);
 // Render sequentially to bound browser memory on developer machines.
-for (const [id, file, frame] of [
-  ["BrandtreeOpener", "01-living-system.png", 115],
-  ["DefineStyleFrame", "02-define-publish.png", 0],
-  ["DetailsStyleFrame", "03-details.png", 0],
+for (const [file, frame] of [
+  ["01-handoff.png", sampleFrame(96)],
+  ["02-versions.png", sampleFrame(426)],
+  ["03-pdf.png", sampleFrame(622)],
+  ["04-meet-brandtree.png", sampleFrame(724)],
+  ["05-structure.png", sampleFrame(832)],
+  ["06-sharing.png", sampleFrame(940)],
+  ["07-agents.png", sampleFrame(1066)],
+  ["08-close.png", sampleFrame(1210)],
+  ["09-camera-travel.png", sampleFrame(667)],
+  ["10-camera-transition.png", sampleFrame(997)],
+  ["11-kinetic-type.png", sampleFrame(50)],
 ]) {
-  const composition = await selectComposition({ serveUrl, id });
   await renderStill({
     serveUrl,
     composition,
@@ -28,10 +38,6 @@ for (const [id, file, frame] of [
   console.log(`Rendered ${file}`);
 }
 if (!process.argv.includes("--stills")) {
-  const composition = await selectComposition({
-    serveUrl,
-    id: "BrandtreeOpener",
-  });
   let last = -1;
   await renderMedia({
     serveUrl,
@@ -39,14 +45,14 @@ if (!process.argv.includes("--stills")) {
     codec: "h264",
     crf: 16,
     pixelFormat: "yuv420p",
-    outputLocation: resolve("out/brandtree-opener.mp4"),
+    outputLocation: resolve("out/brandtree-teaser.mp4"),
     onProgress: ({ progress }) => {
       const step = Math.floor(progress * 10);
       if (step !== last) {
         last = step;
-        console.log(`Opener ${step * 10}%`);
+        console.log(`Teaser ${step * 10}%`);
       }
     },
   });
-  console.log("Rendered out/brandtree-opener.mp4");
+  console.log("Rendered out/brandtree-teaser.mp4");
 }

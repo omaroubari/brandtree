@@ -1,0 +1,31 @@
+import type { VideoConfig } from "./src/config";
+
+/** Paths are relative to this file; identities remain in their Brandtree configs. */
+export default {
+  presentation: "product",
+  brands: {
+    product: {
+      config: "../docs/brandtree.config.ts",
+      locale: "en",
+      displayFont: "--font-preview-sans",
+      monoFont: "--font-preview-mono",
+    },
+    valence: {
+      config: "../web/brandtree.config.ts",
+      locale: "en",
+      displayFont: "--font-brand",
+      voiceSource: "../web/content/en/02-tone-and-voice.mdx",
+      moodboardSource: "./public/moodboard/valence/sources.json",
+    },
+  },
+  examples: {
+    handoff: "valence",
+    versions: "valence",
+    pdf: "valence",
+    structure: "valence",
+    sharing: "valence",
+    agents: "valence",
+  },
+  // Leave empty until the product destination is confirmed.
+  destination: "",
+} satisfies VideoConfig;

@@ -1,72 +1,56 @@
 # Brandtree — From messy handoff to shared guidelines
 
-Working concept, ready for creative review. Subject: Brandtree the product.
-Primary audience assumption: independent designers, studios, and frontend teams
-handing off a brand identity. Format: 1920 × 1080, 30 fps, readable without sound.
-The documentation identity is a provisional product art direction, not an
-assertion that its example palette is an approved Brandtree identity.
+Silent 42.33-second edit, 1920 × 1080, 30 fps (1270 frames). Example brand: Valence.
+The exhibits are illustrative, frame-driven UI, rather than product recordings.
 
-## Story arc
+## The problem · 0–23.33 seconds
 
-Start with the friction: scattered assets and guidelines make handoff messy,
-PDF copies drift out of date, and agents struggle to use the PDF as a reference.
-Introduce Brandtree as the solution, then show only three benefits: structured
-brand guidelines, easy sharing and handoff, and agent-friendly access.
+- **0–7.33s / Handoff:** the original orbit surrounds the opening headline. At frame
+  110 the headline cuts and the landscape PDF appears centrally, then grows.
+  Assets follow one common train path behind the cover, each adding a blank page.
+  The cover glides up and left along the handoff rail over frames 208–220,
+  cruising through the bend and easing gently into its bottom-left landing;
+  the staggered pages follow,
+  overshoot slightly and settle into a bottom-left fan. No document shadows.
+- **7.33–15.33s / Finding files:** Drive enters at a fixed Y, then becomes the focus.
+  The camera zoom begins with the cursor entrance at local frame 32. The cursor scrolls to Logos,
+  enters Primary, takes a wrong turn into Full colour, and backs out. It then
+  reaches Reversed → SVG but hesitates between `primary-reversed.svg`,
+  `primary-reversed-final.svg` and `primary-reversed-final-v2.svg`.
+  There is no successful selection. After the back click, the camera zooms out
+  over local frames 136–160 while the search continues. The caption enters with the zoom-out at 136.
+- **15.33–23.33s / Agent context:** Drive jumps behind the composer shortly before
+  the PDF. The composer expands during the jump; its cover-only attachment enters on
+  landing without a pause, then overshoots and settles as the circular meter fills.
+  Prompt typing starts afterwards. Once typing finishes, the view zooms in
+  as the agent-friendly headline enters;
+  the cursor moves onto the circular context meter, pauses, then the context
+  tooltip eases in with its bar already filled. A reading hold follows the zoom
+  before the camera transition.
 
-## Proposed 28-second edit
+The camera moves to the product stage over frames 670–700.
 
-| Time | Picture and transition | On-screen copy | Status |
-| ---- | ---------------------- | -------------- | ------ |
-| 0–3s | Open on disconnected logo files, palette swatches, type notes, and a guidelines PDF. Keep the arrangement legible but visibly scattered; no product reveal yet. | Brand handoff is messy. | Proposed; replaces the existing opener |
-| 3–6s | Focus on the PDF. Duplicate it into a few dated versions with conflicting swatches, making the uncertainty visible at a glance. | PDFs are hard to keep up to date. | Proposed |
-| 6–9s | Hold on a PDF page beside an agent context panel. Highlight a visual swatch and a type specimen that still need extracting into usable values. Avoid a fabricated agent error or chat exchange. | PDFs aren't agent-friendly. | Proposed |
-| 9–12s | The scattered files and PDF copies recede. Reveal the Brandtree wordmark, then resolve the loose material into one guidelines view. | Meet Brandtree. | Proposed |
-| 12–16s | Show a clear guidelines navigation alongside organised colour, typography, and logo sections. Use an authentic product capture with a focused close-up of the structured source. | Bring structure to brand guidelines. | Proposed; capture pending |
-| 16–20s | Pull back to the guidelines page at a readable, shareable URL. Bring the related brand assets into view to show what the recipient gets in a handoff. | Easy to share. Easy to hand off. | Proposed; capture pending |
-| 20–24s | Move from a guidelines exhibit to its corresponding machine-readable brand values. Show the same colour and type information in both views so agent access feels concrete. Use a verified product output; confirm the exact surface before capture. | Agent-friendly by design. | Proposed; output verification and capture pending |
-| 24–28s | Settle on the product wordmark and a single closing line. Hold the complete composition for at least two seconds; add the destination once confirmed. | Brandtree. Your brand, ready to share. | Proposed; destination pending |
+## The product · 23.33–34.33 seconds
 
-## Pacing and motion
+Reveal (23.33–26.33s), structure (26.33–30.33s), then sharing (30.33–34.33s). The same
+guidelines panel persists as its sharing controls enter. Headlines are centred
+in the upper third with illustrations below.
 
-Give each problem one clear image and one short headline. Hold the headline
-through its full beat so the opening reads without narration. Build recognition
-through the sequence: messy handoff → outdated copies → difficult agent access.
+The camera moves to the outcome stage over frames 1000–1030.
 
-The Brandtree reveal is the visual turning point. After it, use stable layouts
-and deliberate cuts to make the three benefits easy to follow. Carry the same
-colour, type, and logo examples from the problems into the solution so the
-viewer sees how Brandtree resolves the friction.
+## The outcome · 34.33–42.33 seconds
 
-Motion intent: scattered information becomes structured, shareable guidelines
-that people and agents can use. No floating loops, arbitrary zooms, or excessive
-spring bounce. Keep each headline in a consistent position. Leave theme,
-localisation, and detailed specimen tours out of this edit to keep the focus on
-the three core benefits.
+Source-derived brand data (34.33–38.33s), then closing signature (38.33–42.33s).
+The final card holds to the end. No music or narration is included.
 
-## Existing renders
+## Review and timing
 
-These assets belong to the earlier solution-first concept. They are visual
-references, not completed scenes for this revised storyboard.
+`timeline.ts` owns beats and scene windows; `driveSearchMotion` owns the search
+and its delayed caption. `driveSearch.ts` calculates deterministic file-browser
+states. The eight-second beat overlaps the zoom-out and caption with the remaining
+search, preserving the wrong turn and backtracking without a long closing pause. The first beat and composer timing
+relative to its beat are unchanged.
 
-1. `out/01-living-system.png` and the five-second `BrandtreeOpener`: light
-   editorial composition with palette, variable type, and existing logo artwork.
-   The opening message and card-assembly timing need replacing for this arc.
-2. `out/02-define-publish.png`: dark technical-to-visual reference. The code is
-   illustrative, not a complete runnable config; the guidelines view is a React
-   art-direction mockup, not a screenshot of the current Astro app.
-3. `out/03-details.png`: config-derived exhibits that can inform the structured
-   guidelines beat without expanding into a feature tour.
-
-## Before a full edit
-
-Confirm the problem-first copy and pacing, then capture authentic product views
-for the three solution beats. Verify the machine-readable output used in the
-agent-friendly scene and confirm the end-card destination. Label the actual
-example brand if Valence is used. Keep illustrative mockups distinct from real
-product captures.
-
-This revision changes the storyboard only; the existing Remotion compositions
-still reflect the earlier concept. Add music only after the silent edit reads
-clearly. No music, narration, fabricated UI interactions, or new product logo is
-included in the current review package. Horizontal comes before vertical
-adaptations.
+Reading frames: 96, 426, 640, 742, 850, 958, 1084 and 1228. Search review:
+284 (scroll/click), 338 (wrong variation), 350 (backtracking), 430 (uncertainty).
+Camera transition checks: 685 and 1015. Use Studio's `Teaser` composition.

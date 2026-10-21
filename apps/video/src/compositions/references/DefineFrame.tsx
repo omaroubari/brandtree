@@ -1,11 +1,12 @@
+import { useBrandFonts } from "../../brand/useBrandFonts";
 import { Img, staticFile } from "remotion";
-import type { VideoBrand } from "./brand";
-import { Canvas, Footer, IdentityCard, Masthead } from "./components";
+import type { VideoBrand } from "../../brand/types";
+import { Canvas } from "../../components/Canvas";
 
 export function DefineFrame({ brand }: { brand: VideoBrand }) {
+  useBrandFonts([brand]);
   return (
     <Canvas brand={brand} dark>
-      <Masthead brand={brand} dark label="02 / DEFINE → PUBLISH" />
       <div
         style={{
           position: "absolute",
@@ -122,62 +123,6 @@ export function DefineFrame({ brand }: { brand: VideoBrand }) {
           </div>
         </div>
       </div>
-      <Footer label="CONFIGURATION + MDX → WEBSITE" />
-    </Canvas>
-  );
-}
-export function DetailFrame({ brand }: { brand: VideoBrand }) {
-  return (
-    <Canvas brand={brand}>
-      <Masthead brand={brand} label="03 / THE DETAILS, CONNECTED" />
-      <div
-        style={{
-          position: "absolute",
-          left: 96,
-          top: 203,
-          fontFamily: "var(--type-mono)",
-          fontSize: 19,
-          color: "var(--muted)",
-        }}>
-        COLOUR. TYPE. CHARACTER.
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 88,
-          top: 255,
-          fontSize: 96,
-          fontWeight: 500,
-          letterSpacing: "-.06em",
-        }}>
-        Every detail. In harmony.
-      </div>
-      <IdentityCard
-        brand={brand}
-        kind={0}
-        style={{ left: 96, top: 438, width: 840, height: 370 }}
-      />
-      <IdentityCard
-        brand={brand}
-        kind={1}
-        style={{ left: 960, top: 438, width: 420, height: 370, padding: 44 }}
-      />
-      <IdentityCard
-        brand={brand}
-        kind={2}
-        style={{ left: 1404, top: 438, width: 420, height: 370 }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: 96,
-          top: 840,
-          fontSize: 23,
-          color: "var(--muted)",
-        }}>
-        One source of truth. A website your whole team can use.
-      </div>
-      <Footer label="PALETTE / TYPOGRAPHY / LOGO" />
     </Canvas>
   );
 }

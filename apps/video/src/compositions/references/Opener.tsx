@@ -1,15 +1,10 @@
-import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import type { VideoBrand } from "./brand";
-import { Canvas, Footer, IdentityCard, Masthead } from "./components";
+import { useBrandFonts } from "../../brand/useBrandFonts";
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import type { VideoBrand } from "../../brand/types";
+import { Canvas } from "../../components/Canvas";
 
-// Coordinates are composition geometry; all identity values arrive through props.
-const cards = [
-  { x: 1030, y: 245, w: 660, h: 185, dx: 70, dy: -90, r: 9 },
-  { x: 1030, y: 450, w: 320, h: 290, dx: -105, dy: 95, r: -11 },
-  { x: 1370, y: 450, w: 320, h: 290, dx: 135, dy: -5, r: 12 },
-  { x: 1030, y: 760, w: 660, h: 102, dx: -5, dy: 50, r: -6 },
-];
 export function Opener({ brand }: { brand: VideoBrand }) {
+  useBrandFonts([brand]);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const reveal = (start: number) =>
@@ -21,15 +16,8 @@ export function Opener({ brand }: { brand: VideoBrand }) {
     });
   const line2 = reveal(42);
   const line3 = reveal(53);
-  const settle = spring({
-    frame: frame - 22,
-    fps,
-    config: { damping: 22, stiffness: 85 },
-    durationInFrames: 57,
-  });
   return (
     <Canvas brand={brand}>
-      <Masthead brand={brand} label="A HOME FOR EVERY BRAND" />
       <div
         style={{
           position: "absolute",
@@ -90,24 +78,6 @@ export function Opener({ brand }: { brand: VideoBrand }) {
         <br />
         Built with Brandtree.
       </div>
-      {cards.map((c, i) => (
-        <IdentityCard
-          key={`${c.x}-${c.y}`}
-          brand={brand}
-          kind={i}
-          style={{
-            left: c.x,
-            top: c.y,
-            width: c.w,
-            height: c.h,
-            opacity: interpolate(frame, [0, 12], [0.55, 1], {
-              extrapolateRight: "clamp",
-            }),
-            transform: `translate(${c.dx * (1 - settle)}px,${c.dy * (1 - settle)}px) rotate(${c.r * (1 - settle)}deg)`,
-          }}
-        />
-      ))}
-      <Footer label="01 / THE LIVING SYSTEM" />
     </Canvas>
   );
 }
