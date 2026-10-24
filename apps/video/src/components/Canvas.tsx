@@ -5,11 +5,13 @@ export function Canvas({
   brand,
   dark = false,
   transparent = false,
+  overflow = "hidden",
   children,
 }: {
   brand: VideoBrand;
   dark?: boolean;
   transparent?: boolean;
+  overflow?: "hidden" | "visible";
   children: ReactNode;
 }) {
   const t = dark ? brand.dark : brand.light;
@@ -38,7 +40,7 @@ export function Canvas({
         background: transparent ? "transparent" : "var(--surface)",
         color: "var(--ink)",
         fontFamily: "var(--type-display)",
-        overflow: "hidden",
+        overflow,
       }}>
       {children}
     </div>

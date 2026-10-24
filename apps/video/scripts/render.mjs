@@ -20,12 +20,12 @@ for (const [file, frame] of [
   ["02-versions.png", sampleFrame(426)],
   ["03-pdf.png", sampleFrame(622)],
   ["04-meet-brandtree.png", sampleFrame(724)],
-  ["05-structure.png", sampleFrame(832)],
-  ["06-sharing.png", sampleFrame(940)],
-  ["07-agents.png", sampleFrame(1066)],
-  ["08-close.png", sampleFrame(1210)],
+  ["05-structure.png", sampleFrame(882)],
+  ["06-semantic-markdown.png", sampleFrame(1060)],
+  ["07-agents.png", sampleFrame(1184)],
+  ["08-close.png", sampleFrame(1328)],
   ["09-camera-travel.png", sampleFrame(667)],
-  ["10-camera-transition.png", sampleFrame(997)],
+  ["10-camera-transition.png", sampleFrame(1115)],
   ["11-kinetic-type.png", sampleFrame(50)],
 ]) {
   await renderStill({

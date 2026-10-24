@@ -1,6 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Interactive } from "remotion";
-import { headlineWordProgress } from "./headlineMotion";
+import {
+  headlineWordProgress,
+  headlineWordExitProgress,
+} from "./headlineMotion";
 
 /** Shared masked word reveal, including logos used as a word in a headline. */
 export function HeadlineWord({
@@ -39,11 +42,15 @@ function RevealTitleInner({
   text,
   entranceFrame,
   exit,
+  exitFrame = 0,
+  staggerExit = false,
   style,
 }: {
   text: string;
   entranceFrame: number;
   exit: number;
+  exitFrame?: number;
+  staggerExit?: boolean;
   style?: CSSProperties;
 }) {
   const lines = text.split("\n").map((line) => line.split(" "));
@@ -53,12 +60,17 @@ function RevealTitleInner({
       {lines.map((words, line) => (
         <div key={line} style={{ whiteSpace: "nowrap" }}>
           {words.map((word, index) => {
+            const wordIndex = order++;
             return (
               <HeadlineWord
                 key={`${index}-${word}`}
                 entranceFrame={entranceFrame}
-                wordIndex={order++}
-                exit={exit}>
+                wordIndex={wordIndex}
+                exit={
+                  staggerExit
+                    ? headlineWordExitProgress(exitFrame, wordIndex)
+                    : exit
+                }>
                 {word}
                 {index < words.length - 1 ? "\u00a0" : ""}
               </HeadlineWord>
@@ -80,6 +92,18 @@ export const Headline = Interactive.create({
       type: "number",
       default: 0,
       description: "Word entrance clock (frames)",
+      min: 0,
+      hiddenFromList: false,
+    },
+    staggerExit: {
+      type: "boolean",
+      default: false,
+      description: "Exit words in sequence",
+    },
+    exitFrame: {
+      type: "number",
+      default: 0,
+      description: "Word exit clock (frames)",
       min: 0,
       hiddenFromList: false,
     },

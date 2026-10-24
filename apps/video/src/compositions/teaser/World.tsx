@@ -32,24 +32,20 @@ export function World({ project }: { project: VideoProject }) {
       <Interactive.Div
         name="The product"
         from={652}
-        durationInFrames={390}
+        durationInFrames={508}
         style={{
           position: "absolute",
           width: 1920,
           height: 1080,
-          overflow: "hidden",
+          overflow: "visible",
           left: 2400,
           top: 0,
         }}>
-        <ProductScene
-          presentation={presentation}
-          structureBrand={example("structure")}
-          sharingBrand={example("sharing")}
-        />
+        <ProductScene structureBrand={example("structure")} />
       </Interactive.Div>
       <Interactive.Div
         name="The outcome"
-        from={982}
+        from={1100}
         durationInFrames={270}
         style={{
           position: "absolute",

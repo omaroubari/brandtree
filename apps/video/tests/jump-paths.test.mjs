@@ -54,7 +54,11 @@ function channel(component, prop, frame, tree = source, label) {
     expression,
     `${component}.${prop} must have an editable inline channel`,
   );
-  return runInNewContext(`(${expression})`, { frame, Easing, interpolate });
+  return runInNewContext(`(${expression})`, {
+    frame,
+    Easing,
+    interpolate,
+  });
 }
 const drive = (frame) =>
   driveFlightPose(
@@ -184,7 +188,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   );
   assert.equal(
     channel("Interactive.Div", "from", 0, world, "The outcome"),
-    982,
+    1100,
   );
   const camera = readSource("../src/compositions/teaser/CameraRig.tsx");
   assert.equal(
@@ -193,14 +197,14 @@ test("authored jump and chapter-camera positions remain intact during caption ed
     "-2400px 0px",
   );
   assert.equal(
-    channel("Interactive.Div", "style", 1012, camera, "Camera position")
+    channel("Interactive.Div", "style", 1130, camera, "Camera position")
       .translate,
     "-4800px 0px",
   );
   const root = readSource("../src/Root.tsx");
   assert.equal(
     channel("Composition", "durationInFrames", 0, root, "Teaser"),
-    1252,
+    1370,
   );
 });
 

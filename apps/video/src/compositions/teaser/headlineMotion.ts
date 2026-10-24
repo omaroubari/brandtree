@@ -12,3 +12,15 @@ export function headlineWordProgress(entranceFrame: number, wordIndex: number) {
   );
   return 1 - (1 - t) ** 2;
 }
+
+/** Words leave in reading order at the same cadence as their entrance. */
+export function headlineWordExitProgress(exitFrame: number, wordIndex: number) {
+  const t = Math.max(
+    0,
+    Math.min(
+      1,
+      (exitFrame - wordIndex * headlineStaggerFrames) / headlineWordFrames,
+    ),
+  );
+  return t ** 3;
+}
