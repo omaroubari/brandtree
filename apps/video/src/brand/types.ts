@@ -1,3 +1,8 @@
+export type VideoCode = {
+  language: string;
+  lines: { content: string; offset: number; light: string; dark: string }[][];
+};
+
 import type { ExampleScene } from "../config";
 
 export type VideoFont = {
@@ -26,12 +31,19 @@ export type VideoBrand = {
   logo: { light: string; dark: string; mark: string };
   light: VideoTheme;
   dark: VideoTheme;
-  swatches: { name: string; color: string; on: string }[];
+  swatches: { name: string; color: string; on: string; category?: string }[];
+  guidelines?: {
+    title: string;
+    description: string;
+    navigation: { number: string; title: string }[];
+    sections: { title: string; text: string }[];
+  };
   assets: {
     voice: string;
     images: { path: string; alt: string }[];
   };
   agentExcerpt: string;
+  snippets: { agent: VideoCode; config: VideoCode };
   source: string;
 };
 export type VideoProject = {

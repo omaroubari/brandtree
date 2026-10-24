@@ -71,6 +71,12 @@ their existing structured source of truth.
 - `brands`: register identities by a unique ID. `config` is a path relative to
   the video config file; `locale` selects its locale. `displayFont` and optional
   `monoFont` select local fonts by their source config's `cssVariable`.
+- `guidelinesSource`: optional path on a brand entry to a Colour MDX page. The
+  demo reads its one-line title/description, plain-text section introductions,
+  and numbered sibling page titles (including directory `index.mdx` pages).
+  Prose remains in MDX; the preview never evaluates MDX components. Without a
+  source it shows a minimal palette preview. The Valence preset uses the real
+  Colour page with its numbered sidebar, accent header, colour cards, and page contents.
 - `presentation`: choose the identity used for the film's canvas, headlines,
   product wordmark, and reveal/end cards. Keep this as the product identity when
   changing the example clients.
@@ -78,6 +84,10 @@ their existing structured source of truth.
   `structure`, `sharing`, and `agents`. Set all six to the same ID for continuity,
   or assign different IDs to show multiple clients.
 - `destination`: optional end-card text; empty until a product URL is confirmed.
+- `syntaxThemes`: Shiki themes for light and dark code snippets. The default
+  uses `github-light` and `github-dark`. Asset preparation highlights the JSON
+  source excerpt and TypeScript config example; the video renders the prepared
+  tokens without loading a highlighter in Studio or during playback.
 
 The default uses the documentation identity for presentation and Valence as the
 example. To use another client, add its config to `brands`, point the desired

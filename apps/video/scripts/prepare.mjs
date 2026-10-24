@@ -2,6 +2,8 @@ import { mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve, dirname, extname } from "node:path";
 import { createJiti } from "jiti";
+import { createHighlighter } from "shiki";
+import { readGuidelines } from "./guidelines.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const jiti = createJiti(import.meta.url);
@@ -25,6 +27,27 @@ for (const id of [
   if (!Object.hasOwn(video.brands, id))
     throw new Error(`Unknown video brand: ${id}`);
 }
+const syntaxThemes = video.syntaxThemes ?? {
+  light: "github-light",
+  dark: "github-dark",
+};
+const highlighter = await createHighlighter({
+  themes: [...new Set(Object.values(syntaxThemes))],
+  langs: ["json", "typescript"],
+});
+const highlight = (code, language) => ({
+  language,
+  lines: highlighter
+    .codeToTokensWithThemes(code, { lang: language, themes: syntaxThemes })
+    .map((line) =>
+      line.map((token) => ({
+        content: token.content,
+        offset: token.offset,
+        light: token.variants.light.color ?? "inherit",
+        dark: token.variants.dark.color ?? "inherit",
+      })),
+    ),
+});
 const brands = {};
 for (const [id, source] of Object.entries(video.brands)) {
   if (!/^[a-z][a-z0-9-]*$/.test(id)) throw new Error(`Invalid brand ID: ${id}`);
@@ -86,6 +109,7 @@ for (const [id, source] of Object.entries(video.brands)) {
     );
   const swatches = brand.colors.swatches.map((s) => ({
     name: s.name,
+    category: s.category,
     color: colorCss(resolveColor(brand, s.color).value),
     on: colorCss(
       resolveColor(
@@ -156,6 +180,11 @@ for (const [id, source] of Object.entries(video.brands)) {
     dark: theme("dark"),
     swatches,
     assets: { voice, images },
+    guidelines: source.guidelinesSource
+      ? await readGuidelines(
+          resolve(dirname(videoConfigPath), source.guidelinesSource),
+        )
+      : undefined,
     // A real source excerpt, not a claimed API response or invented endpoint.
     agentExcerpt: [
       "{",
@@ -176,7 +205,22 @@ for (const [id, source] of Object.entries(video.brands)) {
     ].join("\n"),
     source: source.config,
   };
+  brands[id].snippets = {
+    agent: highlight(brands[id].agentExcerpt, "json"),
+    config: highlight(
+      [
+        "export default defineConfig({",
+        "  brand: {",
+        `    meta: { name: ${JSON.stringify(brand.meta.name)} },`,
+        "    // palette, typography, logos…",
+        "  },",
+        "});",
+      ].join("\n"),
+      "typescript",
+    ),
+  };
 }
+highlighter.dispose();
 await mkdir(resolve(root, "src/generated"), { recursive: true });
 await writeFile(
   resolve(root, "src/generated/video.json"),

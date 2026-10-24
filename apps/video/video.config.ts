@@ -3,6 +3,7 @@ import type { VideoConfig } from "./src/config";
 /** Paths are relative to this file; identities remain in their Brandtree configs. */
 export default {
   presentation: "product",
+  syntaxThemes: { light: "github-light", dark: "github-dark" },
   brands: {
     product: {
       config: "../docs/brandtree.config.ts",
@@ -15,6 +16,7 @@ export default {
       locale: "en",
       displayFont: "--font-brand",
       voiceSource: "../web/content/en/02-tone-and-voice.mdx",
+      guidelinesSource: "../web/content/en/04-colour.mdx",
       moodboardSource: "./public/moodboard/valence/sources.json",
     },
   },

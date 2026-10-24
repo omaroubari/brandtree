@@ -1,3 +1,5 @@
+import type { BundledTheme } from "shiki";
+
 export const exampleScenes = [
   "handoff",
   "versions",
@@ -8,6 +10,7 @@ export const exampleScenes = [
 ] as const;
 export type ExampleScene = (typeof exampleScenes)[number];
 export interface VideoConfig {
+  syntaxThemes?: { light: BundledTheme; dark: BundledTheme };
   presentation: string;
   brands: Record<
     string,
@@ -19,6 +22,8 @@ export interface VideoConfig {
       monoFont?: string;
       /** First Statement in the source MDX; prose stays in the content file. */
       voiceSource?: string;
+      /** Plain-text metadata, section introductions, and sibling navigation for the demo. */
+      guidelinesSource?: string;
       /** Unsplash source manifest, relative to this video config. */
       moodboardSource?: string;
     }
