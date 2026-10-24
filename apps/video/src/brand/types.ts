@@ -27,11 +27,30 @@ export type VideoBrand = {
   url: string;
   version: string;
   fonts: VideoFont[];
-  typography: { sans: string; mono: string; displayName: string };
-  logo: { light: string; dark: string; mark: string };
+  typography: {
+    sans: string;
+    mono: string;
+    displayName: string;
+    weights: { name: string; weight: number; italic?: boolean }[];
+  };
+  logo: {
+    light: string;
+    dark: string;
+    mark: string;
+    aspect: number;
+    clearspace: { ratio: number; unit: string };
+    colorways: { id: string; fg: string; bg: string; label?: string }[];
+  };
   light: VideoTheme;
   dark: VideoTheme;
   swatches: { name: string; color: string; on: string; category?: string }[];
+  /** ContrastMatrix preview, in the same order as the first three swatches. */
+  contrast: {
+    ratio: number;
+    grade: string;
+    passes: boolean;
+    same: boolean;
+  }[][];
   guidelines?: {
     title: string;
     description: string;
@@ -42,8 +61,19 @@ export type VideoBrand = {
     voice: string;
     images: { path: string; alt: string }[];
   };
+  componentMarkdown: {
+    name: string;
+    token: string;
+    usage: string;
+    value: string;
+    text: string;
+  };
   agentExcerpt: string;
-  snippets: { agent: VideoCode; config: VideoCode };
+  snippets: {
+    agent: VideoCode;
+    config: VideoCode;
+    componentMarkdown: VideoCode;
+  };
   source: string;
 };
 export type VideoProject = {

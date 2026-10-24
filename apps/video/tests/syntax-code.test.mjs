@@ -24,6 +24,10 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
         "});",
       ].join("\n"),
     );
+    assert.equal(
+      text(brand.snippets.componentMarkdown),
+      brand.componentMarkdown.text.trimEnd(),
+    );
     for (const snippet of Object.values(brand.snippets)) {
       const tokens = snippet.lines.flat();
       assert.equal(
@@ -31,7 +35,10 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
         tokens.length,
       );
       for (const scheme of ["light", "dark"]) {
-        assert.ok(new Set(tokens.map((token) => token[scheme])).size >= 3);
+        assert.ok(
+          new Set(tokens.map((token) => token[scheme])).size >=
+            (snippet.language === "markdown" ? 2 : 3),
+        );
         assert.ok(tokens.every((token) => typeof token[scheme] === "string"));
       }
     }
