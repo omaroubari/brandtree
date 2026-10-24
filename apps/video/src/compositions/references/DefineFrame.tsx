@@ -1,6 +1,7 @@
 import { useBrandFonts } from "../../brand/useBrandFonts";
 import { Img, staticFile } from "remotion";
 import type { VideoBrand } from "../../brand/types";
+import { SyntaxCode } from "../../components/SyntaxCode";
 import { Canvas } from "../../components/Canvas";
 
 export function DefineFrame({ brand }: { brand: VideoBrand }) {
@@ -49,8 +50,9 @@ export function DefineFrame({ brand }: { brand: VideoBrand }) {
             fontFamily: "var(--type-mono)",
             fontSize: 25,
             lineHeight: 1.65,
-            color: "var(--accent)",
-          }}>{`export default defineConfig({\n  brand: {\n    meta: { name: "${brand.name}" },\n    // palette, typography, logos…\n  },\n});`}</pre>
+          }}>
+          <SyntaxCode snippet={brand.snippets.config} scheme="dark" />
+        </pre>
       </div>
       <div
         style={{

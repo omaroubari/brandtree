@@ -1,3 +1,4 @@
+import { SyntaxCode } from "../../../components/SyntaxCode";
 import type { VideoBrand } from "../../../brand/types";
 import { panel, mono } from "./styles";
 
@@ -14,7 +15,7 @@ export function AgentDataExhibit({ brand }: { brand: VideoBrand }) {
           whiteSpace: "pre-wrap",
           overflowWrap: "anywhere",
         }}>
-        {brand.agentExcerpt}
+        <SyntaxCode snippet={brand.snippets.agent} scheme="light" />
       </pre>
       <div
         style={{

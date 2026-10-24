@@ -5,55 +5,70 @@ import {
   interpolate,
   staticFile,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 import type { VideoBrand } from "../../../brand/types";
 import { Canvas } from "../../../components/Canvas";
-import { Headline } from "../Headline";
+import { Headline, HeadlineWord } from "../Headline";
 import { Guidelines } from "../exhibits/Guidelines";
 import { mono, panel } from "../exhibits/styles";
 
-function LogoInner({ brand }: { brand: VideoBrand }) {
-  const frame = useCurrentFrame();
+function LogoInner({
+  brand,
+  entranceFrame,
+  exit,
+}: {
+  brand: VideoBrand;
+  entranceFrame: number;
+  exit: number;
+}) {
   return (
     <Interactive.Div
       name="Product logo motion"
       style={{
         position: "absolute",
-        left: 740,
-        top: 540,
-        width: 440,
-        height: 90,
-        translate: interpolate(frame, [77, 117], ["0px 0px", "-580px -70px"], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        }),
-        scale: interpolate(frame, [77, 117], [1, 0.63636], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        }),
+        left: 986,
+        top: 394,
+        fontSize: 96,
+        width: 428.57,
+        height: 70.29,
         transformOrigin: "top left",
-        opacity: interpolate(frame, [0, 24], [0, 1], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        }),
       }}>
-      <Img
-        src={staticFile(brand.logo.light)}
-        alt={`${brand.name} logo`}
-        style={{ width: "100%", height: "100%", objectFit: "contain" }}
-        showInTimeline={false}
-      />
+      <HeadlineWord entranceFrame={entranceFrame} wordIndex={1} exit={exit}>
+        <Img
+          src={staticFile(brand.logo.light)}
+          alt={`${brand.name} logo`}
+          style={{
+            width: 428.57,
+            height: 70.29,
+            objectFit: "contain",
+            display: "block",
+          }}
+          showInTimeline={false}
+        />
+      </HeadlineWord>
     </Interactive.Div>
   );
 }
 const LogoClip = Interactive.create({
   Component: LogoInner,
   layout: "absolute-fill",
-  schema: {},
+  schema: {
+    exit: {
+      type: "number",
+      default: 0,
+      description: "Word exit",
+      min: 0,
+      max: 1,
+      hiddenFromList: false,
+    },
+    entranceFrame: {
+      type: "number",
+      default: 0,
+      description: "Word entrance clock (frames)",
+      min: 0,
+      hiddenFromList: false,
+    },
+  },
 });
 function GuidelinesInner({
   structureBrand,
@@ -105,12 +120,12 @@ function GuidelinesClipInner({
       })}
       style={{
         position: "absolute",
-        left: 586,
+        left: 480,
         top: 430,
-        width: 880,
-        height: 665,
+        width: 1280,
+        height: 720,
         transformOrigin: "top left",
-        scale: 0.85,
+        scale: 0.8,
         translate: interpolate(
           frame,
           [0, 23, 128, 154],
@@ -193,8 +208,18 @@ export function ProductScene({
       <LogoClip
         name="Product signature"
         from={18}
-        durationInFrames={360}
+        durationInFrames={107}
         brand={presentation}
+        exit={interpolate(frame, [109, 125], [0, 1], {
+          easing: Easing.in(Easing.cubic),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })}
+        entranceFrame={interpolate(frame, [36, 56], [0, 20], {
+          easing: Easing.linear,
+          extrapolateLeft: "clamp",
+          extrapolateRight: "extend",
+        })}
       />
       <Headline
         name="Product reveal caption"
@@ -210,14 +235,70 @@ export function ProductScene({
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text="Meet Brandtree."
+        text="Introducing"
         style={{
           position: "absolute",
-          left: 160,
-          top: 220,
-          width: 1600,
+          left: 480,
+          top: 400,
+          width: 520,
           zIndex: 5,
-          fontSize: 112,
+          fontSize: 96,
+          fontWeight: 500,
+          lineHeight: 1.12,
+          textAlign: "left",
+          letterSpacing: "-.06em",
+        }}
+      />
+      <Headline
+        name="Product reveal comma"
+        from={40}
+        durationInFrames={85}
+        entranceFrame={interpolate(frame, [40, 60], [0, 20], {
+          easing: Easing.linear,
+          extrapolateLeft: "clamp",
+          extrapolateRight: "extend",
+        })}
+        exit={interpolate(frame, [109, 125], [0, 1], {
+          easing: Easing.in(Easing.cubic),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })}
+        text=","
+        style={{
+          position: "absolute",
+          left: 1414.57,
+          top: 400,
+          width: 40,
+          zIndex: 5,
+          fontSize: 96,
+          fontWeight: 500,
+          lineHeight: 1.12,
+          textAlign: "left",
+          letterSpacing: "-.06em",
+        }}
+      />
+      <Headline
+        name="Product description caption"
+        from={60}
+        durationInFrames={65}
+        entranceFrame={interpolate(frame, [60, 80], [0, 20], {
+          easing: Easing.linear,
+          extrapolateLeft: "clamp",
+          extrapolateRight: "extend",
+        })}
+        exit={interpolate(frame, [109, 125], [0, 1], {
+          easing: Easing.in(Easing.cubic),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })}
+        text="a framework for modern brand websites."
+        style={{
+          position: "absolute",
+          left: 96,
+          top: 550,
+          width: 1728,
+          zIndex: 5,
+          fontSize: 96,
           fontWeight: 500,
           lineHeight: 1.12,
           textAlign: "center",

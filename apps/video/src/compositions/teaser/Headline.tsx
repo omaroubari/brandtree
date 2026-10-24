@@ -1,6 +1,39 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Interactive } from "remotion";
 import { headlineWordProgress } from "./headlineMotion";
+
+/** Shared masked word reveal, including logos used as a word in a headline. */
+export function HeadlineWord({
+  children,
+  entranceFrame,
+  wordIndex,
+  exit = 0,
+}: {
+  children: ReactNode;
+  entranceFrame: number;
+  wordIndex: number;
+  exit?: number;
+}) {
+  const progress = headlineWordProgress(entranceFrame, wordIndex);
+  return (
+    <span
+      style={{
+        display: "inline-block",
+        overflow: "hidden",
+        padding: ".12em .045em .18em",
+        margin: "-.12em -.045em -.18em",
+      }}>
+      <span
+        style={{
+          display: "inline-block",
+          opacity: progress * (1 - exit),
+          translate: `0px ${(1 - progress - exit) * 1.2}em`,
+        }}>
+        {children}
+      </span>
+    </span>
+  );
+}
 
 function RevealTitleInner({
   text,
@@ -20,26 +53,15 @@ function RevealTitleInner({
       {lines.map((words, line) => (
         <div key={line} style={{ whiteSpace: "nowrap" }}>
           {words.map((word, index) => {
-            const progress = headlineWordProgress(entranceFrame, order++);
             return (
-              <span
+              <HeadlineWord
                 key={`${index}-${word}`}
-                style={{
-                  display: "inline-block",
-                  overflow: "hidden",
-                  padding: ".12em .045em .18em",
-                  margin: "-.12em -.045em -.18em",
-                }}>
-                <span
-                  style={{
-                    display: "inline-block",
-                    opacity: progress * (1 - exit),
-                    translate: `0px ${(1 - progress - exit) * 1.2}em`,
-                  }}>
-                  {word}
-                  {index < words.length - 1 ? "\u00a0" : ""}
-                </span>
-              </span>
+                entranceFrame={entranceFrame}
+                wordIndex={order++}
+                exit={exit}>
+                {word}
+                {index < words.length - 1 ? "\u00a0" : ""}
+              </HeadlineWord>
             );
           })}
         </div>
