@@ -4,6 +4,7 @@ import { Headline } from "../Headline";
 import { componentGridScale } from "../exhibits/componentGrid";
 import { ProductComponentsClip } from "./ProductComponentsClip";
 import { ProductMarkdownClip } from "./ProductMarkdownClip";
+import { ProductAuthoringClip } from "./ProductAuthoringClip";
 
 export function ProductScene({
   structureBrand,
@@ -18,6 +19,7 @@ export function ProductScene({
         style={{
           position: "absolute",
           inset: 0,
+          opacity: frame < 140 ? 0 : 1,
           scale: componentGridScale,
           transformOrigin: "960px 540px",
           zIndex: 5,
@@ -25,9 +27,9 @@ export function ProductScene({
         }}>
         <Headline
           name="Built-in components caption"
-          from={172}
-          durationInFrames={108}
-          entranceFrame={interpolate(frame, [172, 220], [0, 48], {
+          from={140}
+          durationInFrames={126}
+          entranceFrame={interpolate(frame, [140, 188], [0, 48], {
             extrapolateLeft: "clamp",
             extrapolateRight: "extend",
           })}
@@ -36,8 +38,15 @@ export function ProductScene({
             "Use builtin interactive\ncomponents to showcase\nyour brand's primitives"
           }
           style={{
-            opacity: interpolate(frame, [264, 280], [1, 0], {
-              easing: Easing.out(Easing.quad),
+            opacity: interpolate(frame, [250, 266], [1, 0], {
+              easing: [
+                Easing.bezier(
+                  0.33333333333333337,
+                  0.6666666666666667,
+                  0.6666666666666667,
+                  1,
+                ),
+              ],
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             }),
@@ -56,13 +65,13 @@ export function ProductScene({
       </div>
       <Headline
         name="Semantic Markdown caption"
-        from={296}
-        durationInFrames={140}
-        entranceFrame={interpolate(frame, [296, 332], [0, 36], {
+        from={282}
+        durationInFrames={78}
+        entranceFrame={interpolate(frame, [282, 318], [0, 36], {
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
         })}
-        exit={interpolate(frame, [420, 436], [0, 1], {
+        exit={interpolate(frame, [344, 360], [0, 1], {
           easing: [Easing.bezier(0.3333333333333333, 0, 0.6666666666666666, 0)],
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -85,18 +94,48 @@ export function ProductScene({
       />
       <ProductMarkdownClip
         name="Component semantic Markdown"
-        from={284}
-        durationInFrames={224}
+        from={270}
+        durationInFrames={90}
         brand={structureBrand}
-        style={{ overflow: "visible" }}
+        style={{
+          overflow: "visible",
+          opacity: interpolate(frame, [344, 360], [1, 0], {
+            easing: Easing.in(Easing.cubic),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          translate: interpolate(frame, [344, 360], ["0px 0px", "0px -72px"], {
+            easing: Easing.in(Easing.cubic),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
         trimBefore={4}
       />
       <ProductComponentsClip
         name="Built-in brand components"
         from={132}
-        durationInFrames={376}
+        durationInFrames={228}
         brand={structureBrand}
-        style={{ overflow: "visible" }}
+        style={{
+          overflow: "visible",
+          opacity: interpolate(frame, [344, 360], [1, 0], {
+            easing: Easing.in(Easing.cubic),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+          translate: interpolate(frame, [344, 360], ["0px 0px", "0px -72px"], {
+            easing: Easing.in(Easing.cubic),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      />
+      <ProductAuthoringClip
+        name="Write pages in Markdown"
+        from={372}
+        durationInFrames={300}
+        brand={structureBrand}
       />
     </>
   );

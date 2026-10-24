@@ -28,6 +28,14 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
       text(brand.snippets.componentMarkdown),
       brand.componentMarkdown.text.trimEnd(),
     );
+    if (brand.guidelines) {
+      assert.equal(brand.guidelines.authoringSnippet.language, "mdx");
+      assert.equal(
+        text(brand.guidelines.authoringSnippet),
+        brand.guidelines.authoringSource,
+        "the authoring preview must preserve the MDX source verbatim",
+      );
+    }
     for (const snippet of Object.values(brand.snippets)) {
       const tokens = snippet.lines.flat();
       assert.equal(

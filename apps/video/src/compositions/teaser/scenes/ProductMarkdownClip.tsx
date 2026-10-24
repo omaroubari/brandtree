@@ -33,7 +33,7 @@ function ProductMarkdownClipInner({ brand }: { brand: VideoBrand }) {
           }),
         }}
         from={4}
-        durationInFrames={224}
+        durationInFrames={90}
         trimBefore={4}>
         <div data-semantic-markdown>
           <div

@@ -1,0 +1,205 @@
+import {
+  Easing,
+  Interactive,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import type { VideoBrand } from "../../../brand/types";
+import { Canvas } from "../../../components/Canvas";
+import { Headline } from "../Headline";
+import { AuthoringPage, AuthoringSource } from "../exhibits/AuthoringPages";
+
+function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <Canvas brand={brand}>
+      <Headline
+        name="Write pages in Markdown caption"
+        from={0.4 * fps}
+        durationInFrames={7.6 * fps}
+        entranceFrame={interpolate(
+          frame,
+          [0.4 * fps, 1.6 * fps],
+          [0, 1.2 * fps],
+          { extrapolateLeft: "clamp", extrapolateRight: "extend" },
+        )}
+        exit={interpolate(frame, [7.4 * fps, 8 * fps], [0, 1], {
+          easing: Easing.in(Easing.cubic),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })}
+        text="Write pages in Markdown"
+        style={{
+          position: "absolute",
+          top: 112,
+          left: 120,
+          width: 1680,
+          fontSize: 88,
+          fontWeight: 500,
+          letterSpacing: "-.06em",
+          textAlign: "center",
+          lineHeight: 1.12,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 100,
+          right: 100,
+          top: 300,
+          height: 680,
+        }}>
+        <Interactive.Div
+          name="MDX file entrance and move aside"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            width: 844,
+            height: 680,
+            zIndex: 2,
+            opacity: interpolate(frame, [0, 0.8 * fps], [0, 1], {
+              easing: Easing.out(Easing.cubic),
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+            translate: interpolate(
+              frame,
+              [0, 0.8 * fps, 1.6 * fps, 2.8 * fps],
+              ["438px 48px", "438px 0px", "438px 0px", "0px 0px"],
+              {
+                easing: [
+                  Easing.out(Easing.cubic),
+                  Easing.linear,
+                  Easing.bezier(0.65, 0, 0.35, 1),
+                ],
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              },
+            ),
+            border: "1px solid var(--line)",
+            borderRadius: 12,
+            overflow: "hidden",
+            background: "var(--surface)",
+          }}>
+          <div
+            style={{
+              height: 54,
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              padding: "0 24px",
+              background: "var(--soft)",
+              borderBottom: "1px solid var(--line)",
+              fontFamily: "var(--type-mono)",
+              fontSize: 20,
+            }}>
+            <span style={{ color: "var(--muted)", fontSize: 15 }}>MDX</span>
+            {brand.guidelines?.filename}
+          </div>
+          <div style={{ height: 624, overflow: "hidden" }}>
+            <Interactive.Div
+              name="Scroll authored MDX"
+              style={{
+                translate: interpolate(
+                  frame,
+                  [0, 3.4 * fps, 4.6 * fps, 5.1 * fps, 6.6 * fps],
+                  [
+                    "0px 0px",
+                    "0px 0px",
+                    "0px -200px",
+                    "0px -200px",
+                    "0px -340px",
+                  ],
+                  {
+                    easing: Easing.bezier(0.45, 0, 0.2, 1),
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  },
+                ),
+              }}>
+              <AuthoringSource brand={brand} />
+            </Interactive.Div>
+          </div>
+        </Interactive.Div>
+        <Interactive.Div
+          name="Wipe generated page out of MDX"
+          style={{
+            position: "absolute",
+            left: 876,
+            top: 0,
+            width: 844,
+            height: 680,
+            zIndex: 1,
+            translate: interpolate(
+              frame,
+              [1.6 * fps, 2.8 * fps],
+              ["-438px 0px", "0px 0px"],
+              {
+                easing: Easing.bezier(0.65, 0, 0.35, 1),
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              },
+            ),
+            clipPath: `inset(0 ${interpolate(frame, [1.6 * fps, 2.8 * fps], [100, 0], { easing: Easing.bezier(0.65, 0, 0.35, 1), extrapolateLeft: "clamp", extrapolateRight: "clamp" })}% 0 0)`,
+            border: "1px solid var(--line)",
+            borderRadius: 12,
+            overflow: "hidden",
+            background: "var(--surface)",
+          }}>
+          <div
+            style={{
+              height: 54,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 24px",
+              background: "var(--soft)",
+              borderBottom: "1px solid var(--line)",
+              fontSize: 18,
+            }}>
+            <span style={{ color: "var(--muted)" }}>
+              {brand.url}/
+              {brand.guidelines?.filename
+                .replace(/^\d+-/, "")
+                .replace(/\.mdx$/, "")}
+            </span>
+            <span>Preview ↗</span>
+          </div>
+          <div style={{ height: 624, overflow: "hidden" }}>
+            <Interactive.Div
+              name="Scroll generated page"
+              style={{
+                translate: interpolate(
+                  frame,
+                  [0, 3.4 * fps, 4.6 * fps, 5.1 * fps, 6.6 * fps],
+                  [
+                    "0px 0px",
+                    "0px 0px",
+                    "0px -240px",
+                    "0px -240px",
+                    "0px -640px",
+                  ],
+                  {
+                    easing: Easing.bezier(0.45, 0, 0.2, 1),
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  },
+                ),
+              }}>
+              <AuthoringPage brand={brand} />
+            </Interactive.Div>
+          </div>
+        </Interactive.Div>
+      </div>
+    </Canvas>
+  );
+}
+
+export const ProductAuthoringClip = Interactive.create({
+  Component: ProductAuthoringClipInner,
+  layout: "absolute-fill",
+  schema: {},
+});

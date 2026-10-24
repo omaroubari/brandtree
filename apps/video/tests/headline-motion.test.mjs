@@ -114,10 +114,21 @@ for (const file of [
           );
           const complete =
             from + 16 + (text.trim().split(/\s+/).length - 1) * 4;
+          const isSemantic = attrs.name.text === "Semantic Markdown caption";
+          if (isSemantic) {
+            const exitStart = Number(
+              attrs.exit.expression.arguments[1].elements[0].text,
+            );
+            assert.equal(
+              exitStart - complete,
+              14,
+              "match the handoff and product introduction reading hold",
+            );
+          }
           const exit = runInNewContext(
             `(${attrs.exit.expression.getText(source)})`,
             {
-              frame: complete + 30,
+              frame: complete + (isSemantic ? 14 : 30),
               Easing,
               interpolate,
             },
@@ -125,7 +136,7 @@ for (const file of [
           assert.equal(
             exit,
             0,
-            "the longer caption gets a reading hold after its last word enters",
+            "the caption gets its reading hold after its last word enters",
           );
         }
       }

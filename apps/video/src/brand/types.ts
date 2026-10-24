@@ -52,6 +52,9 @@ export type VideoBrand = {
     same: boolean;
   }[][];
   guidelines?: {
+    filename: string;
+    authoringSource: string;
+    authoringSnippet: VideoCode;
     title: string;
     description: string;
     navigation: { number: string; title: string }[];

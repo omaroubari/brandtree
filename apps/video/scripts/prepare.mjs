@@ -36,7 +36,7 @@ const syntaxThemes = video.syntaxThemes ?? {
 };
 const highlighter = await createHighlighter({
   themes: [...new Set(Object.values(syntaxThemes))],
-  langs: ["json", "typescript", "markdown"],
+  langs: ["json", "typescript", "markdown", "mdx"],
 });
 const highlight = (code, language) => ({
   language,
@@ -269,6 +269,12 @@ try {
         "typescript",
       ),
     };
+    if (brands[id].guidelines) {
+      brands[id].guidelines.authoringSnippet = highlight(
+        brands[id].guidelines.authoringSource,
+        "mdx",
+      );
+    }
   }
 } finally {
   await componentMarkdownRenderer.dispose();

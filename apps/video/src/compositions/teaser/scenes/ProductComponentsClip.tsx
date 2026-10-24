@@ -116,35 +116,42 @@ function ProductComponentsClipInner({ brand }: { brand: VideoBrand }) {
       logoEntrance={1}
       typeEntrance={1}
       libraryEntrance={1}
-      microFrame={interpolate(frame, [0, 76, 122, 136], [0, 76, 76, 90], {
+      microFrame={interpolate(frame, [0, 46, 92, 122], [0, 46, 46, 76], {
         easing: Easing.linear,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      cursor={interpolate(frame, [76, 100], [0, 1], {
+      cursor={interpolate(frame, [46, 70], [0, 1], {
         easing: Easing.bezier(0.65, 0, 0.35, 1),
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      hover={interpolate(frame, [100, 103, 136, 152], [0, 1, 1, 0], {
+      hover={interpolate(frame, [70, 73, 122, 138], [0, 1, 1, 0], {
         easing: Easing.linear,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      press={interpolate(frame, [105, 106, 110], [0, 1, 0], {
+      press={interpolate(frame, [75, 76, 80], [0, 1, 0], {
         easing: Easing.step1,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      feedback={interpolate(frame, [110, 122, 136, 152], [0, 1, 1, 0], {
+      feedback={interpolate(frame, [80, 92, 122, 138], [0, 1, 1, 0], {
         easing: Easing.bezier(0.22, 1, 0.36, 1),
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      translation={interpolate(frame, [132, 148], [0, 1], {
-        easing: [Easing.bezier(0.33333333333333337, 0.6666666666666667, 0.6666666666666667, 1)],
+      translation={interpolate(frame, [118, 134], [0, 1], {
+        easing: [
+          Easing.bezier(
+            0.33333333333333337,
+            0.6666666666666667,
+            0.6666666666666667,
+            1,
+          ),
+        ],
         extrapolateLeft: "clamp",
-        extrapolateRight: "clamp"
+        extrapolateRight: "clamp",
       })}
     />
   );

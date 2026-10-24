@@ -7,6 +7,7 @@ import { runInNewContext } from "node:vm";
 import { createJiti } from "jiti";
 import ts from "typescript";
 import { Easing, interpolate } from "remotion";
+import { componentGridScale } from "../src/compositions/teaser/exhibits/componentGrid.ts";
 
 test("prepared exhibit geometry, weights, colorways and contrast match each source identity", async () => {
   const root = fileURLToPath(new URL("..", import.meta.url));
@@ -160,18 +161,18 @@ test("copy waits for cursor arrival and six hover frames, then releases into the
   assert.ok(channels.feedback(press + 5) > 0);
 });
 
-test("copy feedback and component geometry hold for 10 frames while exhibit details loop", () => {
+test("copy feedback and component geometry hold for 26 frames while exhibit details loop", () => {
   const framingPose = (frame) => {
     const { microFrame, ...framing } = pose(frame);
     return framing;
   };
-  const held = framingPose(122);
+  const held = framingPose(92);
   assert.equal(held.feedback, 1);
-  for (let frame = 122; frame <= 132; frame++)
+  for (let frame = 92; frame <= 118; frame++)
     assert.deepEqual(framingPose(frame), held);
-  assert.ok(channels.microFrame(136) > channels.microFrame(122));
-  assert.equal(channels.translation(132), 0);
-  assert.ok(channels.translation(140) > 0 && channels.translation(140) < 1);
+  assert.ok(channels.microFrame(122) > channels.microFrame(92));
+  assert.equal(channels.translation(118), 0);
+  assert.ok(channels.translation(126) > 0 && channels.translation(126) < 1);
   const comparison = pose(172);
   assert.equal(comparison.translation, 1);
   assert.equal(comparison.feedback, 0);
@@ -183,43 +184,85 @@ test("copy feedback and component geometry hold for 10 frames while exhibit deta
 test("the editable caption opacity matches the grid fade without a second word exit", () => {
   const scene = ts.createSourceFile(
     "ProductScene.tsx",
-    readFileSync(new URL("../src/compositions/teaser/scenes/ProductScene.tsx", import.meta.url), "utf8"),
+    readFileSync(
+      new URL(
+        "../src/compositions/teaser/scenes/ProductScene.tsx",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
     ts.ScriptTarget.Latest,
     true,
     ts.ScriptKind.TSX,
   );
   const items = {};
   function visit(node) {
-    if (ts.isJsxSelfClosingElement(node)) {
-      const attrs = Object.fromEntries(node.attributes.properties
-        .filter(ts.isJsxAttribute)
-        .map((attr) => [attr.name.getText(scene), attr.initializer]));
-      if (attrs.name && ts.isStringLiteral(attrs.name)) items[attrs.name.text] = attrs;
+    if (ts.isJsxSelfClosingElement(node) || ts.isJsxOpeningElement(node)) {
+      const attrs = Object.fromEntries(
+        node.attributes.properties
+          .filter(ts.isJsxAttribute)
+          .map((attr) => [attr.name.getText(scene), attr.initializer]),
+      );
+      if (attrs.name && ts.isStringLiteral(attrs.name))
+        items[attrs.name.text] = attrs;
+      if ("data-grid-caption" in attrs) items.gridCaptionGate = attrs;
     }
     ts.forEachChild(node, visit);
   }
   visit(scene);
   const caption = items["Built-in components caption"];
-  const evaluate = (attr, frame = 0) => runInNewContext(
-    `(${attr.expression.getText(scene)})`, { frame, Easing, interpolate },
-  );
+  const evaluate = (attr, frame = 0) =>
+    runInNewContext(`(${attr.expression.getText(scene)})`, {
+      frame,
+      Easing,
+      interpolate,
+      componentGridScale,
+    });
   const gridFrom = evaluate(items["Built-in brand components"].from);
-  const captionEnd = evaluate(caption.from) + evaluate(caption.durationInFrames);
-  assert.equal(evaluate(caption.exit), 0, "word masking must not add another exit");
+  const captionFrom = evaluate(caption.from);
+  assert.equal(
+    evaluate(items.gridCaptionGate.style, captionFrom - 1).opacity,
+    0,
+    "hide all caption words during the introduction, including preloaded layers",
+  );
+  assert.equal(evaluate(items.gridCaptionGate.style, captionFrom).opacity, 1);
+  const captionEnd =
+    evaluate(caption.from) + evaluate(caption.durationInFrames);
+  const captionWords = evaluate(caption.text).trim().split(/\s+/).length;
+  const captionLanded = captionFrom + 16 + (captionWords - 1) * 4;
+  const opacityFrames = caption.style.expression.properties
+    .find((property) => property.name.getText(scene) === "opacity")
+    .initializer.arguments[1].elements.map((frame) => Number(frame.text));
+  assert.equal(captionFrom - gridFrom, 8);
+  assert.equal(evaluate(caption.entranceFrame, captionFrom), 0);
+  assert.equal(
+    opacityFrames[0] - captionLanded,
+    62,
+    "the eight-frame entrance delay leaves the grid exit fixed",
+  );
+  assert.equal(
+    evaluate(caption.exit),
+    0,
+    "word masking must not add another exit",
+  );
   assert.ok(!caption.staggerExit, "the caption exits as one unit");
   for (let frame = gridFrom; frame <= captionEnd; frame++) {
     const opacity = evaluate(caption.style, frame).opacity;
-    assert.ok(Math.abs(opacity - (1 - channels.translation(frame - gridFrom))) < 1e-9);
+    assert.ok(
+      Math.abs(opacity - (1 - channels.translation(frame - gridFrom))) < 1e-9,
+    );
   }
   assert.equal(evaluate(caption.style, captionEnd).opacity, 0);
-  assert.ok(evaluate(caption.style, captionEnd - 1).opacity > 0,
-    "keep the caption mounted through its final fade frame");
+  assert.ok(
+    evaluate(caption.style, captionEnd - 1).opacity > 0,
+    "keep the caption mounted through its final fade frame",
+  );
 });
 
 test("micro-motion pauses for the cursor and copy feedback, resumes, then stops for the Markdown comparison", () => {
-  const paused = channels.microFrame(76);
-  for (let frame = 76; frame <= 122; frame++)
+  const paused = channels.microFrame(46);
+  for (let frame = 46; frame <= 92; frame++)
     assert.equal(channels.microFrame(frame), paused);
-  assert.ok(channels.microFrame(123) > paused);
-  assert.equal(channels.microFrame(136), channels.microFrame(375));
+  assert.ok(channels.microFrame(93) > paused);
+  assert.equal(channels.microFrame(122), channels.microFrame(375));
 });

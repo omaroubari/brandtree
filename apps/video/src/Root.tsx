@@ -47,7 +47,7 @@ export function Root() {
           width={1920}
           height={1080}
           fps={30}
-          durationInFrames={1370}
+          durationInFrames={1534}
           defaultProps={{}}
         />
       </Folder>
