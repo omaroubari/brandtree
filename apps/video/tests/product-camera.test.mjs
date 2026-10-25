@@ -69,10 +69,10 @@ test("the slow drift stays linear in screen space for the entire grid beat", () 
     { x: 960, y: 540 },
   ];
   for (const point of points) {
-    const start = projected(point, camera(784));
-    const end = projected(point, camera(918));
-    for (let frame = 784; frame <= 918; frame++) {
-      const t = (frame - 784) / 134;
+    const start = projected(point, camera(746));
+    const end = projected(point, camera(880));
+    for (let frame = 746; frame <= 880; frame++) {
+      const t = (frame - 746) / 134;
       const position = projected(point, camera(frame));
       for (const axis of ["x", "y"]) {
         const expected = start[axis] + (end[axis] - start[axis]) * t;
@@ -87,7 +87,7 @@ test("the slow drift stays linear in screen space for the entire grid beat", () 
 
 test("the drift keeps moving through the full grid fade until opacity reaches zero", () => {
   const point = { x: gridBounds.x, y: gridBounds.y };
-  for (const frame of [785, 824, 860, 872, 886, 902, 906, 910, 917, 918]) {
+  for (const frame of [747, 786, 822, 834, 848, 864, 868, 872, 879, 880]) {
     const previous = camera(frame - 1);
     const current = camera(frame);
     assert.ok(current.zoom < previous.zoom, `drift stops at ${frame}`);
@@ -95,9 +95,9 @@ test("the drift keeps moving through the full grid fade until opacity reaches ze
     const b = projected(point, current);
     assert.ok(Math.hypot(b.x - a.x, b.y - a.y) > 0);
   }
-  assert.ok(camera(784).zoom > 1, "the grid starts above 1×");
-  const comparison = camera(1060);
-  for (let frame = 918; frame <= 1367; frame++) {
+  assert.ok(camera(746).zoom > 1, "the grid starts above 1×");
+  const comparison = camera(1022);
+  for (let frame = 880; frame <= 1329; frame++) {
     assert.deepEqual(
       camera(frame),
       comparison,
@@ -112,10 +112,11 @@ test("live camera preserves the problem and product travel outside the component
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   };
-  for (let frame = 0; frame <= 1367; frame++) {
-    if (frame > 783 && frame < 958) continue;
+  for (let frame = 0; frame <= 1329; frame++) {
+    const referenceFrame = frame >= 614 ? frame + 38 : frame;
+    if (referenceFrame > 783 && referenceFrame < 958) continue;
     const baselineFrame =
-      frame >= 958 ? Math.min(frame - 104, 982) : frame;
+      referenceFrame >= 958 ? Math.min(referenceFrame - 104, 982) : referenceFrame;
     const expectedZoom = interpolate(
       baselineFrame,
       [0, 252, 282, 356, 380, 652, 667, 682, 982, 997, 1012, 1251],
@@ -149,19 +150,19 @@ test("live camera preserves the problem and product travel outside the component
 });
 
 test("outro travel decelerates into a stable landing without overshoot", () => {
-  assert.deepEqual(camera(1367), { zoom: 0.96, x: -2400, y: 0 });
-  for (let frame = 1368; frame <= 1409; frame++) {
+  assert.deepEqual(camera(1329), { zoom: 0.96, x: -2400, y: 0 });
+  for (let frame = 1330; frame <= 1371; frame++) {
     const previous = camera(frame - 1);
     const current = camera(frame);
     assert.ok(current.x < previous.x, `camera keeps moving at ${frame}`);
     assert.ok(current.x >= -4800, `no overshoot at ${frame}`);
   }
   const distance = (frame) => camera(frame - 1).x - camera(frame).x;
-  for (let frame = 1389; frame <= 1409; frame++) {
+  for (let frame = 1351; frame <= 1371; frame++) {
     assert.ok(distance(frame) < distance(frame - 1), `landing slows at ${frame}`);
   }
-  assert.ok(distance(1409) < 1, "the last frame settles by less than one pixel");
-  for (const frame of [1409, 1410, 1500, 1636]) {
+  assert.ok(distance(1371) < 1, "the last frame settles by less than one pixel");
+  for (const frame of [1371, 1372, 1462, 1598]) {
     assert.deepEqual(camera(frame), { zoom: 0.96, x: -4800, y: 0 });
     assert.equal(styles["Camera zoom and bank"](frame).rotate, "0deg");
   }
@@ -332,8 +333,8 @@ test("the introduction completes its shared cubic exit before the moving grid be
 });
 
 test("the drift remains centered and the larger grid covers the frame throughout", () => {
-  const close = camera(784),
-    wide = camera(918);
+  const close = camera(746),
+    wide = camera(880);
   assert.ok(close.zoom > wide.zoom);
   assert.equal(
     close.zoom,
@@ -341,14 +342,14 @@ test("the drift remains centered and the larger grid covers the frame throughout
     "preserve the closer starting zoom",
   );
   assert.ok(
-    camera(785).zoom < close.zoom,
+    camera(747).zoom < close.zoom,
     "zoom-out starts on the next frame without an opening hold",
   );
-  assert.ok(camera(789).zoom < camera(785).zoom);
+  assert.ok(camera(751).zoom < camera(747).zoom);
   const center = projected(gridFocus, close);
   assert.ok(Math.abs(center.x - 960) < 0.00001);
   assert.ok(Math.abs(center.y - 540) < 0.00001);
-  for (let frame = 784; frame <= 918; frame++) {
+  for (let frame = 746; frame <= 880; frame++) {
     const pose = camera(frame);
     const topLeft = projected(gridBounds, pose);
     const bottomRight = projected(
@@ -367,12 +368,12 @@ test("the drift remains centered and the larger grid covers the frame throughout
       `drawing covers bottom and right at ${frame}`,
     );
   }
-  for (let frame = 784; frame <= 918; frame++) {
+  for (let frame = 746; frame <= 880; frame++) {
     const center = projected(gridFocus, camera(frame));
     assert.ok(Math.abs(center.x - 960) < 1e-9);
     assert.ok(Math.abs(center.y - 540) < 1e-9);
   }
-  for (let frame = 784; frame < 918; frame++) {
+  for (let frame = 746; frame < 880; frame++) {
     const a = camera(frame),
       b = camera(frame + 0.001);
     assert.ok(Object.values(a).every(Number.isFinite));
@@ -381,7 +382,7 @@ test("the drift remains centered and the larger grid covers the frame throughout
     assert.ok(Math.abs(b.zoom - a.zoom) < 0.001);
   }
   assert.ok(
-    camera(872).zoom > wide.zoom && camera(872).zoom < close.zoom,
+    camera(834).zoom > wide.zoom && camera(834).zoom < close.zoom,
     "direct reverse seeking restores the in-progress drift",
   );
 });

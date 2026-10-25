@@ -180,31 +180,31 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   const world = readSource("../src/compositions/teaser/World.tsx");
   assert.equal(
     channel("Interactive.Div", "durationInFrames", 0, world, "The problem"),
-    712,
+    674,
   );
   assert.equal(
     channel("Interactive.Div", "from", 0, world, "The product"),
-    652,
+    614,
   );
   assert.equal(
     channel("Interactive.Div", "from", 0, world, "The outcome"),
-    1367,
+    1329,
   );
   const camera = readSource("../src/compositions/teaser/CameraRig.tsx");
   assert.equal(
-    channel("Interactive.Div", "style", 682, camera, "Camera position")
+    channel("Interactive.Div", "style", 644, camera, "Camera position")
       .translate,
     "-2400px 0px",
   );
   assert.equal(
-    channel("Interactive.Div", "style", 1409, camera, "Camera position")
+    channel("Interactive.Div", "style", 1371, camera, "Camera position")
       .translate,
     "-4800px 0px",
   );
   const root = readSource("../src/Root.tsx");
   assert.equal(
     channel("Composition", "durationInFrames", 0, root, "Teaser"),
-    1637,
+    1599,
   );
 });
 
@@ -230,6 +230,12 @@ test("agent caption's last word lands as the composer zoom settles", () => {
   assert.ok(headlineWordProgress(entrance(landing - 1), words - 1) < 1);
   assert.ok(focus(landing - 1).scale < focus(landing).scale);
   assert.equal(focus(landing).scale, focus(landing + 1).scale);
+  const world = readSource("../src/compositions/teaser/World.tsx");
+  assert.equal(
+    channel("Interactive.Div", "from", 0, world, "The product") - landing,
+    14,
+    "match the semantic Markdown reading hold",
+  );
 });
 
 test("handoff caption remains mounted through its full word entrance and a reading hold", () => {

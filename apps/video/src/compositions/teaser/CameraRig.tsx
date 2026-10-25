@@ -8,7 +8,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
     <Interactive.Div
       name="Camera zoom and bank"
       from={0}
-      durationInFrames={1637}
+      durationInFrames={1599}
       style={{
         position: "absolute",
         inset: 0,
@@ -16,8 +16,8 @@ export function CameraRig({ children }: { children: ReactNode }) {
         scale: interpolate(
           frame,
           [
-            0, 252, 282, 356, 380, 652, 667, 682, 783, 784, 918, 942, 1367,
-            1388, 1409, 1636,
+            0, 252, 282, 356, 380, 614, 629, 644, 745, 746, 880, 904, 1329,
+            1350, 1371, 1598,
           ],
           [
             0.96,
@@ -29,8 +29,8 @@ export function CameraRig({ children }: { children: ReactNode }) {
             0.84,
             0.96,
             0.96,
-            1.2126315789473683 + 0.5, // GRID START ZOOM — frame 784 (higher = closer)
-            0.96, // GRID END ZOOM — frame 918 (matches the Markdown scene)
+            1.2126315789473683 + 0.5, // GRID START ZOOM — frame 746 (higher = closer)
+            0.96, // GRID END ZOOM — frame 880 (matches the Markdown scene)
             0.96,
             0.96,
             0.84,
@@ -61,7 +61,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
         ),
         rotate: interpolate(
           frame,
-          [0, 652, 659, 667, 675, 682, 1367, 1377, 1388, 1399, 1409, 1636],
+          [0, 614, 621, 629, 637, 644, 1329, 1339, 1350, 1361, 1371, 1598],
           [
             "0deg",
             "0deg",
@@ -86,7 +86,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
       <Interactive.Div
         name="Camera position"
         from={0}
-        durationInFrames={1637}
+        durationInFrames={1599}
         style={{
           position: "absolute",
           width: 6720,
@@ -94,7 +94,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
           // Fixed center during the grid shot; zoom changes need no pan adjustments.
           translate: interpolate(
             frame,
-            [0, 252, 282, 356, 380, 652, 682, 783, 784, 918, 1367, 1409, 1636],
+            [0, 252, 282, 356, 380, 614, 644, 745, 746, 880, 1329, 1371, 1598],
             [
               "0px 0px",
               "0px 0px",

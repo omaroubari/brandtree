@@ -108,14 +108,14 @@ export function ProblemScene({
       <ComposerClip
         name="Prompt composer"
         from={430}
-        durationInFrames={270}
+        durationInFrames={232}
         brand={contextBrand}
         style={{ zIndex: 2 }}
       />
       <Headline
         name="Agent context caption"
         from={572}
-        durationInFrames={128}
+        durationInFrames={90}
         entranceFrame={interpolate(frame, [572, 600], [0, 28], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",

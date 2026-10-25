@@ -15,7 +15,7 @@ export function Teaser({ project }: { project: VideoProject }) {
       </CameraRig>
       <ProductIntroduction
         name="Product introduction"
-        from={652}
+        from={614}
         durationInFrames={132}
         brand={presentation}
         style={{
