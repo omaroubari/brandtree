@@ -42,7 +42,7 @@ export function ContextWindowMeter({
           name="Context window tooltip"
           hidden={tooltipProgress <= 0}
           title="Context window"
-          status="Nearly full"
+          status={`${Math.round((1 - attachedContextUsage) * 100)} percent left`}
           message="Less room for your instructions."
           usage={attachedContextUsage}
           style={{
