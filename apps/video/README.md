@@ -435,7 +435,7 @@ toolbar; moving from the logo to its actions keeps the controls visible.
 The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
 SVG as the zoom settles at 1336 and immediately opens its menu, selects PNG at
-1366, then moves to Download for a final hold before chapter travel at 1405.
+1366, then clicks Download on arrival at 1384 before a final hold and chapter travel at 1405.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier.
 This is illustrative frame-driven UI: no clipboard or network actions occur.

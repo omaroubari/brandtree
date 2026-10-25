@@ -235,7 +235,8 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 outline="var(--surface)"
                 pressed={
                   (frame >= 10.4 * fps && frame < 10.5 * fps) ||
-                  (frame >= 11.35 * fps && frame < 11.45 * fps)
+                  (frame >= 11.35 * fps && frame < 11.45 * fps) ||
+                  (frame >= 12 * fps && frame < 12.1 * fps)
                 }
               />
             </div>
