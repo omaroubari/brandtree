@@ -50,7 +50,7 @@ export function ContextWindowMeter({
             boxSizing: "border-box",
             padding: 18,
             border: "1px solid var(--line)",
-            borderRadius: 16,
+            borderRadius: 20,
             backgroundColor: "var(--card)",
             color: "var(--ink)",
             boxShadow:
