@@ -2,6 +2,7 @@ import { Interactive } from "remotion";
 import type { VideoProject } from "../../brand/types";
 import { ProblemScene } from "./scenes/ProblemScene";
 import { ProductScene } from "./scenes/ProductScene";
+import { OutroScene } from "./scenes/OutroScene";
 
 /** Timed stages overlap during camera travel; children use the stage's local clock. */
 export function World({ project }: { project: VideoProject }) {
@@ -52,8 +53,9 @@ export function World({ project }: { project: VideoProject }) {
           overflow: "hidden",
           left: 4800,
           top: 0,
-        }}
-      />
+        }}>
+        <OutroScene />
+      </Interactive.Div>
     </>
   );
 }

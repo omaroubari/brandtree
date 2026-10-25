@@ -45,6 +45,7 @@ for (const file of [
   "ProductIntroduction",
   "ProductScene",
   "OutcomeScene",
+  "OutroScene",
 ]) {
   test(`${file} headline channels advance in real frames, independent of text length`, () => {
     const source = ts.createSourceFile(

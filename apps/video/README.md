@@ -2,7 +2,7 @@
 
 A silent, 54.57-second, problem-first product teaser in three scenes: the problem
 (handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
-an empty outro stage. Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
+the outro (One link, Your whole brand, npx brandtree init). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
 See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
 
 From the monorepo root:
@@ -270,7 +270,7 @@ The circular meter fills as the attachment enters and settles. Later, the compos
 view zooms to 2.1× and the cursor hovers the meter. Its tooltip opens with the
 context bar already filled, then holds the result for about 1.7 seconds before
 the camera moves. The 8-second third beat uses illustrative context usage.
-The meter is narrative motion, not measured model or token-usage data. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outro is currently an empty stage.
+The meter is narrative motion, not measured model or token-usage data. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outro contains three centered text beats: One link, Your whole brand, and npx brandtree init.
 Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
@@ -439,8 +439,10 @@ The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
 SVG as the zoom settles at 1318 and immediately opens its menu, selects PNG at
 1348, then clicks Download on arrival at 1366. Chapter travel to the outro starts
-on the next frame, 1367, with no final hold, and settles at 1409. The outro stage
-is empty: its previous browser, captions, and closing graphics are unmounted.
+on the next frame, 1367, with no final hold, and settles at 1409. The outro uses three centered text beats with the shared word reveal: “One link”
+from 1409–1469, “Your whole brand” from 1469–1541, and “npx brandtree init” from
+1541 through the end at 1637. The command uses the configured monospace face and
+holds on the final frame.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier. Overlapping expansion
 with the MDX/caption exit removes another 18 frames from everything afterward.
