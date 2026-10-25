@@ -206,7 +206,16 @@ export function PromptComposerExhibit({
               height: "100%",
               gap: 6,
             }}>
-            {modelLabel}
+            <span>
+              {modelLabel.endsWith(" Medium") ? (
+                <>
+                  {modelLabel.slice(0, -"Medium".length)}
+                  <span style={{ color: "var(--muted)" }}>Medium</span>
+                </>
+              ) : (
+                modelLabel
+              )}
+            </span>
             <svg
               width="18"
               height="18"
