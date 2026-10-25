@@ -16,8 +16,8 @@ pnpm check                   # all repository checks
 ```
 
 Output is in `apps/video/out/` and excluded from Git. The main composition is
-`Teaser`: 1920 × 1080, 30 fps, 1675 frames. Review the PNGs or scrub frames
-96, 426, 622, 724, 882, 990, 1194, 1385, 1489, and 1633 in Studio. The older `BrandtreeOpener`,
+`Teaser`: 1920 × 1080, 30 fps, 1657 frames. Review the PNGs or scrub frames
+96, 426, 622, 724, 882, 990, 1194, 1367, 1471, and 1615 in Studio. The older `BrandtreeOpener`,
 `DefineStyleFrame`, and `DetailsStyleFrame` remain available as creative references;
 `render:opener` exports the old five-second concept separately.
 
@@ -50,7 +50,7 @@ Moving a chapter moves its children. The chapter clips overlap during camera
 travel; trim a chapter only when you also want to clip its children. To move
 just one action, select its own clip/keyframes rather than the chapter.
 
-The composition stays **1675 frames** until you change **Teaser → Inspector →
+The composition stays **1657 frames** until you change **Teaser → Inspector →
 Metadata → Duration**. Extending a child past the composition end will not extend
 the film. Camera zoom, bank, and position are independent keyframed rows near
 the top of the timeline. They need to be retimed separately when a scene moves.
@@ -161,7 +161,7 @@ own their own source-editable word entrance and exit keyframes.
 
 `CameraRig.tsx` exposes separate zoom/bank and position rows. Its default Drive
 zoom runs over frames 252–282, holds until 356, and returns over 356–380. Chapter
-travel runs over 652–682 and 1405–1435. Camera motion uses explicit editable
+travel runs over 652–682 and 1387–1417. Camera motion uses explicit editable
 Bézier segments with a pullback during travel. Stage clips overlap those moves.
 
 The built-in components form a fixed 3600 × 2400 technical drawing: five rows
@@ -234,7 +234,7 @@ reading hold used for the handoff caption and product introduction. Both panels
 hold still while the complete Markdown block remains readable. The left swatch
 shows the same usage text from the brand config beneath its color field; that
 caption fades in during the comparison transition. The outcome
-camera leaves at 1405 and settles at 1435; the film ends at 1675.
+camera leaves at 1387 and settles at 1417; the film ends at 1657.
 
 `scripts/component-markdown.mjs` compiles the framework’s actual `ColorSwatch`
 and `Table` semantic renderers into temporary modules, runs Astro’s container,
@@ -273,7 +273,7 @@ The meter is narrative motion, not measured model or token-usage data. The produ
 signature. Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
-at 667 and 1420 and the opening type entrance at 50. `pnpm --filter video test`
+at 667 and 1402 and the opening type entrance at 50. `pnpm --filter video test`
 checks continuity, authored poses, reading holds, scrub determinism, and that
 the live product camera’s continuous centered drift and preserved problem/chapter poses. The older `camera.ts` tests describe the reference rig rather than the live JSX scheduler.
 
@@ -354,7 +354,7 @@ when changing the crossing point.
 The file-search caption exits over frames 444–460. Drive starts its jump at
 444, with the PDF following at 450. This overlaps the caption exit and moves
 the composer sequence, subsequent chapters, and chapter-camera moves 18 frames
-earlier. The film length is 1675 frames; timings remain explicit JSX edits.
+earlier. The film length is 1657 frames; timings remain explicit JSX edits.
 
 ## Headline pacing
 
@@ -370,7 +370,7 @@ so editing copy does not compress the words into the old reveal window. Clip
 starts and exits remain independently authored; extend the clip if new copy
 needs more room. Existing entry times and exit cues are preserved.
 
-The current edit runs 1675 frames (55.83 seconds). The semantic component
+The current edit runs 1657 frames (55.23 seconds). The semantic component
 comparison replaces the old page/dock handoff. See plans/README.md for the
 revised story order. The authoring beat follows that comparison; the older
 URL-switch window still requires replanning.
@@ -395,9 +395,10 @@ Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel
 settings come from the same MDX; artwork and colors come from the brand config.
 The two panels scroll through the logo, clear-space guidance, and approved
 colourways/minimum sizes over 1114–1144, 1156–1183 and 1195–1234. They hold
-through 1264. Source and page scrolls are separate editable Studio rows because
-Markdown and rendered prose occupy different heights. The outcome follows the new logo-action beat at 1405;
-the composition ends at 1675.
+through 1246, when expansion and the caption/MDX exit begin. Source and page
+scrolls are separate editable Studio rows because
+Markdown and rendered prose occupy different heights. The outcome follows the new logo-action beat at 1387;
+the composition ends at 1657.
 
 `scripts/authoring-page.mjs` combines the complete Logotype source with the
 Safezone, Usage and Scaling sections from `03-usage-rules.mdx`. It reads plain
@@ -416,28 +417,30 @@ with no hidden pre-roll. The final word lands at 840, followed by a 62-frame
 quadratic ease-out. The zoom-out continues until frame 918, when both reach
 zero opacity. Following beats retain their current timings.
 The copy action keeps its start time; copied feedback holds for 26 frames.
-The film ends at 1675 frames. The earlier 44-frame hold is retained in the
+The film ends at 1657 frames. The earlier 44-frame hold is retained in the
 local experiment backups for comparison and reverting.
 
 ## Logo exhibit actions
 
 After the authoring comparison, the caption and MDX exit together over 1246–1264.
-The same page remains mounted and expands to a 1720 × 880 browser window over
-1264–1300, while its scroll returns to the reversed logo exhibit. The article
+The page expansion starts alongside that exit at 1246, retains its 36-frame
+duration, and finishes at 1282. The same page remains mounted and expands to a
+1720 × 880 browser window while its scroll returns to the reversed logo exhibit. The article
 keeps a stable width during expansion, avoiding paragraph reflow between frames.
 
-The local page camera zooms to 1.85× over 1300–1336 as the cursor enters the logo
-field. Ghost actions appear over 1312–1321, only after the cursor enters it.
+The local page camera zooms to 1.85× over 1282–1318 as the cursor enters the logo
+field. Ghost actions appear over 1294–1303, only after the cursor enters it.
 They sit above the exhibit in space reserved during the expansion. Text and
 icons use a lighter muted color at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer
 toolbar; moving from the logo to its actions keeps the controls visible.
 The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
-SVG as the zoom settles at 1336 and immediately opens its menu, selects PNG at
-1366, then clicks Download on arrival at 1384 before a final hold and chapter travel at 1405.
+SVG as the zoom settles at 1318 and immediately opens its menu, selects PNG at
+1348, then clicks Download on arrival at 1366 before a final hold and chapter travel at 1387.
 The former 39-frame wait before the format click is removed; all subsequent
-actions and the outcome chapter move 39 frames earlier.
+actions and the outcome chapter move 39 frames earlier. Overlapping expansion
+with the MDX/caption exit removes another 18 frames from everything afterward.
 This is illustrative frame-driven UI: no clipboard or network actions occur.
 
 `ProductPageClip.tsx` owns browser expansion, page scroll, and toolbar state.

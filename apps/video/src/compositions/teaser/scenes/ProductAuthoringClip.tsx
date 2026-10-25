@@ -51,7 +51,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           position: "absolute",
           inset: 0,
           transformOrigin: "960px 540px",
-          scale: interpolate(frame, [9.2 * fps, 10.4 * fps], [1, 1.85], {
+          scale: interpolate(frame, [8.6 * fps, 9.8 * fps], [1, 1.85], {
             easing: Easing.bezier(0.65, 0, 0.35, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -64,7 +64,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
             inset: 0,
             translate: interpolate(
               frame,
-              [9.2 * fps, 10.4 * fps],
+              [8.6 * fps, 9.8 * fps],
               ["0px 0px", "-40px 90px"],
               {
                 easing: Easing.bezier(0.65, 0, 0.35, 1),
@@ -196,20 +196,20 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               top: 0,
               zIndex: 10,
               pointerEvents: "none",
-              opacity: interpolate(frame, [9.2 * fps, 9.4 * fps], [0, 1], {
+              opacity: interpolate(frame, [8.6 * fps, 8.8 * fps], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
               translate: interpolate(
                 frame,
                 [
-                  9.2 * fps,
-                  10.4 * fps,
-                  10.8 * fps,
-                  11.3 * fps,
-                  11.5 * fps,
-                  12 * fps,
-                  12.7 * fps,
+                  8.6 * fps,
+                  9.8 * fps,
+                  10.2 * fps,
+                  10.7 * fps,
+                  10.9 * fps,
+                  11.4 * fps,
+                  12.1 * fps,
                 ],
                 [
                   "1260px 900px",
@@ -234,9 +234,9 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 ink="var(--ink)"
                 outline="var(--surface)"
                 pressed={
-                  (frame >= 10.4 * fps && frame < 10.5 * fps) ||
-                  (frame >= 11.35 * fps && frame < 11.45 * fps) ||
-                  (frame >= 12 * fps && frame < 12.1 * fps)
+                  (frame >= 9.8 * fps && frame < 9.9 * fps) ||
+                  (frame >= 10.75 * fps && frame < 10.85 * fps) ||
+                  (frame >= 11.4 * fps && frame < 11.5 * fps)
                 }
               />
             </div>

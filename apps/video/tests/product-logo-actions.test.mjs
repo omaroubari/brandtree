@@ -52,7 +52,7 @@ const evaluate = (attr, frame) =>
 const style = (name, frame) => evaluate(items[name].style, frame);
 const ui = (frame) => evaluate(interaction, frame);
 
-test("caption and MDX finish exiting before the page expands, with no re-entry during focus", () => {
+test("page expansion starts with caption and MDX exit, with no re-entry during focus", () => {
   const caption = items["Write pages in Markdown caption"];
   assert.equal(
     evaluate(caption.from, 0) + evaluate(caption.durationInFrames, 0),
@@ -60,14 +60,19 @@ test("caption and MDX finish exiting before the page expands, with no re-entry d
   );
   assert.equal(evaluate(caption.exit, 240), 1);
   assert.equal(style("MDX file entrance and move aside", 222).opacity, 1);
-  for (const frame of [240, 276, 312, 399, 420]) {
+  assert.equal(evaluate(caption.exit, 222), 0);
+  assert.equal(style("Wipe generated page out of MDX", 222).width, 844);
+  assert.ok(evaluate(caption.exit, 223) > 0);
+  assert.ok(style("MDX file entrance and move aside", 223).opacity < 1);
+  assert.ok(style("Wipe generated page out of MDX", 223).width > 844);
+  for (const frame of [240, 258, 294, 381, 402]) {
     assert.equal(style("MDX file entrance and move aside", frame).opacity, 0);
   }
 });
 
 test("the same page expands from the comparison pane and settles before the close-up", () => {
-  const initial = style("Wipe generated page out of MDX", 240);
-  const expanded = style("Wipe generated page out of MDX", 276);
+  const initial = style("Wipe generated page out of MDX", 222);
+  const expanded = style("Wipe generated page out of MDX", 258);
   assert.deepEqual(
     [initial.left, initial.top, initial.width, initial.height],
     [876, 0, 844, 680],
@@ -76,13 +81,13 @@ test("the same page expands from the comparison pane and settles before the clos
     [expanded.left, expanded.top, expanded.width, expanded.height],
     [0, -200, 1720, 880],
   );
-  assert.equal(style("Logo close-up zoom", 276).scale, 1);
-  assert.equal(style("Logo close-up zoom", 312).scale, 1.85);
-  assert.equal(style("Logo exhibit cursor", 312).translate, "1042px 382px");
-  assert.equal(style("Scroll generated page", 276).translate, "0px -1128px");
-  assert.equal(ui(240).toolbarSpace, 0);
-  assert.equal(ui(276).toolbarSpace, 1);
-  for (let frame = 240; frame < 276; frame++) {
+  assert.equal(style("Logo close-up zoom", 258).scale, 1);
+  assert.equal(style("Logo close-up zoom", 294).scale, 1.85);
+  assert.equal(style("Logo exhibit cursor", 294).translate, "1042px 382px");
+  assert.equal(style("Scroll generated page", 258).translate, "0px -1128px");
+  assert.equal(ui(222).toolbarSpace, 0);
+  assert.equal(ui(258).toolbarSpace, 1);
+  for (let frame = 222; frame < 258; frame++) {
     assert.ok(
       style("Wipe generated page out of MDX", frame + 1).width >=
         style("Wipe generated page out of MDX", frame).width,
@@ -91,26 +96,26 @@ test("the same page expands from the comparison pane and settles before the clos
 });
 
 test("ghost actions wait for exhibit hover and the format choice precedes Download focus", () => {
-  for (const frame of [0, 239, 276, 288]) assert.equal(ui(frame).hover, 0);
-  assert.ok(ui(294).hover > 0);
-  assert.equal(ui(297).hover, 1);
-  assert.equal(ui(306).formatHover, 0);
-  assert.equal(ui(312).formatHover, 1);
-  assert.equal(ui(312).formatOpen, 0);
-  assert.ok(ui(313).formatOpen > 0, "the menu opens immediately on arrival");
-  assert.equal(ui(318).formatOpen, 1);
-  assert.equal(ui(341).pngSelected, false);
-  assert.equal(ui(342).pngSelected, true);
-  assert.equal(ui(345).formatOpen, 0);
-  assert.equal(ui(354).downloadHover, 0);
-  assert.equal(ui(360).downloadHover, 1);
+  for (const frame of [0, 221, 258, 270]) assert.equal(ui(frame).hover, 0);
+  assert.ok(ui(276).hover > 0);
+  assert.equal(ui(279).hover, 1);
+  assert.equal(ui(288).formatHover, 0);
+  assert.equal(ui(294).formatHover, 1);
+  assert.equal(ui(294).formatOpen, 0);
+  assert.ok(ui(295).formatOpen > 0, "the menu opens immediately on arrival");
+  assert.equal(ui(300).formatOpen, 1);
+  assert.equal(ui(323).pngSelected, false);
+  assert.equal(ui(324).pngSelected, true);
+  assert.equal(ui(327).formatOpen, 0);
+  assert.equal(ui(336).downloadHover, 0);
+  assert.equal(ui(342).downloadHover, 1);
 });
 
 test("reverse seeking restores the cursor, SVG selection and hidden controls", () => {
-  const before = ui(280);
-  const cursor = style("Logo exhibit cursor", 280);
-  assert.equal(ui(360).pngSelected, true);
-  assert.deepEqual(ui(280), before);
-  assert.deepEqual(style("Logo exhibit cursor", 280), cursor);
-  assert.equal(ui(280).pngSelected, false);
+  const before = ui(262);
+  const cursor = style("Logo exhibit cursor", 262);
+  assert.equal(ui(342).pngSelected, true);
+  assert.deepEqual(ui(262), before);
+  assert.deepEqual(style("Logo exhibit cursor", 262), cursor);
+  assert.equal(ui(262).pngSelected, false);
 });

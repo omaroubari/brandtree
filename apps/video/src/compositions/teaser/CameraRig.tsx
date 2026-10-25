@@ -8,7 +8,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
     <Interactive.Div
       name="Camera zoom and bank"
       from={0}
-      durationInFrames={1675}
+      durationInFrames={1657}
       style={{
         position: "absolute",
         inset: 0,
@@ -16,8 +16,8 @@ export function CameraRig({ children }: { children: ReactNode }) {
         scale: interpolate(
           frame,
           [
-            0, 252, 282, 356, 380, 652, 667, 682, 783, 784, 918, 942, 1405,
-            1420, 1435, 1674,
+            0, 252, 282, 356, 380, 652, 667, 682, 783, 784, 918, 942, 1387,
+            1402, 1417, 1656,
           ],
           [
             0.96,
@@ -61,7 +61,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
         ),
         rotate: interpolate(
           frame,
-          [0, 652, 659, 667, 675, 682, 1405, 1412, 1420, 1428, 1435, 1674],
+          [0, 652, 659, 667, 675, 682, 1387, 1394, 1402, 1410, 1417, 1656],
           [
             "0deg",
             "0deg",
@@ -86,7 +86,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
       <Interactive.Div
         name="Camera position"
         from={0}
-        durationInFrames={1675}
+        durationInFrames={1657}
         style={{
           position: "absolute",
           width: 6720,
@@ -94,7 +94,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
           // Fixed center during the grid shot; zoom changes need no pan adjustments.
           translate: interpolate(
             frame,
-            [0, 252, 282, 356, 380, 652, 682, 783, 784, 918, 1405, 1435, 1674],
+            [0, 252, 282, 356, 380, 652, 682, 783, 784, 918, 1387, 1417, 1656],
             [
               "0px 0px",
               "0px 0px",
