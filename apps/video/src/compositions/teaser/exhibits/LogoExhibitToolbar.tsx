@@ -72,6 +72,18 @@ export function LogoExhibitToolbar({
         [data-logo-toolbar] button { color: inherit; }
         [data-logo-toolbar] button:hover,
         [data-logo-toolbar] button[data-hovered="true"] { color: var(--ink); }
+        [data-logo-format]::before {
+          content: "";
+          position: absolute;
+          inset: 0 -1px 0 0;
+          z-index: -1;
+          border-radius: inherit;
+          pointer-events: none;
+        }
+        [data-logo-format]:hover::before,
+        [data-logo-format][data-hovered="true"]::before {
+          background: color-mix(in srgb, var(--ink) 12%, var(--surface));
+        }
       `}</style>
       <div
         style={{
@@ -82,13 +94,16 @@ export function LogoExhibitToolbar({
         }}>
         <button
           type="button"
+          data-logo-format
           aria-label="Choose logo format"
           data-hovered={formatHover > 0.5 || formatOpen > 0.5}
           aria-expanded={formatOpen > 0.5}
           style={{
             ...button,
             width: 76,
-            background: `color-mix(in srgb, currentColor ${formatOpen * 12}%, transparent)`,
+            // Paint over the adjacent divider without shifting the action bar.
+            position: "relative",
+            zIndex: 1,
           }}>
           <span
             data-download-format
