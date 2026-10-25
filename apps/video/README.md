@@ -389,7 +389,10 @@ existing simultaneous exits.
 The preceding comparison panels exit upward with their caption over 958–974.
 The complete authored English Logotype MDX enters centered over 986–1010 and
 holds alone until 1034. Over 1034–1070 it moves left while the generated page
-wipes out from behind the file to the right. Preparation reads `authoringPage.source`
+emerges from behind the file to the right. The MDX stays on top; its moving edge
+uncovers the page naturally, without a separate wipe mask. The page stays hidden
+until the separation begins, preserving the MDX-only entrance.
+Preparation reads `authoringPage.source`
 and highlights MDX offline. The right panel recreates the narrow web page in React:
 accent opener, colophon, section headings, prose, and light/dark logo panels.
 Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel

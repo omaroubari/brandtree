@@ -40,6 +40,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
         display: "flex",
         flexDirection: "column",
         zIndex: 1,
+        visibility: frame < 1.6 * fps ? "hidden" : "visible",
         translate: interpolate(
           frame,
           [1.6 * fps, 2.8 * fps],
@@ -50,7 +51,6 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
             extrapolateRight: "clamp",
           },
         ),
-        clipPath: `inset(0 ${interpolate(frame, [1.6 * fps, 2.8 * fps], [100, 0], { easing: Easing.bezier(0.65, 0, 0.35, 1), extrapolateLeft: "clamp", extrapolateRight: "clamp" })}% 0 0)`,
         border: "1px solid var(--line)",
         borderRadius: 12,
         overflow: "hidden",
