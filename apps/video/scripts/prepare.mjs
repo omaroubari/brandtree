@@ -280,7 +280,9 @@ try {
       brands[id].authoringPage = {
         ...page,
         snippet: highlight(page.source, "mdx"),
-        url: new URL(source.authoringPage.route, brand.meta.url).href,
+        url:
+          source.authoringPage.displayUrl ??
+          new URL(source.authoringPage.route, brand.meta.url).href,
         documentTitle: brand.meta.documentTitle,
         year: brand.meta.year,
         sections: page.sections.map((section) => {

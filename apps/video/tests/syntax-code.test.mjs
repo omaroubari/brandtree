@@ -56,7 +56,8 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
       }
       assert.equal(
         brand.authoringPage.url,
-        new URL(video.brands[id].authoringPage.route, brand.url).href,
+        video.brands[id].authoringPage.displayUrl ??
+          new URL(video.brands[id].authoringPage.route, brand.url).href,
       );
       for (const section of brand.authoringPage.sections) {
         assert.ok(

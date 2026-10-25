@@ -95,11 +95,6 @@ export function AuthoringPage({
           <span>{page.year}©</span>
         </div>
         <div style={{ marginTop: "auto" }}>
-          {page.eyebrow ? (
-            <p style={{ margin: "0 0 10px", fontSize: 22, lineHeight: 1.35 }}>
-              {page.eyebrow}
-            </p>
-          ) : null}
           <h2
             style={{
               margin: 0,
