@@ -126,7 +126,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               }),
               formatHover: interpolate(
                 frame,
-                [11 * fps, 11.1 * fps, 12.65 * fps, 12.8 * fps],
+                [10.2 * fps, 10.4 * fps, 12.65 * fps, 12.8 * fps],
                 [0, 1, 1, 0],
                 {
                   extrapolateLeft: "clamp",

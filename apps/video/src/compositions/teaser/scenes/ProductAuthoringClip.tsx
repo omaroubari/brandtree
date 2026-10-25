@@ -204,8 +204,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 frame,
                 [
                   9.2 * fps,
-                  10 * fps,
-                  11.2 * fps,
+                  10.4 * fps,
                   11.7 * fps,
                   12.1 * fps,
                   12.6 * fps,
@@ -215,7 +214,6 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 ],
                 [
                   "1260px 900px",
-                  "1140px 650px",
                   "1042px 382px",
                   "1042px 382px",
                   "1042px 382px",
