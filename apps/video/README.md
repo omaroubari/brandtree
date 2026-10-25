@@ -389,7 +389,7 @@ existing simultaneous exits.
 The preceding comparison panels exit upward with their caption over 958–974.
 The complete authored English Logotype MDX enters centered over 986–1010 and
 holds alone until 1034. Over 1034–1070 it moves left while the generated page
-emerges from behind the file to the right. The MDX stays on top; its moving edge
+emerges from behind the file to the right. During this reveal, the MDX stays on top; its moving edge
 uncovers the page naturally, without a separate wipe mask. The page stays hidden
 until the separation begins, preserving the MDX-only entrance.
 Preparation reads `authoringPage.source`
@@ -427,7 +427,8 @@ local experiment backups for comparison and reverting.
 ## Logo exhibit actions
 
 After the authoring comparison, the caption and MDX exit together over 1208–1226.
-The page expansion starts alongside that exit at 1208, retains its 36-frame
+The page moves above the MDX when the exit begins, so its expansion covers the
+departing source view. The page expansion starts alongside that exit at 1208, retains its 36-frame
 duration, and finishes at 1244. The same page remains mounted and expands to a
 1720 × 880 browser window while its scroll returns to the reversed logo exhibit. The article
 keeps a stable width during expansion, avoiding paragraph reflow between frames.

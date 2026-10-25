@@ -39,7 +39,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
-        zIndex: 1,
+        zIndex: frame >= 7.4 * fps ? 3 : 1,
         visibility: frame < 1.6 * fps ? "hidden" : "visible",
         translate: interpolate(
           frame,
