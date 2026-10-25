@@ -53,6 +53,8 @@ export function ContextWindowMeter({
             borderRadius: 16,
             backgroundColor: "var(--card)",
             color: "var(--ink)",
+            boxShadow:
+              "0 4px 14px color-mix(in srgb, var(--ink) 8%, transparent)",
           }}
         />
       </div>

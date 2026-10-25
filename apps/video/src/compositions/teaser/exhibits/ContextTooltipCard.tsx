@@ -14,7 +14,17 @@ export function ContextTooltipInner({
   style?: CSSProperties;
 }) {
   return (
-    <div data-context-tooltip-card style={{ position: "relative", ...style }}>
+    <div
+      data-context-tooltip-card
+      style={{
+        position: "relative",
+        fontFamily: "var(--type-display)",
+        fontSize: 15,
+        fontWeight: 400,
+        lineHeight: 1.4,
+        color: "var(--ink)",
+        ...style,
+      }}>
       <div
         style={{
           display: "flex",
@@ -22,13 +32,11 @@ export function ContextTooltipInner({
           justifyContent: "space-between",
           marginBottom: 12,
         }}>
-        <span style={{ fontSize: 18 }}>{title}</span>
+        <span>{title}</span>
         <span
           data-context-status
           style={{
-            fontFamily: "var(--type-mono)",
-            fontSize: 12,
-            color: "var(--accent)",
+            color: "var(--muted)",
           }}>
           {status}
         </span>
@@ -55,7 +63,6 @@ export function ContextTooltipInner({
       <div
         style={{
           marginTop: 12,
-          fontSize: 15,
           color: "var(--muted)",
         }}>
         {message}
