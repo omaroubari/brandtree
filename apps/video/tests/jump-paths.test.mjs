@@ -197,7 +197,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
     "-2400px 0px",
   );
   assert.equal(
-    channel("Interactive.Div", "style", 1397, camera, "Camera position")
+    channel("Interactive.Div", "style", 1409, camera, "Camera position")
       .translate,
     "-4800px 0px",
   );

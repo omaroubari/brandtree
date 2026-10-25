@@ -1,8 +1,8 @@
 # Brandtree video
 
-A silent, 57.13-second, problem-first product teaser in three scenes: the problem
+A silent, 54.57-second, problem-first product teaser in three scenes: the problem
 (handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
-the outcome (agent access, closing statement). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
+an empty outro stage. Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
 See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
 
 From the monorepo root:
@@ -161,7 +161,8 @@ own their own source-editable word entrance and exit keyframes.
 
 `CameraRig.tsx` exposes separate zoom/bank and position rows. Its default Drive
 zoom runs over frames 252–282, holds until 356, and returns over 356–380. Chapter
-travel runs over 652–682 and 1367–1397. Camera motion uses explicit editable
+travel runs over 652–682 and 1367–1409. The outro move uses a longer deceleration
+with a 42-frame travel and a soft landing. Camera motion uses explicit editable
 Bézier segments with a pullback during travel. Stage clips overlap those moves.
 
 The built-in components form a fixed 3600 × 2400 technical drawing: five rows
@@ -234,7 +235,7 @@ reading hold used for the handoff caption and product introduction. Both panels
 hold still while the complete Markdown block remains readable. The left swatch
 shows the same usage text from the brand config beneath its color field; that
 caption fades in during the comparison transition. The outcome
-camera leaves at 1367 and settles at 1397; the film ends at 1637.
+camera leaves at 1367 and settles at 1409; the film ends at 1637.
 
 `scripts/component-markdown.mjs` compiles the framework’s actual `ColorSwatch`
 and `Table` semantic renderers into temporary modules, runs Astro’s container,
@@ -269,11 +270,11 @@ The circular meter fills as the attachment enters and settles. Later, the compos
 view zooms to 2.1× and the cursor hovers the meter. Its tooltip opens with the
 context bar already filled, then holds the result for about 1.7 seconds before
 the camera moves. The 8-second third beat uses illustrative context usage.
-The meter is narrative motion, not measured model or token-usage data. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outcome scene clears the data exhibit for the final
-signature. Configurable example brands are still selected per beat.
+The meter is narrative motion, not measured model or token-usage data. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outro is currently an empty stage.
+Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
-at 667 and 1382 and the opening type entrance at 50. `pnpm --filter video test`
+at 667 and 1388 and the opening type entrance at 50. `pnpm --filter video test`
 checks continuity, authored poses, reading holds, scrub determinism, and that
 the live product camera’s continuous centered drift and preserved problem/chapter poses. The older `camera.ts` tests describe the reference rig rather than the live JSX scheduler.
 
@@ -438,7 +439,8 @@ The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
 SVG as the zoom settles at 1318 and immediately opens its menu, selects PNG at
 1348, then clicks Download on arrival at 1366. Chapter travel to the outro starts
-on the next frame, 1367, with no final hold, and settles at 1397.
+on the next frame, 1367, with no final hold, and settles at 1409. The outro stage
+is empty: its previous browser, captions, and closing graphics are unmounted.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier. Overlapping expansion
 with the MDX/caption exit removes another 18 frames from everything afterward.

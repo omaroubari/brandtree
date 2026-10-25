@@ -2,11 +2,9 @@ import { Interactive } from "remotion";
 import type { VideoProject } from "../../brand/types";
 import { ProblemScene } from "./scenes/ProblemScene";
 import { ProductScene } from "./scenes/ProductScene";
-import { OutcomeScene } from "./scenes/OutcomeScene";
 
 /** Timed stages overlap during camera travel; children use the stage's local clock. */
 export function World({ project }: { project: VideoProject }) {
-  const presentation = project.brands[project.presentation];
   const example = (id: keyof VideoProject["examples"]) =>
     project.brands[project.examples[id]];
   return (
@@ -54,13 +52,8 @@ export function World({ project }: { project: VideoProject }) {
           overflow: "hidden",
           left: 4800,
           top: 0,
-        }}>
-        <OutcomeScene
-          presentation={presentation}
-          agentBrand={example("agents")}
-          destination={project.destination}
-        />
-      </Interactive.Div>
+        }}
+      />
     </>
   );
 }

@@ -106,20 +106,16 @@ test("the drift keeps moving through the full grid fade until opacity reaches ze
   }
 });
 
-test("live camera preserves the problem and chapter travel outside the component shot", () => {
+test("live camera preserves the problem and product travel outside the component shot", () => {
   const options = {
     easing: Easing.bezier(0.65, 0, 0.35, 1),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   };
-  for (let frame = 0; frame <= 1636; frame++) {
+  for (let frame = 0; frame <= 1367; frame++) {
     if (frame > 783 && frame < 958) continue;
     const baselineFrame =
-      frame >= 1367
-        ? frame - 385
-        : frame >= 958
-          ? Math.min(frame - 104, 982)
-          : frame;
+      frame >= 958 ? Math.min(frame - 104, 982) : frame;
     const expectedZoom = interpolate(
       baselineFrame,
       [0, 252, 282, 356, 380, 652, 667, 682, 982, 997, 1012, 1251],
@@ -149,6 +145,25 @@ test("live camera preserves the problem and chapter travel outside the component
       expectedTranslation,
       `position at ${frame}`,
     );
+  }
+});
+
+test("outro travel decelerates into a stable landing without overshoot", () => {
+  assert.deepEqual(camera(1367), { zoom: 0.96, x: -2400, y: 0 });
+  for (let frame = 1368; frame <= 1409; frame++) {
+    const previous = camera(frame - 1);
+    const current = camera(frame);
+    assert.ok(current.x < previous.x, `camera keeps moving at ${frame}`);
+    assert.ok(current.x >= -4800, `no overshoot at ${frame}`);
+  }
+  const distance = (frame) => camera(frame - 1).x - camera(frame).x;
+  for (let frame = 1389; frame <= 1409; frame++) {
+    assert.ok(distance(frame) < distance(frame - 1), `landing slows at ${frame}`);
+  }
+  assert.ok(distance(1409) < 1, "the last frame settles by less than one pixel");
+  for (const frame of [1409, 1410, 1500, 1636]) {
+    assert.deepEqual(camera(frame), { zoom: 0.96, x: -4800, y: 0 });
+    assert.equal(styles["Camera zoom and bank"](frame).rotate, "0deg");
   }
 });
 

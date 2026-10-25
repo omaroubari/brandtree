@@ -17,7 +17,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
           frame,
           [
             0, 252, 282, 356, 380, 652, 667, 682, 783, 784, 918, 942, 1367,
-            1382, 1397, 1636,
+            1388, 1409, 1636,
           ],
           [
             0.96,
@@ -61,7 +61,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
         ),
         rotate: interpolate(
           frame,
-          [0, 652, 659, 667, 675, 682, 1367, 1374, 1382, 1390, 1397, 1636],
+          [0, 652, 659, 667, 675, 682, 1367, 1377, 1388, 1399, 1409, 1636],
           [
             "0deg",
             "0deg",
@@ -94,7 +94,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
           // Fixed center during the grid shot; zoom changes need no pan adjustments.
           translate: interpolate(
             frame,
-            [0, 252, 282, 356, 380, 652, 682, 783, 784, 918, 1367, 1397, 1636],
+            [0, 252, 282, 356, 380, 652, 682, 783, 784, 918, 1367, 1409, 1636],
             [
               "0px 0px",
               "0px 0px",
@@ -122,7 +122,7 @@ export function CameraRig({ children }: { children: ReactNode }) {
                 Easing.bezier(0.65, 0, 0.35, 1),
                 Easing.linear,
                 Easing.bezier(0.65, 0, 0.35, 1),
-                Easing.bezier(0.65, 0, 0.35, 1),
+                Easing.bezier(0.45, 0, 0.15, 1),
                 Easing.bezier(0.65, 0, 0.35, 1),
               ],
               extrapolateLeft: "clamp",
