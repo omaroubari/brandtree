@@ -205,16 +205,14 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 [
                   9.2 * fps,
                   10.4 * fps,
-                  11.7 * fps,
-                  12.1 * fps,
-                  12.6 * fps,
-                  12.8 * fps,
-                  13.3 * fps,
-                  14 * fps,
+                  10.8 * fps,
+                  11.3 * fps,
+                  11.5 * fps,
+                  12 * fps,
+                  12.7 * fps,
                 ],
                 [
                   "1260px 900px",
-                  "1042px 382px",
                   "1042px 382px",
                   "1042px 382px",
                   "1047px 463px",
@@ -236,8 +234,8 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 ink="var(--ink)"
                 outline="var(--surface)"
                 pressed={
-                  (frame >= 11.7 * fps && frame < 11.8 * fps) ||
-                  (frame >= 12.65 * fps && frame < 12.75 * fps)
+                  (frame >= 10.4 * fps && frame < 10.5 * fps) ||
+                  (frame >= 11.35 * fps && frame < 11.45 * fps)
                 }
               />
             </div>

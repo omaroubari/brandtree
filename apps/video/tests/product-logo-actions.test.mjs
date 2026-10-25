@@ -96,19 +96,20 @@ test("ghost actions wait for exhibit hover and the format choice precedes Downlo
   assert.equal(ui(297).hover, 1);
   assert.equal(ui(306).formatHover, 0);
   assert.equal(ui(312).formatHover, 1);
-  assert.equal(ui(350).formatOpen, 0);
-  assert.equal(ui(357).formatOpen, 1);
-  assert.equal(ui(380).pngSelected, false);
-  assert.equal(ui(381).pngSelected, true);
-  assert.equal(ui(384).formatOpen, 0);
-  assert.equal(ui(393).downloadHover, 0);
-  assert.equal(ui(399).downloadHover, 1);
+  assert.equal(ui(312).formatOpen, 0);
+  assert.ok(ui(313).formatOpen > 0, "the menu opens immediately on arrival");
+  assert.equal(ui(318).formatOpen, 1);
+  assert.equal(ui(341).pngSelected, false);
+  assert.equal(ui(342).pngSelected, true);
+  assert.equal(ui(345).formatOpen, 0);
+  assert.equal(ui(354).downloadHover, 0);
+  assert.equal(ui(360).downloadHover, 1);
 });
 
 test("reverse seeking restores the cursor, SVG selection and hidden controls", () => {
   const before = ui(280);
   const cursor = style("Logo exhibit cursor", 280);
-  assert.equal(ui(399).pngSelected, true);
+  assert.equal(ui(360).pngSelected, true);
   assert.deepEqual(ui(280), before);
   assert.deepEqual(style("Logo exhibit cursor", 280), cursor);
   assert.equal(ui(280).pngSelected, false);

@@ -126,7 +126,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               }),
               formatHover: interpolate(
                 frame,
-                [10.2 * fps, 10.4 * fps, 12.65 * fps, 12.8 * fps],
+                [10.2 * fps, 10.4 * fps, 11.35 * fps, 11.5 * fps],
                 [0, 1, 1, 0],
                 {
                   extrapolateLeft: "clamp",
@@ -135,7 +135,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               ),
               formatOpen: interpolate(
                 frame,
-                [11.7 * fps, 11.9 * fps, 12.65 * fps, 12.8 * fps],
+                [10.4 * fps, 10.6 * fps, 11.35 * fps, 11.5 * fps],
                 [0, 1, 1, 0],
                 {
                   easing: Easing.out(Easing.cubic),
@@ -143,10 +143,10 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                   extrapolateRight: "clamp",
                 },
               ),
-              pngSelected: frame >= 12.7 * fps,
+              pngSelected: frame >= 11.4 * fps,
               downloadHover: interpolate(
                 frame,
-                [13.1 * fps, 13.3 * fps],
+                [11.8 * fps, 12 * fps],
                 [0, 1],
                 {
                   easing: Easing.out(Easing.cubic),
