@@ -8,6 +8,7 @@ import { Easing, interpolate } from "remotion";
 const items = {};
 const origins = new WeakMap();
 let interaction;
+let cursorPress;
 function visit(node, source) {
   if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
     const attrs = Object.fromEntries(
@@ -22,14 +23,21 @@ function visit(node, source) {
       items[attrs.name.text] = attrs;
     if (node.tagName.getText(source) === "AuthoringPage")
       interaction = attrs.interaction;
+    if (node.tagName.getText(source) === "PointerCursor")
+      cursorPress = attrs.pressed;
   }
   ts.forEachChild(node, (child) => visit(child, source));
 }
-for (const name of ["ProductAuthoringClip", "ProductPageClip"]) {
+for (const name of [
+  "scenes/ProductAuthoringClip",
+  "scenes/ProductPageClip",
+  "scenes/ProductScene",
+  "World",
+]) {
   const source = ts.createSourceFile(
     name,
     readFileSync(
-      new URL(`../src/compositions/teaser/scenes/${name}.tsx`, import.meta.url),
+      new URL(`../src/compositions/teaser/${name}.tsx`, import.meta.url),
       "utf8",
     ),
     ts.ScriptTarget.Latest,
@@ -126,6 +134,21 @@ test("ghost actions wait for exhibit hover and the format choice precedes Downlo
   assert.equal(ui(327).formatOpen, 0);
   assert.equal(ui(336).downloadHover, 0);
   assert.equal(ui(342).downloadHover, 1);
+});
+
+test("Download visibly presses before the outro starts on mouse release", () => {
+  assert.equal(ui(341).downloadPress, 0);
+  for (const frame of [343, 344, 345]) {
+    assert.equal(ui(frame).downloadPress, 1);
+    assert.equal(evaluate(cursorPress, frame), true);
+  }
+  assert.equal(evaluate(cursorPress, 346), false);
+  assert.ok(ui(347).downloadPress < ui(346).downloadPress);
+  assert.equal(ui(349).downloadPress, 0);
+  const authoringStart =
+    evaluate(items["The product"].from, 0) +
+    evaluate(items["Write pages in Markdown"].from, 0);
+  assert.equal(evaluate(items["The outcome"].from, 0), authoringStart + 346);
 });
 
 test("reverse seeking restores the cursor, SVG selection and hidden controls", () => {

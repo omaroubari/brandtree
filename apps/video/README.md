@@ -1,6 +1,6 @@
 # Brandtree video
 
-A silent, 53.30-second, problem-first product teaser in three scenes: the problem
+A silent, 53.40-second, problem-first product teaser in three scenes: the problem
 (handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
 the outro (One link, Your whole brand, npx brandtree init). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
 See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
@@ -16,7 +16,7 @@ pnpm check                   # all repository checks
 ```
 
 Output is in `apps/video/out/` and excluded from Git. The main composition is
-`Teaser`: 1920 × 1080, 30 fps, 1599 frames. Review the PNGs or scrub frames
+`Teaser`: 1920 × 1080, 30 fps, 1602 frames. Review the PNGs or scrub frames
 96, 426, 608, 686, 844, 952, 1156, 1328, 1460, and 1532 in Studio. The older `BrandtreeOpener`,
 `DefineStyleFrame`, and `DetailsStyleFrame` remain available as creative references;
 `render:opener` exports the old five-second concept separately.
@@ -50,7 +50,7 @@ Moving a chapter moves its children. The chapter clips overlap during camera
 travel; trim a chapter only when you also want to clip its children. To move
 just one action, select its own clip/keyframes rather than the chapter.
 
-The composition stays **1599 frames** until you change **Teaser → Inspector →
+The composition stays **1602 frames** until you change **Teaser → Inspector →
 Metadata → Duration**. Extending a child past the composition end will not extend
 the film. Camera zoom, bank, and position are independent keyframed rows near
 the top of the timeline. They need to be retimed separately when a scene moves.
@@ -162,7 +162,7 @@ own their own source-editable word entrance and exit keyframes.
 
 `CameraRig.tsx` exposes separate zoom/bank and position rows. Its default Drive
 zoom runs over frames 252–282, holds until 356, and returns over 356–380. Chapter
-travel runs over 614–644 and 1329–1371. The outro move uses a longer deceleration
+travel runs over 614–644 and 1332–1374. The outro move uses a longer deceleration
 with a 42-frame travel and a soft landing. Camera motion uses explicit editable
 Bézier segments with a pullback during travel. Stage clips overlap those moves.
 
@@ -236,7 +236,7 @@ reading hold used for the handoff caption and product introduction. Both panels
 hold still while the complete Markdown block remains readable. The left swatch
 shows the same usage text from the brand config beneath its color field; that
 caption fades in during the comparison transition. The outcome
-camera leaves at 1329 and settles at 1371; the film ends at 1599.
+camera leaves at 1332 and settles at 1374; the film ends at 1602.
 
 `scripts/component-markdown.mjs` compiles the framework’s actual `ColorSwatch`
 and `Table` semantic renderers into temporary modules, runs Astro’s container,
@@ -275,7 +275,7 @@ The meter is narrative motion, not measured model or token-usage data. The produ
 Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
-at 629 and 1350 and the opening type entrance at 50. `pnpm --filter video test`
+at 629 and 1353 and the opening type entrance at 50. `pnpm --filter video test`
 checks continuity, authored poses, reading holds, scrub determinism, and that
 the live product camera’s continuous centered drift and preserved problem/chapter poses. The older `camera.ts` tests describe the reference rig rather than the live JSX scheduler.
 
@@ -356,7 +356,7 @@ when changing the crossing point.
 The file-search caption exits over frames 444–460. Drive starts its jump at
 444, with the PDF following at 450. This overlaps the caption exit and moves
 the composer sequence, subsequent chapters, and chapter-camera moves 18 frames
-earlier. The film length is 1599 frames; timings remain explicit JSX edits.
+earlier. The film length is 1602 frames; timings remain explicit JSX edits.
 
 ## Headline pacing
 
@@ -372,7 +372,7 @@ so editing copy does not compress the words into the old reveal window. Clip
 starts and exits remain independently authored; extend the clip if new copy
 needs more room. Existing entry times and exit cues are preserved.
 
-The current edit runs 1599 frames (53.30 seconds). The semantic component
+The current edit runs 1602 frames (53.40 seconds). The semantic component
 comparison replaces the old page/dock handoff. See plans/README.md for the
 revised story order. The authoring beat follows that comparison; the older
 URL-switch window still requires replanning.
@@ -403,8 +403,8 @@ the same easing and offsets of -440px, -1360px and -2080px. Matching motion take
 priority over section alignment between source and rendered prose. They hold
 through 1208, when expansion and the caption/MDX exit begin. The page then returns
 to the logo exhibit independently for the action beat.
-The outcome follows the new logo-action beat at 1329;
-the composition ends at 1599.
+The outcome follows the new logo-action beat at 1332;
+the composition ends at 1602.
 
 `scripts/authoring-page.mjs` combines the complete Logotype source with the
 Safezone, Usage and Scaling sections from `03-usage-rules.mdx`. It reads plain
@@ -423,7 +423,7 @@ with no hidden pre-roll. The final word lands at 802, followed by a 62-frame
 quadratic ease-out. The zoom-out continues until frame 880, when both reach
 zero opacity. Following beats retain their current timings.
 The copy action keeps its start time; copied feedback holds for 26 frames.
-The film ends at 1599 frames. The earlier 44-frame hold is retained in the
+The film ends at 1602 frames. The earlier 44-frame hold is retained in the
 local experiment backups for comparison and reverting.
 
 ## Logo exhibit actions
@@ -446,10 +446,12 @@ toolbar; moving from the logo to its actions keeps the controls visible.
 The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
 SVG as the zoom settles at 1280 and immediately opens its menu, selects PNG at
-1310, then clicks Download on arrival at 1328. Chapter travel to the outro starts
-on the next frame, 1329, with no final hold, and settles at 1371. The outro uses three centered text beats with the shared word reveal: “One link”
-from 1371–1431, “Your whole brand” from 1431–1503, and “npx brandtree init” from
-1503 through the end at 1599. The command uses the configured monospace face and
+1310, then presses Download on arrival at 1328. The button darkens and compresses
+with the cursor for four frames. Mouse release at 1332 immediately starts the
+outro transition, while the button returns to rest over three frames. The camera
+settles at 1374. The outro uses three centered text beats with the shared word reveal: “One link”
+from 1374–1434, “Your whole brand” from 1434–1506, and “npx brandtree init” from
+1506 through the end at 1602. The command uses the configured monospace face and
 holds on the final frame.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier. Overlapping expansion

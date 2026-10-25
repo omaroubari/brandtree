@@ -238,7 +238,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 pressed={
                   (frame >= 9.8 * fps && frame < 9.9 * fps) ||
                   (frame >= 10.75 * fps && frame < 10.85 * fps) ||
-                  (frame >= 11.4 * fps && frame < 11.5 * fps)
+                  (frame >= 11.4 * fps && frame < 11.4 * fps + 4)
                 }
               />
             </div>

@@ -27,7 +27,7 @@ for (const [file, frame] of [
   ["09-agents.png", sampleFrame(1460)],
   ["10-close.png", sampleFrame(1532)],
   ["11-camera-travel.png", sampleFrame(629)],
-  ["12-camera-transition.png", sampleFrame(1350)],
+  ["12-camera-transition.png", sampleFrame(1353)],
   ["13-kinetic-type.png", sampleFrame(50)],
 ]) {
   await renderStill({

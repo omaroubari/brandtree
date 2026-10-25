@@ -7,6 +7,7 @@ export type LogoExhibitInteraction = {
   formatOpen: number;
   pngSelected: boolean;
   downloadHover: number;
+  downloadPress: number;
 };
 
 function Icon({ children }: { children: ReactNode }) {
@@ -32,8 +33,14 @@ export function LogoExhibitToolbar({
 }: {
   interaction: LogoExhibitInteraction;
 }) {
-  const { hover, formatHover, formatOpen, pngSelected, downloadHover } =
-    interaction;
+  const {
+    hover,
+    formatHover,
+    formatOpen,
+    pngSelected,
+    downloadHover,
+    downloadPress,
+  } = interaction;
   const selectedFormat = pngSelected ? "PNG" : "SVG";
   const button: CSSProperties = {
     height: 36,
@@ -191,10 +198,13 @@ export function LogoExhibitToolbar({
         data-format={selectedFormat}
         aria-label={`Download ${selectedFormat} logo file`}
         data-hovered={downloadHover > 0.5}
+        data-pressed={downloadPress > 0.5}
         style={{
           ...button,
           width: 112,
-          background: `color-mix(in srgb, currentColor ${downloadHover * 12}%, transparent)`,
+          scale: 1 - downloadPress * 0.06,
+          translate: `0px ${downloadPress}px`,
+          background: `color-mix(in srgb, currentColor ${downloadHover * 12 + downloadPress * 10}%, transparent)`,
         }}>
         <Icon>
           <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />

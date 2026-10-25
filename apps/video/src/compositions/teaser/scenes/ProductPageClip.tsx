@@ -174,6 +174,21 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                   extrapolateRight: "clamp",
                 },
               ),
+              downloadPress: interpolate(
+                frame,
+                [
+                  11.4 * fps,
+                  11.4 * fps + 1,
+                  11.4 * fps + 4,
+                  11.4 * fps + 7,
+                ],
+                [0, 1, 1, 0],
+                {
+                  easing: Easing.out(Easing.cubic),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                },
+              ),
             }}
           />
         </Interactive.Div>
