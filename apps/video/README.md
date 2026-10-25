@@ -432,6 +432,8 @@ departing source view. The page expansion starts alongside that exit at 1208, re
 duration, and finishes at 1244. The same page remains mounted and expands to a
 1720 × 880 browser window while its scroll returns to the reversed logo exhibit. The article
 keeps a stable width during expansion, avoiding paragraph reflow between frames.
+The MDX content holds its final scroll position throughout the exit; only its
+window moves upward and fades.
 
 The local page camera zooms to 1.85× over 1244–1280 as the cursor enters the logo
 field. Ghost actions appear over 1256–1265, only after the cursor enters it.

@@ -52,6 +52,13 @@ const evaluate = (attr, frame) =>
 const style = (name, frame) => evaluate(items[name].style, frame);
 const ui = (frame) => evaluate(interaction, frame);
 
+test("MDX content holds its scroll position while the window exits", () => {
+  const settled = style("Scroll authored MDX", 210).translate;
+  for (const frame of [222, 228, 234, 240]) {
+    assert.equal(style("Scroll authored MDX", frame).translate, settled);
+  }
+});
+
 test("page expansion starts with caption and MDX exit, with no re-entry during focus", () => {
   const caption = items["Write pages in Markdown caption"];
   assert.equal(
