@@ -93,7 +93,6 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
           </svg>
           {brand.authoringPage?.url}
         </span>
-        <span>Preview ↗</span>
       </div>
       <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
         <Interactive.Div
