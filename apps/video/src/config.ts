@@ -24,6 +24,8 @@ export interface VideoConfig {
       voiceSource?: string;
       /** Plain-text metadata, section introductions, and sibling navigation for the demo. */
       guidelinesSource?: string;
+      /** Authored MDX and a capture manifest from its generated web-app page. */
+      authoringPage?: { source: string; capture: string };
       /** Unsplash source manifest, relative to this video config. */
       moodboardSource?: string;
     }

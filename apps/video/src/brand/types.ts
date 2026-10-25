@@ -52,13 +52,17 @@ export type VideoBrand = {
     same: boolean;
   }[][];
   guidelines?: {
-    filename: string;
-    authoringSource: string;
-    authoringSnippet: VideoCode;
     title: string;
     description: string;
     navigation: { number: string; title: string }[];
     sections: { title: string; text: string }[];
+  };
+  authoringPage?: {
+    filename: string;
+    source: string;
+    snippet: VideoCode;
+    url: string;
+    capture: { path: string; width: number; height: number };
   };
   assets: {
     voice: string;

@@ -1,0 +1,17 @@
+{
+  "file": "valence-logotype-en.png",
+  "route": "/en/logo/logotype",
+  "locale": "en",
+  "width": 1280,
+  "height": 2131,
+  "sourceSha256": "749a9289c4b4dad8d987b42b1af75a1ab3c1500fe62faa74860a13cb268c211a",
+  "capture": {
+    "origin": "http://localhost:4321",
+    "theme": "light",
+    "viewport": {
+      "width": 844,
+      "height": 1405
+    },
+    "framing": "Generated article only; site navigation removed for the video. Article column 640 CSS px at 1.31875 browser zoom. Original content and component styles retained."
+  }
+}

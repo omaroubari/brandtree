@@ -3,11 +3,11 @@ import type { VideoBrand } from "../../../brand/types";
 import { SyntaxCode } from "../../../components/SyntaxCode";
 
 export function AuthoringSource({ brand }: { brand: VideoBrand }) {
-  const page = brand.guidelines;
+  const page = brand.authoringPage;
   if (!page) return null;
   return (
     <div data-authoring-source style={{ padding: "32px 24px 48px 0" }}>
-      {page.authoringSnippet.lines.map((line, index) => (
+      {page.snippet.lines.map((line, index) => (
         <div
           key={index}
           style={{
@@ -49,121 +49,20 @@ export function AuthoringSource({ brand }: { brand: VideoBrand }) {
   );
 }
 
-/** A film-sized page preview; prose and palettes come from the authored page/config. */
+/** The actual generated web-app article, captured locally for deterministic renders. */
 export function AuthoringPage({ brand }: { brand: VideoBrand }) {
-  const page = brand.guidelines;
+  const page = brand.authoringPage;
   if (!page) return null;
   return (
-    <article data-authoring-page style={{ padding: "38px 44px 56px" }}>
-      <header
-        style={{
-          paddingBottom: 34,
-          borderBottom: "1px solid var(--line)",
-          marginBottom: 36,
-        }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 44,
-          }}>
-          <Img
-            src={staticFile(brand.logo.light)}
-            alt={brand.name}
-            style={{
-              width: 138,
-              height: 30,
-              objectFit: "contain",
-              objectPosition: "left",
-            }}
-            showInTimeline={false}
-          />
-          <span style={{ color: "var(--muted)", fontSize: 17 }}>
-            Brand guidelines
-          </span>
-        </div>
-        <h2
-          style={{
-            fontSize: 76,
-            lineHeight: 1,
-            letterSpacing: "-.055em",
-            fontWeight: 500,
-            margin: "0 0 20px",
-          }}>
-          {page.title}
-        </h2>
-        <p
-          style={{
-            fontSize: 22,
-            lineHeight: 1.5,
-            margin: 0,
-            maxWidth: "40ch",
-            color: "var(--muted)",
-          }}>
-          {page.description}
-        </p>
-      </header>
-      {page.sections.slice(0, 2).map((section, index) => (
-        <section key={section.title} style={{ marginBottom: 42 }}>
-          <h3
-            style={{
-              fontSize: 30,
-              letterSpacing: "-.03em",
-              fontWeight: 500,
-              margin: "0 0 14px",
-            }}>
-            {section.title}
-          </h3>
-          <p
-            style={{
-              fontSize: 22,
-              lineHeight: 1.5,
-              margin: "0 0 24px",
-              maxWidth: "44ch",
-            }}>
-            {section.text}
-          </p>
-          <div style={{ display: "flex", gap: 10 }}>
-            {brand.swatches
-              .filter(
-                (swatch) =>
-                  swatch.category === (index === 0 ? "primary" : "secondary"),
-              )
-              .map((swatch) => (
-                <div
-                  key={swatch.name}
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    border: "1px solid var(--line)",
-                  }}>
-                  <div
-                    style={{
-                      height: 136,
-                      padding: 18,
-                      boxSizing: "border-box",
-                      background: swatch.color,
-                      color: swatch.on,
-                      fontSize: 22,
-                    }}>
-                    {swatch.name}
-                  </div>
-                  <div
-                    style={{
-                      borderTop: "1px solid var(--line)",
-                      padding: "14px 18px",
-                      fontSize: 17,
-                      fontFamily: "var(--type-mono)",
-                      color: "var(--muted)",
-                    }}>
-                    {swatch.color.toUpperCase()}
-                  </div>
-                </div>
-              ))}
-          </div>
-        </section>
-      ))}
-    </article>
+    <div data-authoring-page>
+      <Img
+        src={staticFile(page.capture.path)}
+        alt="Generated English Logotype page with primary and reversed logo examples"
+        width={page.capture.width}
+        height={page.capture.height}
+        style={{ display: "block", width: "100%", height: "auto" }}
+        showInTimeline={false}
+      />
+    </div>
   );
 }

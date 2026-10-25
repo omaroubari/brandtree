@@ -97,7 +97,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               fontSize: 20,
             }}>
             <span style={{ color: "var(--muted)", fontSize: 15 }}>MDX</span>
-            {brand.guidelines?.filename}
+            {brand.authoringPage?.filename}
           </div>
           <div style={{ height: 624, overflow: "hidden" }}>
             <Interactive.Div
@@ -109,9 +109,9 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                   [
                     "0px 0px",
                     "0px 0px",
-                    "0px -200px",
-                    "0px -200px",
-                    "0px -340px",
+                    "0px -440px",
+                    "0px -440px",
+                    "0px -776px",
                   ],
                   {
                     easing: Easing.bezier(0.45, 0, 0.2, 1),
@@ -161,10 +161,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               fontSize: 18,
             }}>
             <span style={{ color: "var(--muted)" }}>
-              {brand.url}/
-              {brand.guidelines?.filename
-                .replace(/^\d+-/, "")
-                .replace(/\.mdx$/, "")}
+              {brand.authoringPage?.url}
             </span>
             <span>Preview ↗</span>
           </div>
@@ -178,9 +175,9 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                   [
                     "0px 0px",
                     "0px 0px",
-                    "0px -240px",
-                    "0px -240px",
-                    "0px -640px",
+                    "0px -280px",
+                    "0px -280px",
+                    "0px -780px",
                   ],
                   {
                     easing: Easing.bezier(0.45, 0, 0.2, 1),

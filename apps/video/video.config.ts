@@ -17,6 +17,10 @@ export default {
       displayFont: "--font-brand",
       voiceSource: "../web/content/en/02-tone-and-voice.mdx",
       guidelinesSource: "../web/content/en/04-colour.mdx",
+      authoringPage: {
+        source: "../web/content/en/03-logo/01-logotype.mdx",
+        capture: "./public/captures/valence-logotype-en.json",
+      },
       moodboardSource: "./public/moodboard/valence/sources.json",
     },
   },

@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import video from "../video.config.ts";
 
 const { brands } = JSON.parse(
   readFileSync(new URL("../src/generated/video.json", import.meta.url), "utf8"),
 );
 
 test("prepared syntax tokens preserve snippet text and provide both colour schemes", () => {
-  for (const brand of Object.values(brands)) {
+  for (const [id, brand] of Object.entries(brands)) {
     const text = (snippet) =>
       snippet.lines
         .map((line) => line.map((token) => token.content).join(""))
@@ -28,12 +29,34 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
       text(brand.snippets.componentMarkdown),
       brand.componentMarkdown.text.trimEnd(),
     );
-    if (brand.guidelines) {
-      assert.equal(brand.guidelines.authoringSnippet.language, "mdx");
+    if (brand.authoringPage) {
+      assert.equal(brand.authoringPage.snippet.language, "mdx");
       assert.equal(
-        text(brand.guidelines.authoringSnippet),
-        brand.guidelines.authoringSource,
+        text(brand.authoringPage.snippet),
+        brand.authoringPage.source,
         "the authoring preview must preserve the MDX source verbatim",
+      );
+      const source = readFileSync(
+        new URL(`../${video.brands[id].authoringPage.source}`, import.meta.url),
+        "utf8",
+      );
+      assert.equal(
+        brand.authoringPage.source,
+        source.trimEnd(),
+        "include the complete authored page, including both Logo component examples",
+      );
+      const capture = JSON.parse(
+        readFileSync(
+          new URL(
+            `../${video.brands[id].authoringPage.capture}`,
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      );
+      assert.equal(
+        brand.authoringPage.url,
+        new URL(capture.route, brand.url).href,
       );
     }
     for (const snippet of Object.values(brand.snippets)) {

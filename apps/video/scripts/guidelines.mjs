@@ -1,7 +1,7 @@
 import { readFile, readdir } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { dirname, join } from "node:path";
 
-// Read metadata/prose for page previews and preserve raw MDX for the editor exhibit.
+// Read metadata/prose for guideline previews.
 function metadata(mdx, key) {
   const frontmatter = mdx.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   const value = frontmatter?.[1].match(new RegExp(`^${key}: (.+)$`, "m"))?.[1];
@@ -53,9 +53,6 @@ export async function readGuidelines(pagePath) {
       };
     });
   return {
-    filename: basename(pagePath),
-    // Two complete authored sections keep the source and page readable on film.
-    authoringSource: mdx.split(/^## /m).slice(0, 3).join("## ").trimEnd(),
     title: metadata(mdx, "title"),
     description: metadata(mdx, "description"),
     navigation,
