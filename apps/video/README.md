@@ -398,11 +398,12 @@ and highlights MDX offline. The right panel recreates the narrow web page in Rea
 accent opener, colophon, section headings, prose, and light/dark logo panels.
 Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel
 settings come from the same MDX; artwork and colors come from the brand config.
-The two panels scroll through the logo, clear-space guidance, and approved
-colourways/minimum sizes over 1076–1106, 1118–1145 and 1157–1196. They hold
-through 1208, when expansion and the caption/MDX exit begin. Source and page
-scrolls are separate editable Studio rows because
-Markdown and rendered prose occupy different heights. The outcome follows the new logo-action beat at 1329;
+The two panels scroll together over 1076–1106, 1118–1145 and 1157–1196, using
+the same easing and offsets of -440px, -1360px and -2080px. Matching motion takes
+priority over section alignment between source and rendered prose. They hold
+through 1208, when expansion and the caption/MDX exit begin. The page then returns
+to the logo exhibit independently for the action beat.
+The outcome follows the new logo-action beat at 1329;
 the composition ends at 1599.
 
 `scripts/authoring-page.mjs` combines the complete Logotype source with the

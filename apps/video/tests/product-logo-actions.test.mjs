@@ -52,6 +52,16 @@ const evaluate = (attr, frame) =>
 const style = (name, frame) => evaluate(items[name].style, frame);
 const ui = (frame) => evaluate(interaction, frame);
 
+test("MDX and generated page scroll together throughout the comparison", () => {
+  for (let frame = 0; frame <= 222; frame++) {
+    assert.equal(
+      style("Scroll generated page", frame).translate,
+      style("Scroll authored MDX", frame).translate,
+      `scrolls match at frame ${frame}`,
+    );
+  }
+});
+
 test("MDX content holds its scroll position while the window exits", () => {
   const settled = style("Scroll authored MDX", 210).translate;
   for (const frame of [222, 228, 234, 240]) {
