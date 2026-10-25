@@ -8,7 +8,9 @@ import {
 import type { VideoBrand } from "../../../brand/types";
 import { Canvas } from "../../../components/Canvas";
 import { Headline } from "../Headline";
-import { AuthoringPage, AuthoringSource } from "../exhibits/AuthoringPages";
+import { AuthoringSource } from "../exhibits/AuthoringPages";
+import { ProductPageClip } from "./ProductPageClip";
+import { PointerCursor } from "../exhibits/PointerCursor";
 
 function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
   const frame = useCurrentFrame();
@@ -43,174 +45,207 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           lineHeight: 1.12,
         }}
       />
-      <div
+      <Interactive.Div
+        name="Logo close-up zoom"
         style={{
           position: "absolute",
-          left: 100,
-          right: 100,
-          top: 300,
-          height: 680,
+          inset: 0,
+          transformOrigin: "960px 540px",
+          scale: interpolate(frame, [9.2 * fps, 10.4 * fps], [1, 1.85], {
+            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
         }}>
         <Interactive.Div
-          name="MDX file entrance and move aside"
+          name="Logo close-up framing"
           style={{
             position: "absolute",
-            left: 0,
-            top: 0,
-            width: 844,
-            height: 680,
-            zIndex: 2,
-            opacity: interpolate(frame, [0, 0.8 * fps], [0, 1], {
-              easing: Easing.out(Easing.cubic),
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
+            inset: 0,
             translate: interpolate(
               frame,
-              [0, 0.8 * fps, 1.6 * fps, 2.8 * fps],
-              ["438px 48px", "438px 0px", "438px 0px", "0px 0px"],
-              {
-                easing: [
-                  Easing.out(Easing.cubic),
-                  Easing.linear,
-                  Easing.bezier(0.65, 0, 0.35, 1),
-                ],
-                extrapolateLeft: "clamp",
-                extrapolateRight: "clamp",
-              },
-            ),
-            border: "1px solid var(--line)",
-            borderRadius: 12,
-            overflow: "hidden",
-            background: "var(--surface)",
-          }}>
-          <div
-            style={{
-              height: 54,
-              display: "flex",
-              alignItems: "center",
-              gap: 14,
-              padding: "0 24px",
-              background: "var(--soft)",
-              borderBottom: "1px solid var(--line)",
-              fontFamily: "var(--type-mono)",
-              fontSize: 20,
-            }}>
-            <span style={{ color: "var(--muted)", fontSize: 15 }}>MDX</span>
-            {brand.authoringPage?.filename}
-          </div>
-          <div style={{ height: 624, overflow: "hidden" }}>
-            <Interactive.Div
-              name="Scroll authored MDX"
-              style={{
-                translate: interpolate(
-                  frame,
-                  [
-                    0,
-                    3 * fps,
-                    4 * fps,
-                    4.4 * fps,
-                    5.3 * fps,
-                    5.7 * fps,
-                    7 * fps,
-                  ],
-                  [
-                    "0px 0px",
-                    "0px 0px",
-                    "0px -440px",
-                    "0px -440px",
-                    "0px -1360px",
-                    "0px -1360px",
-                    "0px -2080px",
-                  ],
-                  {
-                    easing: Easing.bezier(0.45, 0, 0.2, 1),
-                    extrapolateLeft: "clamp",
-                    extrapolateRight: "clamp",
-                  },
-                ),
-              }}>
-              <AuthoringSource brand={brand} />
-            </Interactive.Div>
-          </div>
-        </Interactive.Div>
-        <Interactive.Div
-          name="Wipe generated page out of MDX"
-          style={{
-            position: "absolute",
-            left: 876,
-            top: 0,
-            width: 844,
-            height: 680,
-            zIndex: 1,
-            translate: interpolate(
-              frame,
-              [1.6 * fps, 2.8 * fps],
-              ["-438px 0px", "0px 0px"],
+              [9.2 * fps, 10.4 * fps],
+              ["0px 0px", "-40px 90px"],
               {
                 easing: Easing.bezier(0.65, 0, 0.35, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               },
             ),
-            clipPath: `inset(0 ${interpolate(frame, [1.6 * fps, 2.8 * fps], [100, 0], { easing: Easing.bezier(0.65, 0, 0.35, 1), extrapolateLeft: "clamp", extrapolateRight: "clamp" })}% 0 0)`,
-            border: "1px solid var(--line)",
-            borderRadius: 12,
-            overflow: "hidden",
-            background: "var(--surface)",
           }}>
           <div
             style={{
-              height: 54,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              padding: "0 24px",
-              background: "var(--soft)",
-              borderBottom: "1px solid var(--line)",
-              fontSize: 18,
+              position: "absolute",
+              left: 100,
+              right: 100,
+              top: 300,
+              height: 680,
             }}>
-            <span style={{ color: "var(--muted)" }}>
-              {brand.authoringPage?.url}
-            </span>
-            <span>Preview ↗</span>
-          </div>
-          <div style={{ height: 624, overflow: "hidden" }}>
             <Interactive.Div
-              name="Scroll generated page"
+              name="MDX file entrance and move aside"
               style={{
-                translate: interpolate(
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: 844,
+                height: 680,
+                zIndex: 2,
+                opacity: interpolate(
                   frame,
-                  [
-                    0,
-                    3 * fps,
-                    4 * fps,
-                    4.4 * fps,
-                    5.3 * fps,
-                    5.7 * fps,
-                    7 * fps,
-                  ],
-                  [
-                    "0px 0px",
-                    "0px 0px",
-                    "0px -440px",
-                    "0px -440px",
-                    "0px -1880px",
-                    "0px -1880px",
-                    "0px -2590px",
-                  ],
+                  [0, 0.8 * fps, 7.4 * fps, 8 * fps],
+                  [0, 1, 1, 0],
                   {
-                    easing: Easing.bezier(0.45, 0, 0.2, 1),
+                    easing: [
+                      Easing.out(Easing.cubic),
+                      Easing.linear,
+                      Easing.in(Easing.cubic),
+                    ],
                     extrapolateLeft: "clamp",
                     extrapolateRight: "clamp",
                   },
                 ),
+                translate: interpolate(
+                  frame,
+                  [0, 0.8 * fps, 1.6 * fps, 2.8 * fps, 7.4 * fps, 8 * fps],
+                  [
+                    "438px 48px",
+                    "438px 0px",
+                    "438px 0px",
+                    "0px 0px",
+                    "0px 0px",
+                    "0px -72px",
+                  ],
+                  {
+                    easing: [
+                      Easing.out(Easing.cubic),
+                      Easing.linear,
+                      Easing.bezier(0.65, 0, 0.35, 1),
+                      Easing.linear,
+                      Easing.in(Easing.cubic),
+                    ],
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  },
+                ),
+                border: "1px solid var(--line)",
+                borderRadius: 12,
+                overflow: "hidden",
+                background: "var(--surface)",
               }}>
-              <AuthoringPage brand={brand} />
+              <div
+                style={{
+                  height: 54,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 14,
+                  padding: "0 24px",
+                  background: "var(--soft)",
+                  borderBottom: "1px solid var(--line)",
+                  fontFamily: "var(--type-mono)",
+                  fontSize: 20,
+                }}>
+                <span style={{ color: "var(--muted)", fontSize: 15 }}>MDX</span>
+                {brand.authoringPage?.filename}
+              </div>
+              <div style={{ height: 624, overflow: "hidden" }}>
+                <Interactive.Div
+                  name="Scroll authored MDX"
+                  style={{
+                    translate: interpolate(
+                      frame,
+                      [
+                        0,
+                        3 * fps,
+                        4 * fps,
+                        4.4 * fps,
+                        5.3 * fps,
+                        5.7 * fps,
+                        7 * fps,
+                      ],
+                      [
+                        "0px 0px",
+                        "0px 0px",
+                        "0px -440px",
+                        "0px -440px",
+                        "0px -1360px",
+                        "0px -1360px",
+                        "0px -2080px",
+                      ],
+                      {
+                        easing: Easing.bezier(0.45, 0, 0.2, 1),
+                        extrapolateLeft: "clamp",
+                        extrapolateRight: "clamp",
+                      },
+                    ),
+                  }}>
+                  <AuthoringSource brand={brand} />
+                </Interactive.Div>
+              </div>
             </Interactive.Div>
+            <ProductPageClip
+              name="Expandable logo page"
+              brand={brand}
+              style={{ overflow: "visible" }}
+            />
           </div>
+          <Interactive.Div
+            name="Logo exhibit cursor"
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              zIndex: 10,
+              pointerEvents: "none",
+              opacity: interpolate(frame, [9.2 * fps, 9.4 * fps], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+              translate: interpolate(
+                frame,
+                [
+                  9.2 * fps,
+                  10 * fps,
+                  11.2 * fps,
+                  11.7 * fps,
+                  12.1 * fps,
+                  12.6 * fps,
+                  12.8 * fps,
+                  13.3 * fps,
+                  14 * fps,
+                ],
+                [
+                  "1260px 900px",
+                  "1140px 650px",
+                  "1175px 446px",
+                  "1175px 446px",
+                  "1175px 446px",
+                  "1180px 527px",
+                  "1180px 527px",
+                  "1269px 446px",
+                  "1269px 446px",
+                ],
+                {
+                  easing: Easing.bezier(0.65, 0, 0.35, 1),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                },
+              ),
+            }}>
+            <div
+              data-logo-cursor
+              style={{ width: 25, height: 32, lineHeight: 0 }}>
+              <PointerCursor
+                ink="var(--ink)"
+                outline="var(--surface)"
+                pressed={
+                  (frame >= 11.7 * fps && frame < 11.8 * fps) ||
+                  (frame >= 12.65 * fps && frame < 12.75 * fps)
+                }
+              />
+            </div>
+          </Interactive.Div>
         </Interactive.Div>
-      </div>
+      </Interactive.Div>
     </Canvas>
   );
 }

@@ -1,18 +1,26 @@
 import { Img, staticFile } from "remotion";
 import type { VideoAuthoringSection, VideoBrand } from "../../../brand/types";
+import {
+  LogoExhibitToolbar,
+  type LogoExhibitInteraction,
+} from "./LogoExhibitToolbar";
 
 export function AuthoringLogoGraphic({
   brand,
   section,
+  interaction,
 }: {
   brand: VideoBrand;
   section: VideoAuthoringSection;
+  interaction?: LogoExhibitInteraction;
 }) {
   switch (section.kind) {
     case "logo":
       return (
         <figure
+          data-logo-action-target={interaction ? "true" : undefined}
           style={{
+            position: "relative",
             margin: "26px 0 0",
             aspectRatio: section.panel.ratio,
             padding: 36,
@@ -23,6 +31,16 @@ export function AuthoringLogoGraphic({
             border: "1px solid var(--line)",
             background: section.panel.background,
           }}>
+          {interaction ? (
+            <LogoExhibitToolbar
+              interaction={interaction}
+              foreground={
+                section.panel.logo === brand.logo.dark
+                  ? brand.dark.foreground
+                  : brand.light.foreground
+              }
+            />
+          ) : null}
           <Img
             src={staticFile(section.panel.logo)}
             alt={`${brand.name} — ${section.title}`}

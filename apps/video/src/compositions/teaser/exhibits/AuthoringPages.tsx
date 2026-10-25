@@ -1,6 +1,7 @@
 import type { VideoBrand } from "../../../brand/types";
 import { SyntaxCode } from "../../../components/SyntaxCode";
 import { AuthoringLogoGraphic } from "./AuthoringLogoGraphics";
+import type { LogoExhibitInteraction } from "./LogoExhibitToolbar";
 
 export function AuthoringSource({ brand }: { brand: VideoBrand }) {
   const page = brand.authoringPage;
@@ -53,9 +54,17 @@ export function AuthoringSource({ brand }: { brand: VideoBrand }) {
 }
 
 /** Film-sized recreation of the narrow web page, with native type and vector artwork. */
-export function AuthoringPage({ brand }: { brand: VideoBrand }) {
+export function AuthoringPage({
+  brand,
+  interaction,
+}: {
+  brand: VideoBrand;
+  interaction?: LogoExhibitInteraction;
+}) {
   const page = brand.authoringPage;
   if (!page) return null;
+  const logos = page.sections.filter((section) => section.kind === "logo");
+  const actionTarget = logos[1] ?? logos[0];
   return (
     <article
       data-authoring-page
@@ -163,7 +172,11 @@ export function AuthoringPage({ brand }: { brand: VideoBrand }) {
                 {paragraph}
               </p>
             ))}
-            <AuthoringLogoGraphic brand={brand} section={section} />
+            <AuthoringLogoGraphic
+              brand={brand}
+              section={section}
+              interaction={section === actionTarget ? interaction : undefined}
+            />
           </section>
         ))}
       </div>

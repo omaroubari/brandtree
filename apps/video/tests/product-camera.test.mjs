@@ -97,7 +97,7 @@ test("the drift keeps moving through the full grid fade until opacity reaches ze
   }
   assert.ok(camera(784).zoom > 1, "the grid starts above 1×");
   const comparison = camera(1060);
-  for (let frame = 918; frame <= 1264; frame++) {
+  for (let frame = 918; frame <= 1444; frame++) {
     assert.deepEqual(
       camera(frame),
       comparison,
@@ -112,11 +112,11 @@ test("live camera preserves the problem and chapter travel outside the component
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   };
-  for (let frame = 0; frame <= 1533; frame++) {
+  for (let frame = 0; frame <= 1713; frame++) {
     if (frame > 783 && frame < 958) continue;
     const baselineFrame =
-      frame >= 1264
-        ? frame - 282
+      frame >= 1444
+        ? frame - 462
         : frame >= 958
           ? Math.min(frame - 104, 982)
           : frame;

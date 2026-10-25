@@ -23,11 +23,12 @@ for (const [file, frame] of [
   ["05-structure.png", sampleFrame(882)],
   ["06-semantic-markdown.png", sampleFrame(990)],
   ["07-write-pages.png", sampleFrame(1194)],
-  ["08-agents.png", sampleFrame(1348)],
-  ["09-close.png", sampleFrame(1492)],
-  ["10-camera-travel.png", sampleFrame(667)],
-  ["11-camera-transition.png", sampleFrame(1279)],
-  ["12-kinetic-type.png", sampleFrame(50)],
+  ["08-logo-actions.png", sampleFrame(1424)],
+  ["09-agents.png", sampleFrame(1528)],
+  ["10-close.png", sampleFrame(1672)],
+  ["11-camera-travel.png", sampleFrame(667)],
+  ["12-camera-transition.png", sampleFrame(1459)],
+  ["13-kinetic-type.png", sampleFrame(50)],
 ]) {
   await renderStill({
     serveUrl,

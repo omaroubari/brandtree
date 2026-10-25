@@ -1,0 +1,155 @@
+import {
+  Easing,
+  Interactive,
+  interpolate,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import type { VideoBrand } from "../../../brand/types";
+import { AuthoringPage } from "../exhibits/AuthoringPages";
+
+function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return (
+    <Interactive.Div
+      name="Wipe generated page out of MDX"
+      style={{
+        position: "absolute",
+        left: interpolate(frame, [8 * fps, 9.2 * fps], [876, 0], {
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        top: interpolate(frame, [8 * fps, 9.2 * fps], [0, -200], {
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        width: interpolate(frame, [8 * fps, 9.2 * fps], [844, 1720], {
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        height: interpolate(frame, [8 * fps, 9.2 * fps], [680, 880], {
+          easing: Easing.bezier(0.65, 0, 0.35, 1),
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        }),
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        zIndex: 1,
+        translate: interpolate(
+          frame,
+          [1.6 * fps, 2.8 * fps],
+          ["-438px 0px", "0px 0px"],
+          {
+            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          },
+        ),
+        clipPath: `inset(0 ${interpolate(frame, [1.6 * fps, 2.8 * fps], [100, 0], { easing: Easing.bezier(0.65, 0, 0.35, 1), extrapolateLeft: "clamp", extrapolateRight: "clamp" })}% 0 0)`,
+        border: "1px solid var(--line)",
+        borderRadius: 12,
+        overflow: "hidden",
+        background: "var(--surface)",
+      }}>
+      <div
+        style={{
+          height: 54,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexShrink: 0,
+          boxSizing: "border-box",
+          padding: "0 24px",
+          background: "var(--soft)",
+          borderBottom: "1px solid var(--line)",
+          fontSize: 18,
+        }}>
+        <span style={{ color: "var(--muted)" }}>
+          {brand.authoringPage?.url}
+        </span>
+        <span>Preview ↗</span>
+      </div>
+      <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+        <Interactive.Div
+          name="Scroll generated page"
+          style={{
+            width: 842,
+            margin: "0 auto",
+            translate: interpolate(
+              frame,
+              [
+                0,
+                3 * fps,
+                4 * fps,
+                4.4 * fps,
+                5.3 * fps,
+                5.7 * fps,
+                7 * fps,
+                8 * fps,
+                9.2 * fps,
+              ],
+              [
+                "0px 0px",
+                "0px 0px",
+                "0px -440px",
+                "0px -440px",
+                "0px -1880px",
+                "0px -1880px",
+                "0px -2590px",
+                "0px -2590px",
+                "0px -1080px",
+              ],
+              {
+                easing: Easing.bezier(0.45, 0, 0.2, 1),
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              },
+            ),
+          }}>
+          <AuthoringPage
+            brand={brand}
+            interaction={{
+              hover: interpolate(frame, [9.6 * fps, 9.9 * fps], [0, 1], {
+                easing: Easing.out(Easing.cubic),
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+              formatOpen: interpolate(
+                frame,
+                [11.7 * fps, 11.9 * fps, 12.65 * fps, 12.8 * fps],
+                [0, 1, 1, 0],
+                {
+                  easing: Easing.out(Easing.cubic),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                },
+              ),
+              pngSelected: frame >= 12.7 * fps,
+              downloadHover: interpolate(
+                frame,
+                [13.1 * fps, 13.3 * fps],
+                [0, 1],
+                {
+                  easing: Easing.out(Easing.cubic),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                },
+              ),
+            }}
+          />
+        </Interactive.Div>
+      </div>
+    </Interactive.Div>
+  );
+}
+
+export const ProductPageClip = Interactive.create({
+  Component: ProductPageClipInner,
+  layout: "absolute-fill",
+  schema: {},
+});
