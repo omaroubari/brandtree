@@ -175,9 +175,9 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                   [
                     "0px 0px",
                     "0px 0px",
-                    "0px -280px",
-                    "0px -280px",
-                    "0px -780px",
+                    "0px -440px",
+                    "0px -440px",
+                    "0px -1160px",
                   ],
                   {
                     easing: Easing.bezier(0.45, 0, 0.2, 1),

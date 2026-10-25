@@ -77,9 +77,9 @@ their existing structured source of truth.
   Prose remains in MDX; the preview never evaluates MDX components. Without a
   source it shows a minimal palette preview. The Valence preset uses the real
   Colour page with its numbered sidebar, accent header, colour cards, and page contents.
-- `authoringPage`: independent MDX `source` and generated-page `capture` manifest
+- `authoringPage`: independent MDX `source` and public `route`
   for the Markdown authoring beat. The Valence preset pairs the full English
-  `03-logo/01-logotype.mdx` with a capture of `/en/logo/logotype` from the web app.
+  `03-logo/01-logotype.mdx` with a native recreation of `/en/logo/logotype`.
 - `presentation`: choose the identity used for the film's canvas, headlines,
   product wordmark, and reveal/end cards. Keep this as the product identity when
   changing the example clients.
@@ -388,20 +388,19 @@ The preceding comparison panels exit upward with their caption over 996–1012.
 The complete authored English Logotype MDX enters centered over 1024–1048 and
 holds alone until 1072. Over 1072–1108 it moves left while the generated page
 wipes out from behind the file to the right. Preparation reads `authoringPage.source`
-and highlights MDX offline. The right panel uses the actual generated article,
-captured from the running web app, including its real Panel and Logo output.
-The sidebar is excluded from the capture to keep the article readable in the film.
+and highlights MDX offline. The right panel recreates the narrow web page in React:
+accent opener, colophon, section headings, prose, and light/dark logo panels.
+Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel
+settings come from the same MDX; artwork and colors come from the brand config.
 The two panels scroll in coordinated passes at 1126–1162 and 1177–1222, then hold
 through 1264. Source and page scrolls are separate editable Studio rows because
 Markdown and rendered prose occupy different heights. The outcome shifts by 164
 frames; the composition ends at 1534.
 
-The PNG and capture manifest live in `public/captures/`. The manifest records the
-English route, light theme, article framing, image dimensions, and MDX SHA-256.
-Preparation checks the source hash and PNG dimensions, then stages the image
-beside the fonts and brand assets. Recapture the generated article after changing
-its MDX, brand artwork, or page styling. The video renders offline using that
-captured output; it does not rebuild the page in React or require a running app.
+`scripts/authoring-page.mjs` reads this exhibit's plain prose and Panel/Logo pairs;
+it does not evaluate arbitrary MDX. Preparation resolves panel backgrounds and
+logo variants from the selected brand. The film uses native React elements and
+staged vector assets, with no screenshots, captures, or running web-app dependency.
 
 ## Grid hold experiment
 

@@ -19,7 +19,7 @@ export default {
       guidelinesSource: "../web/content/en/04-colour.mdx",
       authoringPage: {
         source: "../web/content/en/03-logo/01-logotype.mdx",
-        capture: "./public/captures/valence-logotype-en.json",
+        route: "/en/logo/logotype",
       },
       moodboardSource: "./public/moodboard/valence/sources.json",
     },

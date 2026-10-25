@@ -1,10 +1,10 @@
 import { mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { resolve, dirname, extname, basename } from "node:path";
-import { createHash } from "node:crypto";
+import { resolve, dirname, extname } from "node:path";
 import { createJiti } from "jiti";
 import { createHighlighter } from "shiki";
 import { readGuidelines } from "./guidelines.mjs";
+import { readAuthoringPage } from "./authoring-page.mjs";
 import { createComponentMarkdownRenderer } from "./component-markdown.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -271,45 +271,27 @@ try {
       ),
     };
     if (source.authoringPage) {
-      const mdxPath = resolve(
-        dirname(videoConfigPath),
-        source.authoringPage.source,
+      const page = await readAuthoringPage(
+        resolve(dirname(videoConfigPath), source.authoringPage.source),
       );
-      const mdx = await readFile(mdxPath, "utf8");
-      const manifestPath = resolve(
-        dirname(videoConfigPath),
-        source.authoringPage.capture,
-      );
-      const capture = JSON.parse(await readFile(manifestPath, "utf8"));
-      if (
-        createHash("sha256").update(mdx).digest("hex") !== capture.sourceSha256
-      ) {
-        throw new Error(
-          `${id}: authoring MDX changed; recapture ${capture.route} from the web app`,
-        );
-      }
-      const capturePath = resolve(dirname(manifestPath), capture.file);
-      const png = await readFile(capturePath);
-      if (
-        png.toString("hex", 0, 8) !== "89504e470d0a1a0a" ||
-        png.readUInt32BE(16) !== capture.width ||
-        png.readUInt32BE(20) !== capture.height
-      ) {
-        throw new Error(
-          `${id}: authoring capture dimensions do not match its manifest`,
-        );
-      }
-      await copyFile(capturePath, resolve(assets, "authoring-page.png"));
       brands[id].authoringPage = {
-        filename: basename(mdxPath),
-        source: mdx.trimEnd(),
-        snippet: highlight(mdx.trimEnd(), "mdx"),
-        url: new URL(capture.route, brand.meta.url).href,
-        capture: {
-          path: `generated/${id}/authoring-page.png`,
-          width: capture.width,
-          height: capture.height,
-        },
+        ...page,
+        snippet: highlight(page.source, "mdx"),
+        url: new URL(source.authoringPage.route, brand.meta.url).href,
+        documentTitle: brand.meta.documentTitle,
+        year: brand.meta.year,
+        sections: page.sections.map((section) => ({
+          title: section.title,
+          paragraphs: section.paragraphs,
+          panel: {
+            background: section.panel.bg
+              ? colorCss(resolveColor(brand, section.panel.bg).value)
+              : brands[id].light.background,
+            logo: section.panel.onDark ? logo.dark : logo.light,
+            ratio: section.panel.ratio,
+            width: section.panel.width,
+          },
+        })),
       };
     }
   }

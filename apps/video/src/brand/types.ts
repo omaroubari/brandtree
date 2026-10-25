@@ -62,7 +62,17 @@ export type VideoBrand = {
     source: string;
     snippet: VideoCode;
     url: string;
-    capture: { path: string; width: number; height: number };
+    title: string;
+    description: string;
+    heading: string;
+    eyebrow?: string;
+    documentTitle: string;
+    year: string | number;
+    sections: {
+      title: string;
+      paragraphs: string[];
+      panel: { background: string; logo: string; ratio: string; width: string };
+    }[];
   };
   assets: {
     voice: string;

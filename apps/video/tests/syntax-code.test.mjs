@@ -45,19 +45,15 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
         source.trimEnd(),
         "include the complete authored page, including both Logo component examples",
       );
-      const capture = JSON.parse(
-        readFileSync(
-          new URL(
-            `../${video.brands[id].authoringPage.capture}`,
-            import.meta.url,
-          ),
-          "utf8",
-        ),
-      );
       assert.equal(
         brand.authoringPage.url,
-        new URL(capture.route, brand.url).href,
+        new URL(video.brands[id].authoringPage.route, brand.url).href,
       );
+      for (const section of brand.authoringPage.sections) {
+        assert.ok(source.includes(section.title));
+        assert.ok(section.paragraphs.length > 0);
+        assert.ok(section.panel.logo.endsWith(".svg"));
+      }
     }
     for (const snippet of Object.values(brand.snippets)) {
       const tokens = snippet.lines.flat();
