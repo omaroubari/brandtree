@@ -204,19 +204,21 @@ export function PromptComposerExhibit({
               display: "flex",
               alignItems: "center",
               height: "100%",
+              gap: 6,
             }}>
             {modelLabel}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              style={{ color: "var(--muted)" }}
+              aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </span>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
           <svg
             width="24"
             height="24"
