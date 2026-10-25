@@ -9,7 +9,7 @@ export const ContextTooltip = Interactive.create({
     ...Interactive.borderSchema,
     ...Interactive.borderRadiusSchema,
     title: { type: "string", default: "Context window", description: "Title" },
-    status: { type: "string", default: "6 percent left", description: "Status" },
+    status: { type: "string", default: "6% left", description: "Status" },
     message: { type: "string", default: "", description: "Explanation" },
     "style.width": {
       type: "number",
