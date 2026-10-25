@@ -63,13 +63,13 @@ export function LogoExhibitToolbar({
         zIndex: 2,
         display: "flex",
         alignItems: "center",
-        gap: 8,
-        color: "var(--muted)",
+        gap: 0,
+        color: "color-mix(in srgb, var(--muted) 65%, var(--surface))",
         opacity: hover,
         translate: `0px ${(1 - hover) * 8}px`,
       }}>
       <style>{`
-        [data-logo-toolbar] button { color: var(--muted); }
+        [data-logo-toolbar] button { color: inherit; }
         [data-logo-toolbar] button:hover,
         [data-logo-toolbar] button[data-hovered="true"] { color: var(--ink); }
       `}</style>
