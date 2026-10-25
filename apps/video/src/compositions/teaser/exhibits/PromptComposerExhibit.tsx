@@ -159,7 +159,7 @@ export function PromptComposerExhibit({
           aria-hidden="true"
           style={{
             opacity: caretVisible ? 1 : 0,
-            color: "var(--accent)",
+            color: "var(--ink)",
           }}>
           │
         </span>
