@@ -21,7 +21,7 @@ export function ProblemScene({
         from={0}
         durationInFrames={228}
         brand={handoffBrand}
-        style={{ zIndex: 3 }}
+        style={{ zIndex: 3, overflow: "visible" }}
       />
       <Headline
         name="Handoff caption"

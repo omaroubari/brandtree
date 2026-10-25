@@ -57,6 +57,7 @@ function OrbitClipInner({ brand }: { brand: VideoBrand }) {
     <OrbitMotion
       name="Orbit choreography"
       brand={brand}
+      style={{ overflow: "visible" }}
       clock={interpolate(frame, [0, 118, 208], [0, 118, 208], {
         easing: Easing.linear,
         extrapolateLeft: "clamp",

@@ -18,7 +18,7 @@ export function World({ project }: { project: VideoProject }) {
           position: "absolute",
           width: 1920,
           height: 1080,
-          overflow: "hidden",
+          overflow: "visible",
           left: 0,
           top: 0,
         }}>
