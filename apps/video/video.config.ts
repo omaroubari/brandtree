@@ -21,7 +21,7 @@ export default {
         source: "../web/content/en/03-logo/01-logotype.mdx",
         usageSource: "../web/content/en/03-logo/03-usage-rules.mdx",
         route: "/en/logo/logotype",
-        displayUrl: "-.com/logotype",
+        displayUrl: "https://brand.byvalence.com/logotype",
       },
       moodboardSource: "./public/moodboard/valence/sources.json",
     },

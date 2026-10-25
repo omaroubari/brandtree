@@ -81,7 +81,7 @@ their existing structured source of truth.
   for the Markdown authoring beat. The Valence preset pairs the full English
   `03-logo/01-logotype.mdx` with a native recreation of `/en/logo/logotype`. Optional `usageSource` merges
   Safezone, Usage and Scaling from the English usage-rules page into both views.
-  Optional `displayUrl` overrides the browser-bar text; the film uses `-.com/logotype`.
+  Optional `displayUrl` overrides the browser-bar text; the film uses `https://brand.byvalence.com/logotype`.
 - `presentation`: choose the identity used for the film's canvas, headlines,
   product wordmark, and reveal/end cards. Keep this as the product identity when
   changing the example clients.
