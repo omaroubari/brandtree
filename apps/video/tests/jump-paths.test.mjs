@@ -175,7 +175,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   assert.equal(channel("ComposerClip", "from", 0, sceneSource), 430);
   assert.equal(
     channel("Headline", "from", 0, sceneSource, "Agent context caption"),
-    592,
+    572,
   );
   const world = readSource("../src/compositions/teaser/World.tsx");
   assert.equal(
@@ -206,6 +206,30 @@ test("authored jump and chapter-camera positions remain intact during caption ed
     channel("Composition", "durationInFrames", 0, root, "Teaser"),
     1637,
   );
+});
+
+test("agent caption's last word lands as the composer zoom settles", () => {
+  const label = "Agent context caption";
+  const from = channel("Headline", "from", 0, sceneSource, label);
+  const words = channel("Headline", "text", 0, sceneSource, label)
+    .trim()
+    .split(/\s+/).length;
+  const landing = from + 16 + (words - 1) * 4;
+  const entrance = (frame) =>
+    channel("Headline", "entranceFrame", frame, sceneSource, label);
+  const composerFrom = channel("ComposerClip", "from", 0, sceneSource);
+  const focus = (frame) =>
+    channel(
+      "Interactive.Div",
+      "style",
+      frame - composerFrom,
+      source,
+      "Composer focus",
+    );
+  assert.equal(headlineWordProgress(entrance(landing), words - 1), 1);
+  assert.ok(headlineWordProgress(entrance(landing - 1), words - 1) < 1);
+  assert.ok(focus(landing - 1).scale < focus(landing).scale);
+  assert.equal(focus(landing).scale, focus(landing + 1).scale);
 });
 
 test("handoff caption remains mounted through its full word entrance and a reading hold", () => {

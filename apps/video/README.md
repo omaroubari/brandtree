@@ -453,3 +453,12 @@ This is illustrative frame-driven UI: no clipboard or network actions occur.
 Their named Studio rows expose the editable timing and keyframes. Regression
 checks cover reading-to-action continuity, delayed hover, format-before-download
 ordering, reverse seeking, and the retimed chapter camera.
+
+## Agent caption entrance experiment
+
+“And it isn’t agent-friendly” starts at frame 572 and uses the normal 28-frame
+word reveal, so its final word lands at 600, exactly when the composer zoom
+settles. It retains its current lifetime through frame 700 and camera-carried
+exit. The reading hold before chapter travel at 652 is 52 frames. Before this
+experiment it started at 575 and compressed the reveal into 24 frames, landing
+at 599.

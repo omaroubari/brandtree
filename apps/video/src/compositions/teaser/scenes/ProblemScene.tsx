@@ -114,9 +114,9 @@ export function ProblemScene({
       />
       <Headline
         name="Agent context caption"
-        from={592}
-        durationInFrames={60}
-        entranceFrame={interpolate(frame, [592, 620], [0, 28], {
+        from={572}
+        durationInFrames={128}
+        entranceFrame={interpolate(frame, [572, 600], [0, 28], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
