@@ -101,6 +101,7 @@ export function LogoExhibitToolbar({
           style={{
             ...button,
             width: 76,
+            paddingRight: 8,
             // Paint over the adjacent divider without shifting the action bar.
             position: "relative",
             zIndex: 1,
