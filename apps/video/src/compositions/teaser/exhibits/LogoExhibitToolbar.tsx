@@ -34,6 +34,7 @@ export function LogoExhibitToolbar({
 }) {
   const { hover, formatHover, formatOpen, pngSelected, downloadHover } =
     interaction;
+  const selectedFormat = pngSelected ? "PNG" : "SVG";
   const button: CSSProperties = {
     height: 36,
     padding: "0 9px",
@@ -52,6 +53,9 @@ export function LogoExhibitToolbar({
   return (
     <div
       data-logo-toolbar
+      role="group"
+      aria-label="Logo actions"
+      data-format={selectedFormat}
       style={{
         position: "absolute",
         top: -48,
@@ -69,29 +73,7 @@ export function LogoExhibitToolbar({
         [data-logo-toolbar] button:hover,
         [data-logo-toolbar] button[data-hovered="true"] { color: var(--ink); }
       `}</style>
-      <button
-        type="button"
-        aria-label="View logo"
-        style={{ ...button, width: 72 }}>
-        <Icon>
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-          <circle cx="12" cy="12" r="3" />
-        </Icon>
-        View
-      </button>
-      <button
-        type="button"
-        aria-label="Copy logo"
-        style={{ ...button, width: 76 }}>
-        <Icon>
-          <rect x="8" y="8" width="12" height="12" rx="2" />
-          <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
-        </Icon>
-        Copy
-      </button>
       <div
-        role="group"
-        aria-label="Download logo"
         style={{
           position: "relative",
           display: "flex",
@@ -100,40 +82,22 @@ export function LogoExhibitToolbar({
         }}>
         <button
           type="button"
-          aria-label="Choose download format"
+          aria-label="Choose logo format"
           data-hovered={formatHover > 0.5 || formatOpen > 0.5}
           aria-expanded={formatOpen > 0.5}
           style={{
             ...button,
             width: 76,
-            borderRadius: "6px 0 0 6px",
             background: `color-mix(in srgb, currentColor ${formatOpen * 12}%, transparent)`,
           }}>
           <span
             data-download-format
             style={{ fontVariantNumeric: "tabular-nums" }}>
-            {pngSelected ? "PNG" : "SVG"}
+            {selectedFormat}
           </span>
           <Icon>
             <path d="m7 10 5 5 5-5" />
           </Icon>
-        </button>
-        <button
-          type="button"
-          aria-label="Download logo file"
-          data-hovered={downloadHover > 0.5}
-          style={{
-            ...button,
-            width: 112,
-            borderRadius: "0 6px 6px 0",
-            borderLeft:
-              "1px solid color-mix(in srgb, currentColor 20%, transparent)",
-            background: `color-mix(in srgb, currentColor ${downloadHover * 12}%, transparent)`,
-          }}>
-          <Icon>
-            <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />
-          </Icon>
-          Download
         </button>
         <div
           data-format-menu
@@ -168,7 +132,7 @@ export function LogoExhibitToolbar({
                 background: format === "PNG" ? "var(--soft)" : "transparent",
               }}>
               {format}
-              {format === (pngSelected ? "PNG" : "SVG") ? (
+              {format === selectedFormat ? (
                 <Icon>
                   <path d="m5 12 4 4L19 6" />
                 </Icon>
@@ -177,6 +141,50 @@ export function LogoExhibitToolbar({
           ))}
         </div>
       </div>
+      <span
+        aria-hidden="true"
+        style={{ width: 1, height: 20, background: "var(--line)" }}
+      />
+      <button
+        type="button"
+        data-logo-action="view"
+        data-format={selectedFormat}
+        aria-label={`View ${selectedFormat} logo`}
+        style={{ ...button, width: 72 }}>
+        <Icon>
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+        </Icon>
+        View
+      </button>
+      <button
+        type="button"
+        data-logo-action="copy"
+        data-format={selectedFormat}
+        aria-label={`Copy ${selectedFormat} logo`}
+        style={{ ...button, width: 76 }}>
+        <Icon>
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" />
+        </Icon>
+        Copy
+      </button>
+      <button
+        type="button"
+        data-logo-action="download"
+        data-format={selectedFormat}
+        aria-label={`Download ${selectedFormat} logo file`}
+        data-hovered={downloadHover > 0.5}
+        style={{
+          ...button,
+          width: 112,
+          background: `color-mix(in srgb, currentColor ${downloadHover * 12}%, transparent)`,
+        }}>
+        <Icon>
+          <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" />
+        </Icon>
+        Download
+      </button>
     </div>
   );
 }

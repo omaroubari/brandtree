@@ -432,8 +432,9 @@ They sit above the exhibit in space reserved during the expansion. Text and
 icons are muted at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer
 toolbar; moving from the logo to its actions keeps the controls visible.
-View and Copy are separate buttons; the format selector and Download share a
-button group. The cursor reaches SVG, opens its menu at 1375, selects PNG at
+The shared format selector comes first, separated from View, Copy and Download
+by a divider. All three actions use its selected format. The cursor reaches
+SVG, opens its menu at 1375, selects PNG at
 1405, then moves to Download for a final hold before chapter travel at 1444.
 This is illustrative frame-driven UI: no clipboard or network actions occur.
 
