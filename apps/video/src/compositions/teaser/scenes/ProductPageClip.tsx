@@ -69,7 +69,28 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
           borderBottom: "1px solid var(--line)",
           fontSize: 18,
         }}>
-        <span style={{ color: "var(--muted)" }}>
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            color: "var(--muted)",
+          }}>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ flexShrink: 0 }}
+            aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <ellipse cx="12" cy="12" rx="4" ry="9" />
+            <path d="M3 12h18" />
+          </svg>
           {brand.authoringPage?.url}
         </span>
         <span>Preview ↗</span>
