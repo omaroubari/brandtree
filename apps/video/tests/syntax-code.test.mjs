@@ -40,19 +40,35 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
         new URL(`../${video.brands[id].authoringPage.source}`, import.meta.url),
         "utf8",
       );
-      assert.equal(
-        brand.authoringPage.source,
-        source.trimEnd(),
-        "include the complete authored page, including both Logo component examples",
+      assert.ok(
+        brand.authoringPage.source.startsWith(source.trimEnd()),
+        "include the complete Logotype source before the merged usage guidance",
       );
+      const usagePath = video.brands[id].authoringPage.usageSource;
+      const usage = usagePath
+        ? readFileSync(new URL(`../${usagePath}`, import.meta.url), "utf8")
+        : "";
+      if (usagePath) {
+        for (const title of ["Safezone", "Usage", "Scaling"]) {
+          assert.ok(brand.authoringPage.source.includes(`### ${title}`));
+          assert.ok(usage.includes(`### ${title}`));
+        }
+      }
       assert.equal(
         brand.authoringPage.url,
         new URL(video.brands[id].authoringPage.route, brand.url).href,
       );
       for (const section of brand.authoringPage.sections) {
-        assert.ok(source.includes(section.title));
+        assert.ok(
+          source.includes(section.title) || usage.includes(section.title),
+        );
         assert.ok(section.paragraphs.length > 0);
-        assert.ok(section.panel.logo.endsWith(".svg"));
+        if (section.kind === "logo")
+          assert.ok(section.panel.logo.endsWith(".svg"));
+        if (section.kind === "colorways")
+          assert.ok(
+            section.colorways.every((way) => way.logo.endsWith(".svg")),
+          );
       }
     }
     for (const snippet of Object.values(brand.snippets)) {

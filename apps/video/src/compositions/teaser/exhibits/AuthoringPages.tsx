@@ -1,6 +1,6 @@
-import { Img, staticFile } from "remotion";
 import type { VideoBrand } from "../../../brand/types";
 import { SyntaxCode } from "../../../components/SyntaxCode";
+import { AuthoringLogoGraphic } from "./AuthoringLogoGraphics";
 
 export function AuthoringSource({ brand }: { brand: VideoBrand }) {
   const page = brand.authoringPage;
@@ -128,6 +128,19 @@ export function AuthoringPage({ brand }: { brand: VideoBrand }) {
           <section
             key={section.title}
             style={{ marginTop: index === 0 ? 0 : 64 }}>
+            {section.group ? (
+              <h2
+                style={{
+                  margin: "0 0 28px",
+                  paddingBottom: 22,
+                  borderBottom: "1px solid var(--line)",
+                  fontSize: 34,
+                  fontWeight: 500,
+                  letterSpacing: "-.035em",
+                }}>
+                {section.group}
+              </h2>
+            ) : null}
             <h3
               style={{
                 margin: "0 0 16px",
@@ -150,31 +163,7 @@ export function AuthoringPage({ brand }: { brand: VideoBrand }) {
                 {paragraph}
               </p>
             ))}
-            <figure
-              style={{
-                margin: "26px 0 0",
-                aspectRatio: section.panel.ratio,
-                padding: 36,
-                boxSizing: "border-box",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "1px solid var(--line)",
-                background: section.panel.background,
-              }}>
-              <Img
-                src={staticFile(section.panel.logo)}
-                alt={`${brand.name} — ${section.title}`}
-                style={{
-                  width: section.panel.width,
-                  height: "auto",
-                  maxHeight: "100%",
-                  objectFit: "contain",
-                  display: "block",
-                }}
-                showInTimeline={false}
-              />
-            </figure>
+            <AuthoringLogoGraphic brand={brand} section={section} />
           </section>
         ))}
       </div>

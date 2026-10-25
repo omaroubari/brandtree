@@ -105,13 +105,23 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               style={{
                 translate: interpolate(
                   frame,
-                  [0, 3.4 * fps, 4.6 * fps, 5.1 * fps, 6.6 * fps],
+                  [
+                    0,
+                    3 * fps,
+                    4 * fps,
+                    4.4 * fps,
+                    5.3 * fps,
+                    5.7 * fps,
+                    7 * fps,
+                  ],
                   [
                     "0px 0px",
                     "0px 0px",
                     "0px -440px",
                     "0px -440px",
-                    "0px -776px",
+                    "0px -1360px",
+                    "0px -1360px",
+                    "0px -2080px",
                   ],
                   {
                     easing: Easing.bezier(0.45, 0, 0.2, 1),
@@ -171,13 +181,23 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               style={{
                 translate: interpolate(
                   frame,
-                  [0, 3.4 * fps, 4.6 * fps, 5.1 * fps, 6.6 * fps],
+                  [
+                    0,
+                    3 * fps,
+                    4 * fps,
+                    4.4 * fps,
+                    5.3 * fps,
+                    5.7 * fps,
+                    7 * fps,
+                  ],
                   [
                     "0px 0px",
                     "0px 0px",
                     "0px -440px",
                     "0px -440px",
-                    "0px -1160px",
+                    "0px -1880px",
+                    "0px -1880px",
+                    "0px -2590px",
                   ],
                   {
                     easing: Easing.bezier(0.45, 0, 0.2, 1),

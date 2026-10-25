@@ -273,6 +273,9 @@ try {
     if (source.authoringPage) {
       const page = await readAuthoringPage(
         resolve(dirname(videoConfigPath), source.authoringPage.source),
+        source.authoringPage.usageSource
+          ? resolve(dirname(videoConfigPath), source.authoringPage.usageSource)
+          : undefined,
       );
       brands[id].authoringPage = {
         ...page,
@@ -280,18 +283,40 @@ try {
         url: new URL(source.authoringPage.route, brand.meta.url).href,
         documentTitle: brand.meta.documentTitle,
         year: brand.meta.year,
-        sections: page.sections.map((section) => ({
-          title: section.title,
-          paragraphs: section.paragraphs,
-          panel: {
-            background: section.panel.bg
-              ? colorCss(resolveColor(brand, section.panel.bg).value)
-              : brands[id].light.background,
-            logo: section.panel.onDark ? logo.dark : logo.light,
-            ratio: section.panel.ratio,
-            width: section.panel.width,
-          },
-        })),
+        sections: page.sections.map((section) => {
+          if (section.kind === "logo")
+            return {
+              ...section,
+              panel: {
+                background: section.panel.bg
+                  ? colorCss(resolveColor(brand, section.panel.bg).value)
+                  : brands[id].light.background,
+                logo: section.panel.onDark ? logo.dark : logo.light,
+                ratio: section.panel.ratio,
+                width: section.panel.width,
+              },
+            };
+          if (section.kind === "colorways")
+            return {
+              ...section,
+              colorways: brand.logo.colorways.map((way) => ({
+                label: way.label ?? way.id,
+                background: colorCss(resolveColor(brand, way.bg).value),
+                logo:
+                  contrastRatio(
+                    resolveColor(brand, way.fg).value,
+                    resolveColor(brand, brand.theme.light.background).value,
+                  ) >
+                  contrastRatio(
+                    resolveColor(brand, way.fg).value,
+                    resolveColor(brand, brand.theme.light.foreground).value,
+                  )
+                    ? logo.light
+                    : logo.dark,
+              })),
+            };
+          return section;
+        }),
       };
     }
   }
@@ -300,17 +325,22 @@ try {
   highlighter.dispose();
 }
 await mkdir(resolve(root, "src/generated"), { recursive: true });
-await writeFile(
-  resolve(root, "src/generated/video.json"),
-  JSON.stringify(
-    {
-      brands,
-      presentation: video.presentation,
-      examples: video.examples,
-      destination: video.destination,
-    },
-    null,
-    2,
-  ) + "\n",
+const project = JSON.stringify(
+  {
+    brands,
+    presentation: video.presentation,
+    examples: video.examples,
+    destination: video.destination,
+  },
+  null,
+  2,
 );
+await Promise.all([
+  writeFile(resolve(root, "src/generated/video.json"), project + "\n"),
+  // Contextual typing preserves section discriminants and checks generated data.
+  writeFile(
+    resolve(root, "src/generated/video.ts"),
+    `import type { VideoProject } from "../brand/types";\nconst project: VideoProject = ${project};\nexport default project;\n`,
+  ),
+]);
 console.log(`Staged video identities: ${Object.keys(brands).join(", ")}`);

@@ -25,7 +25,7 @@ export interface VideoConfig {
       /** Plain-text metadata, section introductions, and sibling navigation for the demo. */
       guidelinesSource?: string;
       /** Authored MDX and public route for the native page recreation. */
-      authoringPage?: { source: string; route: string };
+      authoringPage?: { source: string; usageSource?: string; route: string };
       /** Unsplash source manifest, relative to this video config. */
       moodboardSource?: string;
     }

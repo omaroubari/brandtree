@@ -1,3 +1,5 @@
+import type { BrandScheme } from "brandtree";
+
 export type VideoCode = {
   language: string;
   lines: { content: string; offset: number; light: string; dark: string }[][];
@@ -11,16 +13,23 @@ export type VideoFont = {
   style: string;
   path: string;
 };
-export type VideoTheme = {
-  foreground: string;
-  background: string;
-  card: string;
-  mutedForeground: string;
-  muted: string;
-  primary: string;
-  primaryForeground: string;
-  border: string;
-};
+export type VideoTheme = Record<keyof BrandScheme, string>;
+export type VideoAuthoringSection = {
+  title: string;
+  group?: string;
+  paragraphs: string[];
+} & (
+  | {
+      kind: "logo";
+      panel: { background: string; logo: string; ratio: string; width: string };
+    }
+  | { kind: "clearspace" }
+  | {
+      kind: "colorways";
+      colorways: { label: string; background: string; logo: string }[];
+    }
+  | { kind: "specs"; items: { term: string; value: string }[] }
+);
 /** Browser-safe contract produced by scripts/prepare.mjs. Independent of any client. */
 export type VideoBrand = {
   name: string;
@@ -68,11 +77,7 @@ export type VideoBrand = {
     eyebrow?: string;
     documentTitle: string;
     year: string | number;
-    sections: {
-      title: string;
-      paragraphs: string[];
-      panel: { background: string; logo: string; ratio: string; width: string };
-    }[];
+    sections: VideoAuthoringSection[];
   };
   assets: {
     voice: string;

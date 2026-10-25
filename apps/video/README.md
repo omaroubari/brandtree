@@ -79,7 +79,8 @@ their existing structured source of truth.
   Colour page with its numbered sidebar, accent header, colour cards, and page contents.
 - `authoringPage`: independent MDX `source` and public `route`
   for the Markdown authoring beat. The Valence preset pairs the full English
-  `03-logo/01-logotype.mdx` with a native recreation of `/en/logo/logotype`.
+  `03-logo/01-logotype.mdx` with a native recreation of `/en/logo/logotype`. Optional `usageSource` merges
+  Safezone, Usage and Scaling from the English usage-rules page into both views.
 - `presentation`: choose the identity used for the film's canvas, headlines,
   product wordmark, and reveal/end cards. Keep this as the product identity when
   changing the example clients.
@@ -392,15 +393,20 @@ and highlights MDX offline. The right panel recreates the narrow web page in Rea
 accent opener, colophon, section headings, prose, and light/dark logo panels.
 Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel
 settings come from the same MDX; artwork and colors come from the brand config.
-The two panels scroll in coordinated passes at 1126–1162 and 1177–1222, then hold
+The two panels scroll through the logo, clear-space guidance, and approved
+colourways/minimum sizes over 1114–1144, 1156–1183 and 1195–1234. They hold
 through 1264. Source and page scrolls are separate editable Studio rows because
 Markdown and rendered prose occupy different heights. The outcome shifts by 164
 frames; the composition ends at 1534.
 
-`scripts/authoring-page.mjs` reads this exhibit's plain prose and Panel/Logo pairs;
-it does not evaluate arbitrary MDX. Preparation resolves panel backgrounds and
+`scripts/authoring-page.mjs` combines the complete Logotype source with the
+Safezone, Usage and Scaling sections from `03-usage-rules.mdx`. It reads plain
+prose, Panel/Logo pairs, clear-space and colourway markers, and literal SpecList
+string pairs. It does not evaluate arbitrary MDX. Preparation resolves panel backgrounds and
 logo variants from the selected brand. The film uses native React elements and
 staged vector assets, with no screenshots, captures, or running web-app dependency.
+Preparation also emits a typed `video.ts` module alongside the JSON test fixture,
+so the different section layouts are checked against their discriminated union.
 
 ## Grid hold experiment
 
