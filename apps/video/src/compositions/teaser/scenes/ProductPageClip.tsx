@@ -102,7 +102,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                 "0px -1880px",
                 "0px -2590px",
                 "0px -2590px",
-                "0px -1080px",
+                "0px -1128px",
               ],
               {
                 easing: Easing.bezier(0.45, 0, 0.2, 1),
@@ -114,11 +114,25 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
           <AuthoringPage
             brand={brand}
             interaction={{
+              toolbarSpace: interpolate(frame, [8 * fps, 9.2 * fps], [0, 1], {
+                easing: Easing.bezier(0.65, 0, 0.35, 1),
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
               hover: interpolate(frame, [9.6 * fps, 9.9 * fps], [0, 1], {
                 easing: Easing.out(Easing.cubic),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
+              formatHover: interpolate(
+                frame,
+                [11 * fps, 11.1 * fps, 12.65 * fps, 12.8 * fps],
+                [0, 1, 1, 0],
+                {
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                },
+              ),
               formatOpen: interpolate(
                 frame,
                 [11.7 * fps, 11.9 * fps, 12.65 * fps, 12.8 * fps],

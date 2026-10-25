@@ -428,6 +428,10 @@ keeps a stable width during expansion, avoiding paragraph reflow between frames.
 
 The local page camera zooms to 1.85× over 1300–1336 as the cursor enters the logo
 field. Ghost actions appear over 1312–1321, only after the cursor enters it.
+They sit above the exhibit in space reserved during the expansion. Text and
+icons are muted at rest and switch to foreground on hover, including the
+frame-driven format and Download hover states. The cursor follows this outer
+toolbar; moving from the logo to its actions keeps the controls visible.
 View and Copy are separate buttons; the format selector and Download share a
 button group. The cursor reaches SVG, opens its menu at 1375, selects PNG at
 1405, then moves to Download for a final hold before chapter travel at 1444.

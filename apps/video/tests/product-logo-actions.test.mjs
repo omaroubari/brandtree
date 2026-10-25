@@ -78,7 +78,9 @@ test("the same page expands from the comparison pane and settles before the clos
   );
   assert.equal(style("Logo close-up zoom", 276).scale, 1);
   assert.equal(style("Logo close-up zoom", 312).scale, 1.85);
-  assert.equal(style("Scroll generated page", 276).translate, "0px -1080px");
+  assert.equal(style("Scroll generated page", 276).translate, "0px -1128px");
+  assert.equal(ui(240).toolbarSpace, 0);
+  assert.equal(ui(276).toolbarSpace, 1);
   for (let frame = 240; frame < 276; frame++) {
     assert.ok(
       style("Wipe generated page out of MDX", frame + 1).width >=
@@ -91,6 +93,8 @@ test("ghost actions wait for exhibit hover and the format choice precedes Downlo
   for (const frame of [0, 239, 276, 288]) assert.equal(ui(frame).hover, 0);
   assert.ok(ui(294).hover > 0);
   assert.equal(ui(297).hover, 1);
+  assert.equal(ui(330).formatHover, 0);
+  assert.equal(ui(333).formatHover, 1);
   assert.equal(ui(350).formatOpen, 0);
   assert.equal(ui(357).formatOpen, 1);
   assert.equal(ui(380).pngSelected, false);

@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 
 export type LogoExhibitInteraction = {
+  toolbarSpace: number;
   hover: number;
+  formatHover: number;
   formatOpen: number;
   pngSelected: boolean;
   downloadHover: number;
@@ -27,12 +29,11 @@ function Icon({ children }: { children: ReactNode }) {
 /** Frame-driven hover controls; no clipboard, network, or download side effects. */
 export function LogoExhibitToolbar({
   interaction,
-  foreground,
 }: {
   interaction: LogoExhibitInteraction;
-  foreground: string;
 }) {
-  const { hover, formatOpen, pngSelected, downloadHover } = interaction;
+  const { hover, formatHover, formatOpen, pngSelected, downloadHover } =
+    interaction;
   const button: CSSProperties = {
     height: 36,
     padding: "0 9px",
@@ -46,7 +47,6 @@ export function LogoExhibitToolbar({
     fontSize: 14,
     fontWeight: 500,
     background: "transparent",
-    color: "inherit",
     whiteSpace: "nowrap",
   };
   return (
@@ -54,16 +54,21 @@ export function LogoExhibitToolbar({
       data-logo-toolbar
       style={{
         position: "absolute",
-        top: 16,
-        right: 16,
+        top: -48,
+        right: 0,
         zIndex: 2,
         display: "flex",
         alignItems: "center",
         gap: 8,
-        color: foreground,
+        color: "var(--muted)",
         opacity: hover,
         translate: `0px ${(1 - hover) * 8}px`,
       }}>
+      <style>{`
+        [data-logo-toolbar] button { color: var(--muted); }
+        [data-logo-toolbar] button:hover,
+        [data-logo-toolbar] button[data-hovered="true"] { color: var(--ink); }
+      `}</style>
       <button
         type="button"
         aria-label="View logo"
@@ -91,11 +96,12 @@ export function LogoExhibitToolbar({
           position: "relative",
           display: "flex",
           borderRadius: 6,
-          background: "color-mix(in srgb, currentColor 5%, transparent)",
+          background: "transparent",
         }}>
         <button
           type="button"
           aria-label="Choose download format"
+          data-hovered={formatHover > 0.5 || formatOpen > 0.5}
           aria-expanded={formatOpen > 0.5}
           style={{
             ...button,
@@ -115,6 +121,7 @@ export function LogoExhibitToolbar({
         <button
           type="button"
           aria-label="Download logo file"
+          data-hovered={downloadHover > 0.5}
           style={{
             ...button,
             width: 112,

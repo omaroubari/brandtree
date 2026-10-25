@@ -21,7 +21,7 @@ export function AuthoringLogoGraphic({
           data-logo-action-target={interaction ? "true" : undefined}
           style={{
             position: "relative",
-            margin: "26px 0 0",
+            margin: `${26 + 48 * (interaction?.toolbarSpace ?? 0)}px 0 0`,
             aspectRatio: section.panel.ratio,
             padding: 36,
             boxSizing: "border-box",
@@ -32,14 +32,7 @@ export function AuthoringLogoGraphic({
             background: section.panel.background,
           }}>
           {interaction ? (
-            <LogoExhibitToolbar
-              interaction={interaction}
-              foreground={
-                section.panel.logo === brand.logo.dark
-                  ? brand.dark.foreground
-                  : brand.light.foreground
-              }
-            />
+            <LogoExhibitToolbar interaction={interaction} />
           ) : null}
           <Img
             src={staticFile(section.panel.logo)}
