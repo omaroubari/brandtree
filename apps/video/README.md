@@ -440,15 +440,18 @@ local experiment backups for comparison and reverting.
 
 After the authoring comparison, the caption and MDX exit together over 1188–1206.
 The page moves above the MDX when the exit begins, so its expansion covers the
-departing source view. The page expansion starts alongside that exit at 1188, retains its 36-frame
-duration, and finishes at 1224. The same page remains mounted and expands to a
+departing source view. Expansion, scrolling to the reversed logo, camera zoom and framing
+share one 64-frame action over 1188–1252. The same page remains mounted and expands to a
 1720 × 880 browser window while its scroll returns to the reversed logo exhibit. The article
 keeps a stable width during expansion, avoiding paragraph reflow between frames.
 The MDX content holds its final scroll position throughout the exit; only its
 window moves upward and fades.
 
-The local page camera zooms to 1.85× over 1210–1252 as the cursor enters the logo
-field. Zoom and framing use ease-out `Easing.bezier(0.22, 1, 0.36, 1)` so the camera picks up immediately during the 14-frame overlap, then decelerates into the close-up. Expansion keeps its existing easing and finishes at frame 1224. Ghost actions appear over 1228–1237, only after the cursor enters it.
+The browser bounds, scroll return, 1.85× camera zoom, framing and first cursor leg
+use the same progress over 1188–1252 with `Easing.bezier(0.45, 0, 0.2, 1)`.
+They accelerate together and settle together rather than handing off between
+separately eased phases. The later format, download and outro cues retain their timings.
+Ghost actions appear over 1228–1237, only after the cursor enters the logo field.
 They sit above the exhibit in space reserved during the expansion. Text and
 icons use a lighter muted color at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer

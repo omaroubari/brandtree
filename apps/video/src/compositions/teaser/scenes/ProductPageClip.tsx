@@ -16,23 +16,23 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
       name="Wipe generated page out of MDX"
       style={{
         position: "absolute",
-        left: interpolate(frame, [7.4 * fps, 8.6 * fps], [876, 0], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        left: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [876, 0], {
+          easing: Easing.bezier(0.45, 0, 0.2, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
-        top: interpolate(frame, [7.4 * fps, 8.6 * fps], [0, -200], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        top: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [0, -200], {
+          easing: Easing.bezier(0.45, 0, 0.2, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
-        width: interpolate(frame, [7.4 * fps, 8.6 * fps], [844, 1720], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        width: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [844, 1720], {
+          easing: Easing.bezier(0.45, 0, 0.2, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
-        height: interpolate(frame, [7.4 * fps, 8.6 * fps], [680, 880], {
-          easing: Easing.bezier(0.65, 0, 0.35, 1),
+        height: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [680, 880], {
+          easing: Easing.bezier(0.45, 0, 0.2, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
@@ -111,7 +111,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                 5.7 * fps,
                 7 * fps,
                 7.4 * fps,
-                8.6 * fps,
+                9.4 * fps + 4,
               ],
               [
                 "0px 0px",
@@ -134,8 +134,8 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
           <AuthoringPage
             brand={brand}
             interaction={{
-              toolbarSpace: interpolate(frame, [7.4 * fps, 8.6 * fps], [0, 1], {
-                easing: Easing.bezier(0.65, 0, 0.35, 1),
+              toolbarSpace: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [0, 1], {
+                easing: Easing.bezier(0.45, 0, 0.2, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),

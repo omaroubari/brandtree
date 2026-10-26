@@ -51,8 +51,8 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           position: "absolute",
           inset: 0,
           transformOrigin: "960px 540px",
-          scale: interpolate(frame, [(8 * fps + 4), (9.4 * fps + 4)], [1, 1.85], {
-            easing: Easing.bezier(0.22, 1, 0.36, 1),
+          scale: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [1, 1.85], {
+            easing: Easing.bezier(0.45, 0, 0.2, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -64,10 +64,10 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
             inset: 0,
             translate: interpolate(
               frame,
-              [(8 * fps + 4), (9.4 * fps + 4)],
+              [7.4 * fps, 9.4 * fps + 4],
               ["0px 0px", "-40px 90px"],
               {
-                easing: Easing.bezier(0.22, 1, 0.36, 1),
+                easing: Easing.bezier(0.45, 0, 0.2, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               },
@@ -198,14 +198,14 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               top: 0,
               zIndex: 10,
               pointerEvents: "none",
-              opacity: interpolate(frame, [(8 * fps + 4), (8.2 * fps + 4)], [0, 1], {
+              opacity: interpolate(frame, [7.4 * fps, 7.6 * fps], [0, 1], {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
               translate: interpolate(
                 frame,
                 [
-                  (8 * fps + 4),
+                  7.4 * fps,
                   (9.4 * fps + 4),
                   (9.8 * fps + 4),
                   (10.3 * fps + 4),
@@ -223,7 +223,14 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                   "1285px 382px",
                 ],
                 {
-                  easing: Easing.bezier(0.65, 0, 0.35, 1),
+                  easing: [
+                    Easing.bezier(0.45, 0, 0.2, 1),
+                    Easing.bezier(0.65, 0, 0.35, 1),
+                    Easing.bezier(0.65, 0, 0.35, 1),
+                    Easing.bezier(0.65, 0, 0.35, 1),
+                    Easing.bezier(0.65, 0, 0.35, 1),
+                    Easing.bezier(0.65, 0, 0.35, 1),
+                  ],
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",
                 },

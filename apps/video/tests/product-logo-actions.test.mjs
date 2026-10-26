@@ -95,9 +95,9 @@ test("page expansion starts with caption and MDX exit, with no re-entry during f
   }
 });
 
-test("the same page expands with the close-up already moving as expansion settles", () => {
+test("expansion, scroll, zoom and framing share one continuous action", () => {
   const initial = style("Wipe generated page out of MDX", 222);
-  const expanded = style("Wipe generated page out of MDX", 258);
+  const expanded = style("Wipe generated page out of MDX", 286);
   assert.deepEqual(
     [initial.left, initial.top, initial.width, initial.height],
     [876, 0, 844, 680],
@@ -106,23 +106,40 @@ test("the same page expands with the close-up already moving as expansion settle
     [expanded.left, expanded.top, expanded.width, expanded.height],
     [0, -200, 1720, 880],
   );
-  assert.equal(style("Logo close-up zoom", 244).scale, 1);
-  assert.equal(style("Logo exhibit cursor", 244).opacity, 0);
-  for (let frame = 245; frame <= 274; frame++) {
-    assert.ok(style("Logo close-up zoom", frame).scale > style("Logo close-up zoom", frame - 1).scale);
-  }
-  assert.ok(style("Logo close-up framing", 258).translate !== "0px 0px");
-  assert.equal(style("Logo exhibit cursor", 250).opacity, 1);
+  assert.equal(style("Logo close-up zoom", 222).scale, 1);
+  assert.equal(style("Logo exhibit cursor", 222).opacity, 0);
+  assert.equal(style("Logo exhibit cursor", 228).opacity, 1);
   assert.equal(style("Logo close-up zoom", 286).scale, 1.85);
   assert.equal(style("Logo exhibit cursor", 286).translate, "1042px 382px");
-  assert.equal(style("Scroll generated page", 258).translate, "0px -1128px");
+  assert.equal(style("Scroll generated page", 286).translate, "0px -1128px");
   assert.equal(ui(222).toolbarSpace, 0);
-  assert.equal(ui(258).toolbarSpace, 1);
-  for (let frame = 222; frame < 258; frame++) {
-    assert.ok(
-      style("Wipe generated page out of MDX", frame + 1).width >=
-        style("Wipe generated page out of MDX", frame).width,
-    );
+  assert.equal(ui(286).toolbarSpace, 1);
+  const vector = (value) => value.split(" ").map(parseFloat);
+  for (let frame = 222; frame <= 286; frame++) {
+    const page = style("Wipe generated page out of MDX", frame);
+    const progress = (page.width - 844) / 876;
+    const zoom = style("Logo close-up zoom", frame).scale;
+    const [x, y] = vector(style("Logo close-up framing", frame).translate);
+    const [, scroll] = vector(style("Scroll generated page", frame).translate);
+    const [cursorX, cursorY] = vector(style("Logo exhibit cursor", frame).translate);
+    for (const fraction of [
+      1 - page.left / 876,
+      -page.top / 200,
+      (page.height - 680) / 200,
+      (zoom - 1) / 0.85,
+      x / -40,
+      y / 90,
+      (scroll + 2080) / 952,
+      (cursorX - 1260) / -218,
+      (cursorY - 900) / -518,
+      ui(frame).toolbarSpace,
+    ]) {
+      assert.ok(Math.abs(fraction - progress) < 0.00001, `shared progress at ${frame}`);
+    }
+    if (frame > 222 && frame < 286) {
+      assert.ok(page.width > style("Wipe generated page out of MDX", frame - 1).width);
+      assert.ok(zoom > style("Logo close-up zoom", frame - 1).scale);
+    }
   }
 });
 
