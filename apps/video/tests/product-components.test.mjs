@@ -142,7 +142,7 @@ const pose = (frame) =>
     Object.entries(channels).map(([key, evaluate]) => [key, evaluate(frame)]),
   );
 
-test("copy waits for cursor arrival and six hover frames, then releases into the success toast", () => {
+test("copy waits for cursor arrival and six hover frames, then crossfades to the circle icon", () => {
   const arrival = Array.from({ length: 241 }, (_, frame) => frame).find(
     (frame) => channels.cursor(frame) === 1,
   );
@@ -161,15 +161,17 @@ test("copy waits for cursor arrival and six hover frames, then releases into the
   assert.ok(channels.feedback(press + 5) > 0);
 });
 
-test("copy feedback and component geometry hold for 26 frames while exhibit details loop", () => {
+test("copied icon and component geometry hold for 24 frames before resetting", () => {
   const framingPose = (frame) => {
     const { microFrame, ...framing } = pose(frame);
     return framing;
   };
-  const held = framingPose(92);
+  const held = framingPose(32);
   assert.equal(held.feedback, 1);
-  for (let frame = 92; frame <= 118; frame++)
+  for (let frame = 32; frame <= 56; frame++)
     assert.deepEqual(framingPose(frame), held);
+  assert.ok(channels.feedback(60) > 0 && channels.feedback(60) < 1);
+  assert.equal(channels.feedback(64), 0);
   assert.ok(channels.microFrame(122) > channels.microFrame(92));
   assert.equal(channels.translation(118), 0);
   assert.ok(channels.translation(126) > 0 && channels.translation(126) < 1);
@@ -179,6 +181,21 @@ test("copy feedback and component geometry hold for 26 frames while exhibit deta
   assert.equal(comparison.press, 0);
   assert.equal(comparison.paletteEntrance, 1);
   assert.deepEqual(pose(375), comparison);
+});
+
+test("copy interaction repeats every 64 frames until the grid exits", () => {
+  for (const channel of ["cursor", "hover", "press", "feedback"]) {
+    for (let frame = 0; frame < 54; frame++) {
+      assert.equal(channels[channel](frame + 64), channels[channel](frame));
+    }
+  }
+  assert.equal(channels.press(86), 1);
+  assert.equal(channels.feedback(100), 1);
+  assert.equal(channels.feedback(134), 0);
+  for (let frame = 118; frame <= 134; frame++) {
+    assert.equal(channels.hover(frame), 0, "copy controls stay hidden throughout expansion");
+    assert.equal(channels.feedback(frame), 0);
+  }
 });
 
 test("the editable caption opacity matches the grid fade without a second word exit", () => {

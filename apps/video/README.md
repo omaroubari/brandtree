@@ -218,11 +218,12 @@ caption starts at 876. The grid-to-Markdown transition uses the same 844 exit cu
 Each exhibit has a deterministic 60-frame micro-animation loop: palette value
 highlights, clearspace tracing, type crossfades, hard-cut single-colorway cycles and weight emphasis,
 glyph scans, contrast highlights, brandmark motion and colour studies. The
-editable `microFrame` clock pauses for cursor/copy/toast entrance (772–818),
+editable `microFrame` clock pauses for cursor/copy feedback (772–818),
 resumes until the transition at 860, then stops at 76. Logo colorways use the
 uninterrupted clip frame instead, so their hard-cut cycle keeps running during
-copy focus and the loop restart. Copy feedback holds for
-26 frames before the transfer. From 844–860, supporting cells fade and the selected swatch stays
+copy focus and the loop restart. The primary-colour cell runs a 64-frame copy loop: cursor approach, click,
+copy-to-circle-check crossfade, a 24-frame success hold, and an eight-frame
+reset. Its colour-value labels remain still, and it uses no toast. Copy controls disappear at frame 844, before the swatch expands. From 844–860, supporting cells fade and the selected swatch stays
 mounted while moving to a 760 × 560 panel at x=140/y=400. Other swatches keep their original geometry and fade beneath the expanding
 selected swatch. The page-assembly and authoring-dock channels have been removed.
 
@@ -430,7 +431,8 @@ with no hidden pre-roll. The final word lands at 802, followed by a 62-frame
 (2.07-second) hold. Caption and grid fade together over 844–860 using the same
 quadratic ease-out. The zoom-out continues until frame 860, when both reach
 zero opacity. Following beats retain their current timings.
-The copy action keeps its start time; copied feedback holds for 26 frames.
+The primary-colour copy interaction loops independently, with a 24-frame
+circle-icon hold and no toast or colour-value lift.
 The film ends at 1582 frames. The earlier 44-frame hold is retained in the
 local experiment backups for comparison and reverting.
 
@@ -445,8 +447,8 @@ keeps a stable width during expansion, avoiding paragraph reflow between frames.
 The MDX content holds its final scroll position throughout the exit; only its
 window moves upward and fades.
 
-The local page camera zooms to 1.85× over 1224–1260 as the cursor enters the logo
-field. Ghost actions appear over 1236–1245, only after the cursor enters it.
+The local page camera zooms to 1.85× over 1218–1260 as the cursor enters the logo
+field. The six-frame overlap with expansion keeps movement continuous through frame 1224, avoiding a stop followed by another slow acceleration. Ghost actions appear over 1236–1245, only after the cursor enters it.
 They sit above the exhibit in space reserved during the expansion. Text and
 icons use a lighter muted color at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer

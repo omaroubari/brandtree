@@ -95,7 +95,7 @@ test("page expansion starts with caption and MDX exit, with no re-entry during f
   }
 });
 
-test("the same page expands from the comparison pane and settles before the close-up", () => {
+test("the same page expands with the close-up already moving as expansion settles", () => {
   const initial = style("Wipe generated page out of MDX", 222);
   const expanded = style("Wipe generated page out of MDX", 258);
   assert.deepEqual(
@@ -106,7 +106,13 @@ test("the same page expands from the comparison pane and settles before the clos
     [expanded.left, expanded.top, expanded.width, expanded.height],
     [0, -200, 1720, 880],
   );
-  assert.equal(style("Logo close-up zoom", 258).scale, 1);
+  assert.equal(style("Logo close-up zoom", 252).scale, 1);
+  assert.equal(style("Logo exhibit cursor", 252).opacity, 0);
+  for (let frame = 253; frame <= 270; frame++) {
+    assert.ok(style("Logo close-up zoom", frame).scale > style("Logo close-up zoom", frame - 1).scale);
+  }
+  assert.ok(style("Logo close-up framing", 258).translate !== "0px 0px");
+  assert.equal(style("Logo exhibit cursor", 258).opacity, 1);
   assert.equal(style("Logo close-up zoom", 294).scale, 1.85);
   assert.equal(style("Logo exhibit cursor", 294).translate, "1042px 382px");
   assert.equal(style("Scroll generated page", 258).translate, "0px -1128px");

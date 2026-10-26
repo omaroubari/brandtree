@@ -88,7 +88,7 @@ const ComponentsMotion = Interactive.create({
       default: 0,
       min: 0,
       max: 1,
-      description: "Color copied toast",
+      description: "Copied circle icon",
       hiddenFromList: false,
     },
     translation: {
@@ -121,23 +121,29 @@ function ProductComponentsClipInner({ brand }: { brand: VideoBrand }) {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      cursor={interpolate(frame, [46, 70], [0, 1], {
+      cursor={interpolate(Math.min(frame, 118) % 64, [0, 16, 56, 64], [0, 1, 1, 0], {
         easing: Easing.bezier(0.65, 0, 0.35, 1),
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      hover={interpolate(frame, [70, 73, 122, 138], [0, 1, 1, 0], {
+      hover={interpolate(Math.min(frame, 118) % 64, [16, 19, 56, 64], [0, 1, 1, 0], {
         easing: Easing.linear,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
+      }) * interpolate(frame, [117, 118], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
       })}
-      press={interpolate(frame, [75, 76, 80], [0, 1, 0], {
+      press={interpolate(Math.min(frame, 118) % 64, [21, 22, 26], [0, 1, 0], {
         easing: Easing.step1,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      feedback={interpolate(frame, [80, 92, 122, 138], [0, 1, 1, 0], {
+      feedback={interpolate(Math.min(frame, 118) % 64, [26, 32, 56, 64], [0, 1, 1, 0], {
         easing: Easing.bezier(0.22, 1, 0.36, 1),
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      }) * interpolate(frame, [117, 118], [1, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}

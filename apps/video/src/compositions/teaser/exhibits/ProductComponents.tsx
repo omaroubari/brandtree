@@ -9,7 +9,6 @@ import {
   gridToScene,
   paletteGridBounds,
 } from "./componentGrid";
-import { itemPulse } from "./componentMotion";
 
 export function componentSwatches(brand: VideoBrand) {
   const primary = brand.swatches.filter(
@@ -33,12 +32,28 @@ function CopyIcon() {
   );
 }
 
+function CopiedIcon() {
+  return (
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 3 3 5-6" />
+    </svg>
+  );
+}
+
 /** Like ColorSwatch, the whole field copies its source CSS value. No clipboard side effects. */
 function Palette({
   brand,
   hover,
   pressed,
-  microFrame,
+  feedback,
   motionAmount,
   translation,
   contentX,
@@ -49,7 +64,7 @@ function Palette({
   brand: VideoBrand;
   hover: number;
   pressed: boolean;
-  microFrame: number;
+  feedback: number;
   motionAmount: number;
   translation: number;
   contentX: number;
@@ -133,7 +148,16 @@ function Palette({
               height: 26,
               opacity: index === 0 ? hover : 0,
             }}>
-            <CopyIcon />
+            <span
+              data-copy-icon
+              style={{ position: "absolute", inset: 0, opacity: 1 - feedback }}>
+              <CopyIcon />
+            </span>
+            <span
+              data-copy-success
+              style={{ position: "absolute", inset: 0, opacity: feedback }}>
+              <CopiedIcon />
+            </span>
           </div>
           <div
             style={{
@@ -142,55 +166,11 @@ function Palette({
               fontFamily: "var(--type-mono)",
               fontSize: index === 0 ? 16 + 8 * translation : 16,
               overflowWrap: "anywhere",
-              translate: `0px ${-3 * itemPulse(microFrame, index, swatches.length) * motionAmount}px`,
             }}>
             {swatch.color}
           </div>
         </div>
       ))}
-    </div>
-  );
-}
-
-function CopyToast({ value, progress }: { value: string; progress: number }) {
-  return (
-    <div
-      data-color-copy-toast
-      style={{
-        position: "absolute",
-        left: 1700,
-        top: 1040,
-        width: 480,
-        display: "flex",
-        alignItems: "center",
-        gap: 16,
-        padding: 28,
-        boxSizing: "border-box",
-        background: "var(--card)",
-        color: "var(--ink)",
-        border: "1px solid var(--line)",
-        borderRadius: 24,
-        boxShadow: "0 8px 28px color-mix(in srgb, var(--ink) 10%, transparent)",
-        opacity: progress,
-        translate: `0px ${(1 - progress) * 28}px`,
-      }}>
-      <svg
-        width="26"
-        height="26"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5">
-        <circle cx="12" cy="12" r="9" />
-        <path d="m8 12 3 3 5-6" />
-      </svg>
-      <div style={{ flex: 1, fontSize: 28, lineHeight: 1.4 }}>
-        <div style={{ fontWeight: 500 }}>Color copied</div>
-        <div style={{ color: "var(--muted)", fontSize: 26 }}>
-          {value} copied.
-        </div>
-      </div>
-      <span style={{ color: "var(--muted)", fontSize: 25 }}>×</span>
     </div>
   );
 }
@@ -313,7 +293,7 @@ export function ProductComponents({
               brand={brand}
               hover={hover}
               pressed={pressed}
-              microFrame={microFrame}
+              feedback={feedback}
               motionAmount={1 - translation}
               translation={translation}
               contentX={paletteX + (cellPadding + 1) * cardScale}
@@ -368,19 +348,6 @@ export function ProductComponents({
             pressed={pressed}
           />
         </div>
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          scale: componentGridScale,
-          transformOrigin: "960px 540px",
-          pointerEvents: "none",
-        }}>
-        <CopyToast
-          value={componentSwatches(brand)[0].color}
-          progress={feedback}
-        />
       </div>
     </div>
   );
