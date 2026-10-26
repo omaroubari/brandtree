@@ -1,7 +1,14 @@
+import type { ReactNode } from "react";
 import { Img, staticFile } from "remotion";
 import type { VideoBrand } from "../../../brand/types";
 
-function Sidebar({ brand }: { brand: VideoBrand }) {
+function Sidebar({
+  brand,
+  compact = false,
+}: {
+  brand: VideoBrand;
+  compact?: boolean;
+}) {
   const page = brand.guidelines;
   const navigation = page?.navigation ?? [{ number: "01", title: "Colour" }];
   return (
@@ -28,7 +35,7 @@ function Sidebar({ brand }: { brand: VideoBrand }) {
       />
       <div
         style={{
-          marginTop: 30,
+          marginTop: compact ? 20 : 30,
           marginBottom: 12,
           fontSize: 18,
           color: "var(--muted)",
@@ -42,8 +49,8 @@ function Sidebar({ brand }: { brand: VideoBrand }) {
             style={{
               display: "flex",
               gap: 12,
-              padding: "9px 0",
-              fontSize: 18,
+              padding: compact ? "6px 0" : "9px 0",
+              fontSize: compact ? 16 : 18,
               lineHeight: 1.2,
               fontWeight: item.title === (page?.title ?? "Colour") ? 500 : 400,
               color:
@@ -58,7 +65,12 @@ function Sidebar({ brand }: { brand: VideoBrand }) {
           </div>
         ))}
       </nav>
-      <div style={{ marginTop: "auto", fontSize: 16, lineHeight: 1.5 }}>
+      <div
+        style={{
+          marginTop: "auto",
+          fontSize: compact ? 14 : 16,
+          lineHeight: 1.5,
+        }}>
         <svg
           width="20"
           height="20"
@@ -124,6 +136,134 @@ export function Guidelines({
     (swatch) => swatch.category === "primary",
   );
   const swatches = primary.length ? primary : brand.swatches.slice(0, 2);
+  return (
+    <GuidelinesFrame brand={brand} share={share}>
+      <header
+        style={{
+          height: 280,
+          padding: 32,
+          boxSizing: "border-box",
+          background: "var(--accent)",
+          color: "var(--on-accent)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+        }}>
+        <div
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+          }}>
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 34 34"
+            fill="none"
+            stroke="currentColor"
+            aria-hidden="true">
+            <circle cx="17" cy="17" r="16" />
+            <rect x="11" y="11" width="12" height="12" rx="1" />
+            <path d="M15 11v12" />
+          </svg>
+          <div style={{ fontSize: 16, lineHeight: 1.4, textAlign: "right" }}>
+            {brand.name}
+            <br />
+            Brand Guidelines
+            <br />
+            Version {brand.version}
+          </div>
+        </div>
+        <h2
+          style={{
+            margin: "auto 0 12px",
+            fontSize: 80,
+            fontWeight: 500,
+            letterSpacing: "-.045em",
+            lineHeight: 1,
+          }}>
+          {page?.title ?? "Colour"}
+        </h2>
+        {page?.description ? (
+          <p
+            style={{
+              margin: 0,
+              maxWidth: 620,
+              fontSize: 16,
+              lineHeight: 1.4,
+            }}>
+            {page.description}
+          </p>
+        ) : null}
+      </header>
+      <div style={{ display: "flex", gap: 32, padding: 32 }}>
+        <article style={{ flex: 1, minWidth: 0 }}>
+          <h3 style={{ margin: "0 0 18px", fontSize: 26, fontWeight: 500 }}>
+            {sections[0]?.title}
+          </h3>
+          {sections[0]?.text ? (
+            <p style={{ margin: "0 0 20px", fontSize: 16, lineHeight: 1.4 }}>
+              {sections[0].text}
+            </p>
+          ) : null}
+          <div style={{ display: "flex", gap: 4 }}>
+            {swatches.map((swatch) => (
+              <Swatch key={swatch.name} swatch={swatch} />
+            ))}
+          </div>
+          {sections[1] ? (
+            <h3
+              style={{
+                margin: "30px 0 14px",
+                fontSize: 26,
+                fontWeight: 500,
+              }}>
+              {sections[1].title}
+            </h3>
+          ) : null}
+          {sections[1]?.text ? (
+            <p style={{ margin: 0, fontSize: 16, lineHeight: 1.4 }}>
+              {sections[1].text}
+            </p>
+          ) : null}
+        </article>
+        <nav
+          aria-label="On this page"
+          style={{
+            width: 170,
+            flexShrink: 0,
+            fontSize: 18,
+            lineHeight: 1.5,
+          }}>
+          <div style={{ marginBottom: 16 }}>On this page</div>
+          {sections.map((section, index) => (
+            <div
+              key={section.title}
+              style={{
+                marginBottom: 8,
+                color: index === 0 ? "var(--accent)" : "var(--muted)",
+              }}>
+              {section.title}
+            </div>
+          ))}
+        </nav>
+      </div>
+    </GuidelinesFrame>
+  );
+}
+
+export function GuidelinesFrame({
+  brand,
+  share = false,
+  compact = false,
+  children,
+}: {
+  brand: VideoBrand;
+  share?: boolean;
+  compact?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div
       style={{
@@ -195,121 +335,9 @@ export function Guidelines({
         </span>
       </div>
       <div style={{ display: "flex", height: "calc(100% - 48px)" }}>
-        <Sidebar brand={brand} />
+        <Sidebar brand={brand} compact={compact} />
         <main style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-          <header
-            style={{
-              height: 280,
-              padding: 32,
-              boxSizing: "border-box",
-              background: "var(--accent)",
-              color: "var(--on-accent)",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-            }}>
-            <div
-              style={{
-                width: "100%",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "flex-start",
-              }}>
-              <svg
-                width="34"
-                height="34"
-                viewBox="0 0 34 34"
-                fill="none"
-                stroke="currentColor"
-                aria-hidden="true">
-                <circle cx="17" cy="17" r="16" />
-                <rect x="11" y="11" width="12" height="12" rx="1" />
-                <path d="M15 11v12" />
-              </svg>
-              <div
-                style={{ fontSize: 16, lineHeight: 1.4, textAlign: "right" }}>
-                {brand.name}
-                <br />
-                Brand Guidelines
-                <br />
-                Version {brand.version}
-              </div>
-            </div>
-            <h2
-              style={{
-                margin: "auto 0 12px",
-                fontSize: 80,
-                fontWeight: 500,
-                letterSpacing: "-.045em",
-                lineHeight: 1,
-              }}>
-              {page?.title ?? "Colour"}
-            </h2>
-            {page?.description ? (
-              <p
-                style={{
-                  margin: 0,
-                  maxWidth: 620,
-                  fontSize: 16,
-                  lineHeight: 1.4,
-                }}>
-                {page.description}
-              </p>
-            ) : null}
-          </header>
-          <div style={{ display: "flex", gap: 32, padding: 32 }}>
-            <article style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ margin: "0 0 18px", fontSize: 26, fontWeight: 500 }}>
-                {sections[0]?.title}
-              </h3>
-              {sections[0]?.text ? (
-                <p
-                  style={{ margin: "0 0 20px", fontSize: 16, lineHeight: 1.4 }}>
-                  {sections[0].text}
-                </p>
-              ) : null}
-              <div style={{ display: "flex", gap: 4 }}>
-                {swatches.map((swatch) => (
-                  <Swatch key={swatch.name} swatch={swatch} />
-                ))}
-              </div>
-              {sections[1] ? (
-                <h3
-                  style={{
-                    margin: "30px 0 14px",
-                    fontSize: 26,
-                    fontWeight: 500,
-                  }}>
-                  {sections[1].title}
-                </h3>
-              ) : null}
-              {sections[1]?.text ? (
-                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.4 }}>
-                  {sections[1].text}
-                </p>
-              ) : null}
-            </article>
-            <nav
-              aria-label="On this page"
-              style={{
-                width: 170,
-                flexShrink: 0,
-                fontSize: 18,
-                lineHeight: 1.5,
-              }}>
-              <div style={{ marginBottom: 16 }}>On this page</div>
-              {sections.map((section, index) => (
-                <div
-                  key={section.title}
-                  style={{
-                    marginBottom: 8,
-                    color: index === 0 ? "var(--accent)" : "var(--muted)",
-                  }}>
-                  {section.title}
-                </div>
-              ))}
-            </nav>
-          </div>
+          {children}
         </main>
       </div>
     </div>
