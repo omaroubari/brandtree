@@ -134,7 +134,7 @@ export function ProductScene({
       <ProductAuthoringClip
         name="Write pages in Markdown"
         from={372}
-        durationInFrames={406}
+        durationInFrames={394}
         brand={structureBrand}
       />
     </>

@@ -139,14 +139,14 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
-              hover: interpolate(frame, [9 * fps, 9.3 * fps], [0, 1], {
+              hover: interpolate(frame, [8.6 * fps, 8.9 * fps], [0, 1], {
                 easing: Easing.out(Easing.cubic),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
               formatHover: interpolate(
                 frame,
-                [9.6 * fps, 9.8 * fps, 10.75 * fps, 10.9 * fps],
+                [9.2 * fps, 9.4 * fps, 10.35 * fps, 10.5 * fps],
                 [0, 1, 1, 0],
                 {
                   extrapolateLeft: "clamp",
@@ -155,7 +155,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               ),
               formatOpen: interpolate(
                 frame,
-                [9.8 * fps, 10 * fps, 10.75 * fps, 10.9 * fps],
+                [9.4 * fps, 9.6 * fps, 10.35 * fps, 10.5 * fps],
                 [0, 1, 1, 0],
                 {
                   easing: Easing.out(Easing.cubic),
@@ -163,10 +163,10 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                   extrapolateRight: "clamp",
                 },
               ),
-              pngSelected: frame >= 10.8 * fps,
+              pngSelected: frame >= 10.4 * fps,
               downloadHover: interpolate(
                 frame,
-                [11.2 * fps, 11.4 * fps],
+                [10.8 * fps, 11 * fps],
                 [0, 1],
                 {
                   easing: Easing.out(Easing.cubic),
@@ -177,10 +177,10 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               downloadPress: interpolate(
                 frame,
                 [
-                  11.4 * fps,
-                  11.4 * fps + 1,
-                  11.4 * fps + 4,
-                  11.4 * fps + 7,
+                  11 * fps,
+                  11 * fps + 1,
+                  11 * fps + 4,
+                  11 * fps + 7,
                 ],
                 [0, 1, 1, 0],
                 {
