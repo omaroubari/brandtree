@@ -1,0 +1,11 @@
+---
+import Canvas from "../../previews/canvas/Canvas.astro";
+
+// The explorer is a local development tool, never a published docs page.
+export const prerender = true;
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { view: undefined } }] : [];
+}
+---
+
+<Canvas />

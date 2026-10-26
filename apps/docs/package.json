@@ -11,7 +11,8 @@
     "build": "blume build",
     "preview": "blume preview --port 4323",
     "check": "blume check --strict",
-    "doctor": "blume doctor"
+    "doctor": "blume doctor",
+    "test:canvas": "node --test previews/canvas/tests/canvas.test.ts"
   },
   "dependencies": {
     "blume": "^2.2.3",

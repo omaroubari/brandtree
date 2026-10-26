@@ -1,0 +1,72 @@
+---
+import * as components from "brandtree/components";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { demoBrand as brand, demoUI as ui } from "../brand";
+import { demoPhoto as photo } from "../media";
+import { samples } from "./samples";
+import type { BuiltinName } from "./catalog";
+interface Props {
+  name: BuiltinName;
+  variant: string;
+}
+const { name, variant } = Astro.props;
+// samples.ts checks each fixture against its specific component's public props.
+// The common render boundary only needs Astro's component factory signature.
+const Component: AstroComponentFactory = components[name];
+const props = (samples[name] as Record<string, Record<string, unknown>>)[
+  variant
+];
+if (!props) throw new Error(`Missing canvas sample: ${name} / ${variant}`);
+---
+
+{
+  name === "Block" ? (
+    <components.Block>
+      <Fragment slot="copy">
+        <>
+          <h2>Primary logo</h2>
+          <p>Use the supplied artwork for every application.</p>
+        </>
+      </Fragment>
+      {variant === "With note" && (
+        <Fragment slot="note">
+          <p>Preserve the original proportions.</p>
+        </Fragment>
+      )}
+      <Fragment slot="content">
+        <components.Panel brand={brand} ratio="16 / 9">
+          <components.Logo brand={brand} width="66%" />
+        </components.Panel>
+      </Fragment>
+    </components.Block>
+  ) : name === "Grid" ? (
+    <Component {...props}>
+      {["Front view", "Side view", "Detail view"].map((caption) => (
+        <components.Figure
+          ui={ui}
+          src={photo}
+          ratio="3 / 2"
+          caption={caption}
+        />
+      ))}
+    </Component>
+  ) : name === "Panel" ? (
+    <Component {...props}>
+      <components.Logo brand={brand} width="66%" />
+    </Component>
+  ) : name === "Statement" ? (
+    <Component {...props}>
+      <p>We help people recognize what matters.</p>
+    </Component>
+  ) : name === "Callout" ? (
+    <Component {...props}>
+      <p>Use the supplied artwork for every application.</p>
+    </Component>
+  ) : name === "PersonaCard" ? (
+    <Component {...props}>
+      <p>Maya needs clear rules that a small team can apply consistently.</p>
+    </Component>
+  ) : (
+    <Component {...props} />
+  )
+}

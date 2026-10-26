@@ -1,0 +1,130 @@
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-text);
+}
+[data-canvas] {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  outline-offset: -4px;
+  touch-action: auto;
+}
+[data-world] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 2880px);
+  align-items: start;
+  gap: 100px 96px;
+  width: max-content;
+  padding: 64px;
+  transform-origin: 0 0;
+}
+.canvas-group {
+  min-width: 0;
+  padding-top: 32px;
+  position: relative;
+}
+.canvas-group > h2 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  font: 500 20px/24px var(--font-text);
+  color: var(--muted-foreground);
+}
+.canvas-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 48px;
+  padding: 32px;
+  border: 1px dashed
+    color-mix(in srgb, var(--muted-foreground) 25%, transparent);
+  border-radius: 12px;
+}
+.canvas-slot {
+  min-width: 0;
+  touch-action: auto;
+}
+.canvas-slot > h3 {
+  margin: 0 0 16px;
+  font: 400 14px/20px var(--font-text);
+  color: var(--muted-foreground);
+}
+.canvas-preview {
+  min-width: 0;
+  overflow: auto;
+  max-height: 1600px;
+  padding: 24px;
+}
+.canvas-controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.canvas-controls button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.canvas-controls button:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+}
+.canvas-controls svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.canvas-controls output {
+  min-width: 56px;
+  text-align: center;
+  font: 400 13px/1 var(--font-mono);
+}
+[data-canvas]:focus-visible,
+.canvas-controls button:focus-visible {
+  outline: 2px solid var(--ring);
+}
+@media (max-width: 600px) {
+  .canvas-controls {
+    bottom: 12px;
+  }
+}
+[data-pan-surface] {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+[data-world] {
+  pointer-events: none;
+}
+.canvas-slot {
+  pointer-events: auto;
+}
