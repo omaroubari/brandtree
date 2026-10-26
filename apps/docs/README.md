@@ -131,36 +131,6 @@ Brandtree source changes appear after rebuilding the framework. Root docs
 dev/build scripts build the framework first. Use isolated checks/builds while
 the docs dev server is running.
 
-## Local component canvas
-
-Run `pnpm docs:dev`, then open `/component-canvas`. This development-only route
-lays out all 28 public Brandtree MDX components and 71 examples in a full-screen
-canvas. Production `getStaticPaths()` returns no paths, so the canvas is not
-published. It does not appear in the documentation navigation.
-
-Drag empty space or scroll to pan. Control/Command + scroll zooms around the
-pointer; touch supports pan and pinch on empty space. Focus the canvas to use
-arrow keys, `+`/`-`, and Home (fit all). The fixed toolbar provides fit, camera
-reset, and Blume's existing light/dark preference. Preview controls and nested
-scroll areas retain their native input behavior. Non-canvas links open in a
-new tab; downloads retain their existing behavior.
-
-Canvas files live together in `previews/canvas/`: `catalog.ts` lists coverage,
-`samples.ts` checks fixture props against the public component APIs,
-`Sample.astro` supplies slots, and `camera.ts` owns the host interactions.
-`camera-state.ts` contains pure camera math and versioned persistence validation.
-Only camera coordinates and zoom are saved; reset does not remount previews.
-Run `pnpm --filter docs test:canvas` for coverage and camera tests.
-
-The canvas uses this app's example identity and bundled media, with no live
-services. It covers named variants and useful booleans, rather than every
-combination of free-form sizes, copy, custom configuration, classes, and assets.
-The display/text font roles share the same configured family, and selected
-downloads currently match the sole configured download. Responsive components
-follow the browser viewport, not the width of their canvas slot. There are no
-modal components in the public MDX exports; the color-copy toast uses its native
-portal outside the transformed world.
-
 ## Component page structure
 
 The project-local authoring skill lives at
