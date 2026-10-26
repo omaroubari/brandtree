@@ -54,10 +54,10 @@ export function ProblemScene({
       <PdfClip
         name="Guidelines PDF"
         from={110}
-        durationInFrames={360}
+        durationInFrames={340}
         brand={versionsBrand}
         style={{
-          zIndex: interpolate(frame, [459, 460], [4, 1], {
+          zIndex: interpolate(frame, [439, 440], [4, 1], {
             easing: Easing.step1,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -67,10 +67,10 @@ export function ProblemScene({
       <DriveClip
         name="Drive handover folder"
         from={220}
-        durationInFrames={244}
+        durationInFrames={224}
         brand={versionsBrand}
         style={{
-          zIndex: interpolate(frame, [453, 454], [3, 1], {
+          zIndex: interpolate(frame, [433, 434], [3, 1], {
             easing: Easing.step1,
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
@@ -79,14 +79,14 @@ export function ProblemScene({
       />
       <Headline
         name="File search caption"
-        from={356}
+        from={336}
         durationInFrames={108}
-        entranceFrame={interpolate(frame, [356, 408], [0, 52], {
+        entranceFrame={interpolate(frame, [336, 388], [0, 52], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
         })}
-        exit={interpolate(frame, [447.4, 463.4], [0, 1], {
+        exit={interpolate(frame, [428, 442], [0, 1], {
           easing: [Easing.bezier(0.3333333333333333, 0, 0.6666666666666666, 0)],
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -107,16 +107,16 @@ export function ProblemScene({
       />
       <ComposerClip
         name="Prompt composer"
-        from={430}
+        from={410}
         durationInFrames={232}
         brand={contextBrand}
         style={{ zIndex: 2 }}
       />
       <Headline
         name="Agent context caption"
-        from={572}
+        from={552}
         durationInFrames={90}
-        entranceFrame={interpolate(frame, [572, 600], [0, 28], {
+        entranceFrame={interpolate(frame, [552, 580], [0, 28], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",

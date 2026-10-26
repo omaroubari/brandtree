@@ -1,6 +1,6 @@
 # Brandtree video
 
-A silent, 53.40-second, problem-first product teaser in three scenes: the problem
+A silent, 52.73-second, problem-first product teaser in three scenes: the problem
 (handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
 the outro (One link, Your whole brand, npx brandtree init). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
 See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
@@ -16,8 +16,8 @@ pnpm check                   # all repository checks
 ```
 
 Output is in `apps/video/out/` and excluded from Git. The main composition is
-`Teaser`: 1920 × 1080, 30 fps, 1602 frames. Review the PNGs or scrub frames
-96, 426, 608, 686, 844, 952, 1156, 1328, 1460, and 1532 in Studio. The older `BrandtreeOpener`,
+`Teaser`: 1920 × 1080, 30 fps, 1582 frames. Review the PNGs or scrub frames
+96, 426, 588, 666, 824, 932, 1136, 1308, 1440, and 1512 in Studio. The older `BrandtreeOpener`,
 `DefineStyleFrame`, and `DetailsStyleFrame` remain available as creative references;
 `render:opener` exports the old five-second concept separately.
 
@@ -50,7 +50,7 @@ Moving a chapter moves its children. The chapter clips overlap during camera
 travel; trim a chapter only when you also want to clip its children. To move
 just one action, select its own clip/keyframes rather than the chapter.
 
-The composition stays **1602 frames** until you change **Teaser → Inspector →
+The composition stays **1582 frames** until you change **Teaser → Inspector →
 Metadata → Duration**. Extending a child past the composition end will not extend
 the film. Camera zoom, bank, and position are independent keyframed rows near
 the top of the timeline. They need to be retimed separately when a scene moves.
@@ -161,8 +161,8 @@ clip clock, so moving that clip carries its animation along. Caption instances
 own their own source-editable word entrance and exit keyframes.
 
 `CameraRig.tsx` exposes separate zoom/bank and position rows. Its default Drive
-zoom runs over frames 252–282, holds until 356, and returns over 356–380. Chapter
-travel runs over 614–644 and 1332–1374. The outro move uses a longer deceleration
+zoom runs over frames 232–262, holds until 336, and returns over 336–360. Chapter
+travel runs over 594–624 and 1312–1354. The outro move uses a longer deceleration
 with a 42-frame travel and a soft landing. Camera motion uses explicit editable
 Bézier segments with a pullback during travel. Stage clips overlap those moves.
 
@@ -173,26 +173,26 @@ center row reserves two unlabeled cells for the caption:
 types fill the surrounding cells, including repeated perimeter studies.
 `exhibits/componentGrid.ts` owns the world geometry: 720 × 480 cells with
 72px padding, with the two-column caption cell centered on the 1920 × 1080 product stage. CameraRig hard-cuts from
-the introduction's completed exit at global 746. The grid shot drifts outward at a constant
-rate from 1.713× to 0.96× over 746–880 (4.47 seconds). The camera stays centered
+the introduction's completed exit at global 726. The grid shot drifts outward at a constant
+rate from 1.713× to 0.96× over 726–860 (4.47 seconds). The camera stays centered
 throughout: there is no opening pan, intermediate stop or end-of-shot hold.
-The caption enters during the drift at 754, and copying also happens while the
-camera moves. Outer cells remain cropped. The swatch transfer begins at 864,
-overlapping the final sixteen frames of drift; the camera stays at 0.96× after 880 through the comparison,
+The caption enters during the drift at 734, and copying also happens while the
+camera moves. Outer cells remain cropped. The swatch transfer begins at 844,
+overlapping the final sixteen frames of drift; the camera stays at 0.96× after 860 through the comparison,
 so there is no zoom back in during the handoff.
 
 To tune the drift, edit the two commented values **GRID START ZOOM** and
 **GRID END ZOOM** in `CameraRig.tsx`’s `scale: interpolate()` output array:
 
 ```tsx
-1.2126315789473683 + 0.5, // GRID START ZOOM — frame 746 (higher = closer)
-0.96, // GRID END ZOOM — frame 880 (matches Markdown scene)
+1.2126315789473683 + 0.5, // GRID START ZOOM — frame 726 (higher = closer)
+0.96, // GRID END ZOOM — frame 860 (matches Markdown scene)
 ```
 
 Keep start greater than end for a pullback. Values nearer each other make the
 drift more subtle. Keep the end at 0.96 to match the Markdown scene. The fixed camera pan needs no matching zoom edits. In Studio,
-expand **Camera zoom and bank → Scale** and edit the keys at frames 746 and 880.
-The drift timing remains 746–880, with a linear curve across the entire beat.
+expand **Camera zoom and bank → Scale** and edit the keys at frames 726 and 860.
+The drift timing remains 726–860, with a linear curve across the entire beat.
 
 The grid uses a fixed base scale of `0.76 / 0.96` (79.17%) around the optical
 center. This proportional adjustment preserves the original ending frame;
@@ -204,39 +204,39 @@ neighboring swatches counter that growth and stay fixed as they fade.
 Its clips allow overflow; the outer Canvas clips
 the film image. `ProductIntroduction.tsx` remains a separate screen-space clip
 ending at product-local 132. Move it with the product chapter when retiming.
-The description enters over global 680–716 using the shared 16-frame word motion,
-four-frame stagger and quadratic ease-out. It holds for 14 frames (716–730), then
-all intro text, logo and comma exit together over 730–746 with cubic ease-in.
-The grid begins at 746 with no overlap; its shot timing is unchanged.
-The centered caption enters at 754 during the drift and exits together over
-864–880, matching the grid's 16-frame (0.53-second) timing and quadratic ease-out exactly.
+The description enters over global 660–696 using the shared 16-frame word motion,
+four-frame stagger and quadratic ease-out. It holds for 14 frames (696–710), then
+all intro text, logo and comma exit together over 710–726 with cubic ease-in.
+The grid begins at 726 with no overlap; its shot timing is unchanged.
+The centered caption enters at 734 during the drift and exits together over
+844–860, matching the grid's 16-frame (0.53-second) timing and quadratic ease-out exactly.
 Word-by-word exits are disabled for this caption. Its words stay in place while
 the entire caption group fades; the Headline mask/slide exit is bypassed. The
 fade is editable under **Built-in components caption → Opacity**. The next
-caption starts at 896. The grid-to-Markdown transition uses the same 864 exit cue.
+caption starts at 876. The grid-to-Markdown transition uses the same 844 exit cue.
 
 Each exhibit has a deterministic 60-frame micro-animation loop: palette value
 highlights, clearspace tracing, type crossfades, hard-cut single-colorway cycles and weight emphasis,
 glyph scans, contrast highlights, brandmark motion and colour studies. The
-editable `microFrame` clock pauses for cursor/copy/toast entrance (792–838),
-resumes until the transition at 880, then stops at 76. Logo colorways use the
+editable `microFrame` clock pauses for cursor/copy/toast entrance (772–818),
+resumes until the transition at 860, then stops at 76. Logo colorways use the
 uninterrupted clip frame instead, so their hard-cut cycle keeps running during
 copy focus and the loop restart. Copy feedback holds for
-26 frames before the transfer. From 864–880, supporting cells fade and the selected swatch stays
+26 frames before the transfer. From 844–860, supporting cells fade and the selected swatch stays
 mounted while moving to a 760 × 560 panel at x=140/y=400. Other swatches keep their original geometry and fade beneath the expanding
 selected swatch. The page-assembly and authoring-dock channels have been removed.
 
-The swatch move/expansion uses quadratic ease-out over 864–880.
+The swatch move/expansion uses quadratic ease-out over 844–860.
 
-`ProductMarkdownClip.tsx` enters at 884, four frames after the swatch settles,
-and settles at 908, in a matching panel at x=1020/y=400. Its caption enters at
-896 and exits over 958–974: “Each component translates to semantic markdown
-for your agents.” The last word lands at 944, followed by the same 14-frame
+`ProductMarkdownClip.tsx` enters at 864, four frames after the swatch settles,
+and settles at 888, in a matching panel at x=1020/y=400. Its caption enters at
+876 and exits over 938–954: “Each component translates to semantic markdown
+for your agents.” The last word lands at 924, followed by the same 14-frame
 reading hold used for the handoff caption and product introduction. Both panels
 hold still while the complete Markdown block remains readable. The left swatch
 shows the same usage text from the brand config beneath its color field; that
 caption fades in during the comparison transition. The outcome
-camera leaves at 1332 and settles at 1374; the film ends at 1602.
+camera leaves at 1312 and settles at 1354; the film ends at 1582.
 
 `scripts/component-markdown.mjs` compiles the framework’s actual `ColorSwatch`
 and `Table` semantic renderers into temporary modules, runs Astro’s container,
@@ -254,9 +254,17 @@ assets circulate into one shared curved track and follow it into PDF pages; `ass
 the pure orbit/train-path math, and the path tests check endpoints and continuity.
 
 The first headline cuts at frame 110. The cover pops into the centre, slowly
-grows, and gains one blank page per arriving asset. From frames 208–220 the
-cover glides up and left along the handoff rail at steady speed, slowing into its bottom-left landing; sheets follow with a short stagger and a damped
-overshoot, settling into a bottom-left fan. `pdfMotion.ts` owns these poses; Drive enters at the landing frame, currently 220; the caption enters as the camera starts zooming back out.
+grows, and gains one blank page per arriving asset. From frames 208–232 the
+cover sways upward and down-left with a small counter-swing and ±2.5-degree
+rocking. Travel and scale share `Easing.bezier(0.65, 0, 0.35, 1)`. Sheets trail
+and settle into a bottom-left fan. `pdfMotion.ts` owns these poses; Drive enters
+at the landing frame, 232, alongside its 232–262 camera zoom; the caption enters as the camera starts zooming back out.
+The accepted PDF sway uses a full orange cover without the side stripe or
+identity-system label. “Guidelines” and the version text are muted; the page
+number is bottom-left and the version is bottom-right in the regular text font.
+The Drive zoom finishes at 262 and holds for 74 frames before zoom-out at 336.
+Removing the extra 20-frame hold advances every following cue by 20 frames.
+
 The problem scene pairs the resulting flat landscape guidelines cover (no shadows) with a Drive-style shared
 folder list recreated from the supplied reference. The PDF stays mounted as the folder leaves and a prompt composer enters. It
 jumps upward on a curved path, shrinks and lands behind the composer. Its pages
@@ -275,7 +283,7 @@ The meter is narrative motion, not measured model or token-usage data. The produ
 Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
-at 629 and 1353 and the opening type entrance at 50. `pnpm --filter video test`
+at 609 and 1333 and the opening type entrance at 50. `pnpm --filter video test`
 checks continuity, authored poses, reading holds, scrub determinism, and that
 the live product camera’s continuous centered drift and preserved problem/chapter poses. The older `camera.ts` tests describe the reference rig rather than the live JSX scheduler.
 
@@ -349,14 +357,14 @@ Changing a clock's output values changes which part of the procedural animation
 is shown. Path geometry and repeated word/asset layout remain in code.
 
 The PDF and Drive clips also expose **Layer depth** keyframes. The composer
-fades in beneath them; Drive crosses behind it at frame 454 and the PDF at
-frame 460, halfway through their respective jumps. Move these hold keyframes
+fades in beneath them; Drive crosses behind it at frame 434 and the PDF at
+frame 440, halfway through their respective jumps. Move these hold keyframes
 when changing the crossing point.
 
-The file-search caption exits over frames 444–460. Drive starts its jump at
-444, with the PDF following at 450. This overlaps the caption exit and moves
+The file-search caption exits over frames 424–440. Drive starts its jump at
+424, with the PDF following at 430. This overlaps the caption exit and moves
 the composer sequence, subsequent chapters, and chapter-camera moves 18 frames
-earlier. The film length is 1602 frames; timings remain explicit JSX edits.
+earlier. The film length is 1582 frames; timings remain explicit JSX edits.
 
 ## Headline pacing
 
@@ -372,7 +380,7 @@ so editing copy does not compress the words into the old reveal window. Clip
 starts and exits remain independently authored; extend the clip if new copy
 needs more room. Existing entry times and exit cues are preserved.
 
-The current edit runs 1602 frames (53.40 seconds). The semantic component
+The current edit runs 1582 frames (52.73 seconds). The semantic component
 comparison replaces the old page/dock handoff. See plans/README.md for the
 revised story order. The authoring beat follows that comparison; the older
 URL-switch window still requires replanning.
@@ -386,10 +394,10 @@ existing simultaneous exits.
 
 ## Markdown authoring beat
 
-`ProductAuthoringClip.tsx` follows the semantic comparison at global frame 986.
-The preceding comparison panels exit upward with their caption over 958–974.
-The complete authored English Logotype MDX enters centered over 986–1010 and
-holds alone until 1034. Over 1034–1070 it moves left while the generated page
+`ProductAuthoringClip.tsx` follows the semantic comparison at global frame 966.
+The preceding comparison panels exit upward with their caption over 938–954.
+The complete authored English Logotype MDX enters centered over 966–990 and
+holds alone until 1014. Over 1014–1050 it moves left while the generated page
 emerges from behind the file to the right. During this reveal, the MDX stays on top; its moving edge
 uncovers the page naturally, without a separate wipe mask. The page stays hidden
 until the separation begins, preserving the MDX-only entrance.
@@ -398,13 +406,13 @@ and highlights MDX offline. The right panel recreates the narrow web page in Rea
 accent opener, colophon, section headings, prose, and light/dark logo panels.
 Text is native, artwork is SVG, and the sidebar is omitted. The prose and panel
 settings come from the same MDX; artwork and colors come from the brand config.
-The two panels scroll together over 1076–1106, 1118–1145 and 1157–1196, using
+The two panels scroll together over 1056–1086, 1098–1125 and 1137–1176, using
 the same easing and offsets of -440px, -1360px and -2080px. Matching motion takes
 priority over section alignment between source and rendered prose. They hold
-through 1208, when expansion and the caption/MDX exit begin. The page then returns
+through 1188, when expansion and the caption/MDX exit begin. The page then returns
 to the logo exhibit independently for the action beat.
-The outcome follows the new logo-action beat at 1332;
-the composition ends at 1602.
+The outcome follows the new logo-action beat at 1312;
+the composition ends at 1582.
 
 `scripts/authoring-page.mjs` combines the complete Logotype source with the
 Safezone, Usage and Scaling sections from `03-usage-rules.mdx`. It reads plain
@@ -417,41 +425,41 @@ so the different section layouts are checked against their discriminated union.
 
 ## Grid hold experiment
 
-The grid starts at frame 746; its caption starts eight frames later at 754,
+The grid starts at frame 726; its caption starts eight frames later at 734,
 with no hidden pre-roll. The final word lands at 802, followed by a 62-frame
-(2.07-second) hold. Caption and grid fade together over 864–880 using the same
-quadratic ease-out. The zoom-out continues until frame 880, when both reach
+(2.07-second) hold. Caption and grid fade together over 844–860 using the same
+quadratic ease-out. The zoom-out continues until frame 860, when both reach
 zero opacity. Following beats retain their current timings.
 The copy action keeps its start time; copied feedback holds for 26 frames.
-The film ends at 1602 frames. The earlier 44-frame hold is retained in the
+The film ends at 1582 frames. The earlier 44-frame hold is retained in the
 local experiment backups for comparison and reverting.
 
 ## Logo exhibit actions
 
-After the authoring comparison, the caption and MDX exit together over 1208–1226.
+After the authoring comparison, the caption and MDX exit together over 1188–1206.
 The page moves above the MDX when the exit begins, so its expansion covers the
-departing source view. The page expansion starts alongside that exit at 1208, retains its 36-frame
-duration, and finishes at 1244. The same page remains mounted and expands to a
+departing source view. The page expansion starts alongside that exit at 1188, retains its 36-frame
+duration, and finishes at 1224. The same page remains mounted and expands to a
 1720 × 880 browser window while its scroll returns to the reversed logo exhibit. The article
 keeps a stable width during expansion, avoiding paragraph reflow between frames.
 The MDX content holds its final scroll position throughout the exit; only its
 window moves upward and fades.
 
-The local page camera zooms to 1.85× over 1244–1280 as the cursor enters the logo
-field. Ghost actions appear over 1256–1265, only after the cursor enters it.
+The local page camera zooms to 1.85× over 1224–1260 as the cursor enters the logo
+field. Ghost actions appear over 1236–1245, only after the cursor enters it.
 They sit above the exhibit in space reserved during the expansion. Text and
 icons use a lighter muted color at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer
 toolbar; moving from the logo to its actions keeps the controls visible.
 The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
-SVG as the zoom settles at 1280 and immediately opens its menu, selects PNG at
-1310, then presses Download on arrival at 1328. The button darkens and compresses
-with the cursor for four frames. Mouse release at 1332 immediately starts the
+SVG as the zoom settles at 1260 and immediately opens its menu, selects PNG at
+1290, then presses Download on arrival at 1308. The button darkens and compresses
+with the cursor for four frames. Mouse release at 1312 immediately starts the
 outro transition, while the button returns to rest over three frames. The camera
-settles at 1374. The outro uses three centered text beats with the shared word reveal: “One link”
-from 1374–1434, “Your whole brand” from 1434–1506, and “npx brandtree init” from
-1506 through the end at 1602. The command uses the configured monospace face and
+settles at 1354. The outro uses three centered text beats with the shared word reveal: “One link”
+from 1354–1414, “Your whole brand” from 1414–1486, and “npx brandtree init” from
+1486 through the end at 1582. The command uses the configured monospace face and
 holds on the final frame.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier. Overlapping expansion
@@ -466,11 +474,11 @@ ordering, reverse seeking, and the retimed chapter camera.
 
 ## Agent caption entrance experiment
 
-“And it isn’t agent-friendly” starts at frame 572 and uses the normal 28-frame
-word reveal, so its final word lands at 600, exactly when the composer zoom
-settles. It retains its camera-carried exit, with its lifetime ending at 662.
+“And it isn’t agent-friendly” starts at frame 552 and uses the normal 28-frame
+word reveal, so its final word lands at 580, exactly when the composer zoom
+settles. It retains its camera-carried exit, with its lifetime ending at 642.
 The reading hold now matches semantic Markdown: 14 frames before chapter travel
-at 614. This removes 38 frames from the former 52-frame hold, moving every
+at 594. This removes 38 frames from the former 52-frame hold, moving every
 following beat and camera cue earlier by the same amount. Before this
 experiment it started at 575 and compressed the reveal into 24 frames, landing
 at 599.

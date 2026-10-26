@@ -1,34 +1,17 @@
+import { Easing } from "remotion";
 import { defaultTimeline } from "./timeline.ts";
 import type { Timeline } from "./timeline.ts";
-import { bezierPoint, easeInOut, handoffRail } from "./assetFlight.ts";
+import { bezierPoint, easeInOut, railPoint } from "./assetFlight.ts";
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const progress = (frame: number, from: number, until: number) =>
   easeInOut(clamp((frame - from) / (until - from)));
 
-/** Short, smooth acceleration; steady rail speed; a longer feathered landing. */
+const glideEase = Easing.bezier(0.65, 0, 0.35, 1);
+
+/** Shared sway timing for the cover, scaling, and trailing sheets. */
 function glideProgress(frame: number, from: number, until: number) {
-  if (frame <= from) return 0;
-  if (frame >= until) return 1;
-  const t = (frame - from) / (until - from);
-  const launch = 0.15;
-  const landing = 0.3;
-  const speed = 1 / (1 - (launch + landing) / 2);
-  if (t < launch) {
-    return (
-      (speed * (t - (launch / Math.PI) * Math.sin((Math.PI * t) / launch))) / 2
-    );
-  }
-  if (t <= 1 - landing) return speed * (t - launch / 2);
-  const tail = t - (1 - landing);
-  return (
-    speed *
-    (1 -
-      landing -
-      launch / 2 +
-      tail / 2 +
-      (landing / (2 * Math.PI)) * Math.sin((Math.PI * tail) / landing))
-  );
+  return glideEase(clamp((frame - from) / (until - from)));
 }
 
 /** One continuous gesture: entrance momentum decays into a slow drifting zoom. */
@@ -54,11 +37,13 @@ export function pdfDockPose(
   const motion = timeline.handoffMotion;
   const dock = glideProgress(frame, motion.dockFrom, motion.dockUntil);
   const grow = pdfGrowthScale(frame, motion);
-  const position = handoffRail(
+  // Lean back slightly before floating into the lower-left dock.
+  const position = railPoint(
     { x: 960, y: 540 },
+    { x: 1060, y: 310 },
+    { x: 710, y: 635 },
     { x: 545, y: 727.1875 },
     dock,
-    { launch: { x: -240, y: -210 }, approach: { x: 210, y: -90 } },
   );
   return { ...position, scale: grow + (1.05 - grow) * dock };
 }
@@ -156,7 +141,7 @@ export function pdfStackPose(
   jump: number,
 ) {
   const { dockFrom, dockUntil } = defaultTimeline.handoffMotion;
-  const dock = clamp((dockFrame - dockFrom) / (dockUntil - dockFrom));
+  const dock = glideProgress(dockFrame, dockFrom, dockUntil);
   const position = bezierPoint(
     pdfDockPose(dockFrame),
     { x: 620, y: 390 },

@@ -53,8 +53,8 @@ export function PdfCard({
           zIndex: pageCount + 1,
           overflow: "hidden",
           borderRadius,
-          background: brand.dark.background,
-          color: brand.dark.foreground,
+          background: "var(--accent)",
+          color: "var(--on-accent)",
           padding: 32,
           boxSizing: "border-box",
           border: "1px solid var(--line)",
@@ -75,17 +75,6 @@ export function PdfCard({
         <div
           style={{
             position: "absolute",
-            right: 32,
-            top: 34,
-            fontFamily: "var(--type-mono)",
-            fontSize: 10,
-            opacity: 0.65,
-          }}>
-          IDENTITY SYSTEM
-        </div>
-        <div
-          style={{
-            position: "absolute",
             left: 32,
             top: 112,
             fontSize: 64,
@@ -94,18 +83,16 @@ export function PdfCard({
             lineHeight: 0.98,
             whiteSpace: "pre-line",
           }}>
-          {title}
+          {title.split(/(\bGuidelines\b)/i).map((part, index) =>
+            part.toLowerCase() === "guidelines" ? (
+              <span key={index} style={{ opacity: 0.65 }}>
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
         </div>
-        <div
-          style={{
-            position: "absolute",
-            right: 0,
-            top: 0,
-            width: 12,
-            bottom: 0,
-            background: brand.dark.primary,
-          }}
-        />
         <div
           style={{
             position: "absolute",
@@ -115,13 +102,13 @@ export function PdfCard({
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontFamily: "var(--type-mono)",
+            fontFamily: "var(--type-display)",
             fontSize: 10,
           }}>
-          <span>
+          <span>01</span>
+          <span style={{ opacity: 0.65 }}>
             {brand.name} / Version {brand.version}
           </span>
-          <span>01</span>
         </div>
       </div>
     </div>

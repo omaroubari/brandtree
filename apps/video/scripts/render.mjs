@@ -17,17 +17,17 @@ const sampleFrame = (frame) =>
 // Render sequentially to bound browser memory on developer machines.
 for (const [file, frame] of [
   ["01-handoff.png", sampleFrame(96)],
-  ["02-versions.png", sampleFrame(426)],
-  ["03-pdf.png", sampleFrame(608)],
-  ["04-meet-brandtree.png", sampleFrame(686)],
-  ["05-structure.png", sampleFrame(844)],
-  ["06-semantic-markdown.png", sampleFrame(952)],
-  ["07-write-pages.png", sampleFrame(1156)],
-  ["08-logo-actions.png", sampleFrame(1328)],
-  ["09-agents.png", sampleFrame(1460)],
-  ["10-close.png", sampleFrame(1532)],
-  ["11-camera-travel.png", sampleFrame(629)],
-  ["12-camera-transition.png", sampleFrame(1353)],
+  ["02-versions.png", sampleFrame(406)],
+  ["03-pdf.png", sampleFrame(588)],
+  ["04-meet-brandtree.png", sampleFrame(666)],
+  ["05-structure.png", sampleFrame(824)],
+  ["06-semantic-markdown.png", sampleFrame(932)],
+  ["07-write-pages.png", sampleFrame(1136)],
+  ["08-logo-actions.png", sampleFrame(1308)],
+  ["09-agents.png", sampleFrame(1440)],
+  ["10-close.png", sampleFrame(1512)],
+  ["11-camera-travel.png", sampleFrame(609)],
+  ["12-camera-transition.png", sampleFrame(1333)],
   ["13-kinetic-type.png", sampleFrame(50)],
 ]) {
   await renderStill({

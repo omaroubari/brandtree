@@ -13,7 +13,7 @@ export function World({ project }: { project: VideoProject }) {
       <Interactive.Div
         name="The problem"
         from={0}
-        durationInFrames={674}
+        durationInFrames={654}
         style={{
           position: "absolute",
           width: 1920,
@@ -30,7 +30,7 @@ export function World({ project }: { project: VideoProject }) {
       </Interactive.Div>
       <Interactive.Div
         name="The product"
-        from={614}
+        from={594}
         durationInFrames={778}
         style={{
           position: "absolute",
@@ -44,7 +44,7 @@ export function World({ project }: { project: VideoProject }) {
       </Interactive.Div>
       <Interactive.Div
         name="The outcome"
-        from={1332}
+        from={1312}
         durationInFrames={270}
         style={{
           position: "absolute",

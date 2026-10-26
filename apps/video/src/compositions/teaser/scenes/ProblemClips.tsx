@@ -111,6 +111,16 @@ function PdfMotionInner({
           height: 337.5,
           translate: "-50% -50%",
           scale: pose.scale,
+          rotate: interpolate(
+            dockFrame,
+            [208, 210, 214.5, 220],
+            ["0deg", "2.5deg", "-2.5deg", "0deg"],
+            {
+              easing: Easing.bezier(0.45, 0, 0.55, 1),
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            },
+          ),
         }}>
         <PdfCard
           brand={brand}
@@ -174,12 +184,12 @@ function PdfClipInner({ brand }: { brand: VideoBrand }) {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      dockFrame={interpolate(frame, [98, 110, 360], [208, 220, 470], {
+      dockFrame={interpolate(frame, [98, 122, 340], [208, 220, 450], {
         easing: Easing.linear,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}
-      jump={interpolate(frame, [340, 350, 360], [0, 0.5, 1], {
+      jump={interpolate(frame, [320, 330, 340], [0, 0.5, 1], {
         easing: [Easing.in(Easing.cubic), Easing.out(Easing.cubic)],
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
@@ -211,22 +221,24 @@ function DriveClipInner({ brand }: { brand: VideoBrand }) {
         folderLabel="Handover Files"
         width={730}
         motion={driveSearchMotion}
-        frame={interpolate(frame, [0, 240], [0, 240], {
-          easing: Easing.linear,
+        frame={interpolate(frame + 20, [4, 240], [0, 240], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        entranceProgress={interpolate(frame, [0, 14, 28], [0, 0.5, 1], {
-          easing: [Easing.in(Easing.cubic), Easing.out(Easing.cubic)],
+        entranceProgress={interpolate(frame, [12, 36], [0, 1], {
+          easing: [Easing.bezier(0.22, 1, 0.36, 1)],
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        jumpProgress={interpolate(frame, [224, 234, 244], [0, 0.5, 1], {
+        jumpProgress={interpolate(frame, [204, 214, 224], [0, 0.5, 1], {
           easing: [Easing.in(Easing.cubic), Easing.out(Easing.cubic)],
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
         style={{ position: "absolute", transformOrigin: "center center" }}
+        from={12}
+        durationInFrames={212}
+        trimBefore={12}
       />
     </Canvas>
   );

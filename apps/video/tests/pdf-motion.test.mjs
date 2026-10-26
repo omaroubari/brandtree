@@ -13,16 +13,23 @@ import {
 
 test("the cover leads and the sheets trail its move to the bottom-left", () => {
   const launch = pdfCoverPose(handoffMotion.dockFrom);
-  const early =
+  const mainTravel =
     handoffMotion.dockFrom +
-    (handoffMotion.dockUntil - handoffMotion.dockFrom) / 4;
-  const cover = pdfCoverPose(early);
+    (handoffMotion.dockUntil - handoffMotion.dockFrom) * 0.4;
+  const cover = pdfCoverPose(mainTravel);
   assert.ok(cover.x < launch.x);
   assert.ok(cover.y < launch.y, "the cover should jump upward before landing");
   for (let depth = 1; depth <= 11; depth++) {
-    const offset = pdfPageOffset(early, depth);
-    assert.ok(offset.x > 0, `page ${depth} should trail to the right`);
-    assert.ok(offset.y > 0, `page ${depth} should trail below the upward jump`);
+    const initial = pdfPageOffset(handoffMotion.dockFrom, depth);
+    const offset = pdfPageOffset(mainTravel, depth);
+    assert.ok(
+      offset.x > initial.x,
+      `page ${depth} should lag right of its stack offset`,
+    );
+    assert.ok(
+      offset.y > initial.y,
+      `page ${depth} should lag below its stack offset`,
+    );
   }
 });
 
@@ -60,7 +67,7 @@ test("the stack follows a curved jump and lands at its existing bottom-left posi
   }
 });
 
-test("the glide cruises through the bend without a speed spike and feathers its landing", () => {
+test("the sway accelerates smoothly through the middle and feathers its landing", () => {
   const { dockFrom, dockUntil } = handoffMotion;
   // Compare the velocity profile at equal fractions so duration stays editable.
   const samples = 32;
@@ -70,9 +77,12 @@ test("the glide cruises through the bend without a speed spike and feathers its 
     const b = pdfCoverPose(dockFrom + (index + 1) * step);
     return Math.hypot(b.x - a.x, b.y - a.y);
   });
-  const cruise = speeds.slice(6, 22);
-  assert.ok(Math.max(...speeds) < 30, "avoid rushing through the middle");
-  assert.ok(Math.max(...cruise) / Math.min(...cruise) < 1.1);
+  for (let index = 1; index < samples / 2; index++) {
+    assert.ok(speeds[index] > speeds[index - 1], "accelerate into the middle");
+  }
+  for (let index = samples / 2 + 1; index < samples; index++) {
+    assert.ok(speeds[index] < speeds[index - 1], "decelerate into the landing");
+  }
   assert.ok(speeds[0] < 2 && speeds.at(-1) < 2);
   for (let index = 1; index < speeds.length; index++) {
     assert.ok(Math.abs(speeds[index] - speeds[index - 1]) < 8);

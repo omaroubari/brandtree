@@ -82,18 +82,18 @@ const velocity = (pose, frame, step = 0.001) => {
 };
 
 test("Drive follows one arc without stopping at the old intermediate waypoints", () => {
-  for (const frame of [230, 237]) {
+  for (const frame of [210, 217]) {
     const v = velocity(drive, frame);
     assert.ok(Math.hypot(v.x, v.y) > 5, `unexpected stop at ${frame}`);
   }
-  assert.deepEqual(drive(224), { x: 930, y: 500, scale: 1 });
-  assert.deepEqual(drive(244), { x: 620, y: 540, scale: 0.2 });
+  assert.deepEqual(drive(204), { x: 930, y: 500, scale: 1 });
+  assert.deepEqual(drive(224), { x: 620, y: 540, scale: 0.2 });
 });
 
 test("PDF and Drive velocities join continuously at their easing midpoints", () => {
   for (const [pose, midpoint, from, until] of [
-    [drive, 234, 224, 244],
-    [pdf, 350, 340, 360],
+    [drive, 214, 204, 224],
+    [pdf, 330, 320, 340],
   ]) {
     const before = velocity(pose, midpoint - 0.001),
       after = velocity(pose, midpoint);
@@ -129,8 +129,8 @@ const depth = (component, frame) =>
   channel(component, "style", frame, sceneSource).zIndex;
 
 test("composer fades behind both props, then each prop crosses behind it during its own jump", () => {
-  const composer = depth("ComposerClip", 442);
-  for (const frame of [430, 442, 450]) {
+  const composer = depth("ComposerClip", 422);
+  for (const frame of [410, 422, 430]) {
     assert.ok(
       depth("PdfClip", frame) > composer,
       "PDF must cover the fading composer",
@@ -145,15 +145,15 @@ test("composer fades behind both props, then each prop crosses behind it during 
     ["PdfClip", "PdfMotion", "jump"],
   ]) {
     const from = channel(component, "from", 0, sceneSource);
-    for (let frame = 442; frame < 470; frame++) {
+    for (let frame = 422; frame < 450; frame++) {
       const jump = channel(motionComponent, prop, frame - from);
       if (jump < 0.5) assert.ok(depth(component, frame) > composer);
       else assert.ok(depth(component, frame) < composer);
     }
   }
-  assert.ok(depth("DriveClip", 455) < composer);
+  assert.ok(depth("DriveClip", 435) < composer);
   assert.ok(
-    depth("PdfClip", 455) > composer,
+    depth("PdfClip", 435) > composer,
     "PDF still leads while Drive has crossed behind",
   );
 });
@@ -168,43 +168,43 @@ function readSource(path) {
   );
 }
 test("authored jump and chapter-camera positions remain intact during caption edits", () => {
-  assert.equal(channel("DriveFolder", "jumpProgress", 224), 0);
-  assert.ok(channel("DriveFolder", "jumpProgress", 225) > 0);
-  assert.equal(channel("PdfMotion", "jump", 340), 0);
-  assert.ok(channel("PdfMotion", "jump", 341) > 0);
-  assert.equal(channel("ComposerClip", "from", 0, sceneSource), 430);
+  assert.equal(channel("DriveFolder", "jumpProgress", 204), 0);
+  assert.ok(channel("DriveFolder", "jumpProgress", 205) > 0);
+  assert.equal(channel("PdfMotion", "jump", 320), 0);
+  assert.ok(channel("PdfMotion", "jump", 321) > 0);
+  assert.equal(channel("ComposerClip", "from", 0, sceneSource), 410);
   assert.equal(
     channel("Headline", "from", 0, sceneSource, "Agent context caption"),
-    572,
+    552,
   );
   const world = readSource("../src/compositions/teaser/World.tsx");
   assert.equal(
     channel("Interactive.Div", "durationInFrames", 0, world, "The problem"),
-    674,
+    654,
   );
   assert.equal(
     channel("Interactive.Div", "from", 0, world, "The product"),
-    614,
+    594,
   );
   assert.equal(
     channel("Interactive.Div", "from", 0, world, "The outcome"),
-    1332,
+    1312,
   );
   const camera = readSource("../src/compositions/teaser/CameraRig.tsx");
   assert.equal(
-    channel("Interactive.Div", "style", 644, camera, "Camera position")
+    channel("Interactive.Div", "style", 624, camera, "Camera position")
       .translate,
     "-2400px 0px",
   );
   assert.equal(
-    channel("Interactive.Div", "style", 1374, camera, "Camera position")
+    channel("Interactive.Div", "style", 1354, camera, "Camera position")
       .translate,
     "-4800px 0px",
   );
   const root = readSource("../src/Root.tsx");
   assert.equal(
     channel("Composition", "durationInFrames", 0, root, "Teaser"),
-    1602,
+    1582,
   );
 });
 
