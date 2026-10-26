@@ -52,7 +52,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           inset: 0,
           transformOrigin: "960px 540px",
           scale: interpolate(frame, [(8 * fps + 4), (9.4 * fps + 4)], [1, 1.85], {
-            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            easing: Easing.bezier(0.22, 1, 0.36, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -67,7 +67,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               [(8 * fps + 4), (9.4 * fps + 4)],
               ["0px 0px", "-40px 90px"],
               {
-                easing: Easing.bezier(0.65, 0, 0.35, 1),
+                easing: Easing.bezier(0.22, 1, 0.36, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               },

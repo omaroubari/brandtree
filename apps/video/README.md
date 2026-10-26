@@ -448,7 +448,7 @@ The MDX content holds its final scroll position throughout the exit; only its
 window moves upward and fades.
 
 The local page camera zooms to 1.85× over 1210–1252 as the cursor enters the logo
-field. The 14-frame overlap with expansion keeps movement continuous through frame 1224, avoiding a stop followed by another slow acceleration. Ghost actions appear over 1228–1237, only after the cursor enters it.
+field. Zoom and framing use ease-out `Easing.bezier(0.22, 1, 0.36, 1)` so the camera picks up immediately during the 14-frame overlap, then decelerates into the close-up. Expansion keeps its existing easing and finishes at frame 1224. Ghost actions appear over 1228–1237, only after the cursor enters it.
 They sit above the exhibit in space reserved during the expansion. Text and
 icons use a lighter muted color at rest and switch to foreground on hover, including the
 frame-driven format and Download hover states. The cursor follows this outer
