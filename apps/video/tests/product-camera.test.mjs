@@ -97,7 +97,7 @@ test("the drift keeps moving through the full grid fade until opacity reaches ze
   }
   assert.ok(camera(726).zoom > 1, "the grid starts above 1×");
   const comparison = camera(1002);
-  for (let frame = 860; frame <= 1300; frame++) {
+  for (let frame = 860; frame <= 1304; frame++) {
     assert.deepEqual(
       camera(frame),
       comparison,
@@ -112,7 +112,7 @@ test("live camera preserves the problem and product travel outside the component
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   };
-  for (let frame = 0; frame <= 1300; frame++) {
+  for (let frame = 0; frame <= 1304; frame++) {
     const referenceFrame =
       frame >= 594 ? frame + 58 : frame >= 262 ? frame + 20 : frame;
     if (referenceFrame > 783 && referenceFrame < 958) continue;
@@ -151,19 +151,19 @@ test("live camera preserves the problem and product travel outside the component
 });
 
 test("outro travel decelerates into a stable landing without overshoot", () => {
-  assert.deepEqual(camera(1300), { zoom: 0.96, x: -2400, y: 0 });
-  for (let frame = 1301; frame <= 1342; frame++) {
+  assert.deepEqual(camera(1304), { zoom: 0.96, x: -2400, y: 0 });
+  for (let frame = 1305; frame <= 1346; frame++) {
     const previous = camera(frame - 1);
     const current = camera(frame);
     assert.ok(current.x < previous.x, `camera keeps moving at ${frame}`);
     assert.ok(current.x >= -4800, `no overshoot at ${frame}`);
   }
   const distance = (frame) => camera(frame - 1).x - camera(frame).x;
-  for (let frame = 1322; frame <= 1342; frame++) {
+  for (let frame = 1326; frame <= 1346; frame++) {
     assert.ok(distance(frame) < distance(frame - 1), `landing slows at ${frame}`);
   }
-  assert.ok(distance(1342) < 1, "the last frame settles by less than one pixel");
-  for (const frame of [1342, 1343, 1433, 1569]) {
+  assert.ok(distance(1346) < 1, "the last frame settles by less than one pixel");
+  for (const frame of [1346, 1347, 1437, 1573]) {
     assert.deepEqual(camera(frame), { zoom: 0.96, x: -4800, y: 0 });
     assert.equal(styles["Camera zoom and bank"](frame).rotate, "0deg");
   }

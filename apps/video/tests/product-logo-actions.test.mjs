@@ -106,15 +106,15 @@ test("the same page expands with the close-up already moving as expansion settle
     [expanded.left, expanded.top, expanded.width, expanded.height],
     [0, -200, 1720, 880],
   );
-  assert.equal(style("Logo close-up zoom", 240).scale, 1);
-  assert.equal(style("Logo exhibit cursor", 240).opacity, 0);
-  for (let frame = 241; frame <= 270; frame++) {
+  assert.equal(style("Logo close-up zoom", 244).scale, 1);
+  assert.equal(style("Logo exhibit cursor", 244).opacity, 0);
+  for (let frame = 245; frame <= 274; frame++) {
     assert.ok(style("Logo close-up zoom", frame).scale > style("Logo close-up zoom", frame - 1).scale);
   }
   assert.ok(style("Logo close-up framing", 258).translate !== "0px 0px");
-  assert.equal(style("Logo exhibit cursor", 246).opacity, 1);
-  assert.equal(style("Logo close-up zoom", 282).scale, 1.85);
-  assert.equal(style("Logo exhibit cursor", 282).translate, "1042px 382px");
+  assert.equal(style("Logo exhibit cursor", 250).opacity, 1);
+  assert.equal(style("Logo close-up zoom", 286).scale, 1.85);
+  assert.equal(style("Logo exhibit cursor", 286).translate, "1042px 382px");
   assert.equal(style("Scroll generated page", 258).translate, "0px -1128px");
   assert.equal(ui(222).toolbarSpace, 0);
   assert.equal(ui(258).toolbarSpace, 1);
@@ -127,41 +127,41 @@ test("the same page expands with the close-up already moving as expansion settle
 });
 
 test("ghost actions wait for exhibit hover and the format choice precedes Download focus", () => {
-  for (const frame of [0, 221, 246, 258]) assert.equal(ui(frame).hover, 0);
-  assert.ok(ui(264).hover > 0);
-  assert.equal(ui(267).hover, 1);
-  assert.equal(ui(276).formatHover, 0);
-  assert.equal(ui(282).formatHover, 1);
-  assert.equal(ui(282).formatOpen, 0);
-  assert.ok(ui(283).formatOpen > 0, "the menu opens immediately on arrival");
-  assert.equal(ui(288).formatOpen, 1);
-  assert.equal(ui(311).pngSelected, false);
-  assert.equal(ui(312).pngSelected, true);
-  assert.equal(ui(315).formatOpen, 0);
-  assert.equal(ui(324).downloadHover, 0);
-  assert.equal(ui(330).downloadHover, 1);
+  for (const frame of [0, 221, 250, 262]) assert.equal(ui(frame).hover, 0);
+  assert.ok(ui(268).hover > 0);
+  assert.equal(ui(271).hover, 1);
+  assert.equal(ui(280).formatHover, 0);
+  assert.equal(ui(286).formatHover, 1);
+  assert.equal(ui(286).formatOpen, 0);
+  assert.ok(ui(287).formatOpen > 0, "the menu opens immediately on arrival");
+  assert.equal(ui(292).formatOpen, 1);
+  assert.equal(ui(315).pngSelected, false);
+  assert.equal(ui(316).pngSelected, true);
+  assert.equal(ui(319).formatOpen, 0);
+  assert.equal(ui(328).downloadHover, 0);
+  assert.equal(ui(334).downloadHover, 1);
 });
 
 test("Download visibly presses before the outro starts on mouse release", () => {
-  assert.equal(ui(329).downloadPress, 0);
-  for (const frame of [331, 332, 333]) {
+  assert.equal(ui(333).downloadPress, 0);
+  for (const frame of [335, 336, 337]) {
     assert.equal(ui(frame).downloadPress, 1);
     assert.equal(evaluate(cursorPress, frame), true);
   }
-  assert.equal(evaluate(cursorPress, 334), false);
-  assert.ok(ui(335).downloadPress < ui(334).downloadPress);
-  assert.equal(ui(337).downloadPress, 0);
+  assert.equal(evaluate(cursorPress, 338), false);
+  assert.ok(ui(339).downloadPress < ui(338).downloadPress);
+  assert.equal(ui(341).downloadPress, 0);
   const authoringStart =
     evaluate(items["The product"].from, 0) +
     evaluate(items["Write pages in Markdown"].from, 0);
-  assert.equal(evaluate(items["The outcome"].from, 0), authoringStart + 334);
+  assert.equal(evaluate(items["The outcome"].from, 0), authoringStart + 338);
 });
 
 test("reverse seeking restores the cursor, SVG selection and hidden controls", () => {
-  const before = ui(250);
-  const cursor = style("Logo exhibit cursor", 250);
-  assert.equal(ui(330).pngSelected, true);
-  assert.deepEqual(ui(250), before);
-  assert.deepEqual(style("Logo exhibit cursor", 250), cursor);
-  assert.equal(ui(250).pngSelected, false);
+  const before = ui(254);
+  const cursor = style("Logo exhibit cursor", 254);
+  assert.equal(ui(334).pngSelected, true);
+  assert.deepEqual(ui(254), before);
+  assert.deepEqual(style("Logo exhibit cursor", 254), cursor);
+  assert.equal(ui(254).pngSelected, false);
 });
