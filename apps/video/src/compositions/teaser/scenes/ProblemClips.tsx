@@ -294,7 +294,7 @@ function ComposerClipInner({ brand }: { brand: VideoBrand }) {
           frame={frame - 12}
           prompt="Use these brand guidelines to design the q4 report"
           modelLabel="GPT 6.1 Sol Medium"
-          borderRadius={32}
+          borderRadius={48}
           expansionProgress={interpolate(frame, [24, 50], [0, 1], {
             easing: Easing.bezier(0.65, 0, 0.35, 1),
             extrapolateLeft: "clamp",

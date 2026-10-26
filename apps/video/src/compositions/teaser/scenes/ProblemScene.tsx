@@ -121,11 +121,7 @@ export function ProblemScene({
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
         })}
-        exit={interpolate(frame, [690, 706], [0, 1], {
-          easing: [Easing.bezier(0.3333333333333333, 0, 0.6666666666666666, 0)],
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })}
+        exit={0}
         text="And it isn't agent-friendly"
         style={{
           position: "absolute",

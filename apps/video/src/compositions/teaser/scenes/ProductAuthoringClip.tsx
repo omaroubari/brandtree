@@ -141,10 +141,11 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                   padding: "0 24px",
                   background: "var(--soft)",
                   borderBottom: "1px solid var(--line)",
-                  fontFamily: "var(--type-mono)",
-                  fontSize: 20,
+                  color: "var(--muted)",
+                  // fontFamily: "var(--type-mono)",
+                  fontSize: 18,
                 }}>
-                <span style={{ color: "var(--muted)", fontSize: 15 }}>MDX</span>
+                <span style={{ fontSize: 15 }}>MDX</span>
                 {brand.authoringPage?.filename}
               </div>
               <div style={{ height: 624, overflow: "hidden" }}>
