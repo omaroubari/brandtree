@@ -11,16 +11,11 @@ export function LayoutAsset({ brand, ...props }: BrandAssetProps) {
       borderRadius={20}
       framed
       {...props}>
-      <div style={{ ...assetLabel, fontSize: 10, marginBottom: 14 }}>
-        LAYOUT & SPACING
-      </div>
       <div
         style={{
           position: "relative",
           flex: 1,
           minHeight: 0,
-          border: "1px dashed var(--accent)",
-          padding: 12,
         }}>
         <div
           style={{
@@ -35,44 +30,6 @@ export function LayoutAsset({ brand, ...props }: BrandAssetProps) {
           {Array.from({ length: 6 }, (_, column) => (
             <div key={column} style={{ background: "var(--accent)" }} />
           ))}
-        </div>
-        <div
-          style={{
-            position: "relative",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 12,
-            height: "100%",
-          }}>
-          <div
-            style={{
-              background: "var(--soft)",
-              border: "1px solid var(--line)",
-            }}
-          />
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 7,
-              justifyContent: "center",
-            }}>
-            <div
-              style={{ background: "var(--ink)", height: 9, width: "80%" }}
-            />
-            <div style={{ background: "var(--muted)", height: 3 }} />
-            <div
-              style={{ background: "var(--muted)", height: 3, width: "70%" }}
-            />
-            <div
-              style={{
-                background: "var(--accent)",
-                height: 13,
-                width: "45%",
-                marginTop: 5,
-              }}
-            />
-          </div>
         </div>
       </div>
     </AssetFrame>
