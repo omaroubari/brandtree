@@ -1,6 +1,6 @@
 # Brandtree video
 
-A 52.47-second, problem-first product teaser in three scenes: the problem
+A silent, 52.47-second, problem-first product teaser in three scenes: the problem
 (handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
 the outro (One link, Your whole brand, npx brandtree init). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
 See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
@@ -20,13 +20,6 @@ Output is in `apps/video/out/` and excluded from Git. The main composition is
 96, 426, 588, 666, 824, 932, 1136, 1296, 1432, and 1504 in Studio. The older `BrandtreeOpener`,
 `DefineStyleFrame`, and `DetailsStyleFrame` remain available as creative references;
 `render:opener` exports the old five-second concept separately.
-
-## Soundtrack
-
-The teaser plays the first 52.47 seconds of Infraction’s “That’s Right” Short
-Version, starting at frame zero and fading to silence over the final two seconds.
-The local MP3 is `public/audio/thats-right-short-version-preview.mp3`; InAudio
-labels this file as a preview. Source: https://inaudio.org/track/thats-right-funk/.
 
 ## Editing choreography directly in Studio
 
