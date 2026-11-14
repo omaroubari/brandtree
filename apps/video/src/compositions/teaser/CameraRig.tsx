@@ -48,7 +48,15 @@ export function CameraRig({ children }: { children: ReactNode }) {
               Easing.bezier(0.65, 0, 0.35, 1),
               Easing.bezier(0.65, 0, 0.35, 1),
               Easing.bezier(0.65, 0, 0.35, 1),
-              Easing.linear,
+              // A 28-frame creep, a 48-frame sweep, then drift through the fade.
+              // Keep 20% linear movement underneath so neither join comes to rest.
+              (progress) =>
+                0.2 * progress +
+                0.8 * interpolate(progress, [28 / 134, 76 / 134], [0, 1], {
+                  easing: Easing.bezier(0.65, 0, 0.35, 1),
+                  extrapolateLeft: "clamp",
+                  extrapolateRight: "clamp",
+                }),
               Easing.bezier(0.65, 0, 0.35, 1),
               Easing.bezier(0.65, 0, 0.35, 1),
               Easing.bezier(0.65, 0, 0.35, 1),

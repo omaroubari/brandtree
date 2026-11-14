@@ -173,8 +173,11 @@ center row reserves two unlabeled cells for the caption:
 types fill the surrounding cells, including repeated perimeter studies.
 `exhibits/componentGrid.ts` owns the world geometry: 720 × 480 cells with
 72px padding, with the two-column caption cell centered on the 1920 × 1080 product stage. CameraRig hard-cuts from
-the introduction's completed exit at global 726. The grid shot drifts outward at a constant
-rate from 1.713× to 0.96× over 726–860 (4.47 seconds). The camera stays centered
+the introduction's completed exit at global 726. The grid pulls back from 1.713× to
+0.96× over 726–860 (4.47 seconds): a 28-frame creep, a 48-frame sweep
+over 754–802, then a gentle drift through the exit. The sweep finishes as the
+caption's final word lands. It uses the same `Easing.bezier(0.65, 0, 0.35, 1)`
+as the Drive zoom and PDF sway, blended over a 20% linear drift. The camera stays centered
 throughout: there is no opening pan, intermediate stop or end-of-shot hold.
 The caption enters during the drift at 734, and copying also happens while the
 camera moves. Outer cells remain cropped. The swatch transfer begins at 844,
@@ -192,7 +195,8 @@ To tune the drift, edit the two commented values **GRID START ZOOM** and
 Keep start greater than end for a pullback. Values nearer each other make the
 drift more subtle. Keep the end at 0.96 to match the Markdown scene. The fixed camera pan needs no matching zoom edits. In Studio,
 expand **Camera zoom and bank → Scale** and edit the keys at frames 726 and 860.
-The drift timing remains 726–860, with a linear curve across the entire beat.
+The pace keeps the 726–860 timing. Its easing reserves
+80% of the movement for the sweep and 20% for the uninterrupted underlying drift.
 
 The grid uses a fixed base scale of `0.76 / 0.96` (79.17%) around the optical
 center. This proportional adjustment preserves the original ending frame;

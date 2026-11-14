@@ -61,27 +61,17 @@ const projected = (point, pose) => {
   };
 };
 
-test("the slow drift stays linear in screen space for the entire grid beat", () => {
-  const points = [
-    gridFocus,
-    gridBounds,
-    { x: gridBounds.x + gridBounds.width, y: gridBounds.y + gridBounds.height },
-    { x: 960, y: 540 },
-  ];
-  for (const point of points) {
-    const start = projected(point, camera(726));
-    const end = projected(point, camera(860));
-    for (let frame = 726; frame <= 860; frame++) {
-      const t = (frame - 726) / 134;
-      const position = projected(point, camera(frame));
-      for (const axis of ["x", "y"]) {
-        const expected = start[axis] + (end[axis] - start[axis]) * t;
-        assert.ok(
-          Math.abs(position[axis] - expected) < 0.0001,
-          `${axis} changes speed at frame ${frame}`,
-        );
-      }
-    }
+test("the grid creeps, accelerates into a sweep, then returns smoothly to drift", () => {
+  const speed = (frame) => (camera(frame).zoom - camera(frame + 0.001).zoom) / 0.001;
+  const creep = speed(734);
+  const peak = Math.max(...Array.from({ length: 48 }, (_, i) => speed(754 + i)));
+  assert.ok(creep > 0);
+  assert.ok(peak > creep * 4, "the middle noticeably opens up beyond the creep");
+  assert.ok(speed(766) > speed(758), "the sweep accelerates");
+  assert.ok(speed(790) < speed(782), "the sweep decelerates before the final word lands");
+  assert.ok(Math.abs(speed(814) - creep) < 1e-8, "the reading hold returns to a gentle drift");
+  for (const join of [754, 802]) {
+    assert.ok(Math.abs(speed(join - 0.001) - speed(join)) < 1e-5, `no speed jump at ${join}`);
   }
 });
 
