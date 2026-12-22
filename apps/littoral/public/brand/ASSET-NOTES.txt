@@ -1,0 +1,6 @@
+LITTORAL / Field manual 1.0
+Fictional coastal field station. Original identity specimen.
+
+Use the unmodified vector files. Deep Water on Shell, Shell on Deep Water, or Deep Water on Survey Orange are the approved combinations. Keep one half the artwork height clear on all sides. Wordmark minimum width: 124 px / 30 mm. Aperture minimum width: 22 px / 6 mm.
+
+Type: Manrope (SIL OFL 1.1), Noto Sans Arabic (SIL OFL 1.1). The mark and wordmark are outlined SVG and require no fonts.

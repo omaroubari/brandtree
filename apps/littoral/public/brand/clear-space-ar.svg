@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 338">
+    <rect width="850" height="338" fill="#F2ECDD"/>
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" stroke="#b9a998" stroke-width="1" opacity=".5"/></pattern></defs>
+    <rect x="53" y="70" width="654" height="152" fill="url(#hatch)" stroke="#ad9d87" stroke-dasharray="5 4"/>
+    <rect x="91" y="108" width="578" height="76" fill="#F2ECDD" stroke="#ad9d87" stroke-dasharray="4 4"/>
+    <g fill="#101E27" fill-rule="evenodd" transform="translate(91 108) scale(1)"><path transform="translate(0 0)" d="M0 0H15V61H54V76H0Z"/><path transform="translate(70 0)" d="M0 0H15V76H0Z"/><path transform="translate(101 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(183 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(265 0)" d="M15 0H61L76 15V61L61 76H15L0 61V15ZM21 15L15 21V55L21 61H55L61 55V21L55 15Z"/><path transform="translate(357 0)" d="M0 0H56L70 14V37L56 51H53L74 76H55L34 51H15V76H0ZM15 15V36H50L55 31V20L50 15Z"/><path transform="translate(445 0)" d="M28 0H43L73 76H57L50 57H21L14 76H-2ZM26 43H45L35.5 18Z"/><path transform="translate(524 0)" d="M0 0H15V61H54V76H0Z"/></g>
+    <path d="M745 108h15m-8 0v76m-7 0h15M701 70h12m-6 0v38m-6 0h12M701 184h12m-6 0v38m-6 0h12M53 235v13m0-7h38m0-6v13M669 235v13m0-7h38m0-6v13" fill="none" stroke="#9d3217" stroke-width="1.5"/>
+    <text x="769" y="151" font-family="monospace" font-size="14" fill="#101E27" >H</text><text x="716" y="93" font-family="monospace" font-size="13" fill="#101E27" >½H</text><text x="716" y="209" font-family="monospace" font-size="13" fill="#101E27" >½H</text>
+    <text x="58" y="264" font-family="monospace" font-size="13" fill="#101E27" >½H</text><text x="674" y="264" font-family="monospace" font-size="13" fill="#101E27" >½H</text>
+    <text x="795" y="304" font-family="Manrope, Arial, sans-serif" font-size="22" fill="#101E27" text-anchor="end" font-weight="700">المساحة الخالية</text>
+  </svg>

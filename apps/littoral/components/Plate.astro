@@ -1,0 +1,20 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  index: string;
+  caption: string;
+  eager?: boolean;
+}
+const { src, alt, index, caption, eager = false } = Astro.props;
+---
+<figure data-littoral-plate>
+  <img src={src} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+  <figcaption><span data-littoral-index dir="ltr">{index}</span><span>{caption}</span></figcaption>
+</figure>
+<style>
+  [data-littoral-plate] { margin-block: 1.75rem 3rem; margin-inline: 0; }
+  img { display:block; width:100%; height:auto; background:var(--color-deep-900); }
+  figcaption { display:grid; grid-template-columns: 4rem minmax(0,1fr); border-block-end:1px solid var(--border); padding-block:.75rem; gap:.8rem; font-size:.82rem; }
+  [data-littoral-index] { font-family:var(--font-mono, monospace); font-variant-numeric:tabular-nums; color:var(--muted-foreground); }
+</style>

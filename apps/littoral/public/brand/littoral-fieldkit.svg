@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 880">
+ <defs><filter id="shade" x="-40%" y="-40%" width="200%" height="210%"><feDropShadow dx="10" dy="22" stdDeviation="20" flood-color="#0c0d0d" flood-opacity=".45"/></filter>
+ <pattern id="paper" x="0" y="0" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M1 4h1M7 8h1M5 2h1" stroke="#ffffff" opacity=".12"/></pattern></defs>
+ <rect width="1320" height="880" fill="#29404b"/><rect width="1320" height="880" fill="url(#paper)"/>
+ <g filter="url(#shade)" transform="translate(231 114) rotate(-10 210 302)">
+   <rect width="391" height="608" rx="4" fill="#D2C5AD"/><rect x="0" y="0" width="380" height="601" rx="5" fill="#F2ECDD"/>
+   <path d="M14 0V601" stroke="#A79B83" stroke-opacity=".7"/><path d="M34 87H346M34 559H346" stroke="#101E27" opacity=".45"/>
+   <g fill="#101E27" fill-rule="evenodd" transform="translate(34 38) scale(0.275)"><path transform="translate(0 0)" d="M0 0H15V61H54V76H0Z"/><path transform="translate(70 0)" d="M0 0H15V76H0Z"/><path transform="translate(101 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(183 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(265 0)" d="M15 0H61L76 15V61L61 76H15L0 61V15ZM21 15L15 21V55L21 61H55L61 55V21L55 15Z"/><path transform="translate(357 0)" d="M0 0H56L70 14V37L56 51H53L74 76H55L34 51H15V76H0ZM15 15V36H50L55 31V20L50 15Z"/><path transform="translate(445 0)" d="M28 0H43L73 76H57L50 57H21L14 76H-2ZM26 43H45L35.5 18Z"/><path transform="translate(524 0)" d="M0 0H15V61H54V76H0Z"/></g>
+   <text x="345" y="49" font-family="monospace" font-size="12" fill="#101E27" text-anchor="end">01 / 12</text>
+   <path fill="#101E27" transform="translate(35 170) scale(3.1)" d="M0 0H100L78 28H0ZM22 40H100V68H0Z"/>
+   <path d="M35 275h309" stroke="#FF613C" stroke-width="4"/>
+   <text x="29" y="503" font-family="Manrope, Arial, sans-serif" font-size="47" fill="#101E27" font-weight="800" letter-spacing="-3">Field notebook</text>
+   <text x="36" y="581" font-family="monospace" font-size="11" fill="#101E27" >LITTORAL / COASTAL FIELD STATION</text>
+ </g>
+ <g filter="url(#shade)" transform="translate(728 111) rotate(8 210 180)">
+   <rect width="356" height="220" fill="#FF613C"/><path d="M20 50H336M20 151H336" stroke="#101E27" opacity=".6"/>
+   <g fill="#101E27" fill-rule="evenodd" transform="translate(20 19) scale(0.19)"><path transform="translate(0 0)" d="M0 0H15V61H54V76H0Z"/><path transform="translate(70 0)" d="M0 0H15V76H0Z"/><path transform="translate(101 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(183 0)" d="M0 0H67V15H41V76H26V15H0Z"/><path transform="translate(265 0)" d="M15 0H61L76 15V61L61 76H15L0 61V15ZM21 15L15 21V55L21 61H55L61 55V21L55 15Z"/><path transform="translate(357 0)" d="M0 0H56L70 14V37L56 51H53L74 76H55L34 51H15V76H0ZM15 15V36H50L55 31V20L50 15Z"/><path transform="translate(445 0)" d="M28 0H43L73 76H57L50 57H21L14 76H-2ZM26 43H45L35.5 18Z"/><path transform="translate(524 0)" d="M0 0H15V61H54V76H0Z"/></g><text x="336" y="30" font-family="monospace" font-size="10" fill="#101E27" text-anchor="end">ENTRY / 04</text>
+   <text x="17" y="110" font-family="Manrope, Arial, sans-serif" font-size="46" fill="#101E27" font-weight="800" letter-spacing="-2">North pier</text>
+   <text x="20" y="175" font-family="monospace" font-size="11" fill="#101E27" >SAMPLE COLLECTION  /  AUTHORIZED STAFF</text>
+   <path fill="#101E27" transform="translate(297 175) scale(0.38)" d="M0 0H100L78 28H0ZM22 40H100V68H0Z"/>
+ </g>
+ <g filter="url(#shade)" transform="translate(744 430) rotate(6 173 107)">
+   <rect width="335" height="202" rx="4" fill="#101E27"/><rect x="11" y="11" width="313" height="180" fill="none" stroke="#54727d"/>
+   <path fill="#FF613C" transform="translate(26 30) scale(0.67)" d="M0 0H100L78 28H0ZM22 40H100V68H0Z"/><text x="27" y="109" font-family="monospace" font-size="13" fill="#F2ECDD" >SAMPLE  04.12.026</text>
+   <text x="27" y="143" font-family="monospace" font-size="11" fill="#F2ECDD" >SECTOR C   •   SURFACE</text><text x="27" y="166" font-family="monospace" font-size="10" fill="#F2ECDD" >RETURN WITH OBSERVATION LOG</text>
+   <path d="M265 145v22m5-22v22m3-22v22m5-22v22m4-22v22m7-22v22m3-22v22m6-22v22m5-22v22" stroke="#F2ECDD" stroke-width="2"/>
+ </g>
+</svg>
