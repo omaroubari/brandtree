@@ -1,0 +1,27 @@
+---
+interface Props {
+  edition: string;
+  title: string;
+  caption: string;
+  imageAlt: string;
+}
+const { edition, title, caption, imageAlt } = Astro.props;
+---
+<figure data-littoral-field>
+  <img width="1536" height="1024" src="/brand/littoral-pier.webp" alt={imageAlt} />
+  <figcaption>
+    <small>{edition}</small>
+    <strong>{title}</strong>
+    <span>{caption}</span>
+  </figcaption>
+</figure>
+<style>
+  [data-littoral-field] { position:relative; isolation:isolate; margin:0 0 3rem; background:var(--color-deep-950); color:var(--color-chalk-100); min-height:clamp(20rem, 47vw, 38rem); display:grid; align-items:end; }
+  img { position:absolute; height:100%; width:100%; object-fit:cover; object-position:53% 48%; inset:0; z-index:-2; }
+  [data-littoral-field]::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(to top, color-mix(in srgb,var(--color-deep-950) 92%,transparent), transparent 80%); }
+  figcaption { display:grid; gap:.65rem; padding:clamp(1rem, 4vw, 3rem); }
+  small { font:600 .71rem/1.4 var(--font-mono,monospace); color:var(--color-signal-300); }
+  strong { font-family:var(--font-heading); font-size:clamp(2rem,5.7vw,4.7rem); font-weight:740; line-height:.98; letter-spacing:-.05em; max-inline-size:16ch; }
+  span { font-size:clamp(.8rem,1.5vw,1rem); }
+  :global([dir=rtl]) strong { letter-spacing:normal; line-height:1.22; max-inline-size:none; }
+</style>

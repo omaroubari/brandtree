@@ -1,0 +1,25 @@
+---
+import type { BrandConfig } from "brandtree";
+
+interface Props { brand: BrandConfig; }
+const { brand }=Astro.props;
+const styles: BrandConfig["typography"]["scale"] = brand.typography.scale;
+---
+<div data-littoral-type>
+  {styles.map((step) => (
+    <div data-littoral-type-row>
+      <span data-littoral-type-name>{step.name}<bdi dir="ltr">{step.weight}</bdi></span>
+      <p style={{fontSize:step.size,fontWeight:step.weight}}>{step.sample}</p>
+      {step.role && <small>{step.role}</small>}
+    </div>
+  ))}
+</div>
+<style>
+  [data-littoral-type] { margin-block:2rem; }
+  [data-littoral-type-row] { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:.6rem 1.25rem; align-items:baseline; border-block-start:1px solid var(--border); padding-block:1rem; }
+  [data-littoral-type-name] { display:flex; align-items:baseline; flex-wrap:wrap; gap:.35rem .65rem; font-size:.8rem; color:var(--muted-foreground); }
+  bdi { font-family:var(--font-mono,monospace); }
+  p { font-family:var(--font-heading); line-height:1.3; letter-spacing:normal; overflow-wrap:anywhere; margin:0; }
+  small { grid-column:2; color:var(--muted-foreground); font-size:.85rem; }
+  @media (max-width:34rem) { [data-littoral-type-row] {grid-template-columns:minmax(0,1fr)} small{grid-column:1} }
+</style>

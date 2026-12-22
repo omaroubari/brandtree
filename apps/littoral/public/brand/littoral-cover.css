@@ -1,0 +1,64 @@
+/* Presentation only. Brandtree supplies the cover, language switch, table of contents and downloads. */
+.page > .cover {
+  background: var(--color-deep-950) url("./littoral-pier.webp") 50% 54% / cover no-repeat;
+  color: var(--color-chalk-100);
+  position: relative;
+  isolation: isolate;
+  min-block-size: clamp(36rem, 88svh, 57rem);
+  padding: clamp(1.35rem, 4vw, 4.25rem);
+  display: grid;
+  grid-template-rows: auto min-content 1fr auto;
+  column-gap: 2rem;
+  row-gap: clamp(1.35rem, 3vw, 3.5rem);
+  overflow: hidden;
+}
+.page > .cover::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:
+    linear-gradient(to bottom, color-mix(in srgb,var(--color-deep-950) 48%,transparent), transparent 58%, color-mix(in srgb,var(--color-deep-950) 84%,transparent)),
+    linear-gradient(90deg,color-mix(in srgb,var(--color-deep-950) 82%,transparent),transparent 83%);
+}
+[dir=rtl] .page > .cover::before {
+  background:
+    linear-gradient(to bottom, color-mix(in srgb,var(--color-deep-950) 65%,transparent), transparent 56%, color-mix(in srgb,var(--color-deep-950) 88%,transparent)),
+    linear-gradient(270deg,color-mix(in srgb,var(--color-deep-950) 87%,transparent),transparent 83%);
+}
+.page > .cover .cover__mark {
+  justify-self: stretch;
+  display:flex;
+  flex-direction:row-reverse;
+  align-items:center;
+  justify-content:space-between;
+  border-block-end:1px solid color-mix(in srgb,var(--color-chalk-100) 36%,transparent);
+  padding-block-end:1rem;
+}
+.page > .cover .cover__mark img { inline-size: clamp(2.4rem,5vw,4.2rem); }
+.page > .cover .cover__title {
+  margin:0; font-family:var(--font-heading); font-size:clamp(4.4rem, 11vw, 11rem);
+  line-height:.86; letter-spacing:-.075em; font-weight:760; max-inline-size:9.5ch;
+}
+[dir=rtl] .page > .cover .cover__title {
+  font-size:clamp(3.9rem,9vw,9rem); line-height:1.17; letter-spacing:normal; max-inline-size:10ch;
+}
+.littoral-edition, .littoral-cover-meta {
+  font: 550 clamp(.68rem, 1.01vw, .82rem)/1.4 var(--font-mono, monospace);
+  letter-spacing:.06em;
+}
+[dir=rtl] .littoral-edition, [dir=rtl] .littoral-cover-meta { letter-spacing:normal; font-family:var(--font-body); }
+.littoral-cover-intro { align-self:start; display:grid; justify-items:start; gap:1.2rem; }
+.littoral-cover-intro p { max-inline-size:31ch; margin:0; font-size:clamp(.92rem,1.35vw,1.15rem); line-height:1.48; text-shadow:0 1px 12px var(--color-deep-950); }
+.littoral-cover-intro a { display:inline-flex; border:1px solid var(--color-signal-500); padding:.65rem .9rem; background:var(--color-signal-500); color:var(--color-deep-950); text-decoration:none; font-weight:740; gap:.7rem; align-items:center; }
+.littoral-cover-intro a:hover { background:var(--color-chalk-100); border-color:var(--color-chalk-100); }
+[dir=rtl] .littoral-cover-intro a svg { transform:scaleX(-1); }
+.page > .cover .cover__foot { padding-block-start:.85rem; border-block-start:1px solid color-mix(in srgb,var(--color-chalk-100) 36%,transparent); margin:0; }
+.page > .cover .cover__foot-mid, .page > .cover .cover__foot-end { font-family:var(--font-mono,monospace); font-variant-numeric:tabular-nums; }
+[dir=rtl] .page > .cover .cover__foot-mid { font-family:var(--font-body); }
+@media (max-width:40rem) {
+  .page > .cover { min-block-size:min(48rem, 92svh); row-gap:1.3rem; padding-block-start:3.5rem; background-position:44% 54%; }
+  .page > .cover .cover__title { font-size:clamp(3.65rem,15vw,6rem); }
+  .page > .cover .cover__foot { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem 1rem; }
+  [dir=rtl] .page > .cover .cover__title { font-size:clamp(3.2rem,13vw,6rem); }
+}

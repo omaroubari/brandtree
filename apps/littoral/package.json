@@ -1,0 +1,14 @@
+{
+  "name": "littoral-brandtree-example",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "brandtree dev",
+    "check": "brandtree check --strict",
+    "build": "brandtree build && node scripts/finish-cover.mjs",
+    "preview": "brandtree preview"
+  },
+  "dependencies": { "brandtree": "workspace:*" }
+}
