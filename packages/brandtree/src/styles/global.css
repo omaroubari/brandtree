@@ -373,19 +373,6 @@ hr {
 
 /* ── Surfaces ─────────────────────────────────────────────────────────────── */
 
-.panel {
-  background: var(--card);
-  display: grid;
-  place-items: center;
-  padding: clamp(1.5rem, 5vw, 3.5rem);
-  position: relative;
-  overflow: hidden;
-}
-
-.panel--flush {
-  padding: 0;
-}
-
 .grid {
   display: grid;
   gap: var(--space-m);

@@ -104,7 +104,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
-<Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
+<Panel id="identity-panel" aria-label="Identity" data-exhibit="brand" ratio="3 / 2" style={{opacity: 0.9}}><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
 <Glyphs />
 
@@ -231,6 +231,11 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
+    const figure = page!.match(/<figure\b[^>]*\bid="identity-panel"[^>]*>/u)?.[0];
+    expect(figure).toContain('aria-label="Identity"');
+    expect(figure).toContain('data-exhibit="brand"');
+    expect(figure).toMatch(/--panel-aspect:\s*3 \/ 2/);
+    expect(figure).toMatch(/opacity:\s*0\.9/);
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>

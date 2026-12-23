@@ -68,11 +68,27 @@ Use the named `caption` slot for emphasis or links in a caption. Keep a nonempty
 ## Color and caption behavior
 
 With `bg` set and `fg` omitted, the foreground uses CSS `contrast-color()`.
-With neither prop, the implementation sets the foreground to black. For a
+With neither prop, the panel uses the theme’s card background and foreground. For a
 text-bearing panel with fixed colors, supply both configured `bg` and `fg`.
+The `bg`, `fg`, and `ratio` props set `--panel-background`, `--panel-foreground`,
+and `--panel-aspect` on the figure. Their CSS fallbacks are `var(--card)`,
+`var(--card-foreground)`, and `auto`. A class can supply values for omitted props.
+To override a prop, set its custom property in the figure’s inline `style`.
 An unknown color token throws an error during rendering.
 
-Set `flush` to remove the frame's padding when artwork should reach its edges.
+You can also set the CSS `background` property directly. The panel's default
+declaration reads `var(--panel-background, var(--card))`, so an inline
+`background` takes precedence even when `bg` is set.
+
+```mdx
+<Panel style={{ "--panel-background": "var(--accent)" }}><Logo /></Panel>
+<Panel bg="black" style={{ background: "var(--card)" }}><Logo /></Panel>
+```
+
+When overriding `background` directly, set `color` too if the contents need
+a different foreground. Automatic contrast uses the configured background variable.
+
+Native figure attributes pass through to the root `<figure>`, including `id`, `class`, `style`, `aria-*`, and `data-*`. Set `flush` to let artwork reach its edges. For panels with captions, `ratio` sizes the artwork area above the caption.
 
 The default slot contains the artwork. The named `caption` slot replaces the
 caption text; it does not create a caption without the `caption` prop.
@@ -95,7 +111,7 @@ caption text; it does not create a caption without the `caption` prop.
     fg: {
       type: "BrandColorToken",
       description:
-        "Palette shade for contents. Uses contrast-color(bg) when bg is set, otherwise black.",
+        "Palette shade for contents. Uses contrast-color(bg) when bg is set, otherwise the theme’s card foreground.",
     },
     ratio: {
       type: "string",
@@ -115,6 +131,10 @@ caption text; it does not create a caption without the `caption` prop.
     label: {
       type: "string",
       description: "Small label in the panel's top-left corner.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer figure, including CSS custom properties.",
     },
     class: {
       type: "string",

@@ -1,8 +1,12 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
 import type { BrandColorToken, BrandConfig } from "../../brand/schema";
 import { resolveColor } from "../../brand/tokens";
 
-interface Props {
+interface Props extends HTMLAttributes<"figure"> {
+  /** Supplied by the MDX runtime. */
+  ui?: BrandtreeBaseComponentProps["ui"];
   brand: BrandConfig;
   /** Palette shade reference for the background. Defaults to the page surface. */
   bg?: BrandColorToken;
@@ -16,11 +20,11 @@ interface Props {
   caption?: string;
   /** Small label in the panel's top-left corner. */
   label?: string;
-  class?: string;
 }
 
 const {
   brand,
+  ui: _ui,
   bg,
   fg,
   ratio,
@@ -28,47 +32,75 @@ const {
   caption,
   label,
   class: className,
+  "class:list": classList,
+  style: inlineStyle,
+  ...figureProps
 } = Astro.props;
 
 const background = bg ? resolveColor(brand, bg) : undefined;
 const foreground = fg ? resolveColor(brand, fg) : undefined;
-const foregroundCss = fg
-  ? foreground?.css
-  : background
-    ? `contrast-color(${background.css})`
-    : "black"; // fall-back to black foreground
+const foregroundCss =
+  foreground?.css ?? (background && "contrast-color(var(--panel-background, var(--card)))");
 
-const style = [
-  background && `background: ${background.css};`,
-  `color: ${foregroundCss};`,
-  ratio && `aspect-ratio: ${ratio};`,
-]
-  .filter(Boolean)
-  .join(" ");
+const figureStyle = {
+  "--panel-background": background?.css,
+  "--panel-foreground": foregroundCss,
+  "--panel-aspect": ratio,
+};
+
+const style =
+  typeof inlineStyle === "string"
+    ? Object.entries(figureStyle)
+        .filter(([, value]) => value != null)
+        .map(([key, value]) => `${key}: ${value};`)
+        .concat(inlineStyle)
+        .join(" ")
+    : { ...figureStyle, ...inlineStyle };
 ---
 
-<figure class:list={["panel-wrap", className]}>
-  <div
-    class:list={["panel", flush && "panel--flush", "soft-outline"]}
-    style={style}>
-    {label && <span class="panel__label">{label}</span>}
-    <slot />
-  </div>
+<figure
+  {...figureProps}
+  class:list={[
+    "panel",
+    flush && "panel--flush",
+    caption ? "panel--captioned" : "soft-outline",
+    className,
+    classList,
+  ]}
+  style={style}>
+  {label && <span class="panel__label">{label}</span>}
   {
-    caption && (
-      <figcaption class="caption panel__caption">
-        <slot name="caption">{caption}</slot>
-      </figcaption>
+    caption ? (
+      <>
+        <div class="panel__artwork soft-outline">
+          <slot />
+        </div>
+        <figcaption class="caption panel__caption">
+          <slot name="caption">{caption}</slot>
+        </figcaption>
+      </>
+    ) : (
+      <slot />
     )
   }
 </figure>
 
 <style>
-  .panel-wrap {
-    display: grid;
-    gap: var(--space-xs);
-    align-content: start;
+  :where(.panel) {
+    /* Each nested panel starts with its own card surface. */
+    --panel-background: initial;
+    --panel-foreground: initial;
+    --panel-aspect: initial;
+    --panel-padding: clamp(1.5rem, 5vw, 3.5rem);
     min-width: 0;
+    background: var(--panel-background, var(--card));
+    color: var(--panel-foreground, var(--card-foreground));
+    aspect-ratio: var(--panel-aspect, auto);
+    display: grid;
+    place-items: center;
+    padding: var(--panel-padding);
+    position: relative;
+    overflow: hidden;
   }
 
   .panel__label {
@@ -81,9 +113,31 @@ const style = [
     text-transform: uppercase;
     font-weight: var(--text-label--font-weight);
     opacity: 0.6;
+    z-index: 1;
+  }
+
+  .panel--flush {
+    --panel-padding: 0;
+  }
+
+  .panel--captioned {
+    aspect-ratio: auto;
+    padding: 0;
+    place-items: stretch;
+    align-self: start;
+  }
+
+  .panel__artwork {
+    aspect-ratio: var(--panel-aspect, auto);
+    display: grid;
+    place-items: center;
+    padding: var(--panel-padding);
+    overflow: hidden;
   }
 
   .panel__caption {
+    background: var(--background);
+    padding-block-start: var(--space-xs);
     text-wrap: pretty;
   }
 </style>
