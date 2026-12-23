@@ -12,6 +12,7 @@ import { defineConfig } from "brandtree";
  * drop new artwork into `public/brand/`, and rewrite the MDX sections.
  * See README.md for the full checklist.
  */
+
 export default defineConfig({
   fonts: [
     {
@@ -417,7 +418,7 @@ export default defineConfig({
       logotype: {
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
-        aspect: 1200 / 260,
+        aspect: 551.13 / 108.81,
       },
       brandmark: {
         onLight: "/brand/brandmark-dark.svg",
@@ -427,8 +428,9 @@ export default defineConfig({
       favicon: "/favicon.svg",
       pronunciation: "VAY • luhns",
       clearspace: {
-        unit: "the height of the lowercase “e”",
-        ratio: 0.34,
+        unit: "height of the lowercase “e”",
+        // The e spans y = 29.06 to 89.06 in the 108.81-unit SVG viewBox.
+        ratio: 60 / 108.81,
       },
       minSize: {
         digital: "96 px wide",
