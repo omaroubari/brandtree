@@ -36,8 +36,9 @@ logo: {
 
 Both artwork objects require `onLight`, `onDark`, and numeric `aspect`
 (width divided by height); `altText` is optional. `clearspace`, `minSize`, and
-`colorways` are required. The clearspace ratio controls the diagram's visual
-padding; write the human explanation in `unit`. Digital and print minimum sizes
+`colorways` are required. Set `clearspace.ratio` to the gap on one side divided by
+the selected mark’s height. For example, `0.25` reserves 25% of the logo height
+on each of the four sides. Describe that distance in `clearspace.unit`. Digital and print minimum sizes
 are descriptive strings.
 
 Each colorway needs a unique `id` plus `fg` and `bg` palette references;

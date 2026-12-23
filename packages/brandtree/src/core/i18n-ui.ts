@@ -60,7 +60,7 @@ const logoSchema = z
     clearspaceInstruction: z
       .string()
       .default(
-        "{unit} = x. Keep at least x of clear space on every side of the {mark}. No type, image or graphic element may enter this zone.",
+        "X = {unit} ({percentage}% of the {mark}’s height)",
       ),
   })
   .strict();
@@ -206,6 +206,21 @@ export function resolveUIStrings(
   resolved = mergeUI(resolved, packFor(defaultLocale));
   if (locale !== defaultLocale) resolved = mergeUI(resolved, packFor(locale));
   return resolved;
+}
+
+export function formatClearspaceInstruction(
+  template: string,
+  mark: string,
+  { unit, ratio }: { unit: string; ratio: number },
+): string {
+  const percentage = new Intl.NumberFormat("en", {
+    maximumFractionDigits: 2,
+    useGrouping: false,
+  }).format(ratio * 100);
+  return template
+    .replace("{percentage}", percentage)
+    .replace("{mark}", mark)
+    .replace("{unit}", unit);
 }
 
 export { UI_PACKS } from "./ui-packs";

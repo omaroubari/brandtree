@@ -37,7 +37,7 @@ export const ar = {
   logo: {
     minimumSize: "الحد الأدنى للحجم",
     clearspaceInstruction:
-      "{unit} = x. اترك مساحة فارغة لا تقل عن x حول {mark} من جميع الجهات. لا يجوز أن يدخل أي نص أو صورة أو عنصر رسومي إلى هذه المنطقة.",
+      "X = {unit} ({percentage}٪ من ارتفاع الشعار)",
   },
   nav: {
     contents: "المحتويات",

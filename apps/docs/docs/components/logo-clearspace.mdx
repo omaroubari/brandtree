@@ -39,20 +39,17 @@ with the same configured clearspace rule.
 
 ### Configure the protected space
 
-Set this property inside `brand.logo` in `brandtree.config.ts` to update both
-mark diagrams. The ratio controls the diagram padding; the unit provides the
-human-readable measurement in its caption. Keep both aligned with your rule.
+Set `brand.logo.clearspace.ratio` to the minimum gap on **one side** divided by
+the **height of the selected artwork**. Measure both in the same units. Use
+`unit` to describe the visual reference a designer can recognize.
 
 ```ts
 clearspace: { ratio: 0.5, unit: "the height of the lowercase b" },
 ```
 
-## Clearspace behavior
-
-The diagram uses `brand.logo.clearspace.ratio` for its padding and
-`brand.logo.clearspace.unit` in the localized caption. There is no per-instance
-spacing override. Measurement ticks are hidden at viewport widths up to `34rem`;
-the protected zone and caption remain visible.
+With this rule, artwork rendered 80px tall needs 40px of clear space above,
+below, left, and right. The diagram labels this distance **X** and shows the
+equivalent percentage in parentheses beside the unit in the top band.
 
 ## API reference
 
