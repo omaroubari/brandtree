@@ -1,12 +1,13 @@
 ---
 import type { LogoProps as Props } from "../../components";
-const { brand, mark = "logotype", on = "auto", tint } = Astro.props;
+const { brand, mark = "logotype", on = "auto", tint, alt: altOverride } = Astro.props;
 const artwork = brand.logo[mark];
+const alt = altOverride ?? artwork.altText ?? `${brand.meta.name} ${mark}`;
 ---
 
 <figure>
   <img
-    src={on === "dark" ? artwork.onDark : artwork.onLight}
-    alt={artwork.altText ?? `${brand.meta.name} ${mark}`}
+    src={!tint && on === "dark" ? artwork.onDark : artwork.onLight}
+    alt={alt}
   />{tint && <figcaption>{tint}</figcaption>}
 </figure>
