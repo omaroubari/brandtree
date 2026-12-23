@@ -1,7 +1,9 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
 import { colorName } from "../../brand/tokens";
+import Grid from "./Grid.astro";
 import Logo from "./Logo.astro";
+import Panel from "./Panel.astro";
 
 interface Props {
   brand: BrandConfig;
@@ -20,58 +22,23 @@ const colorways = brand.logo.colorways.map((way) => ({
 }));
 ---
 
-<div class:list={["ways", "escape", className]} style={`--cols: ${cols};`}>
+<Grid cols={cols} colsSm={2} class:list={["ways", className]}>
   {
     colorways.map((way) => (
-      <figure class="ways__item">
-        <div
-          class="ways__field"
-          style={`background: var(--color-${way.bg}); border-color: color-mix(in srgb, var(--color-${way.fg}) 18%, transparent);`}>
-          <Logo
-            brand={brand}
-            mark={mark}
-            tint={`var(--color-${way.fg})`}
-            width={mark === "brandmark" ? "4rem" : "70%"}
-          />
-        </div>
-        <figcaption class="caption ways__caption">
-          {way.label && <span class="ways__label">{way.label} · </span>}
-          {way.fgName} on {way.bgName}
-        </figcaption>
-      </figure>
+      <Panel
+        brand={brand}
+        bg={way.bg}
+        fg={way.fg}
+        ratio="3 / 2"
+        caption={`${way.label ? way.label + " · " : ""}${way.fgName} on ${way.bgName}`}
+        flush>
+        <Logo
+          brand={brand}
+          mark={mark}
+          tint="currentColor"
+          width={mark === "brandmark" ? "4rem" : "70%"}
+        />
+      </Panel>
     ))
   }
-</div>
-
-<style>
-  .ways {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--space-m);
-  }
-
-  @media (max-width: 47.999rem) {
-    .ways {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .ways__item {
-    margin: 0;
-    display: grid;
-    gap: var(--space-xs);
-    min-width: 0;
-  }
-
-  .ways__field {
-    aspect-ratio: 3 / 2;
-    border: var(--rule) solid transparent;
-    display: grid;
-    place-items: center;
-    padding: var(--space-m);
-  }
-
-  .ways__label {
-    color: var(--foreground);
-  }
-</style>
+</Grid>
