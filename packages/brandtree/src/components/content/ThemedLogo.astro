@@ -1,0 +1,33 @@
+---
+import type { BrandConfig } from "../../brand/schema";
+import Logo from "./Logo.astro";
+
+interface Props {
+  brand: BrandConfig;
+  mark: "logotype" | "brandmark";
+  width: string;
+}
+
+const { brand, mark, width } = Astro.props;
+---
+
+<Logo
+  brand={brand}
+  src={mark}
+  on="light"
+  class="theme-light-art"
+  style={{ width }}
+/>
+<Logo
+  brand={brand}
+  src={mark}
+  on="dark"
+  class="theme-dark-art"
+  style={{ width }}
+/>
+
+<style>
+  .theme-dark-art {
+    display: none;
+  }
+</style>

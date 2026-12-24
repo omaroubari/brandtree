@@ -1,7 +1,7 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
 import { defaultLogoSizes } from "../../brand/selections";
-import Logo from "./Logo.astro";
+import ThemedLogo from "./ThemedLogo.astro";
 
 interface Props {
   brand: BrandConfig;
@@ -27,7 +27,7 @@ const {
     {
       sizes.map((size) => (
         <li class="scaling__item">
-          <Logo brand={brand} mark={mark} width={size.width} />
+          <ThemedLogo brand={brand} mark={mark} width={size.width} />
           <span class="caption scaling__label">{size.label}</span>
         </li>
       ))

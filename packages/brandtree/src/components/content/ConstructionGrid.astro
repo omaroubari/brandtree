@@ -1,6 +1,6 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
-import Logo from "./Logo.astro";
+import ThemedLogo from "./ThemedLogo.astro";
 
 interface Props {
   brand: BrandConfig;
@@ -29,7 +29,7 @@ const {
     style={`--cols: ${cols}; --rows: ${rows}; aspect-ratio: ${cols} / ${rows};`}>
     <div class="construction__grid" aria-hidden="true"></div>
     <div class="construction__art">
-      <Logo brand={brand} mark={mark} width="100%" />
+      <ThemedLogo brand={brand} mark={mark} width="100%" />
     </div>
   </div>
   <figcaption class="caption construction__caption">

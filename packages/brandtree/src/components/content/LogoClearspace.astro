@@ -1,6 +1,6 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
-import Logo from "./Logo.astro";
+import ThemedLogo from "./ThemedLogo.astro";
 import Panel from "./Panel.astro";
 import {
   formatClearspaceInstruction,
@@ -41,7 +41,7 @@ const gapFraction = ratio / (aspect + 2 * ratio);
     <span class="unit" aria-hidden="true">X</span>
   </div>
   <span class="unit" aria-hidden="true"></span>
-  <Logo brand={brand} mark={mark} width="100%" />
+  <ThemedLogo brand={brand} mark={mark} width="100%" />
   <span class="unit" aria-hidden="true"></span>
   <div class="band" aria-hidden="true">
     <span class="unit">X</span>

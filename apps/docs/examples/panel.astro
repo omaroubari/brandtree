@@ -13,10 +13,6 @@ const colorway = brand.logo.colorways[0];
     ratio="16 / 9"
     caption="An approved color pairing."
     label="Primary">
-    <Logo
-      brand={brand}
-      tint={colorway ? `var(--color-${colorway.fg})` : undefined}
-      width="60%"
-    />
+    <Logo brand={brand} on="light" style={{ width: "60%" }} />
   </Panel>
 </PreviewShell>

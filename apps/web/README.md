@@ -254,8 +254,8 @@ split blocks:
 
 The primary logo is a logotype. Always place the supplied artwork.
 
-<Panel ratio="16 / 9">
-  <Logo mark="logotype" width="66%" />
+<Panel bg="white" ratio="16 / 9">
+  <Logo src="logotype" style={{ width: "66%" }} />
 </Panel>
 
 ### On black
@@ -263,7 +263,7 @@ The primary logo is a logotype. Always place the supplied artwork.
 On dark surfaces the logotype reverses to white.
 
 <Panel bg="black" ratio="16 / 9">
-  <Logo mark="logotype" on="dark" width="66%" />
+  <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
 ```
 
@@ -321,7 +321,7 @@ Brand guideline MDX files can use built-in components directly:
 ```mdx
 <ColorPalette />
 <ColorPalette category="primary" />
-<Logo mark="brandmark" />
+<Logo src="brandmark" />
 <Glyphs />
 ```
 

@@ -94,6 +94,9 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<Logo id="configured-logo" on="dark" />
+<Logo id="custom-logo" src="/brand/custom.svg" alt="Custom artwork" width={64} loading="lazy" />
+
 <ColorPalette />
 
 <ColorPalette category="primary" />
@@ -186,6 +189,8 @@ await build({root, logLevel: 'silent'});
     devMarkdown,
   ]) {
     expect(output).toContain("## Block heading");
+    expect(output).toContain("![Custom artwork](");
+    expect(output).toContain("/brand/custom.svg");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
@@ -231,11 +236,22 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
-    const figure = page!.match(/<figure\b[^>]*\bid="identity-panel"[^>]*>/u)?.[0];
+    const figure = page!.match(
+      /<figure\b[^>]*\bid="identity-panel"[^>]*>/u,
+    )?.[0];
     expect(figure).toContain('aria-label="Identity"');
     expect(figure).toContain('data-exhibit="brand"');
     expect(figure).toMatch(/--panel-aspect:\s*3 \/ 2/);
     expect(figure).toMatch(/opacity:\s*0\.9/);
+    const configuredLogo = page!.match(
+      /<img\b[^>]*id="configured-logo"[^>]*>/u,
+    )?.[0];
+    expect(configuredLogo).toContain(config.brand.logo.logotype.onDark);
+    const customLogo = page!.match(/<img\b[^>]*id="custom-logo"[^>]*>/u)?.[0];
+    expect(customLogo).toContain('src="/brand/custom.svg"');
+    expect(customLogo).toContain('alt="Custom artwork"');
+    expect(customLogo).toContain('width="64"');
+    expect(customLogo).toContain('loading="lazy"');
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>

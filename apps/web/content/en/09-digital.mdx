@@ -49,15 +49,15 @@ Ship SVG with a light/dark media query, plus a 180 px PNG for iOS.
 <Grid cols={3}>
 
 <Panel bg="white" ratio="1 / 1" caption="16 px" label="Favicon">
-  <Logo mark="brandmark" on="light" width="1rem" />
+  <Logo src="brandmark" on="light" style={{ width: "1rem" }} />
 </Panel>
 
 <Panel bg="white" ratio="1 / 1" caption="32 px">
-  <Logo mark="brandmark" on="light" width="2rem" />
+  <Logo src="brandmark" on="light" style={{ width: "2rem" }} />
 </Panel>
 
 <Panel bg="black" ratio="1 / 1" caption="On dark browser chrome">
-  <Logo mark="brandmark" on="dark" width="2rem" />
+  <Logo src="brandmark" on="dark" style={{ width: "2rem" }} />
 </Panel>
 
 </Grid>
@@ -81,14 +81,14 @@ Nothing else.
 <Grid cols={2}>
 
 <Panel bg="black" ratio="1 / 1" caption="White on black.">
-  <Logo mark="brandmark" on="dark" width="45%" />
+  <Logo src="brandmark" on="dark" style={{ width: "45%" }} />
 </Panel>
 
 <Panel
   bg="white"
   ratio="1 / 1"
   caption="Black on white. No gradient, no shadow.">
-  <Logo mark="brandmark" on="light" width="45%" />
+  <Logo src="brandmark" on="light" style={{ width: "45%" }} />
 </Panel>
 
 </Grid>

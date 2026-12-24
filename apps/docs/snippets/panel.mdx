@@ -4,12 +4,5 @@
   ratio="16 / 9"
   caption="An approved color pairing."
   label="Primary">
-  <Logo
-    tint={
-      props.brand.logo.colorways[0]
-        ? `var(--color-${props.brand.logo.colorways[0].fg})`
-        : undefined
-    }
-    width="60%"
-  />
+  <Logo on="light" style={{ width: "60%" }} />
 </Panel>

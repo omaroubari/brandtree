@@ -1,0 +1,16 @@
+---
+import { Panel, Logo } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand } from "../previews/brand";
+---
+
+<PreviewShell>
+  <Panel brand={brand} bg="white">
+    <Logo
+      brand={brand}
+      src="/brand/brandmark-on-light.svg"
+      alt="Brandtree initial"
+      width={64}
+    />
+  </Panel>
+</PreviewShell>

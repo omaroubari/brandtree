@@ -2,7 +2,6 @@
 import type { BrandConfig } from "../../brand/schema";
 import { colorName } from "../../brand/tokens";
 import Grid from "./Grid.astro";
-import Logo from "./Logo.astro";
 import Panel from "./Panel.astro";
 
 interface Props {
@@ -15,6 +14,8 @@ interface Props {
 
 const { brand, mark = "logotype", cols = 3, class: className } = Astro.props;
 
+const artwork = brand.logo[mark];
+const alt = artwork.altText ?? `${brand.meta.name} ${mark}`;
 const colorways = brand.logo.colorways.map((way) => ({
   ...way,
   fgName: colorName(brand, way.fg),
@@ -32,11 +33,16 @@ const colorways = brand.logo.colorways.map((way) => ({
         ratio="3 / 2"
         caption={`${way.label ? way.label + " · " : ""}${way.fgName} on ${way.bgName}`}
         flush>
-        <Logo
-          brand={brand}
-          mark={mark}
-          tint="currentColor"
-          width={mark === "brandmark" ? "4rem" : "70%"}
+        <span
+          role={alt ? "img" : undefined}
+          aria-label={alt || undefined}
+          style={{
+            width: mark === "brandmark" ? "4rem" : "70%",
+            maxWidth: "100%",
+            aspectRatio: artwork.aspect,
+            backgroundColor: "currentColor",
+            mask: `url("${artwork.onLight}") center / contain no-repeat`,
+          }}
         />
       </Panel>
     ))

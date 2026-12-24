@@ -12,7 +12,7 @@ import { demoBrand as brand } from "../previews/brand";
       fg="neutral-950"
       ratio="5 / 1"
       caption="Artwork for a light background">
-      <Logo brand={brand} on="light" width="60%" />
+      <Logo brand={brand} on="light" style={{ width: "60%" }} />
     </Panel>
     <Panel
       brand={brand}
@@ -20,10 +20,7 @@ import { demoBrand as brand } from "../previews/brand";
       fg="neutral-50"
       ratio="5 / 1"
       caption="Artwork for a dark background">
-      <Logo brand={brand} on="dark" width="60%" />
-    </Panel>
-    <Panel brand={brand} ratio="5 / 1" caption="Artwork follows the page theme">
-      <Logo brand={brand} on="auto" width="60%" />
+      <Logo brand={brand} on="dark" style={{ width: "60%" }} />
     </Panel>
   </Grid>
 </PreviewShell>
