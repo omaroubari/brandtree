@@ -13,17 +13,16 @@ interface Props {
   ui: UIStrings;
   title: string;
   summary?: string;
+  colors: { background: string; color: string } | undefined;
   /** Ancestor group path for a nested page, omitted for indexes and root pages. */
   eyebrow?: string;
-  /** Palette id for the field. Defaults to the brand accent. */
-  bg?: string;
 }
 
-const { brand, ui, title, summary, eyebrow, bg = "accent" } = Astro.props;
+const { brand, ui, title, summary, eyebrow, colors } = Astro.props;
 const { meta } = brand;
 ---
 
-<header class="opener" style={`--opener-bg: var(--color-${bg});`}>
+<header class="opener" style={colors}>
   <p class="colophon opener__colophon">
     <span>{meta.name}</span>
     <span>{meta.documentTitle}</span>
@@ -41,8 +40,8 @@ const { meta } = brand;
 
 <style>
   .opener {
-    background: var(--opener-bg);
-    color: var(--primary-foreground);
+    background: var(--accent);
+    color: var(--accent-foreground);
     padding: var(--space-l) var(--page-gutter) var(--space-xl);
     min-height: min(74vh, 34rem);
     display: grid;
@@ -52,7 +51,6 @@ const { meta } = brand;
 
   .opener__colophon {
     color: inherit;
-    opacity: 0.85;
   }
 
   .opener__type {
@@ -83,7 +81,6 @@ const { meta } = brand;
     letter-spacing: var(--text-body-large--letter-spacing);
     font-weight: var(--text-body-large--font-weight);
     /*text-transform: uppercase;*/
-    /*opacity: 0.78;*/
   }
 
   .opener__title {
@@ -95,7 +92,6 @@ const { meta } = brand;
     align-self: end;
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
-    opacity: 0.85;
     text-wrap: pretty;
   }
 </style>

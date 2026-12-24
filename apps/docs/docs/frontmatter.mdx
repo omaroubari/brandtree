@@ -41,6 +41,10 @@ seo:
       type: "string",
       description: "Page summary and default metadata description.",
     },
+    cover: {
+      type: "{ background?: string, foreground?: string }",
+      description: "Palette tokens for the section header only.",
+    },
     slug: {
       type: "string",
       description:
@@ -120,6 +124,35 @@ as described in [Navigation](/navigation).
 Setting top-level `hidden: true` or `noindex: true` takes effect even if the
 corresponding nested value is `false`. Hidden and noindex pages are still public
 URLs; neither setting provides access control.
+
+## Section header colors
+
+Page fields override [folder cover defaults](/folder-metadata#cover-defaults)
+individually. If neither defines a cover, the header uses the active theme’s
+`accent` and `accentForeground`.
+To keep a section header the same color in light and dark modes, reference
+shades from your brand palette. The sandbox’s Brand exhibits page
+uses two shades from the Fieldwork palette.
+
+```yaml
+---
+title: Brand exhibits
+cover:
+  background: neutral-950
+  foreground: orange-300
+---
+```
+
+Both fields accept palette shades and the built-in `black` and `white` tokens.
+Theme roles such as `primary` and raw CSS colors are invalid here.
+
+- With only `background`, Brandtree chooses whichever of black or white has higher contrast.
+- With only `foreground`, the background follows the theme accent in each mode.
+
+Brandtree warns about unknown tokens and ignores the affected field. If text
+falls below 4.5:1 contrast, Brandtree warns you about the page and field
+and keeps your chosen colors. The reading area and navigation keep their
+theme colors.
 
 ## Related guides
 

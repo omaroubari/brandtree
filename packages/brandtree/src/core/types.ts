@@ -153,6 +153,7 @@ export interface PageRecord {
   description?: string;
   contentType: string;
   meta: PageMeta;
+  coverColors?: { background: string; color: string };
 
   headings: Heading[];
 

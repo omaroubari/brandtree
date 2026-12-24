@@ -64,6 +64,46 @@ afterAll(async () => {
 });
 
 describe("scanProject", () => {
+  it("merges shared, localized, nested and page cover fields without changing siblings", async () => {
+    const root = await makeProject({
+      "brandtree.config.mjs": validConfigModule,
+      "content/03-logo/meta.$.ts":
+        'export default { cover: { background: "neutral-950", foreground: "white" } };',
+      "content/en/03-logo/meta.ts":
+        'export default { cover: { foreground: "orange-300" } };',
+      "content/en/03-logo/index.mdx": "# Logo",
+      "content/ar/03-logo/index.mdx": "# Logo",
+      "content/en/03-logo/01-marks/meta.ts":
+        'export default { cover: { background: "black" } };',
+      "content/en/03-logo/01-marks/index.mdx": "# Marks",
+      "content/en/03-logo/01-marks/icon.mdx":
+        "---\ncover:\n  foreground: white\n---\n# Icon",
+      "content/en/other.mdx": "# Other",
+    });
+    const { tree, diagnostics } = await scanProject(root);
+    const colors = Object.fromEntries(
+      tree.pages.map((p) => [p.route, p.coverColors]),
+    );
+    expect(colors["/en/logo"]).toEqual({
+      background: "var(--color-neutral-950)",
+      color: "var(--color-orange-300)",
+    });
+    expect(colors["/ar/logo"]).toEqual({
+      background: "var(--color-neutral-950)",
+      color: "white",
+    });
+    expect(colors["/en/logo/marks"]).toEqual({
+      background: "black",
+      color: "var(--color-orange-300)",
+    });
+    expect(colors["/en/logo/marks/icon"]).toEqual({
+      background: "black",
+      color: "white",
+    });
+    expect(colors["/en/other"]).toBeUndefined();
+    expect(diagnostics).toEqual([]);
+  });
+
   it("preserves brand warnings alongside folder errors without dropping pages", async () => {
     const root = await makeProject({
       "brandtree.config.mjs": `import config from ${JSON.stringify(fixtureConfig)};
