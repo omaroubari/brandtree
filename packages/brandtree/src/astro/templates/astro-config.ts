@@ -72,6 +72,14 @@ const [{ defineConfig, fontProviders }, { default: mdx }, { default: react }, { 
     (specifier) => frameworkRequire(specifier),
   );
 
+// Vite hashes plugin names but omits cacheDir from browser dependency URLs.
+// Version both together so cached islands cannot import React from an old path.
+const cacheDir = process.env.NODE_ENV === 'production' ? '.vite-production' : '.vite-dev';
+const runtimeCache = {
+  name: 'brandtree:runtime-cache:' + cacheDir,
+  config: () => ({ cacheDir: fileURLToPath(new URL(cacheDir, import.meta.url)) }),
+};
+
 export default defineConfig({
   publicDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, join(context.root, "public")) + "/")}, import.meta.url)),
   outDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, context.distDir ?? join(context.root, "dist")) + "/")}, import.meta.url)),
@@ -81,7 +89,9 @@ export default defineConfig({
   integrations: [${integrations.join(", ")}],
   i18n: ${i18n},
   vite: {
-    plugins: [tailwindcss(), prerenderDeps(), devContentModules(${literal(context.contentRoot)})],
+    // Packed runtimes can share a node_modules symlink. Keep production checks
+    // from replacing the development server's optimized React modules.
+    plugins: [runtimeCache, tailwindcss(), prerenderDeps(), devContentModules(${literal(context.contentRoot)})],
     // Framework islands are imported from the installed package, outside the
     // app's initial dependency scan. Convert their nested CommonJS dependency
     // before the browser imports Base UI and hydrates the enclosing sidebar.

@@ -8,7 +8,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
 import ts from "typescript";
@@ -96,6 +96,11 @@ it("generates locale covers, respects the default prefix, and removes disabled l
       pathToFileURL(join(project.context.outDir, "astro.config.mjs")).href
     )
   ).default;
+  const cachePlugin = generatedConfig.vite.plugins.find(
+    (plugin: { name?: string }) =>
+      plugin.name?.startsWith("brandtree:runtime-cache:"),
+  );
+  expect(cachePlugin.name).toBe("brandtree:runtime-cache:.vite-dev");
   expect(generatedConfig.vite.resolve.alias["brandtree:data"]).toBe(dataPath);
   expect(generatedConfig.i18n).toEqual({
     defaultLocale: "en",
@@ -112,11 +117,15 @@ it("generates locale covers, respects the default prefix, and removes disabled l
   const server = await createServer({
     configFile: false,
     root: project.context.outDir,
+    plugins: [cachePlugin],
     resolve: generatedConfig.vite.resolve,
     server: { middlewareMode: true, watch: null },
     optimizeDeps: { noDiscovery: true },
   });
   try {
+    expect(resolve(server.config.cacheDir)).toBe(
+      join(project.context.outDir, ".vite-dev"),
+    );
     expect((await server.ssrLoadModule("brandtree:data")).default).toEqual(
       data,
     );

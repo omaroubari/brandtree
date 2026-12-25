@@ -22,6 +22,9 @@ pnpm --filter brandtree-sandbox build
 pnpm --filter brandtree-sandbox check
 ```
 
+The sandbox check script uses `--isolated` so it can run alongside dev
+without replacing Vite’s development dependencies. Stop dev before building.
+
 Include both `apps/sandbox/brandtree.tgz` and `pnpm-lock.yaml` when committing a
 snapshot update. This checks packed files and exports inside the monorepo.
 

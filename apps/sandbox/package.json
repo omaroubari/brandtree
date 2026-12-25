@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "brandtree dev",
     "build": "brandtree build",
-    "check": "brandtree check",
+    "check": "brandtree check --isolated",
     "preview": "brandtree preview"
   },
   "dependencies": {
