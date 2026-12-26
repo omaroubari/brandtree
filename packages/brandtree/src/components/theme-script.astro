@@ -1,23 +1,21 @@
----
-import type { ThemeSetting } from "../lib/theme-state";
-
-interface Props {
-  defaultTheme?: ThemeSetting;
-}
-
-const { defaultTheme = "system" } = Astro.props;
----
-
-{
-  /*
-  Runs before paint to prevent a flash of the wrong theme. The inline script
-  publishes `defaultTheme` as a global that the bundled theme store reads. Keep
-  both scripts in the <head> so stored preferences resolve before paint.
-*/
-}
-<script is:inline define:vars={{ defaultTheme }}>
-  window.defaultTheme = defaultTheme;
-</script>
-<script>
-  import "../lib/theme";
+<!-- Restore the saved choice before paint. CSS resolves "system" as the OS changes. -->
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const fallback = root.dataset.theme;
+    function restore() {
+      try {
+        const saved = localStorage.getItem("theme");
+        root.dataset.theme = ["light", "dark", "system"].includes(saved)
+          ? saved
+          : fallback;
+      } catch {
+        // Storage may be blocked. Keep the current page's selection.
+      }
+    }
+    restore();
+    window.addEventListener("storage", (event) => {
+      if (event.key === "theme" || event.key === null) restore();
+    });
+  })();
 </script>
