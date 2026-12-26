@@ -22,7 +22,7 @@ beforeEach(() => {
   vi.stubEnv("NODE_ENV", undefined);
   process.exitCode = undefined;
   vi.mocked(prepareProject).mockResolvedValue({
-    context: { outDir: "/author/.brandtree" },
+    context: { outDir: "/author/.brandtree/check" },
   } as Awaited<ReturnType<typeof prepareProject>>);
 });
 afterEach(() => {
@@ -40,15 +40,17 @@ it("prepares cwd without drafts, syncs types, then checks without building", asy
       mode: "build",
       strict: false,
       preview: false,
-      runtimeDir: undefined,
+      runtimeDir: ".brandtree/check",
     });
     expect(check).not.toHaveBeenCalled();
   });
   await runCheck();
-  expect(sync).toHaveBeenCalledExactlyOnceWith({ root: "/author/.brandtree" });
+  expect(sync).toHaveBeenCalledExactlyOnceWith({
+    root: "/author/.brandtree/check",
+  });
   expect(check).toHaveBeenCalledExactlyOnceWith({
-    root: "/author/.brandtree",
-    tsconfig: "/author/.brandtree/tsconfig.json",
+    root: "/author/.brandtree/check",
+    tsconfig: "/author/.brandtree/check/tsconfig.json",
     watch: false,
     minimumFailingSeverity: "error",
   });
@@ -83,9 +85,9 @@ it("selects the author's tsconfig without merging generated coverage", async () 
   );
 });
 
-it("forwards strict, preview and isolated options to preparation", async () => {
+it("accepts the legacy isolated flag while forwarding strict and preview", async () => {
   vi.mocked(prepareProject).mockResolvedValue({
-    context: { outDir: "/author/.brandtree-verify" },
+    context: { outDir: "/author/.brandtree/check" },
   } as Awaited<ReturnType<typeof prepareProject>>);
   await runCheck("--strict", "--preview", "--isolated");
   expect(prepareProject).toHaveBeenCalledExactlyOnceWith({
@@ -93,14 +95,14 @@ it("forwards strict, preview and isolated options to preparation", async () => {
     mode: "build",
     strict: true,
     preview: true,
-    runtimeDir: ".brandtree-verify",
+    runtimeDir: ".brandtree/check",
   });
   expect(sync).toHaveBeenCalledExactlyOnceWith({
-    root: "/author/.brandtree-verify",
+    root: "/author/.brandtree/check",
   });
   expect(check).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
-      tsconfig: "/author/.brandtree-verify/tsconfig.json",
+      tsconfig: "/author/.brandtree/check/tsconfig.json",
     }),
   );
 });

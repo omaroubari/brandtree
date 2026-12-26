@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "citty";
+import { commandRuntime } from "../core/project.ts";
 
 export const checkCommand = defineCommand({
   args: {
@@ -17,7 +18,8 @@ export const checkCommand = defineCommand({
     isolated: {
       type: "boolean",
       default: false,
-      description: "Prepare .brandtree-verify instead of .brandtree.",
+      description:
+        "Accepted for compatibility. Checks always run in their own runtime.",
     },
   },
   meta: {
@@ -36,7 +38,7 @@ export const checkCommand = defineCommand({
       mode: "build",
       strict: args.strict,
       preview: args.preview,
-      runtimeDir: args.isolated ? ".brandtree-verify" : undefined,
+      runtimeDir: commandRuntime("check"),
     });
     await sync({ root: project.context.outDir });
     // Select one project. TypeScript resolves its include/exclude and compiler

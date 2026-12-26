@@ -25,13 +25,13 @@ project dependencies, `pnpm brandtree …` runs the version recorded by that pro
 
 ## Available commands
 
-| Command      | Result                                                                           |
-| ------------ | -------------------------------------------------------------------------------- |
-| `init [dir]` | Create missing starter files in the target directory and print next steps.       |
-| `dev`        | Scan authored inputs, generate `.brandtree/`, start Astro, and watch changes.    |
-| `check`      | Prepare a runtime, run Astro sync, and type-check once; leave `dist/` unchanged. |
-| `build`      | Prepare `.brandtree/` and build a static website into `dist/`.                   |
-| `preview`    | Serve the existing production output through the generated Astro app.            |
+| Command      | Result                                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| `init [dir]` | Create missing starter files in the target directory and print next steps.        |
+| `dev`        | Scan authored inputs, generate `.brandtree/dev/`, start Astro, and watch changes. |
+| `check`      | Prepare a runtime, run Astro sync, and type-check once; leave `dist/` unchanged.  |
+| `build`      | Prepare `.brandtree/build/` and build a static website into `dist/`.              |
+| `preview`    | Serve the existing production output through the generated Astro app.             |
 
 `deploy`, `doctor`, and translation commands are not implemented
 Brandtree subcommands. Blume's docs-app commands are a separate CLI and are not
@@ -130,21 +130,22 @@ Use the existing server or stop it before starting another. A later invocation
 replaces a stale lock after its process has exited. Never delete an active lock
 to force two servers to share a generated runtime.
 
-Other commands do not acquire this lock. Stop dev before an ordinary `check` or
-`build`; use isolated checking when you need to keep dev running.
+You can run `check` and `build` while dev runs. Each command writes its own
+generated files and Vite cache under `.brandtree/check/`, `.brandtree/build/`,
+or `.brandtree/dev/`.
 
 ## Check options and failure behavior
 
 ```sh
-pnpm brandtree check --strict --isolated
-pnpm brandtree check --strict --isolated --preview
+pnpm brandtree check --strict
+pnpm brandtree check --strict --preview
 ```
 
 | Option       | Behavior                                                                            |
 | ------------ | ----------------------------------------------------------------------------------- |
 | `--strict`   | Fail during preparation on error diagnostics, including invalid frontmatter values. |
 | `--preview`  | Include drafts in the graph and generated content being checked.                    |
-| `--isolated` | Generate and sync `.brandtree-verify/` instead of touching `.brandtree/`.           |
+| `--isolated` | Accepted for compatibility. Checks always use `.brandtree/check/`.                  |
 
 Checking selects one TypeScript project. If your project has `tsconfig.json`,
 that controls compiler settings and file coverage. Otherwise Brandtree uses its
@@ -171,11 +172,11 @@ pnpm brandtree preview --port 4322
 ```
 
 Preview accepts `--host [address]`, `--port` (1–65535, default 4321), and
-`--open`. It serves existing root-level `dist/` through `.brandtree/` without
+`--open`. It serves existing root-level `dist/` through `.brandtree/build/` without
 regenerating or rebuilding. Source and public-file changes need another build.
 Stop with Ctrl+C or SIGTERM.
 
-Both the generated `.brandtree/astro.config.mjs` and nonempty `dist/` output must
+Both the generated `.brandtree/build/astro.config.mjs` and nonempty `dist/` output must
 exist. Otherwise the command exits nonzero with
 ``No build found. Run `brandtree build` first.`` The `preview` command is separate
 from the `--preview` flag used to include drafts during dev or checking.

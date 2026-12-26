@@ -1,6 +1,7 @@
 import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { defineCommand } from "citty";
+import { commandRuntime } from "../core/project.ts";
 
 import { logger } from "./log.ts";
 import {
@@ -36,7 +37,7 @@ export const previewCommand = defineCommand({
       process.exitCode = 1;
       return;
     }
-    const runtime = resolve(root, ".brandtree");
+    const runtime = resolve(root, commandRuntime("build"));
     const outDir = resolve(root, "dist");
     const inspect = (path: string) =>
       stat(path).catch((error: NodeJS.ErrnoException) => {

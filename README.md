@@ -90,12 +90,14 @@ Useful options:
 - `dev` and `preview`: `--host [address]`, `--port <number>`, and `--open`.
 - `dev` and `check`: `--strict` to fail on recoverable content diagnostics,
   and `--preview` to include draft content.
-- `check`: `--isolated` to check through `.brandtree-verify/` without replacing a
-  running development session's `.brandtree/` directory.
+
+Dev, build, and check each generate their own app in `.brandtree/dev/`,
+`.brandtree/build/`, and `.brandtree/check/`. You can build and check while
+dev runs. Existing scripts using `check --isolated` still work.
 
 Run `brandtree <command> --help` for command-specific options. Stop the development
 or preview server with Ctrl+C. Preview requires a previous build and both its
-`.brandtree/` and `dist/` directories.
+`.brandtree/build/` and `dist/` directories.
 
 ## How it works
 

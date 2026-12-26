@@ -55,9 +55,9 @@ explanation of when to use that color or logo in MDX. See
 
 ## Generated files
 
-The CLI creates a disposable `.brandtree/` Astro application. A production build
-writes the static website into `dist/`; isolated checking uses
-`.brandtree-verify/`. Keep all three out of version control.
+The CLI generates separate Astro apps in `.brandtree/dev/`, `.brandtree/build/`,
+and `.brandtree/check/`. Preview uses the build app to serve the static site in
+`dist/`. Keep `.brandtree/` and `dist/` out of version control.
 
 <Callout type="warning" title="Edit the authored inputs">
 
@@ -103,8 +103,7 @@ merge package scripts, dependencies, or configuration fields into existing files
 
 If your manifest already exists, add your own `dev`, `check`, `build`, and
 `preview` scripts for the corresponding Brandtree commands, or run
-`pnpm brandtree dev` directly. Add `.brandtree-verify/` to `.gitignore` if
-you use isolated checking. Declare libraries imported by your own code as direct
+`pnpm brandtree dev` directly. Declare libraries imported by your own code as direct
 dependencies; see [Custom components](/customization).
 
 You can still copy authored inputs from an existing client when deliberately
