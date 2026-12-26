@@ -70,24 +70,17 @@ describe("brandStyleSheet", () => {
       expect(css).toContain(`--${cssName}: var(--color-paper-50);`);
       expect(css).toContain(`--${cssName}: var(--color-night-950);`);
     }
-    expect(css).not.toContain("prefers-color-scheme");
   });
 
-  it("uses an explicit dark fallback when dark is the configured default", () => {
-    const css = brandStyleSheet(fixture("dark"));
-
-    expect(css).toContain(
-      ":root:not([data-theme='light']):not([data-theme='dark'])",
-    );
-    expect(css).not.toContain("prefers-color-scheme");
-  });
-
-  it("uses the operating-system fallback for a system default", () => {
-    const css = brandStyleSheet(fixture("system"));
-
-    expect(css).toContain("@media (prefers-color-scheme: dark)");
-    expect(css).toContain(":root:not([data-theme='light'])");
-  });
+  it.each(["light", "dark", "system"] as const)(
+    "supports every visitor choice with a %s default",
+    (mode) => {
+      const css = brandStyleSheet(fixture(mode));
+      expect(css).toContain(":root[data-theme='dark']");
+      expect(css).toContain("@media (prefers-color-scheme: dark)");
+      expect(css).toContain(":root:not([data-theme='light'])");
+    },
+  );
 
   it("emits locale typography from the root locale overlay", () => {
     const config = fixture();
