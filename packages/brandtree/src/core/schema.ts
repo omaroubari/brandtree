@@ -7,6 +7,11 @@ import { defaultFont, resolveTypographyFonts } from "../brand/index.ts";
 /** Icon inputs in serializable contexts (frontmatter, meta files). */
 const iconName = z.string().min(1);
 
+const coverSchema = z.strictObject({
+  background: z.string().optional(),
+  foreground: z.string().optional(),
+});
+
 export const pageMetaSchema = z.strictObject({
   title: z.string().optional(),
   description: z.string().optional(),
@@ -15,6 +20,7 @@ export const pageMetaSchema = z.strictObject({
   hidden: z.boolean().default(false),
   icon: iconName.optional(),
   noindex: z.boolean().default(false),
+  cover: coverSchema.optional(),
   sidebar: z
     .strictObject({
       label: z.string().optional(),
@@ -42,6 +48,7 @@ export type PageMeta = z.infer<typeof pageMetaSchema>;
 
 export const folderMetaSchema = z.strictObject({
   collapsed: z.boolean().optional(),
+  cover: coverSchema.optional(),
   icon: iconName.optional(),
   order: z.number().optional(),
   /** Explicit child ordering by slug segment (without numeric prefix). */

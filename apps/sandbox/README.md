@@ -25,6 +25,24 @@ pnpm --filter brandtree-sandbox check
 Include both `apps/sandbox/brandtree.tgz` and `pnpm-lock.yaml` when committing a
 snapshot update. This checks packed files and exports inside the monorepo.
 
+## Section cover example
+
+Compare [Brand exhibits](content/en/04-exhibits.mdx) with [Logo](content/en/03-logo/index.mdx)
+in light and dark mode. The English and [Arabic](content/ar/04-exhibits.mdx)
+exhibits pages use the same two Fieldwork palette shades.
+
+```yaml
+cover:
+  background: neutral-950
+  foreground: orange-300
+```
+
+The cover keeps its colors when the reading area changes theme.
+The [shared Logo metadata](content/03-logo/meta.$.ts) sets a `neutral-100`
+background and `neutral-950` text for both languages.
+[Logotype](content/en/03-logo/01-logotype.mdx) overrides only the foreground
+with `orange-700`, keeping the folder background.
+
 ## Files authors maintain
 
 ```text

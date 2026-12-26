@@ -6,10 +6,11 @@ import { ZodError } from "zod";
 import { BrandtreeError, diagnosticsFromZod } from "./diagnostics.ts";
 
 import { normalizeEntry, type SourceEntry } from "./entries.ts";
+import { resolveCover } from "../brand/cover.ts";
 import { loadConfig } from "./config.ts";
 import { prepareConfigAssets } from "./config-assets.ts";
 
-import { discoverFolderMeta } from "./meta.ts";
+import { discoverFolderMeta, pageCover } from "./meta.ts";
 import { normalizeBasePath } from "./paths.ts";
 import type { FolderMeta, ResolvedConfig } from "./schema.ts";
 import { buildContentTree } from "./tree.ts";
@@ -269,6 +270,15 @@ export const scanProject = async (
     navigation: config.navigation,
     sharedFolderMeta,
   });
+
+  // Fallback translations can have their own locale-specific folder defaults.
+  for (const page of tree.pages) {
+    const localeDir = config.i18n?.parser === "dir" ? page.locale : "";
+    const cover = pageCover(page, folderMeta.meta, sharedFolderMeta, localeDir);
+    const { colors, diagnostics } = resolveCover(config.brand, page, cover);
+    if (cover) page.coverColors = colors;
+    contentDiagnostics.push(...diagnostics);
+  }
 
   return {
     mode,
