@@ -22,8 +22,8 @@ pnpm --filter brandtree-sandbox build
 pnpm --filter brandtree-sandbox check
 ```
 
-The sandbox check script uses `--isolated` so it can run alongside dev
-without replacing Vite’s development dependencies. Stop dev before building.
+You can run check and build alongside dev. Each command keeps its generated
+app and Vite cache in its own directory under `.brandtree/`.
 
 Include both `apps/sandbox/brandtree.tgz` and `pnpm-lock.yaml` when committing a
 snapshot update. This checks packed files and exports inside the monorepo.
@@ -99,7 +99,7 @@ dist/                              # generated static production output
 
 Both are ignored and neither is supplied as authored source. Delete
 `.brandtree/` and all the authored files above still exist. The next `dev`,
-`build`, or `check` invocation recreates it. Preview requires both `.brandtree/`
+`build`, or `check` invocation recreates it. Preview requires both `.brandtree/build/`
 and existing `dist/`. If `.brandtree/` is deleted, preview exits with
 ``No build found. Run `brandtree build` first.``
 
@@ -173,7 +173,7 @@ new framework changes. The root check excludes this separately packed snapshot;
 run `pnpm --filter brandtree-sandbox check` explicitly for consumer verification.
 
 The dev command regenerates the runtime as authored inputs change. Preview serves
-the last build through the existing `.brandtree/` app; unbuilt source and public
+the last build through the existing `.brandtree/build/` app; unbuilt source and public
 file edits do not change its responses. Deleting `.brandtree/` requires running
 `brandtree build` again before preview.
 

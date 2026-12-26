@@ -164,7 +164,7 @@ export const scanProject = async (
     mode?: BuildMode;
     preview?: boolean;
     refresh?: boolean;
-    /** Relocate the generated runtime (e.g. `.brandtree-verify` for isolation). */
+    /** Relocate the runtime and keep its output self-contained. */
     runtimeDir?: string;
   } = {},
 ): Promise<BrandtreeProject> => {
@@ -174,6 +174,7 @@ export const scanProject = async (
 
   const context = resolveProjectContext(root, {
     config: configResult.config,
+    mode,
     runtimeDir: options.runtimeDir,
   });
 

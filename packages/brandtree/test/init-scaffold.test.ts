@@ -1,3 +1,4 @@
+import ts from "typescript";
 import {
   mkdtemp,
   readFile,
@@ -105,7 +106,9 @@ it("generates a complete starter with a valid config, project and runtime", asyn
     "/typography",
   ]);
   await generateRuntime(project);
-  expect(await readdir(join(root, ".brandtree"))).toContain("astro.config.mjs");
+  expect(await readdir(join(root, ".brandtree", "build"))).toContain(
+    "astro.config.mjs",
+  );
   const manifest = JSON.parse(
     await readFile(join(root, "package.json"), "utf-8"),
   );
@@ -235,4 +238,36 @@ it("quotes apostrophes in the next-step directory command", () => {
   expect(nextSteps({ ...answers, directory: "client's brand" }, true)).toBe(
     "Next steps:\n\n  cd 'client'\\''s brand'\n  pnpm install\n  pnpm dev\n",
   );
+});
+
+it("keeps dev, build and check independent in one consumer project", async () => {
+  const root = await makeRoot();
+  await scaffold(root);
+  const [dev, build, check] = await Promise.all([
+    scanProject(root, { mode: "dev" }),
+    scanProject(root, { mode: "build" }),
+    scanProject(root, { mode: "build", runtimeDir: ".brandtree/check" }),
+  ]);
+  expect(dev.context.outDir).toBe(join(root, ".brandtree/dev"));
+  expect(build.context.outDir).toBe(join(root, ".brandtree/build"));
+  expect(build.context.distDir).toBe(join(root, "dist"));
+  expect(check.context.distDir).toBe(join(root, ".brandtree/check/dist"));
+
+  await Promise.all([dev, build, check].map(generateRuntime));
+  const config = ts.readConfigFile(
+    join(check.context.outDir, "tsconfig.json"),
+    ts.sys.readFile,
+  );
+  const { fileNames } = ts.parseJsonConfigFileContent(
+    config.config,
+    ts.sys,
+    check.context.outDir,
+  );
+  expect(fileNames).toContain(join(root, "brandtree.config.ts"));
+  expect(fileNames).toContain(join(check.context.outDir, "src/middleware.ts"));
+  for (const sibling of [dev, build]) {
+    expect(
+      fileNames.some((file) => file.startsWith(sibling.context.outDir + "/")),
+    ).toBe(false);
+  }
 });

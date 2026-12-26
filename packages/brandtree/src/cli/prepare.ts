@@ -14,7 +14,7 @@ export interface PrepareOptions {
   preview?: boolean;
   /** Force remote sources to re-fetch instead of serving the cached snapshot. */
   refresh?: boolean;
-  /** Relocate the generated runtime (e.g. `.brandtree-verify` for `--isolated`). */
+  /** Relocate the runtime and keep its output self-contained. */
   runtimeDir?: string;
 }
 

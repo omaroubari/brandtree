@@ -62,7 +62,7 @@ const project = () =>
   ({
     context: {
       root: process.cwd(),
-      outDir: `${process.cwd()}/.brandtree`,
+      outDir: `${process.cwd()}/.brandtree/dev`,
       contentRoot: `${process.cwd()}/content`,
       assetReferences: [],
     },
@@ -104,7 +104,7 @@ it("claims the lock before preparation and reports Astro's bound port", async ()
   vi.mocked(prepareProject).mockImplementation(async () => {
     expect(process.env.NODE_ENV).toBe("development");
     expect(acquireDevLock).toHaveBeenCalledExactlyOnceWith(
-      runtime.context.outDir,
+      `${process.cwd()}/.brandtree`,
       4567,
     );
     expect(process.once).toHaveBeenCalledWith(

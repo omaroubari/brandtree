@@ -1,4 +1,4 @@
-import { expect, it, type TestContext } from "vitest";
+import { expect, it, vi, type TestContext } from "vitest";
 import {
   mkdtemp,
   mkdir,
@@ -90,17 +90,41 @@ it("generates locale covers, respects the default prefix, and removes disabled l
   await expect(
     readFile(join(project.context.outDir, "src/project.ts"), "utf8"),
   ).rejects.toMatchObject({ code: "ENOENT" });
-  // Load the generated config and resolve the alias through Vite itself.
-  const generatedConfig = (
-    await import(
-      pathToFileURL(join(project.context.outDir, "astro.config.mjs")).href
-    )
-  ).default;
-  const cachePlugin = generatedConfig.vite.plugins.find(
-    (plugin: { name?: string }) =>
-      plugin.name?.startsWith("brandtree:runtime-cache:"),
+  // Both runtimes can share node_modules. Their cache paths and Vite
+  // dependency hashes must still differ.
+  const dev = await scanProject(root, { mode: "dev" });
+  await generateRuntime(dev);
+  const loadConfig = async (runtime: string, env: string) => {
+    vi.stubEnv("NODE_ENV", env);
+    try {
+      const config = (
+        await import(pathToFileURL(join(runtime, "astro.config.mjs")).href)
+      ).default;
+      const plugin = config.vite.plugins.find((item: { name?: string }) =>
+        item.name?.startsWith("brandtree:runtime-cache:"),
+      );
+      return { config, plugin };
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  };
+  const { plugin: devPlugin } = await loadConfig(
+    dev.context.outDir,
+    "development",
   );
-  expect(cachePlugin.name).toBe("brandtree:runtime-cache:.vite-dev");
+  const { config: generatedConfig, plugin: cachePlugin } = await loadConfig(
+    project.context.outDir,
+    "production",
+  );
+  expect(devPlugin.config().cacheDir).toBe(
+    join(root, ".brandtree/dev/.vite-dev"),
+  );
+  expect(devPlugin.name).toBe(
+    "brandtree:runtime-cache:.brandtree/dev/.vite-dev",
+  );
+  expect(cachePlugin.name).toBe(
+    "brandtree:runtime-cache:.brandtree/build/.vite-production",
+  );
   expect(generatedConfig.vite.resolve.alias["brandtree:data"]).toBe(dataPath);
   expect(generatedConfig.i18n).toEqual({
     defaultLocale: "en",
@@ -124,7 +148,7 @@ it("generates locale covers, respects the default prefix, and removes disabled l
   });
   try {
     expect(resolve(server.config.cacheDir)).toBe(
-      join(project.context.outDir, ".vite-dev"),
+      join(project.context.outDir, ".vite-production"),
     );
     expect((await server.ssrLoadModule("brandtree:data")).default).toEqual(
       data,

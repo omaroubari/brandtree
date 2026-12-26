@@ -76,7 +76,7 @@ const [{ defineConfig, fontProviders }, { default: mdx }, { default: react }, { 
 // Version both together so cached islands cannot import React from an old path.
 const cacheDir = process.env.NODE_ENV === 'production' ? '.vite-production' : '.vite-dev';
 const runtimeCache = {
-  name: 'brandtree:runtime-cache:' + cacheDir,
+  name: 'brandtree:runtime-cache:' + ${literal(relativePath(context.root, context.outDir))} + '/' + cacheDir,
   config: () => ({ cacheDir: fileURLToPath(new URL(cacheDir, import.meta.url)) }),
 };
 
