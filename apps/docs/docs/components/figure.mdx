@@ -77,8 +77,12 @@ interface's artwork-pending label.
 visible, as shown in the default preview. The default ratio applies to images
 and placeholders alike.
 
-An empty frame displays its caption, or the localized artwork-pending label
-when no caption is provided. A nonempty caption also renders below the frame.
+An empty frame displays the localized artwork-pending label. Place the application
+name or production note in `caption`; it appears below the frame and isn't
+repeated inside it. Optional `label` and `credit` distinguish an exhibit
+reference and image attribution from the caption. All three accept plain text
+and keep mixed-direction strings isolated. A figure without any of these fields
+has no caption element.
 `bg` selects a generated CSS custom property directly; unlike `Panel.bg`, it
 does not validate the token. The component has no content slots.
 
@@ -103,6 +107,15 @@ does not validate the token. The component has no content slots.
     },
     caption: {
       type: "string",
+    },
+    label: {
+      type: "string",
+      description: 'Optional exhibit reference, e.g. "03 / A".',
+    },
+    credit: {
+      type: "string",
+      description:
+        "Optional source or production credit, shown after the caption.",
     },
     ratio: {
       type: "string",

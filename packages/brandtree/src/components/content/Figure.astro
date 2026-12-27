@@ -13,6 +13,10 @@ interface Props {
   src?: ImageMetadata | string;
   alt?: string;
   caption?: string;
+  /** Optional exhibit reference, e.g. "03 / A". */
+  label?: string;
+  /** Optional source or production credit. */
+  credit?: string;
   /** width / height. Required for placeholders, otherwise optional. */
   ratio?: string;
   /** Fill the frame (default) or fit the whole image inside it. */
@@ -27,12 +31,15 @@ const {
   src,
   alt = "",
   caption,
+  label,
+  credit,
   ratio = "4 / 3",
   fit = "cover",
   bg,
   class: className,
 } = Astro.props;
 
+const hasCaption = Boolean(label || caption || credit);
 const style = [
   `--ratio: ${ratio};`,
   `--fit: ${fit};`,
@@ -64,15 +71,42 @@ const style = [
           decoding="async"
         />
       ) : (
-        <span class="figure__placeholder caption">
-          {caption ?? ui.content.artworkPending}
-        </span>
+        <div class="figure__placeholder caption">
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true">
+            <path
+              d="M9 3H3v6m12-6h6v6m0 6v6h-6M3 15v6h6m3-12v6m-3-3h6"
+              stroke="currentColor"
+            />
+          </svg>
+          <span dir="auto">{ui.content.artworkPending}</span>
+        </div>
       )
     }
   </div>
   {
-    caption && (
-      <figcaption class="caption figure__caption">{caption}</figcaption>
+    hasCaption && (
+      <figcaption class="caption figure__caption">
+        {label && <bdi class="figure__label">{label}</bdi>}
+        {(caption || credit) && (
+          <div class="figure__note">
+            {caption && (
+              <div class="figure__text">
+                <bdi>{caption}</bdi>
+              </div>
+            )}
+            {credit && (
+              <div>
+                <bdi>{credit}</bdi>
+              </div>
+            )}
+          </div>
+        )}
+      </figcaption>
     )
   }
 </figure>
@@ -82,35 +116,71 @@ const style = [
     display: grid;
     gap: var(--space-xs);
     align-content: start;
-    min-width: 0;
+    min-inline-size: 0;
+    margin-inline: 0;
   }
 
   .figure__frame {
     aspect-ratio: var(--ratio);
     overflow: hidden;
+    min-inline-size: 0;
     background: var(--muted);
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
   }
 
   .figure__frame--empty {
-    background: none;
-    border: var(--rule) dashed var(--border);
+    background: var(--muted);
+    outline: var(--rule) dashed var(--border);
+    outline-offset: calc(-1 * var(--rule));
   }
 
   .figure__img {
-    width: 100%;
-    height: 100%;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
     object-fit: var(--fit);
   }
 
   .figure__placeholder {
-    padding: var(--space-m);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-2xs);
+    max-inline-size: 100%;
+    padding: var(--space-2xs);
     text-align: center;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .figure__caption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+    align-items: baseline;
+    padding-block-start: var(--space-2xs);
+    border-block-start: var(--rule) solid var(--border);
+    overflow-wrap: anywhere;
+  }
+
+  .figure__label {
+    max-inline-size: 100%;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .figure__note {
+    display: grid;
+    flex: 1 1 9rem;
+    min-inline-size: 0;
+    gap: var(--space-2xs);
     text-wrap: pretty;
+  }
+
+  .figure__text {
+    color: var(--foreground);
   }
 </style>
