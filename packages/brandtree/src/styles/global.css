@@ -131,25 +131,6 @@ hr {
   text-wrap: balance;
 }
 
-/**
- * Two-line page title — medium over light, same size, set tight. Used on every
- * content spread ("Logotype" / "Primary logo").
- */
-.doc-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-title);
-  line-height: var(--text-title--line-height);
-  letter-spacing: var(--text-title--letter-spacing);
-  font-weight: var(--text-title--font-weight);
-  text-wrap: balance;
-  display: block;
-}
-
-.doc-title__sub {
-  display: block;
-  font-weight: 300;
-}
-
 /** Small uppercase label used for eyebrows, captions and spec keys. */
 .label {
   font-family: var(--font-body);
@@ -159,19 +140,6 @@ hr {
   text-transform: uppercase;
   font-weight: var(--text-label--font-weight);
   color: var(--muted-foreground);
-}
-
-/**
- * The running meta stack in the top-right corner of every divider and cover
- * page: brand, document, version, year — right-aligned, one line each.
- */
-.colophon {
-  display: grid;
-  gap: 0.1rem;
-  justify-items: end;
-  text-align: end;
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
 }
 
 .caption {
