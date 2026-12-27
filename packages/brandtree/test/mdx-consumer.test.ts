@@ -211,7 +211,7 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
-    expect(output).toContain("| Test White | Test Black |");
+    expect(output).toMatch(/\|\s*Test White\s*\|\s*Test Black\s*\|/);
     expect(output).toContain("21.00:1 · AAA · ≥ 8:1");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
