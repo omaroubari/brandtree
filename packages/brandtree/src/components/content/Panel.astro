@@ -1,143 +1,52 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import type { BrandtreeBaseComponentProps } from "../base-props";
-import type { BrandColorToken, BrandConfig } from "../../brand/schema";
-import { resolveColor } from "../../brand/tokens";
 
-interface Props extends HTMLAttributes<"figure"> {
-  /** Supplied by the MDX runtime. */
-  ui?: BrandtreeBaseComponentProps["ui"];
-  brand: BrandConfig;
-  /** Palette shade reference for the background. Defaults to the page surface. */
-  bg?: BrandColorToken;
-  /** Palette shade reference for the contents. Defaults to whatever is legible on `bg`. */
-  fg?: BrandColorToken;
-  /** width / height. Use to hold a consistent shape across a row. */
+interface Props extends HTMLAttributes<"div"> {
+  /** Width divided by height. */
   ratio?: string;
-  /** Remove the internal padding — for artwork that should bleed. */
-  flush?: boolean;
-  /** Caption under the panel. */
-  caption?: string;
-  /** Small label in the panel's top-left corner. */
-  label?: string;
 }
 
 const {
-  brand,
+  brand: _brand,
   ui: _ui,
-  bg,
-  fg,
   ratio,
-  flush = false,
-  caption,
-  label,
+  "data-slot": dataSlot = "panel",
   class: className,
   "class:list": classList,
-  style: inlineStyle,
-  ...figureProps
-} = Astro.props;
+  style,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
-const background = bg ? resolveColor(brand, bg) : undefined;
-const foreground = fg ? resolveColor(brand, fg) : undefined;
-const foregroundCss =
-  foreground?.css ?? (background && "contrast-color(var(--panel-background, var(--card)))");
-
-const figureStyle = {
-  "--panel-background": background?.css,
-  "--panel-foreground": foregroundCss,
-  "--panel-aspect": ratio,
-};
-
-const style =
-  typeof inlineStyle === "string"
-    ? Object.entries(figureStyle)
-        .filter(([, value]) => value != null)
-        .map(([key, value]) => `${key}: ${value};`)
-        .concat(inlineStyle)
-        .join(" ")
-    : { ...figureStyle, ...inlineStyle };
+const panelStyle =
+  typeof style === "string"
+    ? ratio
+      ? `aspect-ratio: ${ratio}; ${style}`
+      : style
+    : { aspectRatio: ratio, ...style };
 ---
 
-<figure
-  {...figureProps}
-  class:list={[
-    "panel",
-    flush && "panel--flush",
-    caption ? "panel--captioned" : "soft-outline",
-    className,
-    classList,
-  ]}
-  style={style}>
-  {label && <span class="panel__label">{label}</span>}
-  {
-    caption ? (
-      <>
-        <div class="panel__artwork soft-outline">
-          <slot />
-        </div>
-        <figcaption class="caption panel__caption">
-          <slot name="caption">{caption}</slot>
-        </figcaption>
-      </>
-    ) : (
-      <slot />
-    )
-  }
-</figure>
+<div
+  data-slot={dataSlot}
+  {...attrs}
+  class:list={["soft-outline", className, classList]}
+  style={panelStyle}>
+  <slot />
+</div>
 
 <style>
-  :where(.panel) {
-    /* Each nested panel starts with its own card surface. */
-    --panel-background: initial;
-    --panel-foreground: initial;
-    --panel-aspect: initial;
-    --panel-padding: clamp(1.5rem, 5vw, 3.5rem);
-    min-width: 0;
-    background: var(--panel-background, var(--card));
-    color: var(--panel-foreground, var(--card-foreground));
-    aspect-ratio: var(--panel-aspect, auto);
-    display: grid;
-    place-items: center;
-    padding: var(--panel-padding);
-    position: relative;
-    overflow: hidden;
-  }
-
-  .panel__label {
-    position: absolute;
-    inset-block-start: var(--space-s);
-    inset-inline-start: var(--space-s);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
-    font-weight: var(--text-label--font-weight);
-    opacity: 0.6;
-    z-index: 1;
-  }
-
-  .panel--flush {
-    --panel-padding: 0;
-  }
-
-  .panel--captioned {
-    aspect-ratio: auto;
-    padding: 0;
-    place-items: stretch;
-    align-self: start;
-  }
-
-  .panel__artwork {
-    aspect-ratio: var(--panel-aspect, auto);
-    display: grid;
-    place-items: center;
-    padding: var(--panel-padding);
-    overflow: hidden;
-  }
-
-  .panel__caption {
-    background: var(--background);
-    padding-block-start: var(--space-xs);
-    text-wrap: pretty;
+  @layer components {
+    :where(div) {
+      min-width: 0;
+      background: var(--card);
+      color: var(--card-foreground);
+      display: grid;
+      /* Let tall images shrink to the frame before object-fit crops them. */
+      grid-auto-rows: minmax(0, auto);
+      place-items: center;
+      padding: clamp(1.5rem, 5vw, 3.5rem);
+      position: relative;
+      overflow: hidden;
+    }
   }
 </style>

@@ -1,14 +1,16 @@
 ---
-import { Panel, Logo } from "brandtree/components";
+import { Figure, Panel, Logo } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
 import { demoBrand as brand } from "../previews/brand";
 ---
 
 <PreviewShell>
-  <Panel brand={brand} bg="white" caption="Primary logo">
-    <Logo brand={brand} style={{ width: "60%" }} />
+  <Figure>
+    <Panel style={{ background: "var(--color-white)" }}>
+      <Logo brand={brand} style={{ width: "60%" }} />
+    </Panel>
     <span slot="caption"
       >Primary logo. <strong>Use supplied artwork.</strong></span
     >
-  </Panel>
+  </Figure>
 </PreviewShell>

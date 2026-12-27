@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: Frame artwork with a configured color pairing, consistent proportions, and an optional caption.
+description: Frame content with a background, foreground, aspect ratio, and padding.
 sidebar:
   order: 3
 ---
@@ -20,125 +20,53 @@ Put artwork in the default slot. Omitting `ratio` lets the
 content determine the frame height.
 
 ```mdx
-<Panel bg="white">
+<Panel style={{ background: "var(--color-white)" }}>
   <Logo style={{ width: "60%" }} />
 </Panel>
 ```
 
-The preview uses the first configured logo colorway, a `16 / 9` frame, and a
-label and caption. Define approved pairs in [Logo configuration](/logos).
+The panel renders a `<div>` and centers its children. Add a surrounding
+[Figure](/components/figure) when the content needs a caption or forms a
+self-contained exhibit. See [Compose an exhibit](/media#compose-an-exhibit).
 
 ## Examples
 
-### Let the artwork determine the height
+### Use the theme surface
 
-Omit `ratio` and color props to use a padded frame on the page surface.
+Without explicit colors, the panel uses the theme’s card background and foreground.
 
 <ComponentPreview path="panel-surface" code={surfaceCode} />
 
-### Apply an approved color pairing
+### Set a color pair
 
-Pass a configured background and foreground together. `ratio` holds the frame's
-shape; `label` identifies the specimen and `caption` adds text below it.
-
-<ComponentPreview path="panel" code={previewCode} />
-
-### Derive text contrast from the background
-
-Supply only `bg` to use CSS `contrast-color()` for the foreground. This example
-requires a configured logo colorway and browser support for `contrast-color()`.
+Set `background` and `color` together in a CSS class or inline style.
+Use the palette variables generated from your brand configuration. For logos, choose the artwork with `on="light"` or `on="dark"`.
 
 <ComponentPreview path="panel-background" code={backgroundCode} />
 
 ### Let artwork reach the edges
 
-Set `flush` to remove the padding. This image fills the panel width and keeps
-its original aspect ratio. The import assumes a content-root document;
-substitute your own asset and adjust its relative path.
+Set `style={{ padding: 0 }}` to remove padding. The image here keeps its natural proportions.
 
 <ComponentPreview path="panel-flush" code={flushCode} />
 
-### Add rich caption content
+### Caption a framed logo
 
-Use the named `caption` slot for emphasis or links in a caption. Keep a nonempty
-`caption` prop so the caption element is created.
+The named `caption` slot belongs to `Figure`. It accepts emphasis and links.
 
 <ComponentPreview path="panel-caption" code={captionCode} />
 
-## Color and caption behavior
-
-With `bg` set and `fg` omitted, the foreground uses CSS `contrast-color()`.
-With neither prop, the panel uses the theme’s card background and foreground. For a
-text-bearing panel with fixed colors, supply both configured `bg` and `fg`.
-The `bg`, `fg`, and `ratio` props set `--panel-background`, `--panel-foreground`,
-and `--panel-aspect` on the figure. Their CSS fallbacks are `var(--card)`,
-`var(--card-foreground)`, and `auto`. A class can supply values for omitted props.
-To override a prop, set its custom property in the figure’s inline `style`.
-An unknown color token throws an error during rendering.
-
-You can also set the CSS `background` property directly. The panel's default
-declaration reads `var(--panel-background, var(--card))`, so an inline
-`background` takes precedence even when `bg` is set.
-
-```mdx
-<Panel style={{ "--panel-background": "var(--accent)" }}><Logo /></Panel>
-<Panel bg="black" style={{ background: "var(--card)" }}><Logo /></Panel>
-```
-
-When overriding `background` directly, set `color` too if the contents need
-a different foreground. Automatic contrast uses the configured background variable.
-
-Native figure attributes pass through to the root `<figure>`, including `id`, `class`, `style`, `aria-*`, and `data-*`. Set `flush` to let artwork reach its edges. For panels with captions, `ratio` sizes the artwork area above the caption.
-
-The default slot contains the artwork. The named `caption` slot replaces the
-caption text; it does not create a caption without the `caption` prop.
-
 ## API reference
+
+Native `<div>` attributes pass through to the root. Inline styles override
+the corresponding panel props. Set `ratio` to width divided by height.
 
 <TypeTable
   type={{
-    brand: {
-      type: "BrandConfig",
-      default: "props.brand",
-      description:
-        "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
-    },
-    bg: {
-      type: "BrandColorToken",
-      description:
-        "Palette shade reference for the background. Defaults to the page surface.",
-    },
-    fg: {
-      type: "BrandColorToken",
-      description:
-        "Palette shade for contents. Uses contrast-color(bg) when bg is set, otherwise the theme’s card foreground.",
-    },
     ratio: {
       type: "string",
       description:
         "width / height. Use to hold a consistent shape across a row.",
-    },
-    flush: {
-      type: "boolean",
-      description:
-        "Remove the internal padding — for artwork that should bleed.",
-      default: "false",
-    },
-    caption: {
-      type: "string",
-      description: "Caption under the panel.",
-    },
-    label: {
-      type: "string",
-      description: "Small label in the panel's top-left corner.",
-    },
-    style: {
-      type: "string | CSSProperties",
-      description: "Inline styles on the outer figure, including CSS custom properties.",
-    },
-    class: {
-      type: "string",
-      description: "Additional class on the outer element.",
     },
   }}
 />

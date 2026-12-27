@@ -241,13 +241,11 @@ await build({root, logLevel: 'silent'});
     expect(page).toMatch(
       /<figure[^>]*id="identity-exhibit"[^>]*>[\s\S]*?<figcaption[^>]*>\s*Identity examples\s*<\/figcaption>/u,
     );
-    const figure = page!.match(
-      /<figure\b[^>]*\bid="identity-panel"[^>]*>/u,
-    )?.[0];
-    expect(figure).toContain('aria-label="Identity"');
-    expect(figure).toContain('data-exhibit="brand"');
-    expect(figure).toMatch(/--panel-aspect:\s*3 \/ 2/);
-    expect(figure).toMatch(/opacity:\s*0\.9/);
+    const panel = page!.match(/<div\b[^>]*\bid="identity-panel"[^>]*>/u)?.[0];
+    expect(panel).toContain('aria-label="Identity"');
+    expect(panel).toContain('data-exhibit="brand"');
+    expect(panel).toMatch(/aspect-ratio:\s*3 \/ 2/);
+    expect(panel).toMatch(/opacity:\s*0\.9/);
     const configuredLogo = page!.match(
       /<img\b[^>]*id="configured-logo"[^>]*>/u,
     )?.[0];
