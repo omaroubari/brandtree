@@ -14,9 +14,15 @@ import FontWeightsItalicCode from "../../snippets/font-weights-italic.mdx?raw";
 
 ## Usage
 
-Display each configured weight using its name as the
-sample text. Weights come from `brand.typography.weights`; see
+Compare the same phrase, at the same size, across the configured weights. Each row
+keeps the authored weight name and the CSS weight value visible. The exhibit uses
+the selected font family and the localized comparison phrase unless you supply
+your own `sample`. Weights come from `brand.typography.weights`; see
 [Typography](/typography) for font setup.
+
+When the published type scale uses a weight in the selected font slot, the row lists
+the matching style names. Blank rows make no recommendation. The type scale has no
+italic setting, so its styles are not attached to italic rows.
 
 ```mdx
 <FontWeights />
@@ -32,10 +38,8 @@ Choose the text family and repeat the same phrase so changes in weight are easie
 
 ### Show configured italic weights
 
-The sample brand configures upright weights and an italic entry. Repeat
-the same phrase to compare them in the display family. The first preview uses
-the configured weight names instead, and the preceding example selects the text
-family.
+The sample brand configures upright weights and an italic entry. The italic row is
+labeled separately from the weight name.
 
 To include an italic row, add an entry like this to
 `brand.typography.weights` in `brandtree.config.ts`:
@@ -45,7 +49,8 @@ To include an italic row, add an entry like this to
 ```
 
 Load the matching italic font files alongside the configuration. The documentation’s
-sample font only has upright files, so its italic row is synthesized by the browser.
+sample font only has upright files. The exhibit disables faux italic and faux bold, so
+that row will not show a real italic face.
 
 <ComponentPreview path="font-weights-italic" code={FontWeightsItalicCode} />
 
@@ -53,7 +58,12 @@ sample font only has upright files, so its italic row is synthesized by the brow
 
 Rows follow configuration order, including entries marked italic. The selected
 family must have the corresponding font weights and styles loaded for an accurate
-specimen; adding a configuration entry alone does not load a font file.
+specimen; adding a configuration entry alone does not load or verify a font file.
+The browser can select the closest loaded face or use a fallback for missing glyphs.
+Numeric weights are shown as CSS values (for example, `600`) even on RTL pages.
+
+Markdown preserves the configured names, CSS values, italic labels, explicit sample
+text, and matching scale styles in a plain list.
 
 ## API reference
 
@@ -72,7 +82,7 @@ specimen; adding a configuration entry alone does not load a font file.
     sample: {
       type: "string",
       description:
-        "Text rendered at each weight. Falls back to each configured weight name.",
+        "Text rendered at each weight. Defaults to a localized comparison phrase.",
     },
     class: {
       type: "string",

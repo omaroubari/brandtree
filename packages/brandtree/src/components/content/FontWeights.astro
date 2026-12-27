@@ -1,61 +1,184 @@
 ---
+import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { BrandConfig } from "../../brand/schema";
+import { EN_UI, type UIStrings } from "../../core/i18n-ui";
 
 interface Props {
   brand: BrandConfig;
+  ui?: UIStrings;
   font?: "display" | "text";
-  /** Text rendered at each weight. */
+  /** Repeat the same text at each configured weight. */
   sample?: string;
   class?: string;
 }
 
-const { brand, font = "display", sample, class: className } = Astro.props;
-const weights = brand.typography.weights;
+const {
+  brand,
+  ui = EN_UI,
+  font = "display",
+  sample = ui.typography.weightSample,
+  class: className,
+} = Astro.props;
+const { family, rows } = getFontWeightExhibit(brand.typography, font);
+const caption = family?.name || ui.typography[font];
+const hasScaleStyles = rows.some((row) => row.styles.length > 0);
 ---
 
-<ul class:list={["weights", "escape", className]}>
-  {
-    weights.map((w) => (
-      <li class="weights__row">
-        <span
-          class="weights__sample"
-          style={`font-family: var(--font-${font}); font-weight: ${w.weight};${w.italic ? " font-style: italic;" : ""}`}>
-          {sample ?? w.name}
+{
+  rows.length > 0 && (
+    <figure class:list={["weights", "escape", className]}>
+      <figcaption class="weights__head">
+        <span class="weights__family">
+          <bdi>{caption}</bdi>
         </span>
-        <span class="mono weights__value">{w.weight}</span>
-      </li>
-    ))
-  }
-</ul>
+        <span class="weights__note">{ui.typography.weightNote}</span>
+      </figcaption>
+      <ul class="weights__list" role="list">
+        {rows.map((row) => (
+          <li
+            class:list={[
+              "weights__row",
+              { "weights__row--with-scale": hasScaleStyles },
+            ]}>
+            <div class="weights__identity">
+              <data class="mono weights__number" value={row.weight}>
+                <bdi dir="ltr">{row.weight}</bdi>
+              </data>
+              <strong>
+                <bdi>{row.name}</bdi>
+              </strong>
+              {row.italic && (
+                <span class="weights__italic">{ui.typography.italic}</span>
+              )}
+            </div>
+            <p
+              class="weights__sample"
+              dir="auto"
+              style={`font-family: var(--font-${font}); font-weight: ${row.weight}; font-style: ${row.italic ? "italic" : "normal"};`}>
+              {sample}
+            </p>
+            {row.styles.length > 0 && (
+              <div class="weights__uses">
+                <span class="weights__label">
+                  {ui.typography.weightScaleStyles}
+                </span>
+                <p>
+                  {row.styles.map((name, index) => (
+                    <Fragment>
+                      {index > 0 && " · "}
+                      <bdi>{name}</bdi>
+                    </Fragment>
+                  ))}
+                </p>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </figure>
+  )
+}
 
 <style>
   .weights {
-    list-style: none;
+    container-type: inline-size;
+    border-block: var(--rule) solid var(--border);
+    min-inline-size: 0;
+  }
+
+  .weights__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-l);
+    padding-block: var(--space-s);
+  }
+
+  .weights__family {
+    font-weight: var(--text-label--font-weight);
+  }
+
+  .weights__note,
+  .weights__uses,
+  .weights__italic,
+  .weights__number {
+    color: var(--muted-foreground);
+    font-size: var(--text-caption);
+    line-height: 1.55;
+  }
+
+  .weights__list {
     padding: 0;
-    display: grid;
+    margin: 0;
+    list-style: none;
   }
 
   .weights__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-m);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs) var(--space-m);
+    align-items: center;
     padding-block: var(--space-s);
     border-block-start: var(--rule) solid var(--border);
   }
 
-  .weights__row:last-child {
-    border-block-end: var(--rule) solid var(--border);
+  .weights__identity {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-xs);
+  }
+
+  .weights__number {
+    font-variant-numeric: tabular-nums;
   }
 
   .weights__sample {
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    margin: 0;
+    font-size: clamp(1.55rem, 6cqi, 2.65rem);
+    line-height: 1.55;
+    letter-spacing: normal;
+    font-synthesis: none;
+    text-transform: none;
+    text-align: match-parent;
+    overflow-wrap: anywhere;
   }
 
-  .weights__value {
-    color: var(--muted-foreground);
-    flex: none;
+  .weights__identity,
+  .weights__head,
+  .weights__uses {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .weights__label {
+    display: block;
+    color: var(--foreground);
+    font-weight: var(--text-label--font-weight);
+  }
+
+  .weights__uses p {
+    margin: 0;
+  }
+
+  @container (min-width: 29rem) {
+    .weights__row {
+      grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    }
+
+    .weights__uses {
+      grid-column: 2;
+    }
+  }
+
+  @container (min-width: 44rem) {
+    .weights__row--with-scale {
+      grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) minmax(0, 25%);
+    }
+
+    .weights__uses {
+      grid-column: 3;
+    }
   }
 </style>
