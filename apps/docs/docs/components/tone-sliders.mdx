@@ -13,8 +13,10 @@ import ToneSlidersPositionsCode from "../../snippets/tone-sliders-positions.mdx?
 
 ## Usage
 
-Supply one row per pair of traits. A position of `0` sits at the left label,
-`100` sits at the right label, and `50` sits in the middle.
+Supply one row per pair of traits. A position of `0` sits at the first
+label (`left`), `100` at the second (`right`), and `50` at the midpoint.
+These prop names describe the authored order, not physical sides: on a
+right-to-left page, the first label and the zero tick appear on the right.
 
 ```mdx
 <ToneSliders items={[{ left: "Formal", right: "Conversational", at: 70 }]} />
@@ -24,8 +26,8 @@ Supply one row per pair of traits. A position of `0` sits at the left label,
 
 ### Compare the endpoints and midpoint
 
-Use `0` to align with the left trait, `50` for a balanced position, or `100` to
-align with the right trait. The rows below use the same labels so you can compare
+Use `0` to align with the first trait, `50` for a balanced position, or `100` to
+align with the second trait. The rows below use the same labels so you can compare
 the positions directly.
 
 <ComponentPreview
@@ -35,10 +37,11 @@ the positions directly.
 
 ## Reading the scale
 
-These markers communicate editorial positioning; they are static illustrations
-rather than draggable controls. Each track has an accessible text description of
-its labels and position. Keep `at` between `0` and `100`: the visual marker clamps
-out-of-range values, but the accessible description reports the supplied value.
+Read each row as an editorial recommendation, not a rating or a control.
+The ticks mark the two endpoints and the midpoint; the thicker marker and the
+boxed number show the same position. Keep `at` between `0` and `100`. Finite
+values outside the scale clamp consistently on screen and in Markdown.
+Non-finite values show a dash and no marker.
 
 ## API reference
 
@@ -48,7 +51,7 @@ out-of-range values, but the accessible description reports the supplied value.
       type: "Array<{ left: string; right: string; at: number }>",
       required: true,
       description:
-        "Where the brand sits between each pair of opposites. at is 0–100: 0 pins the left word, 100 the right.",
+        "Where the brand sits between each pair of opposites. at is 0–100: 0 pins the first trait, 100 the second.",
     },
     class: {
       type: "string",
