@@ -102,7 +102,16 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
-<Callout title="Export note">Keep **nested prose**.</Callout>
+<Callout title="Export note" class="export-note">Keep **nested prose**.</Callout>
+<Callout tone="dont" title="Keep original proportions">
+
+Do not stretch the mark. [Download the original](https://example.test/brand.svg).
+
+- Keep the original width.
+- Keep the original height.
+
+</Callout>
+<Callout tone="do">Use the approved artwork.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
@@ -179,12 +188,21 @@ await build({root, logLevel: 'silent'});
     join(project.context.outDir, "dev.md"),
     "utf8",
   );
-  for (const output of [
-    englishMarkdown,
-    arabicMarkdown,
-    fallbackMarkdown,
-    devMarkdown,
-  ]) {
+  for (const [output, locale] of [
+    [englishMarkdown, "en"],
+    [arabicMarkdown, "ar"],
+    [fallbackMarkdown, "ar"],
+    [devMarkdown, "ar"],
+  ] as const) {
+    const labels = resolveUIStrings(locale, { defaultLocale: "en" }).content;
+    for (const label of [labels.note, labels.do, labels.dont]) {
+      expect(output).toContain("> **" + label + "**");
+    }
+    expect(output).toContain("> **Keep original proportions**");
+    expect(output).toContain(
+      "[Download the original](https://example.test/brand.svg)",
+    );
+    expect(output).toMatch(/^>\s*[-*] Keep the original width\.$/mu);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -227,6 +245,24 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    const labels = resolveUIStrings(locale!, { defaultLocale: "en" }).content;
+    expect(page).toMatch(
+      /<aside class="callout callout--note export-note"[^>]*>/,
+    );
+    expect(page).toContain(">Export note</strong>");
+    expect(page).toContain(">Keep original proportions</strong>");
+    for (const label of [labels.note, labels.do, labels.dont]) {
+      expect(page).toMatch(
+        new RegExp(
+          `class="callout__tone"[^>]*>${label.replaceAll("'", "(?:'|&#39;|&#x27;)")}</strong>`,
+          "u",
+        ),
+      );
+    }
+    expect(page).toContain(
+      'href="https://example.test/brand.svg">Download the original</a>',
+    );
+    expect(page).not.toMatch(/class="callout[^"]*"[^>]*role="alert"/u);
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );

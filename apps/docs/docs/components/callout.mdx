@@ -16,8 +16,9 @@ import uiOverrideCode from "../../snippets/callout-ui-override.mdx?raw";
 
 ## Usage
 
-Put the explanation in the default slot. Without
-a title or tone, the heading uses the localized note label.
+Put the explanation in the default slot. Every callout shows a localized tone
+label; an optional title names the rule in the author’s words. Without a tone,
+the callout uses the note label and symbol.
 
 ```mdx
 <Callout>
@@ -33,22 +34,22 @@ The default preview sets `tone="note"` explicitly; omitting it produces the same
 
 ### Add an editorial note
 
-Use `tone="note"` for supporting information. Leaving out `title` keeps the
-localized note heading.
+Use `tone="note"` for supporting information or to explain an exception. Name
+the exception with a title and explain when it applies in the body.
 
 <ComponentPreview path="callout" code={previewCode} />
 
 ### Mark a recommended use
 
-Use `tone="do"` for a positive rule. Omit `title` to keep the localized heading
-for that tone; a custom title replaces that heading rather than translating it.
+Use `tone="do"` for a recommendation. Lead with what to use and when.
 
 <ComponentPreview path="callout-recommended" code={example0} />
 
 ### Explain a prohibited use
 
-Use `tone="dont"` for a prohibition and a custom `title` to name the rule.
-The title replaces the localized heading and is rendered exactly as supplied.
+Use `tone="dont"` for a prohibition. The optional `title` names the rule without
+replacing the localized tone label. If there is a permitted alternative, put it
+in the explanation.
 
 <ComponentPreview path="callout-prohibited" code={prohibitedCode} />
 
@@ -57,7 +58,7 @@ The title replaces the localized heading and is rendered exactly as supplied.
 The page’s localized labels are supplied automatically. Pass a complete `ui`
 value to override them for this callout. Spread the existing value and its
 `content` group to change the note label while preserving all other strings.
-For a single heading, `title` is the simpler option.
+To name a specific rule, use `title` instead.
 
 <ComponentPreview path="callout-ui-override" code={uiOverrideCode} />
 
@@ -78,7 +79,8 @@ For a single heading, `title` is the simpler option.
     },
     title: {
       type: "string",
-      description: "Heading; defaults to the localized label for the tone.",
+      description:
+        "Optional author-supplied rule title, shown below the localized tone label.",
     },
     class: {
       type: "string",
@@ -87,4 +89,5 @@ For a single heading, `title` is the simpler option.
   }}
 />
 
-The default slot accepts prose and child components.
+The default slot accepts prose, links, lists, and child components. Markdown
+export keeps the localized tone, title, and body in a blockquote.
