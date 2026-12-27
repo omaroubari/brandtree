@@ -93,11 +93,11 @@ import workshop from "../assets/photography/workshop.jpg";
 />
 ```
 
-It also accepts bare imports (`images={[team, workshop]}`), but those render with
-empty image alternatives. Supply wrapper objects with meaningful `caption`
-values when the image conveys information: the caption is also used as its alt
-text. Optional `span` controls an item's column span. Treatments are `none`,
-`mono`, and `duotone`; duotone uses the brand's primary color.
+Bare imports (`images={[team, workshop]}`) render as decorative images. For
+informative images, give the wrapper a meaningful `alt` and use `caption` for
+visible art-direction notes. If `alt` is omitted, it falls back to the caption.
+Use `span` for emphasis and `focalPoint: [x, y]` to anchor a crop. Treatments
+are `none`, `mono`, and `duotone`; duotone uses the brand's primary color.
 
 Avoid putting full-page prose into captions. Write the photographic principles
 as MDX paragraphs beside the examples, keeping the shared images reusable across
