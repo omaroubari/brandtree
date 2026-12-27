@@ -23,6 +23,18 @@ and alternative text in [Logos](/logos).
 
 ## Examples
 
+### Present an artwork file
+
+Add `caption` or `sourceLabel` to turn the bare logo into an exhibit. The caption
+identifies the artwork, and the text link opens the exact file configured for the
+visible variant. Write both strings in the surrounding page’s language. Omit
+both props when placing only the artwork inside an existing panel or layout.
+
+The link opens the configured file directly, not a generated or recolored
+asset. With `tint`, it opens the light-background source used for the mask.
+Markdown exports retain captions and links. Auto and tinted exports show the
+unchanged light-background source because Markdown has no theme or mask.
+
 ### Show the brandmark
 
 Select `brandmark` for the symbol alone. Use `width` to size either mark; its height follows the configured aspect ratio.
@@ -87,6 +99,16 @@ For approved pairings and protected space, see
       description:
         "Any CSS width. Height follows from the artwork's aspect ratio.",
       default: '"12rem"',
+    },
+    caption: {
+      type: "string",
+      description:
+        "Optional caption identifying the artwork. Adds a figure and a caption below the preview.",
+    },
+    sourceLabel: {
+      type: "string",
+      description:
+        "Optional visible link text for the original artwork file. Adds a figure when supplied without a caption.",
     },
     class: {
       type: "string",

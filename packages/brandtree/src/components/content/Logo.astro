@@ -1,125 +1,108 @@
 ---
-import type { BrandConfig } from "../../brand/schema";
+import type { ComponentProps } from "astro/types";
+import LogoArtwork from "./LogoArtwork.astro";
 
-interface Props {
-  brand: BrandConfig;
-  /** Which piece of artwork to draw. */
-  mark?: "logotype" | "brandmark";
-  /**
-   * Which background the logo sits on. `auto` follows the page theme;
-   * `light`/`dark` pin it, for panels with a fixed background.
-   */
-  on?: "auto" | "light" | "dark";
-  /**
-   * Paint the artwork in an arbitrary colour (any CSS colour or custom
-   * property). Uses the SVG as a mask, so it only suits single-colour marks.
-   */
-  tint?: string;
-  /** Any CSS width. Height follows from the artwork's aspect ratio. */
-  width?: string;
-  class?: string;
+interface Props extends ComponentProps<typeof LogoArtwork> {
+  /** Optional exhibit caption, written in the language of the surrounding page. */
+  caption?: string;
+  /** Optional label for the link to the configured, unmodified artwork. */
+  sourceLabel?: string;
 }
 
-const {
-  brand,
-  mark = "logotype",
-  on = "auto",
-  tint,
-  width = "12rem",
-  class: className,
-} = Astro.props;
-
+const { caption, sourceLabel, class: className, ...artworkProps } = Astro.props;
+const { brand, mark = "logotype", on = "auto", tint } = artworkProps;
 const artwork = brand.logo[mark];
-const alt = artwork.altText ?? `${brand.meta.name} ${mark}`;
-const style = `--logo-width: ${width}; --logo-aspect: ${artwork.aspect};`;
+const auto = !tint && on === "auto";
+const source = !tint && on === "dark" ? artwork.onDark : artwork.onLight;
 ---
 
 {
-  tint ? (
-    <span
-      class:list={["logo", "logo--tinted", className]}
-      style={`${style} --logo-src: url("${artwork.onLight}"); --logo-tint: ${tint};`}
-      role="img"
-      aria-label={alt}
-    />
-  ) : on === "auto" ? (
-    <span class:list={["logo", className]} style={style}>
-      <img
-        class="logo__art logo__art--light"
-        src={artwork.onLight}
-        alt={alt}
-        width="1200"
-        height={Math.round(1200 / artwork.aspect)}
-      />
-      <img
-        class="logo__art logo__art--dark"
-        src={artwork.onDark}
-        alt=""
-        aria-hidden="true"
-        width="1200"
-        height={Math.round(1200 / artwork.aspect)}
-      />
-    </span>
+  caption || sourceLabel ? (
+    <figure class:list={["logo-exhibit", className]}>
+      <div class="logo-exhibit__stage">
+        <LogoArtwork {...artworkProps} />
+      </div>
+      <figcaption class="caption logo-exhibit__legend">
+        {caption && <span>{caption}</span>}
+        {sourceLabel && (
+          <a
+            class:list={[
+              "logo-exhibit__source",
+              auto && "logo-exhibit__source--light",
+            ]}
+            href={source}>
+            {sourceLabel}
+          </a>
+        )}
+        {sourceLabel && auto && (
+          <a
+            class="logo-exhibit__source logo-exhibit__source--dark"
+            href={artwork.onDark}>
+            {sourceLabel}
+          </a>
+        )}
+      </figcaption>
+    </figure>
   ) : (
-    <span class:list={["logo", className]} style={style}>
-      <img
-        class="logo__art"
-        src={on === "dark" ? artwork.onDark : artwork.onLight}
-        alt={alt}
-        width="1200"
-        height={Math.round(1200 / artwork.aspect)}
-      />
-    </span>
+    <LogoArtwork {...artworkProps} class={className} />
   )
 }
 
 <style>
-  .logo {
-    display: block;
-    width: var(--logo-width);
-    max-width: 100%;
-    aspect-ratio: var(--logo-aspect);
+  .logo-exhibit {
+    display: grid;
+    min-inline-size: 0;
+    margin: 0;
   }
 
-  .logo__art {
-    width: 100%;
-    height: auto;
+  .logo-exhibit__stage {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: clamp(8rem, 24vw, 15rem);
+    padding: clamp(1.25rem, 5%, 3rem);
+    border: var(--rule) solid var(--border);
   }
 
-  /* Swap artwork with the page theme. Both files are in the markup so the
-	   switch is instant and needs no JavaScript. */
-  .logo__art--dark {
+  .logo-exhibit__legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.375rem 1.25rem;
+    padding-block: 0.75rem 0;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .logo-exhibit__source {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .logo-exhibit__source:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .logo-exhibit__source--dark,
+  :global(:root[data-theme="dark"]) .logo-exhibit__source--light {
     display: none;
   }
 
-  :global(:root[data-theme="dark"]) .logo__art--light {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .logo__art--dark {
+  :global(:root[data-theme="dark"]) .logo-exhibit__source--dark {
     display: block;
   }
 
-  /* Same swap without JavaScript, matching the colour fallback in tokens.ts. */
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"])) .logo__art--light {
+    :global(:root:not([data-theme="light"])) .logo-exhibit__source--light {
       display: none;
     }
 
-    :global(:root:not([data-theme="light"])) .logo__art--dark {
+    :global(:root:not([data-theme="light"])) .logo-exhibit__source--dark {
       display: block;
     }
-  }
-
-  .logo--tinted {
-    background-color: var(--logo-tint);
-    -webkit-mask-image: var(--logo-src);
-    mask-image: var(--logo-src);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    -webkit-mask-position: center;
-    mask-position: center;
   }
 </style>

@@ -418,6 +418,7 @@ export default defineConfig({
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
         aspect: 1200 / 260,
+        altText: "Valence logotype",
       },
       brandmark: {
         onLight: "/brand/brandmark-dark.svg",
@@ -617,6 +618,7 @@ export default defineConfig({
           ],
         },
         logo: {
+          logotype: { altText: "الشعار الكتابي لفالنس" },
           pronunciation: "فاي • لَنس",
           clearspace: { unit: "ارتفاع الحرف الصغير «e»" },
           colorways: [

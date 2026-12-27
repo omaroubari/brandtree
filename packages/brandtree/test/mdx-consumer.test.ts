@@ -37,7 +37,15 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   config.fonts = [];
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
-  config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
+  config.brand.localeOverrides = {
+    ar: {
+      meta: { tagline: "هوية عربية" },
+      logo: { logotype: { altText: "شعار الاختبار" } },
+    },
+  };
+  config.brand.logo.logotype.altText = "Test logotype";
+  config.brand.logo.logotype.onLight = "/logotype-light.svg";
+  config.brand.logo.logotype.onDark = "/logotype-dark.svg";
   config.seo = { og: { enabled: false } };
   await writeFile(
     join(root, "brandtree.config.ts"),
@@ -93,6 +101,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<Logo class="bare-test-logo" />
+
+<Logo class="auto-test-logo" caption="Exhibit caption" sourceLabel="Open original asset" />
+
+<Logo on="dark" sourceLabel="Open dark asset" />
+
+<Logo on="dark" tint="currentColor" sourceLabel="Open unmodified asset" />
 
 <ColorPalette />
 
@@ -192,6 +208,11 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toContain("Exhibit caption");
+    expect(output).toContain("[Open original asset](/logotype-light.svg)");
+    expect(output).toContain("[Open dark asset](/logotype-dark.svg)");
+    expect(output).toContain("[Open unmodified asset](/logotype-light.svg)");
+    expect(output).toContain("currentColor");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -227,6 +248,17 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toMatch(/<span class="logo bare-test-logo"/);
+    expect(page).toMatch(/<figure class="logo-exhibit auto-test-logo"/);
+    expect(page).toContain("Exhibit caption");
+    expect(page).toMatch(
+      /href="\/logotype-light.svg">Open original asset<\/a>/,
+    );
+    expect(page).toMatch(/href="\/logotype-dark.svg">Open original asset<\/a>/);
+    expect(page).toMatch(/href="\/logotype-dark.svg">Open dark asset<\/a>/);
+    expect(page).toMatch(
+      /href="\/logotype-light.svg">Open unmodified asset<\/a>/,
+    );
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
@@ -243,6 +275,12 @@ await build({root, logLevel: 'silent'});
       ).length,
     );
   }
+  expect(english.match(/alt="Test logotype"/g)?.length).toBeGreaterThanOrEqual(
+    5,
+  );
+  expect(arabic.match(/alt="شعار الاختبار"/g)?.length).toBeGreaterThanOrEqual(
+    5,
+  );
   expect(arabic).toContain('data-tagline="هوية عربية"');
   expect(fallback).toContain('data-tagline="هوية عربية"');
   expect(english).toContain(`data-tagline="${config.brand.meta.tagline}"`);
