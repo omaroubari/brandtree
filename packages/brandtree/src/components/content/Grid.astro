@@ -2,6 +2,7 @@
 interface Props {
   /** Columns from the medium breakpoint up. */
   cols?: number;
+  "data-slot"?: string;
   /** Columns on small screens. */
   colsSm?: number;
   /** Any CSS length, or a `--space-*` value. */
@@ -20,6 +21,23 @@ const style = [
   .join(" ");
 ---
 
-<div class:list={["grid", "escape", className]} style={style}>
+<div
+  data-slot={Astro.props["data-slot"] ?? "grid"}
+  class={className}
+  style={style}>
   <slot />
 </div>
+
+<style>
+  :where(div) {
+    display: grid;
+    gap: var(--space-m);
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  }
+
+  @media (max-width: 47.999rem) {
+    :where(div) {
+      grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+    }
+  }
+</style>

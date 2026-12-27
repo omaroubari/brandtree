@@ -18,15 +18,14 @@ the current page’s brand, interface strings, and direction automatically.
 
 ```mdx
 <Grid cols={2}>
-  <Figure caption="Front" />
-  <Figure caption="Back" />
+  <Panel>Front</Panel>
+  <Panel>Back</Panel>
 </Grid>
 ```
 
-These figures render draft placeholders until you provide `src`. For image
-imports and captions, see [Figure](/components/figure). The preview’s Code tab
-includes an image import relative to a content-root page; use your own asset and
-adjust the path for nested or localized content.
+Wrap each captioned item in [Figure](/components/figure) so its caption
+travels with it when the columns stack. The preview’s Code tab shows how
+to import and size the image in each cell.
 
 ## Examples
 
