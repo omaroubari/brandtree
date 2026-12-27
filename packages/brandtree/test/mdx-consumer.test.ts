@@ -106,6 +106,15 @@ import * as Brandtree from 'brandtree/components';
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
+<Panel bg="black" label="Plate 02" caption="Fallback attribution" ratio="4 / 3" flush class="photo-panel">
+<span>Artwork proof</span>
+<Fragment slot="caption"><a href="https://example.com/photo-credit">Photo credit</a></Fragment>
+</Panel>
+
+<Panel caption="Plain attribution"><span>Supporting artwork</span></Panel>
+
+<Panel><span>Artwork with slot only</span><Fragment slot="caption"><strong>Slot-only attribution</strong></Fragment></Panel>
+
 <Glyphs />
 
 <Partial {...props} />
@@ -194,6 +203,14 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("**nested prose**");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  for (const output of [englishMarkdown, arabicMarkdown, devMarkdown]) {
+    expect(output).toContain("Plate 02");
+    expect(output).toContain("Artwork proof");
+    expect(output).toContain("[Photo credit](https://example.com/photo-credit)");
+    expect(output).toContain("Plain attribution");
+    expect(output).toContain("**Slot-only attribution**");
+    expect(output).not.toContain("Fallback attribution");
+  }
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
@@ -243,6 +260,12 @@ await build({root, logLevel: 'silent'});
       ).length,
     );
   }
+  expect(english).toMatch(
+    /<figure class="panel-wrap photo-panel[^"]*"[^>]*>.*?--panel-bg: black; --panel-fg: white; --panel-ratio: 4 \/ 3/s,
+  );
+  expect(english).toMatch(
+    /<figcaption[^>]*><strong>Slot-only attribution<\/strong><\/figcaption>/,
+  );
   expect(arabic).toContain('data-tagline="هوية عربية"');
   expect(fallback).toContain('data-tagline="هوية عربية"');
   expect(english).toContain(`data-tagline="${config.brand.meta.tagline}"`);

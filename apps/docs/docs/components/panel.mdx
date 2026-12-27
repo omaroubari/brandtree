@@ -16,8 +16,11 @@ import captionCode from "../../snippets/panel-caption.mdx?raw";
 
 ## Usage
 
-Put artwork in the default slot. Omitting `ratio` lets the
-content determine the frame height.
+Use Panel for a standalone brand exhibit: a logo on an approved field, a crop
+with an attribution, or a short treatment and its usage note. Put the artwork
+or composition in the default slot. Set `ratio` for a preferred frame shape;
+the frame can grow when the label or content needs more room. Omit it to let
+the artwork determine the height.
 
 ```mdx
 <Panel>
@@ -32,7 +35,8 @@ label and caption. Define approved pairs in [Logo configuration](/logos).
 
 ### Let the artwork determine the height
 
-Omit `ratio` and color props to use a padded frame on the page surface.
+Omit `ratio` and color props to use a padded frame with the active theme's
+card surface and foreground.
 
 <ComponentPreview path="panel-surface" code={surfaceCode} />
 
@@ -45,8 +49,9 @@ shape; `label` identifies the specimen and `caption` adds text below it.
 
 ### Derive text contrast from the background
 
-Supply only `bg` to use CSS `contrast-color()` for the foreground. This example
-requires a configured logo colorway and browser support for `contrast-color()`.
+Supply only `bg` to use whichever of the built-in black and white tokens
+has higher contrast with the configured background. Specify both tokens
+when demonstrating an approved pair.
 
 <ComponentPreview path="panel-background" code={backgroundCode} />
 
@@ -60,22 +65,23 @@ substitute your own asset and adjust its relative path.
 
 ### Add rich caption content
 
-Use the named `caption` slot for emphasis or links in a caption. Keep a nonempty
-`caption` prop so the caption element is created.
+Use the named `caption` slot for emphasis, links, or attribution. It works
+without a fallback string. If both are supplied, the slot takes precedence.
 
 <ComponentPreview path="panel-caption" code={captionCode} />
 
 ## Color and caption behavior
 
-With `bg` set and `fg` omitted, the foreground uses CSS `contrast-color()`.
-With neither prop, the implementation sets the foreground to black. For a
-text-bearing panel with fixed colors, supply both configured `bg` and `fg`.
-An unknown color token throws an error during rendering.
+An unknown color token throws an error during rendering. Explicit color
+props override the current theme; the label shares the foreground of the
+artwork. The caption stays on the page surface, outside the color pairing.
+The label follows the reading direction and has its own row so it doesn't
+overlap the artwork, even when flush.
 
-Set `flush` to remove the frame's padding when artwork should reach its edges.
-
-The default slot contains the artwork. The named `caption` slot replaces the
-caption text; it does not create a caption without the `caption` prop.
+A flush panel removes the artwork padding, not the label or caption. Images,
+SVGs, and videos supplied directly in the artwork slot shrink to fit. Wider
+compositions scroll inside the artwork area instead of widening the page.
+Artwork, labels, and captions render without JavaScript.
 
 ## API reference
 
@@ -90,17 +96,17 @@ caption text; it does not create a caption without the `caption` prop.
     bg: {
       type: "BrandColorToken",
       description:
-        "Palette shade reference for the background. Defaults to the page surface.",
+        "Palette shade reference for the background. Defaults to the themed card surface.",
     },
     fg: {
       type: "BrandColorToken",
       description:
-        "Palette shade for contents. Uses contrast-color(bg) when bg is set, otherwise black.",
+        "Palette shade for contents. With bg, defaults to the higher-contrast black or white token; otherwise uses the themed card foreground.",
     },
     ratio: {
       type: "string",
       description:
-        "width / height. Use to hold a consistent shape across a row.",
+        "Preferred width / height. Content can grow past the preferred ratio.",
     },
     flush: {
       type: "boolean",
@@ -114,7 +120,7 @@ caption text; it does not create a caption without the `caption` prop.
     },
     label: {
       type: "string",
-      description: "Small label in the panel's top-left corner.",
+      description: "Small label at the inline start of the frame.",
     },
     class: {
       type: "string",

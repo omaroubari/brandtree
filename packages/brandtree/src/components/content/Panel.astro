@@ -1,10 +1,10 @@
 ---
 import type { BrandColorToken, BrandConfig } from "../../brand/schema";
-import { resolveColor } from "../../brand/tokens";
+import { contrastRatio, resolveColor } from "../../brand/tokens";
 
 interface Props {
   brand: BrandConfig;
-  /** Palette shade reference for the background. Defaults to the page surface. */
+  /** Palette shade reference for the background. Defaults to the themed card surface. */
   bg?: BrandColorToken;
   /** Palette shade reference for the contents. Defaults to whatever is legible on `bg`. */
   fg?: BrandColorToken;
@@ -14,7 +14,7 @@ interface Props {
   flush?: boolean;
   /** Caption under the panel. */
   caption?: string;
-  /** Small label in the panel's top-left corner. */
+  /** Small label at the inline start of the frame. */
   label?: string;
   class?: string;
 }
@@ -32,30 +32,39 @@ const {
 
 const background = bg ? resolveColor(brand, bg) : undefined;
 const foreground = fg ? resolveColor(brand, fg) : undefined;
-const foregroundCss = fg
-  ? foreground?.css
-  : background
-    ? `contrast-color(${background.css})`
-    : "black"; // fall-back to black foreground
-
+const black = resolveColor(brand, "black");
+const white = resolveColor(brand, "white");
+const foregroundCss =
+  foreground?.css ??
+  (background
+    ? contrastRatio(background.value, black.value) >=
+      contrastRatio(background.value, white.value)
+      ? black.css
+      : white.css
+    : undefined);
 const style = [
-  background && `background: ${background.css};`,
-  `color: ${foregroundCss};`,
-  ratio && `aspect-ratio: ${ratio};`,
+  background && `--panel-bg: ${background.css}`,
+  foregroundCss && `--panel-fg: ${foregroundCss}`,
+  ratio && `--panel-ratio: ${ratio}`,
 ]
   .filter(Boolean)
-  .join(" ");
+  .join("; ");
+const hasCaption = Boolean(caption) || Astro.slots.has("caption");
 ---
 
 <figure class:list={["panel-wrap", className]}>
   <div
-    class:list={["panel", flush && "panel--flush", "soft-outline"]}
-    style={style}>
-    {label && <span class="panel__label">{label}</span>}
-    <slot />
+    class:list={["panel", flush && "panel--flush", label && "panel--labeled"]}
+    style={style || undefined}>
+    <div class="panel__content">
+      {label && <span class="panel__label">{label}</span>}
+      <div class="panel__artwork">
+        <slot />
+      </div>
+    </div>
   </div>
   {
-    caption && (
+    hasCaption && (
       <figcaption class="caption panel__caption">
         <slot name="caption">{caption}</slot>
       </figcaption>
@@ -66,24 +75,82 @@ const style = [
 <style>
   .panel-wrap {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xs);
     align-content: start;
-    min-width: 0;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  .panel {
+    --panel-padding: clamp(var(--space-m), 4vw, var(--space-xl));
+    --panel-rule: color-mix(in oklab, currentColor 20%, transparent);
+    grid-template-columns: minmax(0, 1fr);
+    place-items: stretch;
+    padding: 0;
+    min-inline-size: 0;
+    background: var(--panel-bg, var(--card));
+    color: var(--panel-fg, var(--card-foreground));
+    border: 1px solid var(--panel-rule);
+  }
+
+  /* Share one track so the artwork and ratio both contribute to block size. */
+  .panel::before,
+  .panel__content {
+    grid-area: 1 / 1;
+  }
+
+  .panel::before {
+    content: "";
+    aspect-ratio: var(--panel-ratio, auto);
+    align-self: start;
+  }
+
+  .panel__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .panel--labeled > .panel__content {
+    grid-template-rows: auto 1fr;
+  }
+
+  .panel__artwork {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: safe center;
+    justify-items: safe center;
+    padding: var(--panel-padding);
+    min-inline-size: 0;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .panel--flush > .panel__content > .panel__artwork {
+    padding: 0;
+  }
+
+  .panel__artwork > :global(:is(img, svg, video)) {
+    max-inline-size: 100%;
+    block-size: auto;
   }
 
   .panel__label {
-    position: absolute;
-    inset-block-start: var(--space-s);
-    inset-inline-start: var(--space-s);
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-s);
+    border-block-end: 1px solid var(--panel-rule);
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
     font-weight: var(--text-label--font-weight);
-    opacity: 0.6;
+    overflow-wrap: anywhere;
   }
 
   .panel__caption {
+    border-inline-start: 1px solid
+      color-mix(in oklab, currentColor 40%, transparent);
+    padding-inline-start: var(--space-s);
     text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
 </style>
