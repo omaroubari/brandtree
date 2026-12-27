@@ -197,82 +197,28 @@ hr {
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
-.main {
-  flex: 1 1 0%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
+/* SideNav and ThemedLogo share the same no-JavaScript artwork switch. */
 
-/* Tailwind handles the sidebar's layout and visual styling. These selectors
-   are only the no-JavaScript theme fallback for artwork that cannot use a
-   colour variable. */
-
-:root[data-theme="dark"] :is(.theme-light-art, [data-slot="logo"][data-on="light"]),
-:root[data-theme="dark"] .theme-sun {
+:root[data-theme="dark"] :is(.theme-light-art, [data-slot="logo"][data-on="light"]) {
   display: none;
 }
 
-:root[data-theme="dark"] :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]),
-:root[data-theme="dark"] .theme-moon {
+:root[data-theme="dark"] :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]) {
   display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.theme-light-art, [data-slot="logo"][data-on="light"]),
-  :root:not([data-theme="light"]) .theme-sun {
+  :root:not([data-theme="light"]) :is(.theme-light-art, [data-slot="logo"][data-on="light"]) {
     display: none;
   }
 
-  :root:not([data-theme="light"]) :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]),
-  :root:not([data-theme="light"]) .theme-moon {
+  :root:not([data-theme="light"]) :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]) {
     display: block;
   }
 }
 
 .page {
   flex: 1;
-}
-
-/* ── Content navigation ──────────────────────────────────────────────────── */
-
-.nav-sidebar__label {
-  display: flex;
-  min-height: 2rem;
-  width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  letter-spacing: var(--text-caption--letter-spacing);
-  font-weight: var(--text-label--font-weight);
-}
-
-.nav-sidebar__title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-sidebar__number {
-  flex: 0 0 auto;
-  color: color-mix(in srgb, currentColor 40%, transparent);
-  font-weight: 400;
-}
-
-.nav-sidebar__badge {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
-  border: var(--rule) solid var(--sidebar-border);
-  border-radius: 999px;
-  padding-inline: 0.35rem;
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
-  line-height: 1.4;
-  white-space: nowrap;
 }
 
 /* Wide blocks may break the measure but never the page. */
