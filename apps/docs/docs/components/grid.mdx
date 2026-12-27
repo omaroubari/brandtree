@@ -34,7 +34,7 @@ adjust the path for nested or localized content.
 
 Use `cols` to choose the column count from `48rem` upward. This example uses the
 standard three-column layout and default spacing, then stacks its draft figures
-on smaller screens. The opening preview demonstrates two columns and a larger gap.
+on smaller screens. The opening preview uses a different mode based on the grid’s own width.
 
 <ComponentPreview path="grid-three-columns" code={threeColumnsCode} />
 
@@ -46,12 +46,24 @@ Set `colsSm={2}` to keep specimens side by side on narrow screens. A smaller spa
 
 ## Responsive behavior
 
-Below `48rem`, the grid uses `colsSm`; at `48rem` and above, it uses `cols`.
-The breakpoint follows the available width of the browser viewport, including
-inside an embedded preview. Resize the page to compare the layouts.
+Without `minItemWidth`, the original viewport layout applies: below `48rem`
+the grid uses `colsSm`, and at `48rem` and above it uses `cols`. Use that mode
+when the number of specimens per row is an intentional part of the guideline.
 
-Children render in document order. Use positive whole numbers for column counts
-and spacing tokens such as `var(--space-l)` for gaps.
+Set `minItemWidth="15rem"` when composing mixed exhibits. In this mode,
+`cols` caps the number of columns, `colsSm` is ignored, and the grid fits as
+many columns as its own width and gap allow. A narrow embed stacks even on a
+wide screen; below the minimum the single column can shrink to fit.
+
+Add `data-grid-wide` to a **direct HTML child** such as a section of export
+specifications. It starts a new row and spans every column in either mode. An
+incomplete row above it keeps its open space rather than pulling items out of
+order. The grid starts on the right on RTL pages without changing document,
+keyboard, or Markdown reading order.
+
+Use positive whole column counts and single CSS lengths or spacing tokens for
+gaps. If an exhibit needs a fixed-width surface, let that exhibit own its scroll
+rather than making the whole composition scroll.
 
 ## API reference
 
@@ -59,18 +71,24 @@ and spacing tokens such as `var(--space-l)` for gaps.
   type={{
     cols: {
       type: "number",
-      description: "Columns from the medium breakpoint up.",
+      description:
+        "Columns from 48rem up, or the maximum when minItemWidth is set.",
       default: "3",
     },
     colsSm: {
       type: "number",
-      description: "Columns on small screens.",
+      description: "Columns below 48rem; not used with minItemWidth.",
       default: "1",
     },
     gap: {
       type: "string",
-      description: "Any CSS length, or a --space-* value.",
+      description: "A single CSS length or spacing token.",
       default: "var(--space-m)",
+    },
+    minItemWidth: {
+      type: "string",
+      description:
+        "Minimum column width in container-based mode. A single column can shrink to fit.",
     },
     class: {
       type: "string",

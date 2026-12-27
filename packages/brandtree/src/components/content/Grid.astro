@@ -1,25 +1,62 @@
 ---
 interface Props {
-  /** Columns from the medium breakpoint up. */
+  /** Desktop columns, or the maximum when minItemWidth is set. */
   cols?: number;
-  /** Columns on small screens. */
+  /** Small-viewport columns in the legacy breakpoint layout. */
   colsSm?: number;
-  /** Any CSS length, or a `--space-*` value. */
+  /** A single CSS length or spacing token. */
   gap?: string;
+  /** Let the grid wrap against its own width instead of the viewport. */
+  minItemWidth?: string;
   class?: string;
 }
 
-const { cols = 3, colsSm = 1, gap, class: className } = Astro.props;
-
+const {
+  cols = 3,
+  colsSm = 1,
+  gap,
+  minItemWidth,
+  class: className,
+} = Astro.props;
 const style = [
   `--cols: ${cols};`,
   `--cols-sm: ${colsSm};`,
   gap && `gap: ${gap};`,
+  minItemWidth && `--brand-grid-gap: ${gap ?? "var(--space-m)"};`,
+  minItemWidth && `--brand-grid-item-min: ${minItemWidth};`,
 ]
   .filter(Boolean)
   .join(" ");
 ---
 
-<div class:list={["grid", "escape", className]} style={style}>
+<div
+  class:list={["grid", "escape", className, minItemWidth && "grid--intrinsic"]}
+  style={style}>
   <slot />
 </div>
+
+<style>
+  .grid--intrinsic {
+    /* Include gaps in the column cap. Clamp the floor to 100% so that a
+       specimen in an especially narrow embed still fits in a single track. */
+    --brand-grid-column-floor: calc(
+      (100% - (var(--cols) - 1) * var(--brand-grid-gap)) / var(--cols)
+    );
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(
+          100%,
+          max(var(--brand-grid-item-min), var(--brand-grid-column-floor))
+        ),
+        1fr
+      )
+    );
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .grid > :global([data-grid-wide]) {
+    grid-column: 1 / -1;
+  }
+</style>

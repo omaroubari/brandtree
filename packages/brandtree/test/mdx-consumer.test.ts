@@ -94,6 +94,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)">
+<Figure caption="First specimen in Grid" />
+<section data-grid-wide="">
+<SpecList items={[{term: "Grid export", value: "sRGB"}]} />
+</section>
+<Statement>Last specimen in Grid</Statement>
+</Grid>
+
 <ColorPalette />
 
 <ColorPalette category="primary" />
@@ -192,6 +200,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toMatch(
+      /First specimen in Grid[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -227,6 +238,11 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toContain("grid--intrinsic");
+    expect(page).toContain("--brand-grid-item-min: 15rem");
+    expect(page).toMatch(
+      /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );

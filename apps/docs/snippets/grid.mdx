@@ -1,6 +1,26 @@
 import photo from "../assets/photography/photo-01.jpg";
 
-<Grid cols={2} colsSm={1} gap="var(--space-l)">
-  <Figure src={photo} caption="Wide composition" ratio="3 / 2" />
-  <Figure src={photo} caption="Square crop" ratio="1 / 1" />
+<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)">
+  <Figure
+    src={photo}
+    alt="Full photograph of a desktop monitor, keyboard and laptop"
+    caption="Master · retain full image"
+    ratio="1 / 1"
+    fit="contain"
+  />
+  <Figure
+    src={photo}
+    alt="A square crop centered on the monitor’s edge and the mouse"
+    caption="Social · crop to square"
+    ratio="1 / 1"
+    fit="cover"
+  />
+  <section data-grid-wide aria-label="Export specifications">
+    <SpecList
+      items={[
+        { term: "Master", value: "1400 × 933 px" },
+        { term: "Color space", value: "sRGB" },
+      ]}
+    />
+  </section>
 </Grid>
