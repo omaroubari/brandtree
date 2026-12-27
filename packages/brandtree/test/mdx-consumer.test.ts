@@ -258,12 +258,16 @@ await build({root, logLevel: 'silent'});
     expect(page).toMatch(/<figure class="logo-exhibit auto-test-logo"/);
     expect(page).toContain("Exhibit caption");
     expect(page).toMatch(
-      /href="\/logotype-light.svg">Open original asset<\/a>/,
+      /href="\/logotype-light.svg"[^>]*>Open original asset<\/a>/,
     );
-    expect(page).toMatch(/href="\/logotype-dark.svg">Open original asset<\/a>/);
-    expect(page).toMatch(/href="\/logotype-dark.svg">Open dark asset<\/a>/);
     expect(page).toMatch(
-      /href="\/logotype-light.svg">Open unmodified asset<\/a>/,
+      /href="\/logotype-dark.svg"[^>]*>Open original asset<\/a>/,
+    );
+    expect(page).toMatch(
+      /href="\/logotype-dark.svg"[^>]*>Open dark asset<\/a>/,
+    );
+    expect(page).toMatch(
+      /href="\/logotype-light.svg"[^>]*>Open unmodified asset<\/a>/,
     );
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
