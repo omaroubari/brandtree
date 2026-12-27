@@ -71,6 +71,10 @@ Without a selector, the palette shows every entry in `brand.colors.swatches`.
 `only` takes precedence over `category`, even when both are provided. An unknown
 ID in `only` throws an error; a category with no matching swatches renders no swatches.
 
+The atlas fits the available column, including in side-by-side layouts. Swatches keep
+their authored order; configured width and height spans take effect when there is
+room. Select a color field to copy its original CSS value, or tab to it and press Enter.
+
 These selectors use named swatch IDs. For shade families from
 `brand.colors.palette`, use [ColorScale](/components/color-scale).
 
