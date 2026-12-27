@@ -14,7 +14,9 @@ import variantCode from "../../snippets/color-swatch-print.mdx?raw";
 
 Pass a configured swatch object, not its ID. This example needs at least one
 entry in `brand.colors.swatches`; define those entries in [Colors](/colors).
-The wrapper scopes the built-in copy interaction to this swatch.
+The wrapper scopes the built-in copy interaction to this swatch. Activate the
+color field to copy the original CSS value. The readable reference below it
+keeps source and print values selectable even without JavaScript.
 
 ```mdx
 <div data-color-palette>
@@ -63,6 +65,9 @@ pantone: "Your approved Pantone reference",
 
 `usage`, `name`, and `on` also come from that swatch entry. Color values may use
 any supported source color space; see [Colors](/colors) for the complete schema.
+The letter sample on the color field uses the configured `on` color. When no
+`on` is supplied, the exhibit compares black and white against the source
+color. A translucent color still needs to be checked on its intended surface.
 
 ## Swatch resolution
 
