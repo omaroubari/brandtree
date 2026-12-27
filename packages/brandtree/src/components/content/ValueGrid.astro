@@ -93,7 +93,7 @@ const List = numbered ? "ol" : "ul";
   }
 
   @container (min-width: 17rem) {
-    .values__item:has(.values__num) {
+    .values .values__item:has(.values__num) {
       grid-template-columns: minmax(1.75rem, max-content) minmax(0, 1fr);
     }
     .values__item:has(.values__num) .values__detail {
