@@ -1,6 +1,7 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
 import { colorName } from "../../brand/tokens";
+import Figure from "./Figure.astro";
 import Grid from "./Grid.astro";
 import Panel from "./Panel.astro";
 
@@ -23,28 +24,34 @@ const colorways = brand.logo.colorways.map((way) => ({
 }));
 ---
 
-<Grid cols={cols} colsSm={2} class:list={["ways", className]}>
+<Grid data-slot="logo-colorways" cols={cols} colsSm={2} class={className}>
   {
     colorways.map((way) => (
-      <Panel
-        brand={brand}
-        bg={way.bg}
-        fg={way.fg}
-        ratio="3 / 2"
-        caption={`${way.label ? way.label + " · " : ""}${way.fgName} on ${way.bgName}`}
-        flush>
-        <span
-          role={alt ? "img" : undefined}
-          aria-label={alt || undefined}
+      <Figure
+        data-slot="logo-colorway"
+        data-colorway={way.id}
+        caption={`${way.label ? way.label + " · " : ""}${way.fgName} on ${way.bgName}`}>
+        <Panel
+          ratio="3 / 2"
           style={{
-            width: mark === "brandmark" ? "4rem" : "70%",
-            maxWidth: "100%",
-            aspectRatio: artwork.aspect,
-            backgroundColor: "currentColor",
-            mask: `url("${artwork.onLight}") center / contain no-repeat`,
-          }}
-        />
-      </Panel>
+            background: `var(--color-${way.bg})`,
+            color: `var(--color-${way.fg})`,
+            padding: 0,
+          }}>
+          <span
+            data-slot="logo-colorway-artwork"
+            role={alt ? "img" : undefined}
+            aria-label={alt || undefined}
+            style={{
+              width: mark === "brandmark" ? "4rem" : "70%",
+              maxWidth: "100%",
+              aspectRatio: artwork.aspect,
+              backgroundColor: "currentColor",
+              mask: `url("${artwork.onLight}") center / contain no-repeat`,
+            }}
+          />
+        </Panel>
+      </Figure>
     ))
   }
 </Grid>
