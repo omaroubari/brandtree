@@ -6,7 +6,7 @@ import type { UIStrings } from "../../core/i18n-ui";
 interface Props {
   brand: BrandConfig;
   ui: UIStrings;
-  /** Restrict to these style names, in this order. */
+  /** Restrict to these style names or IDs, in this order. */
   only?: string[];
   /** Show the original print spec beside each step. */
   print?: boolean;
@@ -15,84 +15,120 @@ interface Props {
   class?: string;
 }
 
-const {
-  brand,
-  ui,
-  only,
-  print = true,
-  sample = "Crafting strategic visual brand identities",
-  class: className,
-} = Astro.props;
-
+const { brand, ui, only, print = true, sample, class: className } = Astro.props;
 const steps = selectTypeStyles(brand, only);
+const label = ui.typography;
+const defaultSample = "Crafting strategic visual brand identities";
 ---
 
 <div class:list={["scale", "escape", className]}>
   {
-    steps.map((step) => (
-      <div class="scale__row">
-        <div class="scale__meta">
-          <p class="label scale__name">{step.name}</p>
-          {step.role && <p class="caption scale__role">{step.role}</p>}
-          <dl class="scale__specs mono">
-            <div>
-              <dt>{ui.typography.size}</dt>
-              <dd>{step.size}</dd>
+    steps.map((step) => {
+      const screen = [
+        [label.size, step.size],
+        [label.leading, step.lineHeight],
+        [label.tracking, step.tracking],
+        [label.weight, step.weight ?? 400],
+      ];
+      const printSpec = print &&
+        step.print && [
+          [label.size, step.print.size],
+          [label.leading, step.print.leading],
+          [label.tracking, step.print.tracking],
+        ];
+
+      return (
+        <div class="scale__row">
+          <div class="scale__identity">
+            <p class="scale__name">
+              <bdi>{step.name}</bdi>
+            </p>
+            {step.role && (
+              <p class="caption scale__role">
+                <bdi>{step.role}</bdi>
+              </p>
+            )}
+          </div>
+
+          <div class="scale__proof">
+            <div class="scale__window">
+              <p
+                class="scale__sample"
+                lang={
+                  step.sample === undefined && sample === undefined
+                    ? "en"
+                    : undefined
+                }
+                style={{
+                  "font-family": `var(--font-${step.font ?? "text"})`,
+                  "font-size": step.size,
+                  "line-height": step.lineHeight,
+                  "letter-spacing": step.tracking,
+                  "font-weight": step.weight ?? 400,
+                  "text-transform": step.transform,
+                }}>
+                <bdi>{step.sample ?? sample ?? defaultSample}</bdi>
+              </p>
             </div>
-            <div>
-              <dt>{ui.typography.leading}</dt>
-              <dd>{step.lineHeight}</dd>
-            </div>
-            <div>
-              <dt>{ui.typography.tracking}</dt>
-              <dd>{step.tracking}</dd>
-            </div>
-            <div>
-              <dt>{ui.typography.weight}</dt>
-              <dd>{step.weight ?? 400}</dd>
-            </div>
-            {print && step.print && (
+
+            <dl class="scale__specs">
+              {screen.map(([key, value]) => (
+                <div>
+                  <dt>{key}</dt>
+                  <dd class="mono">
+                    <bdi dir="ltr">{value}</bdi>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            {printSpec && (
               <div class="scale__print">
-                <dt>{ui.typography.print}</dt>
-                <dd>
-                  {step.print.size} / {step.print.leading} /{" "}
-                  {step.print.tracking}
-                </dd>
+                <p class="scale__print-label">{label.print}</p>
+                <dl class="scale__specs" aria-label={label.print}>
+                  {printSpec.map(([key, value]) => (
+                    <div>
+                      <dt>{key}</dt>
+                      <dd class="mono">
+                        <bdi dir="ltr">{value}</bdi>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             )}
-          </dl>
+          </div>
         </div>
-
-        <p
-          class="scale__sample"
-          style={`font-family: var(--font-${step.font ?? "text"}); font-size: ${step.size}; line-height: ${step.lineHeight}; letter-spacing: ${step.tracking}; font-weight: ${step.weight ?? 400};${step.transform ? ` text-transform: ${step.transform};` : ""}`}>
-          {step.sample ?? sample}
-        </p>
-      </div>
-    ))
+      );
+    })
   }
 </div>
 
 <style>
-  /* Each step is a band: specs in a narrow column, the sample set at its real
-	   size beside them, a hairline running the full width between bands. */
   .scale {
-    display: grid;
+    min-inline-size: 0;
+    container: type-scale / inline-size;
   }
 
   .scale__row {
     display: grid;
     gap: var(--space-s);
-    padding-block: var(--space-s) var(--space-l);
-    border-block-start: var(--rule) solid var(--border);
     align-items: start;
+    padding-block: var(--space-m);
+    border-block-start: var(--rule) solid var(--border);
   }
 
   .scale__row:last-child {
     border-block-end: var(--rule) solid var(--border);
   }
 
-  @media (min-width: 55rem) {
+  .scale__identity,
+  .scale__proof {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  @container type-scale (min-width: 38rem) {
     .scale__row {
       grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
       gap: var(--space-l);
@@ -100,43 +136,72 @@ const steps = selectTypeStyles(brand, only);
   }
 
   .scale__name {
+    margin: 0;
+    font-weight: var(--text-heading--font-weight);
     color: var(--foreground);
   }
 
   .scale__role {
-    margin-block-start: 0.2rem;
+    margin-block: var(--space-2xs) 0;
     text-wrap: pretty;
   }
 
-  .scale__specs {
-    margin-block-start: var(--space-s);
-    display: grid;
-    gap: 0.1rem;
-    color: var(--muted-foreground);
-  }
-
-  .scale__specs > div {
-    display: grid;
-    grid-template-columns: 3.75rem minmax(0, 1fr);
-    gap: 0.35rem;
-  }
-
-  .scale__specs dt {
-    opacity: 0.65;
-  }
-
-  .scale__specs dd {
-    margin: 0;
-  }
-
-  .scale__print {
-    margin-block-start: 0.3rem;
+  .scale__window {
+    /* If even one glyph is wider than the exhibit, keep overflow local. */
+    overflow: auto;
   }
 
   .scale__sample {
     margin: 0;
-    text-wrap: balance;
-    /* Long display samples must not push the page sideways. */
-    overflow-wrap: anywhere;
+    max-inline-size: none;
+    /* Leave room for marks and descenders at tight configured line heights. */
+    padding-block: 0.22em;
+  }
+
+  .scale__specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-m);
+    margin: 0;
+    padding: var(--space-xs) var(--space-s);
+    background: var(--muted);
+  }
+
+  .scale__specs > div {
+    flex: 1 1 4em;
+    min-inline-size: 0;
+  }
+
+  .scale__specs > div:first-child {
+    flex-basis: 11em;
+  }
+
+  .scale__specs dt,
+  .scale__print-label {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    color: var(--muted-foreground);
+  }
+
+  .scale__specs dd {
+    margin: 0;
+    color: var(--foreground);
+  }
+
+  .scale__print {
+    margin-block-start: var(--space-xs);
+  }
+
+  .scale__print-label {
+    margin: 0;
+    padding-inline: var(--space-s);
+  }
+
+  .scale__print .scale__specs {
+    background: transparent;
+  }
+
+  .scale__print .scale__specs > div:first-child {
+    flex-basis: 4em;
   }
 </style>
