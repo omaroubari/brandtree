@@ -129,41 +129,51 @@ Use the existing server or stop it before starting another. A later invocation
 replaces a stale lock after its process has exited. Never delete an active lock
 to force two servers to share a generated runtime.
 
-You can run `check` and `build` while dev runs. Build always writes to its
-own runtime. Check scans the project and reads the dev app and Astro types
-when they are current. It never writes to the dev app.
-
-Check waits up to one second for a pending update. If dev is unavailable,
-regeneration fails, or the project changes during checking, check generates
-and syncs `.brandtree/check/` independently. CI also uses this independent path.
-
 ## Check options and failure behavior
 
-```sh
-pnpm brandtree check --strict
-```
+Run `pnpm brandtree check` to scan the project, including drafts, and check
+types. Both flags are optional and work independently.
 
-| Option       | Behavior                                                                            |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `--strict`   | Fail during preparation on error diagnostics, including invalid frontmatter values. |
-| `--isolated` | Force a fresh scan, generation and Astro sync in `.brandtree/check/`.               |
+| Command                               | When to use it                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `brandtree check`                     | Check your work while editing. Recoverable content errors can leave a page out of the result. |
+| `brandtree check --strict`            | Fail on content errors before type-checking. Use this before publishing.                      |
+| `brandtree check --isolated`          | Generate an independent app and run Astro sync even if dev is ready.                          |
+| `brandtree check --strict --isolated` | Run a strict check from freshly generated files while keeping dev open.                       |
 
-Dev and check include drafts automatically. Build omits draft routes.
+### What makes a check fail?
+
+Suppose a page has `draft: "yes"` in its frontmatter. Brandtree expects a
+boolean, so it reports `BRANDTREE_FRONTMATTER_INVALID` and counts the page
+as dropped. Plain `check` can still exit successfully if the remaining checks
+pass. With `--strict`, the command exits with code 1 before type-checking.
+Use `draft: true` to keep the page visible in dev and out of the production build.
+
+Type errors, malformed YAML, invalid configuration, and unsafe source paths
+fail either way. Warnings alone never fail a check. The `build` command has
+no strict option, so run [strict checking before a release](/validation).
+
+### How check uses a running dev server
+
+You can leave dev running during checks and builds. Every check scans your
+source files. When the scan matches the current dev app, check reads its
+generated files and Astro types without writing to `.brandtree/dev/`.
+
+Check waits up to one second for a pending dev update. If dev is unavailable,
+regeneration fails, or the files are missing or out of date, check prepares
+`.brandtree/check/` independently. If dev regenerates during type-checking,
+check discards the first result and reruns independently.
+
+CI uses the independent path automatically. Pass `--strict` in CI if
+recoverable content errors should fail the job.
+
+### Which files are type-checked?
 
 Checking selects one TypeScript project. If your project has `tsconfig.json`,
 that controls compiler settings and file coverage. Otherwise Brandtree uses its
 generated tsconfig, which covers the runtime and authored Astro, React, and
 TypeScript files. The configs are not merged. Content scanning still runs even
 when a file is outside your tsconfig's `include` list.
-
-Type errors fail checking. Valid YAML containing an invalid frontmatter value
-produces `BRANDTREE_FRONTMATTER_INVALID` and a dropped-page count. Without
-`--strict`, preparation can continue with that page omitted; with `--strict`,
-it fails before generating the runtime. Malformed YAML, invalid configuration,
-and unsafe source paths always fail. Warnings alone do not fail strict checking.
-
-Use strict checking as a release gate: a green build can otherwise hide a page
-that was dropped. The `build` command has no strict option. Check strictly first, then build normally.
 
 ## Preview options
 

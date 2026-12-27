@@ -19,10 +19,9 @@ Run these commands from your project root, containing
 pnpm brandtree check --strict
 ```
 
-Strict checking fails preparation on content error diagnostics, including
-invalid frontmatter. Without it, preparation can continue with invalid pages
-omitted. Type errors, malformed YAML, invalid config, and unsafe source paths
-also fail checking. Warnings alone remain nonfatal.
+The default check can report a content error, skip the affected page, and
+still succeed. Add `--strict` to stop the release if that happens. Warnings
+alone remain nonfatal. See [CLI options](/cli) for an example.
 
   </Step>
   <Step title="Build the production site">
@@ -50,8 +49,10 @@ from the build; if either is missing, build again.
 </Steps>
 
 <Callout type="info">
-  You can leave dev running during checks and builds. Check can read the current
-  dev app. Use `check --isolated` to generate and sync independently.
+  You can leave dev running. A strict check can reuse its generated files and
+  types. To run the same check independently, use `pnpm brandtree check --strict
+  --isolated`. CI already runs independently and still needs `--strict` to fail
+  on recoverable content errors.
 </Callout>
 
 ## Use your project scripts
