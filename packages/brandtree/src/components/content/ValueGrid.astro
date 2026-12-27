@@ -1,54 +1,65 @@
 ---
 interface Props {
-  items: Array<{ title: string; body: string }>;
-  /** Number each value, set as a superscript beside the name. */
+  items: Array<{ title: string; body: string; question?: string }>;
+  /** Show the position of each value in the authored list. */
   numbered?: boolean;
   class?: string;
 }
 
 const { items, numbered = true, class: className } = Astro.props;
+const List = numbered ? "ol" : "ul";
 ---
 
 {
-  /* Each value is a band: the name set very large, its number riding as a
-    superscript, and the explanation small in a narrow column beside it. */
-}
-<ol class:list={["values", "escape", className]}>
-  {
-    items.map((item, i) => (
-      <li class="values__item">
-        <h3 class="values__title">
-          {item.title}
+  items.length > 0 && (
+    <List role="list" class:list={["values", "escape", className]}>
+      {items.map((item, index) => (
+        <li class="values__item">
           {numbered && (
-            <sup class="values__num tnum">{String(i + 1).padStart(2, "0")}</sup>
+            <bdi class="values__num tnum" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </bdi>
           )}
-        </h3>
-        <p class="values__body">{item.body}</p>
-      </li>
-    ))
-  }
-</ol>
+          <h3 class="values__title">{item.title}</h3>
+          <div class="values__detail">
+            <p class="values__body">{item.body}</p>
+            {item.question?.trim() && (
+              <p class="values__question">{item.question}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </List>
+  )
+}
 
 <style>
   .values {
+    container-type: inline-size;
     list-style: none;
-    margin: 0;
+    margin-block: 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-xl);
+    border-block-end: var(--rule) solid var(--border);
   }
 
-  .values__item {
+  .values .values__item {
+    margin: 0;
+    padding-block: clamp(1.125rem, 5cqi, 2rem);
+    border-block-start: var(--rule) solid var(--border);
     display: grid;
-    gap: var(--space-m);
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs) var(--space-m);
+    align-items: baseline;
+    text-align: start;
   }
 
-  @media (min-width: 48rem) {
-    .values__item {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1rem;
-    }
+  .values__num {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-mono);
+    line-height: var(--text-mono--line-height);
+    min-inline-size: 2.5ch;
+    font-variant-numeric: tabular-nums;
   }
 
   .values__title {
@@ -59,20 +70,47 @@ const { items, numbered = true, class: className } = Astro.props;
     font-weight: var(--text-heading--font-weight);
     margin: 0;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
-  .values__num {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: var(--text-label--font-weight);
-    letter-spacing: var(--text-label--letter-spacing);
-    vertical-align: super;
-    margin-inline-start: 0.15em;
+  .values__detail {
+    min-inline-size: 0;
   }
 
-  .values__body {
+  .values__body,
+  .values__question {
     margin: 0;
     text-wrap: pretty;
-    align-self: start;
+    overflow-wrap: anywhere;
+  }
+
+  .values__question {
+    margin-block-start: var(--space-s);
+    padding: var(--space-xs) var(--space-s);
+    border-inline-start: var(--rule) solid var(--primary);
+    background: var(--muted);
+    color: var(--foreground);
+  }
+
+  @container (min-width: 17rem) {
+    .values__item:has(.values__num) {
+      grid-template-columns: minmax(1.75rem, max-content) minmax(0, 1fr);
+    }
+    .values__item:has(.values__num) .values__detail {
+      grid-column: 2;
+    }
+  }
+
+  @container (min-width: 25rem) {
+    .values .values__item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-m);
+    }
+    .values .values__item:has(.values__num) {
+      grid-template-columns: minmax(1.75rem, max-content) minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .values__item:has(.values__num) .values__detail {
+      grid-column: 3;
+    }
   }
 </style>

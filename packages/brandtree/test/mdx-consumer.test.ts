@@ -102,7 +102,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
-<Callout title="Export note">Keep **nested prose**.</Callout>
+<ValueGrid items={[{title: "Clarity", body: "State the purpose.", question: "Is the next step clear?"}, {title: "Care", body: "Keep the reader in mind.", question: "  "}]} />\n\n<ValueGrid numbered={false} items={[{title: "Trust", body: "Keep promises."}]} />\n\n<ValueGrid items={[]} />\n\n<Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
@@ -192,6 +192,10 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toMatch(/1\. \*\*Clarity\*\*/u);
+    expect(output).toContain("Is the next step clear?");
+    expect(output).toMatch(/2\. \*\*Care\*\*/u);
+    expect(output).toMatch(/[-*] \*\*Trust\*\*/u);
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -227,6 +231,11 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toMatch(/<ol(?=[^>]*role="list")[^>]*class="values escape"/u);
+    expect(page).toMatch(/<ul(?=[^>]*role="list")[^>]*class="values escape"/u);
+    expect(page!.match(/class="values escape"/gu)).toHaveLength(2);
+    expect(page!.match(/class="values__question"/gu)).toHaveLength(1);
+    expect(page).toContain("Is the next step clear?");
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
