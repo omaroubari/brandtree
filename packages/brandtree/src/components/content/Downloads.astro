@@ -1,5 +1,6 @@
 ---
 import type { BrandConfig, BrandDownload } from "../../brand/schema";
+import { downloadFilename } from "../../brand/download-filename";
 
 interface Props {
   brand: BrandConfig;
@@ -23,31 +24,44 @@ const items = configuredItems.map(
 
 {
   items.length > 0 && (
-    <ul class:list={["downloads", "escape", className]}>
-      {items.map((item) => (
-        <li class="downloads__item">
-          <a class="downloads__link" href={item.href} download>
-            <span class="downloads__label">{item.label}</span>
-            <span class="downloads__meta">
-              {item.format && <span class="mono">{item.format}</span>}
-              {item.size && (
-                <span class="mono downloads__size">{item.size}</span>
-              )}
-              <svg
-                viewBox="0 0 16 16"
-                width="14"
-                height="14"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.4">
-                <path d="M8 2v9M4.5 7.5 8 11l3.5-3.5M2.5 13.5h11" />
-              </svg>
-            </span>
-          </a>
-          {item.note && <p class="caption downloads__note">{item.note}</p>}
-        </li>
-      ))}
+    <ul class:list={["downloads", "escape", className]} role="list">
+      {items.map((item) => {
+        const filename = downloadFilename(item.href);
+        return (
+          <li class="downloads__item">
+            <a class="downloads__link" href={item.href} download>
+              <span class="downloads__info">
+                <bdi class="downloads__label">{item.label}</bdi>
+                {filename && filename !== item.label && (
+                  <bdi class="downloads__filename">{filename}</bdi>
+                )}
+                {(item.format || item.size) && (
+                  <span class="downloads__metadata">
+                    {item.format && (
+                      <bdi class="downloads__format">{item.format}</bdi>
+                    )}
+                    {item.size && <bdi>{item.size}</bdi>}
+                  </span>
+                )}
+              </span>
+              <span class="downloads__action" aria-hidden="true">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M10 2.75v10m-3.75-3.5L10 13l3.75-3.75M4 13v3.75h12V13" />
+                </svg>
+              </span>
+            </a>
+            {item.note && <p class="caption downloads__note">{item.note}</p>}
+          </li>
+        );
+      })}
     </ul>
   )
 }
@@ -58,51 +72,102 @@ const items = configuredItems.map(
     margin: 0;
     padding: 0;
     display: grid;
+    gap: var(--space-s);
+    min-inline-size: 0;
   }
 
   .downloads__item {
-    border-block-start: var(--rule) solid var(--border);
-    padding-block: var(--space-s);
-  }
-
-  .downloads__item:last-child {
-    border-block-end: var(--rule) solid var(--border);
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    min-inline-size: 0;
   }
 
   .downloads__link {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-m);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--space-s);
+    padding: var(--space-s);
+    border-radius: inherit;
+    color: inherit;
     text-decoration: none;
+  }
+
+  .downloads__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .downloads__info {
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   .downloads__label {
     font-family: var(--font-display);
     font-size: var(--text-body-large);
     line-height: var(--text-body-large--line-height);
-    letter-spacing: var(--text-body-large--letter-spacing);
     font-weight: var(--text-body-large--font-weight);
   }
 
-  .downloads__link:hover .downloads__label {
-    color: var(--primary);
+  .downloads__link:is(:hover, :focus-visible) .downloads__label {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
   }
 
-  .downloads__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-s);
+  .downloads__filename,
+  .downloads__metadata {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
     color: var(--muted-foreground);
-    flex: none;
+    max-inline-size: 100%;
   }
 
-  .downloads__size {
-    opacity: 0.7;
+  .downloads__filename,
+  .downloads__format {
+    font-family: var(--font-mono);
+  }
+
+  .downloads__metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+  }
+
+  .downloads__format {
+    color: var(--foreground);
+    background: var(--muted);
+    border-radius: 0.25rem;
+    padding: 0.125rem 0.375rem;
+    max-inline-size: 100%;
+  }
+
+  .downloads__action {
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border: var(--rule) solid var(--border);
+    border-radius: 50%;
+    color: var(--foreground);
+  }
+
+  .downloads__link:is(:hover, :focus-visible) .downloads__action {
+    color: var(--background);
+    background: var(--foreground);
+    border-color: var(--foreground);
   }
 
   .downloads__note {
-    margin-block-start: 0.15rem;
-    max-width: var(--measure);
+    border-block-start: var(--rule) solid var(--border);
+    margin: 0 var(--space-s);
+    padding-block: 0.5rem;
+    max-inline-size: var(--measure);
+    overflow-wrap: anywhere;
   }
 </style>
