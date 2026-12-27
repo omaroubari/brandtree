@@ -1,6 +1,6 @@
 ---
 title: Type Specimen
-description: Introduce a type family with oversized characters, foundry details, and a licence link.
+description: Show a type family at a known weight, with a large sample and optional foundry and licence details.
 sidebar:
   order: 18
 ---
@@ -33,6 +33,20 @@ The first preview uses the display family with `glyph="Aa"` at weight `500`. Swi
 `font` selects both the CSS family token and the matching family metadata. Foundry,
 note, and licence/download link appear only when configured. The component uses
 the fonts already loaded by the site; it does not download fonts from the family link.
+
+## Samples in different scripts
+
+Set `glyph` to characters that show the features you want readers to inspect.
+For an Arabic page, for example, use a short connected sample:
+
+```mdx
+<TypeSpecimen glyph="أَبْجَد" weight={500} />
+```
+
+The specimen takes its direction from the first strong character of the sample,
+so a Latin sample on an Arabic page stays left-to-right. Samples use normal
+letter spacing and can wrap at narrow widths. The weight printed beside the
+family is the CSS weight requested by the example; choose one your font supplies.
 
 ## API reference
 
