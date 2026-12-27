@@ -1,6 +1,6 @@
 ---
 title: Logo Scaling
-description: Compare logo sizes side by side and display your configured minimum-size guidance.
+description: Compare logo widths and display the configured minimums for screen and print.
 sidebar:
   order: 11
 ---
@@ -49,8 +49,9 @@ the component preserves the array order rather than sorting it.
 ### Compare brandmark sizes
 
 Set `mark="brandmark"` and supply widths appropriate for compact applications.
-The configured minimum-size caption is shared with the logotype; it is not
-calculated from these examples.
+The screen and print minimums are shared with the logotype; they are not
+calculated from these examples. If your two marks have different minimums,
+write the mark-specific instructions separately.
 
 <ComponentPreview path="logo-scaling-brandmark" code={brandmarkCode} />
 
@@ -64,6 +65,11 @@ minSize: { digital: "96 px wide", print: "20 mm wide" },
 ```
 
 ## Size behavior
+
+The bracket beneath each specimen follows the width of its artwork box, not the
+visible outline inside the SVG. The specimen may shrink to fit its container.
+Use the authored specifications for production, not the size of the preview.
+The paired screen and print labels below are examples, not unit conversions.
 
 The built-in demonstration widths and labels are:
 
@@ -88,6 +94,11 @@ values or prevent artwork from rendering below the stated minimum.
       default: "props.brand",
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
+    },
+    ui: {
+      type: "UIStrings",
+      description:
+        "Localized labels and preview note. Supplied automatically in Brandtree MDX; defaults to English for standalone Astro usage.",
     },
     mark: {
       type: '"logotype" | "brandmark"',

@@ -57,6 +57,12 @@ const languageSwitcherSchema = z
 const logoSchema = z
   .object({
     minimumSize: z.string().default("Minimum size"),
+    screen: z.string().default("Screen"),
+    scalingPreviewNote: z
+      .string()
+      .default(
+        "Artwork may shrink to fit. Use the written dimensions, not the preview, to size your logo.",
+      ),
     clearspaceInstruction: z
       .string()
       .default(

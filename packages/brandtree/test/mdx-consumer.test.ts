@@ -100,6 +100,10 @@ import * as Brandtree from 'brandtree/components';
 
 <Shades only={[props.brand.colors.palette[0].id]} />
 
+<LogoScaling class="default-scaling" />
+
+<LogoScaling class="brandmark-scaling" mark="brandmark" sizes={[{width: "3rem", label: "Compact"}, {width: "25%", label: "Relative"}]} />
+
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
@@ -189,6 +193,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
+    expect(output).toContain("288 px / 49 mm (18rem)");
+    expect(output).toContain("Compact (3rem)");
+    expect(output).toContain("Relative (25%)");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
@@ -224,6 +231,13 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(
       `data-ui="${resolveUIStrings(locale!, { defaultLocale: "en" }).typography.letters}"`,
     );
+    expect(page).toContain("default-scaling");
+    expect(page).toContain("brandmark-scaling");
+    expect(page).toContain(
+      resolveUIStrings(locale!, { defaultLocale: "en" }).logo
+        .scalingPreviewNote,
+    );
+    expect(page).toContain('style="--specimen-width: 25%;"');
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");

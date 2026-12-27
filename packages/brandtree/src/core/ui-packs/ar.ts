@@ -36,6 +36,9 @@ export const ar = {
   languageSwitcher: { label: "اللغة" },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
+    screen: "الشاشة",
+    scalingPreviewNote:
+      "قد يصغر الشعار ليناسب المساحة المتاحة. اعتمد المقاسات المكتوبة لا حجم المعاينة.",
     clearspaceInstruction:
       "{unit} = x. اترك مساحة فارغة لا تقل عن x حول {mark} من جميع الجهات. لا يجوز أن يدخل أي نص أو صورة أو عنصر رسومي إلى هذه المنطقة.",
   },
