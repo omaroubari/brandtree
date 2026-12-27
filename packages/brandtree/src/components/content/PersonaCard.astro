@@ -6,10 +6,10 @@ import type { UIStrings } from "../../core/i18n-ui";
 interface Props {
   ui: UIStrings;
   name: string;
-  /** e.g. "Target audience 1 — founders of small companies". */
+  /** The audience segment this persona represents. */
   role?: string;
   image?: ImageMetadata | string;
-  /** Demographic rows shown under the name. */
+  /** Labeled facts about the persona, in author-supplied order. */
   facts?: Array<{ term: string; value: string }>;
   class?: string;
 }
@@ -17,37 +17,48 @@ interface Props {
 const { ui, name, role, image, facts = [], class: className } = Astro.props;
 ---
 
-<article class:list={["persona", "escape", className]}>
-  <div class="persona__media">
+<article
+  class:list={[
+    "persona",
+    "escape",
+    { "persona--with-image": image },
+    className,
+  ]}>
+  <div class="persona__layout">
+    <header class="persona__identity">
+      <h3 class="persona__name">{name}</h3>
+      {role?.trim() && <p class="persona__segment">{role}</p>}
+      {
+        !image && (
+          <p class="caption persona__placeholder">
+            {ui.content.portraitPending}
+          </p>
+        )
+      }
+    </header>
     {
-      image && typeof image !== "string" ? (
-        <Image
-          src={image}
-          alt=""
-          class="persona__img"
-          widths={[400, 700, 1000, 1400]}
-          sizes="(min-width: 48rem) 16rem, 100vw"
-        />
-      ) : image ? (
-        <img
-          class="persona__img"
-          src={image}
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <span class="caption persona__placeholder">
-          {ui.content.portraitPending}
-        </span>
+      image && (
+        <div class="persona__media">
+          {typeof image !== "string" ? (
+            <Image
+              src={image}
+              alt=""
+              class="persona__img"
+              widths={[160, 320, 480]}
+              sizes="(min-width: 48rem) 9rem, min(26vw, 9rem)"
+            />
+          ) : (
+            <img
+              class="persona__img"
+              src={image}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+        </div>
       )
     }
-  </div>
-
-  <div class="persona__body">
-    {role && <p class="label">{role}</p>}
-    <h3 class="persona__name">{name}</h3>
-
     {
       facts.length > 0 && (
         <dl class="persona__facts">
@@ -60,47 +71,44 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
         </dl>
       )
     }
-
-    <div class="persona__notes">
-      <slot />
-    </div>
+    {
+      Astro.slots.has("default") && (
+        <div class="persona__notes">
+          <slot />
+        </div>
+      )
+    }
   </div>
 </article>
 
 <style>
   .persona {
+    container: persona / inline-size;
+    padding: clamp(var(--space-s), 4vw, var(--space-l));
+    border: var(--rule) solid var(--border);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+  }
+
+  .persona__layout {
     display: grid;
-    gap: var(--space-l);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
     align-items: start;
   }
 
-  @media (min-width: 48rem) {
-    .persona {
-      grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
-    }
+  .persona--with-image .persona__layout {
+    grid-template-columns: minmax(0, 1fr) min(26%, 9rem);
   }
 
-  .persona__media {
-    aspect-ratio: 3 / 4;
-    background: var(--muted);
-    overflow: hidden;
+  .persona__identity {
     display: grid;
-    place-items: center;
-  }
-
-  .persona__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .persona__body {
-    display: grid;
-    gap: var(--space-s);
-    align-content: start;
+    gap: var(--space-xs);
+    min-inline-size: 0;
   }
 
   .persona__name {
+    margin: 0;
     font-family: var(--font-display);
     font-size: var(--text-heading);
     line-height: var(--text-heading--line-height);
@@ -108,26 +116,72 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
     font-weight: var(--text-heading--font-weight);
   }
 
+  .persona__segment,
+  .persona__placeholder {
+    margin: 0;
+  }
+
+  .persona__media {
+    grid-column: 2;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: var(--muted);
+  }
+
+  .persona__img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
   .persona__facts {
     margin: 0;
     display: grid;
-    gap: 0.3rem;
+    grid-column: 1 / -1;
+    column-gap: var(--space-m);
   }
 
   .persona__fact {
     display: grid;
-    grid-template-columns: minmax(6rem, 9rem) minmax(0, 1fr);
-    gap: var(--space-s);
-    align-items: baseline;
+    gap: var(--space-xs);
+    align-content: start;
     border-block-start: var(--rule) solid var(--border);
-    padding-block-start: 0.3rem;
+    padding-block: var(--space-s);
   }
 
   .persona__fact dd {
     margin: 0;
   }
 
+  .persona__notes {
+    grid-column: 1 / -1;
+    border-block-start: var(--rule) solid var(--border);
+    padding-block-start: var(--space-m);
+  }
+
+  .persona__notes:empty {
+    display: none;
+  }
+
+  .persona__notes > :global(:first-child) {
+    margin-block-start: 0;
+  }
+
   .persona__notes > :global(* + *) {
     margin-block-start: var(--space-s);
+  }
+  @container persona (min-width: 34rem) {
+    .persona--with-image .persona__media {
+      grid-row: 1 / span 2;
+    }
+
+    .persona--with-image .persona__facts {
+      grid-column: 1;
+    }
+
+    .persona__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>
