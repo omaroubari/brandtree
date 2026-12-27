@@ -11,8 +11,13 @@ import previewCode from "../../snippets/statement.mdx?raw";
 
 ## Usage
 
-Write one or more Markdown paragraphs in the default slot. Paragraph breaks add
-a full line of space between thoughts.
+Use Statement for the exact wording someone should carry into their work: a
+purpose, positioning statement, or voice principle. Give it a nearby heading
+when the reader needs to know what kind of statement it is.
+
+Write prose in the default slot. Leave a blank line between paragraphs, and
+leave a blank line after the opening tag to make even a single paragraph a
+Markdown block with a comfortable reading measure.
 
 ```mdx
 <Statement>
@@ -24,12 +29,12 @@ Every touchpoint should make that promise clear.
 </Statement>
 ```
 
-## Typography behavior
+## What the reader gets
 
-`Statement` inherits typography from its surrounding context; it currently does
-not apply an oversized font treatment. It renders a `div` so Markdown-generated
-paragraphs remain valid HTML. Supply the prose as children; there is no `text`
-prop.
+The opening rule and larger type distinguish the prose from surrounding guidance.
+The component adds no quotation marks, attribution, or heading. Paragraphs,
+emphasis, and inline links remain part of the authored copy and carry through to
+the Markdown export. Supply the prose as children; there is no `text` prop.
 
 ## API reference
 

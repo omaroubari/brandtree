@@ -94,6 +94,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<Statement class="positioning">
+
+Clarity is **the promise**. See the [voice guide](/en/guide/).
+
+نكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ.
+
+</Statement>
+
 <ColorPalette />
 
 <ColorPalette category="primary" />
@@ -187,6 +195,9 @@ await build({root, logLevel: 'silent'});
   ]) {
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
+    expect(output).toContain(
+      "Clarity is **the promise**. See the [voice guide](https://fieldwork.example/en/guide/).\n\nنكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ.",
+    );
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
@@ -221,6 +232,9 @@ await build({root, logLevel: 'silent'});
     [dev, "ar", "ltr"],
   ]) {
     expect(page).toContain(`data-dir="${dir}"`);
+    expect(page).toMatch(
+      /<div[^>]+class="statement positioning"[^>]*>\s*<p>Clarity is <strong>the promise<\/strong>\. See the <a href="\/en\/guide\/">voice guide<\/a>\.<\/p>\s*<p>نكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ\.<\/p>\s*<\/div>/,
+    );
     expect(page).toContain(
       `data-ui="${resolveUIStrings(locale!, { defaultLocale: "en" }).typography.letters}"`,
     );

@@ -1,11 +1,7 @@
 ---
 /**
- * The one large block of copy that carries a spread — the welcome page, the
- * tone-of-voice opener. Set light, tight and big; never more than a few lines.
- *
- * Renders a `div`, not a `p`: MDX wraps slot content in its own paragraph, and
- * a `p` inside a `p` is unnested by the HTML parser, which would leave this
- * element empty and the text set at body size.
+ * Sets authored positioning or voice apart from surrounding guide prose.
+ * Keep the wrapper neutral: MDX may supply real paragraphs or inline text.
  */
 interface Props {
   class?: string;
@@ -19,29 +15,41 @@ const { class: className } = Astro.props;
 </div>
 
 <style>
-  /**
- * The document's statement paragraph: one big block of light-weight copy filling
- * the page, as on the welcome and tone-of-voice spreads.
- */
   .statement {
-    /* font-family: var(--font-body);
-    font-size: var(--text-body-large);
-    line-height: var(--text-body-large--line-height);
-    letter-spacing: var(--text-body-large--letter-spacing);
-    font-weight: var(--text-body-large--font-weight); */
+    min-inline-size: 0;
+    font-family: var(--font-body);
+    font-size: clamp(var(--text-body-large), 2.2vw, var(--text-display-3));
+    font-weight: var(--text-body-large--font-weight);
+    line-height: 1.45;
+    letter-spacing: normal;
     text-wrap: pretty;
-    /*max-width: var(--measure-statement);*/
+    overflow-wrap: anywhere;
+  }
+
+  /* An opening rule, not a quotation or an extra label. */
+  .statement::before {
+    content: "";
+    display: block;
+    inline-size: var(--space-xl);
+    margin-block-end: var(--space-s);
+    border-block-start: calc(2 * var(--rule)) solid currentColor;
   }
 
   .statement > :global(p) {
     margin: 0;
+    max-inline-size: 46ch;
     font: inherit;
     letter-spacing: inherit;
-    max-width: none;
   }
 
   .statement > :global(p + p) {
-    /* A full line of space makes MDX paragraph breaks read as intentional. */
-    margin-block-start: 1em;
+    margin-block-start: 0.8em;
+  }
+
+  .statement > :global(a),
+  .statement > :global(p a) {
+    text-decoration: underline;
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.15em;
   }
 </style>
