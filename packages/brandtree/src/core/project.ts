@@ -31,7 +31,9 @@ const firstExisting = (root: string, names: string[]): string | null => {
 export const findConfigFile = (root: string): string | null =>
   firstExisting(root, CONFIG_FILENAMES);
 
-export const commandRuntime = (command: "dev" | "build" | "check") =>
+export type ProjectMode = "dev" | "check" | "build";
+
+export const commandRuntime = (command: ProjectMode) =>
   join(".brandtree", command);
 
 /**
@@ -54,7 +56,7 @@ export const resolveRuntimeDir = (
 export const resolveProjectContext = (
   root: string,
   options?: {
-    mode?: "dev" | "build";
+    mode?: ProjectMode;
     runtimeDir?: string;
     config?: ResolvedConfig;
   },
@@ -71,9 +73,10 @@ export const resolveProjectContext = (
   );
   // A relocated runtime keeps its build output self-contained under itself, so a
   // verify build never empties the user's real `<root>/dist`.
-  const distDir = options?.runtimeDir
-    ? join(outDir, "dist")
-    : join(absoluteRoot, "dist");
+  const distDir =
+    options?.runtimeDir || options?.mode === "check"
+      ? join(outDir, "dist")
+      : join(absoluteRoot, "dist");
 
   return {
     assetReferences,

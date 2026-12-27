@@ -88,8 +88,8 @@ Useful options:
 
 - `init`: `--yes`, `--title`, and `--package-manager npm|pnpm|yarn|bun`.
 - `dev` and `preview`: `--host [address]`, `--port <number>`, and `--open`.
-- `dev` and `check`: `--strict` to fail on recoverable content diagnostics,
-  and `--preview` to include draft content.
+- `dev` and `check`: `--strict` to fail on recoverable content diagnostics.
+  Both commands include drafts. Production builds omit them.
 
 Dev, build, and check each generate their own app in `.brandtree/dev/`,
 `.brandtree/build/`, and `.brandtree/check/`. You can build and check while

@@ -36,10 +36,6 @@ const devArgs = {
   host: { description: "Network host to bind.", type: "string" },
   open: { description: "Open the browser on start.", type: "boolean" },
   port: { description: "Port to listen on.", type: "string" },
-  preview: {
-    description: "Include draft content.",
-    type: "boolean",
-  },
   strict: {
     description: "Abort startup on error diagnostics",
     type: "boolean",
@@ -57,7 +53,6 @@ export const devCommand = defineCommand({
   },
   async run({ args }) {
     const root = process.cwd();
-    const preview = args.preview ?? false;
 
     let port: number;
     try {
@@ -86,7 +81,6 @@ export const devCommand = defineCommand({
       devServerUrl,
       mode: "dev",
       root,
-      preview,
       strict: args.strict,
     });
 
@@ -120,7 +114,6 @@ export const devCommand = defineCommand({
         const next = await scanProject(root, {
           devServerUrl,
           mode: "dev",
-          preview: preview ?? false,
         });
 
         const result = await generateRuntime(next);

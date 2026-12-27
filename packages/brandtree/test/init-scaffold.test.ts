@@ -246,7 +246,7 @@ it("keeps dev, build and check independent in one consumer project", async () =>
   const [dev, build, check] = await Promise.all([
     scanProject(root, { mode: "dev" }),
     scanProject(root, { mode: "build" }),
-    scanProject(root, { mode: "build", runtimeDir: ".brandtree/check" }),
+    scanProject(root, { mode: "check" }),
   ]);
   expect(dev.context.outDir).toBe(join(root, ".brandtree/dev"));
   expect(build.context.outDir).toBe(join(root, ".brandtree/build"));

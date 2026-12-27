@@ -91,7 +91,6 @@ it("scans and generates the runtime for a queued edit", async () => {
   expect(scanProject).toHaveBeenCalledExactlyOnceWith(process.cwd(), {
     devServerUrl: "http://localhost:4321",
     mode: "dev",
-    preview: false,
   });
   expect(generateRuntime).toHaveBeenCalledExactlyOnceWith(runtime);
   expect(logger.error).not.toHaveBeenCalled();
@@ -125,7 +124,6 @@ it("claims the lock before preparation and reports Astro's bound port", async ()
     root: process.cwd(),
     devServerUrl: "http://localhost:4567",
     mode: "dev",
-    preview: false,
     strict: undefined,
   });
   expect(dev).toHaveBeenCalledExactlyOnceWith({

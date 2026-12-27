@@ -33,14 +33,12 @@ afterEach(() => {
 const runCheck = (...flags: string[]) =>
   runCommand(mainCommand, { rawArgs: ["check", ...flags] });
 
-it("prepares cwd without drafts, syncs types, then checks without building", async () => {
+it("prepares cwd with drafts, syncs types, then checks without building", async () => {
   vi.mocked(sync).mockImplementation(async () => {
     expect(prepareProject).toHaveBeenCalledExactlyOnceWith({
       root: process.cwd(),
-      mode: "build",
+      mode: "check",
       strict: false,
-      preview: false,
-      runtimeDir: ".brandtree/check",
     });
     expect(check).not.toHaveBeenCalled();
   });
@@ -85,17 +83,15 @@ it("selects the author's tsconfig without merging generated coverage", async () 
   );
 });
 
-it("accepts the legacy isolated flag while forwarding strict and preview", async () => {
+it("accepts the legacy isolated flag while forwarding strict", async () => {
   vi.mocked(prepareProject).mockResolvedValue({
     context: { outDir: "/author/.brandtree/check" },
   } as Awaited<ReturnType<typeof prepareProject>>);
-  await runCheck("--strict", "--preview", "--isolated");
+  await runCheck("--strict", "--isolated");
   expect(prepareProject).toHaveBeenCalledExactlyOnceWith({
     root: process.cwd(),
-    mode: "build",
+    mode: "check",
     strict: true,
-    preview: true,
-    runtimeDir: ".brandtree/check",
   });
   expect(sync).toHaveBeenCalledExactlyOnceWith({
     root: "/author/.brandtree/check",

@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { defineCommand } from "citty";
-import { commandRuntime } from "../core/project.ts";
 
 export const checkCommand = defineCommand({
   args: {
@@ -9,11 +8,6 @@ export const checkCommand = defineCommand({
       type: "boolean",
       default: false,
       description: "Fail on content error diagnostics.",
-    },
-    preview: {
-      type: "boolean",
-      default: false,
-      description: "Include draft content.",
     },
     isolated: {
       type: "boolean",
@@ -25,7 +19,7 @@ export const checkCommand = defineCommand({
   meta: {
     name: "check",
     description:
-      "Validate the project and type-check without a production build.",
+      "Validate the project, including drafts, and type-check without building.",
   },
   async run({ args }) {
     process.env.NODE_ENV ??= "production";
@@ -35,10 +29,8 @@ export const checkCommand = defineCommand({
     const { check } = await import("@astrojs/check");
     const project = await prepareProject({
       root,
-      mode: "build",
+      mode: "check",
       strict: args.strict,
-      preview: args.preview,
-      runtimeDir: commandRuntime("check"),
     });
     await sync({ root: project.context.outDir });
     // Select one project. TypeScript resolves its include/exclude and compiler

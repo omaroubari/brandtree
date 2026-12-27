@@ -32,7 +32,7 @@ pnpm brandtree build
 ```
 
 This generates static output in `dist/`. Draft pages are omitted. The build
-command has no strict or preview flag, so keep the strict check as a separate
+command has no strict flag, so keep the strict check as a separate
 release gate.
 
   </Step>
@@ -83,7 +83,7 @@ A fallback font can still produce a successful build. Inspect the card images
 and confirm every required writing system renders; see [Fonts](/fonts).
 
 <Panel title="Checking unfinished pages">
-  Use `check --strict --preview` to include drafts while reviewing work in
-  progress. Development already includes drafts. Keep preview checks separate
-  from the normal production review.
+  Dev and check include drafts automatically. Use `check --strict` to catch
+  content errors in unfinished pages. Build omits draft pages, so preview shows
+  only the published routes.
 </Panel>

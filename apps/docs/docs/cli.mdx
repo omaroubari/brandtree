@@ -103,7 +103,6 @@ its output, install dependencies, then run from the target project directory. [P
 | `--open`              | Open the site in your browser.                                                    |
 | `--debug`             | Enable verbose Astro/Vite logging.                                                |
 | `--strict`            | Abort initial preparation when error diagnostics exist. Warnings remain nonfatal. |
-| `--preview`           | Include draft content explicitly. Development mode already retains drafts.        |
 
 Read the actual listening URL printed by Astro: another service can occupy the
 requested port. Stop with Ctrl+C or SIGTERM, so the watcher, server, and lock
@@ -138,14 +137,14 @@ or `.brandtree/dev/`.
 
 ```sh
 pnpm brandtree check --strict
-pnpm brandtree check --strict --preview
 ```
 
 | Option       | Behavior                                                                            |
 | ------------ | ----------------------------------------------------------------------------------- |
 | `--strict`   | Fail during preparation on error diagnostics, including invalid frontmatter values. |
-| `--preview`  | Include drafts in the graph and generated content being checked.                    |
 | `--isolated` | Accepted for compatibility. Checks always use `.brandtree/check/`.                  |
+
+Dev and check include drafts automatically. Build omits draft routes.
 
 Checking selects one TypeScript project. If your project has `tsconfig.json`,
 that controls compiler settings and file coverage. Otherwise Brandtree uses its
@@ -160,8 +159,7 @@ it fails before generating the runtime. Malformed YAML, invalid configuration,
 and unsafe source paths always fail. Warnings alone do not fail strict checking.
 
 Use strict checking as a release gate: a green build can otherwise hide a page
-that was dropped. The `build` command has no implemented strict or preview
-options. Check strictly first, then build normally.
+that was dropped. The `build` command has no strict option. Check strictly first, then build normally.
 
 ## Preview options
 
@@ -178,8 +176,7 @@ Stop with Ctrl+C or SIGTERM.
 
 Both the generated `.brandtree/build/astro.config.mjs` and nonempty `dist/` output must
 exist. Otherwise the command exits nonzero with
-``No build found. Run `brandtree build` first.`` The `preview` command is separate
-from the `--preview` flag used to include drafts during dev or checking.
+``No build found. Run `brandtree build` first.`` Preview serves only the pages included in the build.
 
 ## Related guides
 
