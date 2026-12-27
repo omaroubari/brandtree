@@ -209,9 +209,15 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).toContain("Exhibit caption");
-    expect(output).toContain("[Open original asset](/logotype-light.svg)");
-    expect(output).toContain("[Open dark asset](/logotype-dark.svg)");
-    expect(output).toContain("[Open unmodified asset](/logotype-light.svg)");
+    expect(output).toContain(
+      "[Open original asset](https://fieldwork.example/logotype-light.svg)",
+    );
+    expect(output).toContain(
+      "[Open dark asset](https://fieldwork.example/logotype-dark.svg)",
+    );
+    expect(output).toContain(
+      "[Open unmodified asset](https://fieldwork.example/logotype-light.svg)",
+    );
     expect(output).toContain("currentColor");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
