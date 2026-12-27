@@ -34,6 +34,10 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     ),
   );
   const config = structuredClone(fixtureConfig);
+  config.brand.colors.swatches.push(
+    { id: "white-test", name: "Test White", color: "white" },
+    { id: "black-test", name: "Test Black", color: "black" },
+  );
   config.fonts = [];
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
@@ -97,6 +101,10 @@ import * as Brandtree from 'brandtree/components';
 <ColorPalette />
 
 <ColorPalette category="primary" />
+
+<ContrastMatrix only={["black-test", "white-test"]} threshold={8} />
+
+<ContrastMatrix only={["missing"]} />
 
 <Shades only={[props.brand.colors.palette[0].id]} />
 
@@ -172,6 +180,20 @@ await build({root, logLevel: 'silent'});
     readFile(join(project.context.distDir!, route, "index.html"), "utf8");
   const markdown = async (route: string) =>
     readFile(join(project.context.distDir!, route + ".md"), "utf8");
+  const englishContrast = await html("en/guide");
+  const arabicContrast = await html("ar/guide");
+  expect(englishContrast).toContain("Color contrast, foreground by background");
+  expect(englishContrast).toContain("No matching colors.");
+  expect(englishContrast).toContain(
+    "Below selected minimum. Same color, no contrast",
+  );
+  expect(englishContrast).toContain(
+    "--sample-bg: #ffffff; --sample-fg: #000000",
+  );
+  expect(arabicContrast).toContain("تباين الألوان: لون النص مقابل الخلفية");
+  expect(arabicContrast).toContain(
+    "أقل من الحد الأدنى المختار. اللون نفسه، لا يوجد تباين",
+  );
   const englishMarkdown = await markdown("en/guide");
   const arabicMarkdown = await markdown("ar/guide");
   const fallbackMarkdown = await markdown("ar/fallback");
@@ -189,6 +211,8 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
+    expect(output).toContain("| Test White | Test Black |");
+    expect(output).toContain("21.00:1 · AAA · ≥ 8:1");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");

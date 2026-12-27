@@ -1,11 +1,6 @@
 ---
 import type { BrandConfig } from "../../brand/schema";
-import {
-  colorCss,
-  contrastGrade,
-  contrastRatio,
-  resolveColor,
-} from "../../brand/tokens";
+import { colorToHex, contrastRatio, resolveColor } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
 
 interface Props {
@@ -13,146 +8,271 @@ interface Props {
   ui: UIStrings;
   /** Restrict the matrix to these palette ids. */
   only?: string[];
-  /** Ratio for normal body text. WCAG AA is 4.5. */
+  /** Minimum ratio to highlight, independent of text size. */
   threshold?: number;
   class?: string;
 }
 
 const { brand, ui, only, threshold = 4.5, class: className } = Astro.props;
+const { color: labels } = ui;
+const caption =
+  labels.matrixCaption ?? "Color contrast, foreground by background";
+const text = labels.matrixText ?? "Text";
+const surface = labels.matrixSurface ?? "Background";
+const sample = labels.matrixSample ?? "Aa";
+const cutoff = labels.matrixCutoff ?? "Selected minimum";
+const meets = labels.matrixMeets ?? "Meets selected minimum";
+const below = labels.matrixBelow ?? "Below selected minimum";
+const empty = labels.matrixEmpty ?? "No matching colors.";
 
-const colors = only
-  ? brand.colors.swatches.filter((c) => only.includes(c.id))
-  : brand.colors.swatches;
-
+const colors = brand.colors.swatches
+  .filter(({ id }) => !only || only.includes(id))
+  .map((swatch) => {
+    const value = resolveColor(brand, swatch.color).value;
+    return { ...swatch, value, hex: colorToHex(value) };
+  });
 const rows = colors.map((fg) => ({
   fg,
   cells: colors.map((bg) => {
-    const foreground = resolveColor(brand, fg.color);
-    const background = resolveColor(brand, bg.color);
-    const ratio = contrastRatio(foreground.value, background.value);
-    return {
-      bg,
-      foreground,
-      background,
-      ratio,
-      grade: contrastGrade(ratio),
-      passes: ratio >= threshold,
-      // A colour on itself would print invisibly; say so instead.
-      same: bg.color === fg.color,
-    };
+    const ratio = contrastRatio(fg.value, bg.value);
+    return { bg, ratio, passes: ratio >= threshold, same: fg.hex === bg.hex };
   }),
 }));
 ---
 
 <div class:list={["matrix-wrap", "bleed", "escape", className]}>
-  <table class="matrix">
-    <caption class="visually-hidden">
-      {ui.color.textOn} — WCAG contrast ratios for every pairing in the palette.
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col"><span class="label">{ui.color.textOn} →</span></th>
-        {
-          colors.map((c) => (
-            <th scope="col" class="label matrix__head">
-              {c.name}
-            </th>
-          ))
-        }
-      </tr>
-    </thead>
-    <tbody>
-      {
-        rows.map((row) => (
-          <tr>
-            <th scope="row" class="label matrix__head matrix__head--row">
-              {row.fg.name}
-            </th>
-            {row.cells.map((cell) =>
-              cell.same ? (
-                <td class="matrix__cell matrix__cell--same">
-                  <span class="matrix__ratio mono" aria-hidden="true">
-                    —
-                  </span>
-                  <span class="visually-hidden">
-                    {ui.color.sameColorNoContrast}
-                  </span>
-                </td>
-              ) : (
-                <td
-                  class:list={[
-                    "matrix__cell",
-                    !cell.passes && "matrix__cell--fail",
-                  ]}
-                  style={`background: ${colorCss(cell.background.value)}; color: ${colorCss(cell.foreground.value)};`}>
-                  <span class="matrix__ratio mono">
-                    {cell.ratio.toFixed(2)}
-                  </span>
-                  <span class="matrix__grade mono">{cell.grade}</span>
-                </td>
-              ),
-            )}
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+  <div class="matrix__key">
+    <span class="matrix__title">{caption}</span>
+    <span>{cutoff} <bdi dir="ltr" class="mono">{threshold}:1</bdi></span>
+  </div>
+  {
+    colors.length ? (
+      <div
+        class="matrix__scroll"
+        role="region"
+        aria-label={caption}
+        tabindex="0">
+        <table class="matrix">
+          <caption class="visually-hidden">{caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="matrix__corner">
+                <span>{surface}</span>
+                <span>{text} ↓</span>
+              </th>
+              {colors.map((color) => (
+                <th scope="col" class="matrix__head">
+                  <span
+                    class="matrix__chip"
+                    style={`--sample: ${color.hex}`}
+                    aria-hidden="true"
+                  />
+                  <bdi>{color.name}</bdi>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ fg, cells }) => (
+              <tr>
+                <th scope="row" class="matrix__head matrix__row">
+                  <span
+                    class="matrix__chip"
+                    style={`--sample: ${fg.hex}`}
+                    aria-hidden="true"
+                  />
+                  <bdi>{fg.name}</bdi>
+                </th>
+                {cells.map(({ bg, ratio, passes, same }) => (
+                  <td class="matrix__cell">
+                    <div
+                      class:list={[
+                        "matrix__sample",
+                        same && "matrix__sample--same",
+                      ]}
+                      style={`--sample-bg: ${bg.hex}; --sample-fg: ${fg.hex}`}
+                      aria-hidden="true">
+                      {!same && <bdi>{sample}</bdi>}
+                    </div>
+                    <div class="matrix__reading">
+                      <bdi dir="ltr" class="mono">
+                        {ratio.toFixed(2)}:1
+                      </bdi>
+                      <span
+                        class:list={[
+                          "matrix__status",
+                          passes && "matrix__status--meets",
+                        ]}
+                        aria-hidden="true">
+                        {passes ? "✓" : "−"}
+                      </span>
+                      <span class="visually-hidden">
+                        {passes ? meets : below}
+                        {same ? `. ${labels.sameColorNoContrast}` : ""}
+                      </span>
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="matrix__key">{empty}</div>
+    )
+  }
+  {
+    colors.length > 0 && (
+      <div class="matrix__key matrix__legend">
+        <span>
+          <span class="matrix__status matrix__status--meets" aria-hidden="true">
+            ✓
+          </span>
+          {meets}
+        </span>
+        <span>
+          <span class="matrix__status" aria-hidden="true">
+            −
+          </span>
+          {below}
+        </span>
+      </div>
+    )
+  }
 </div>
 
 <style>
   .matrix-wrap {
+    min-width: 0;
+    background: var(--background);
+    color: var(--foreground);
     border: var(--rule) solid var(--border);
-    contain: layout;
+  }
+
+  .matrix__key {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-s);
+    flex-wrap: wrap;
+    padding: var(--space-xs) var(--space-s);
+    font-size: var(--text-label);
+  }
+
+  .matrix__title {
+    font-weight: var(--text-label--font-weight);
+  }
+
+  .matrix__scroll {
+    overflow: auto;
+  }
+
+  .matrix__scroll:focus-visible {
+    outline: 2px solid var(--foreground);
+    outline-offset: -2px;
   }
 
   .matrix {
-    border-collapse: collapse;
     width: 100%;
-    min-width: 34rem;
+    border-collapse: separate;
+    border-spacing: 0;
   }
 
-  .matrix__head {
-    padding: var(--space-xs) var(--space-s);
+  .matrix :is(th, td) {
+    border-block-start: var(--rule) solid var(--border);
     text-align: start;
-    vertical-align: bottom;
-    white-space: nowrap;
-    font-weight: var(--text-label--font-weight);
+    vertical-align: middle;
   }
 
-  .matrix__head--row {
+  .matrix :is(th, td):not(:last-child) {
     border-inline-end: var(--rule) solid var(--border);
   }
 
-  .matrix__cell {
-    padding: var(--space-s);
-    text-align: start;
-    vertical-align: top;
-    min-width: 5.5rem;
-    line-height: var(--text-body--line-height);
-  }
-
-  .matrix__ratio {
-    display: block;
-  }
-
-  .matrix__grade {
-    display: block;
+  .matrix__corner,
+  .matrix__head {
+    padding: var(--space-2xs) var(--space-xs);
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
     font-weight: var(--text-label--font-weight);
-    text-transform: uppercase;
-    opacity: 0.75;
+    overflow-wrap: anywhere;
+    background: var(--background);
   }
 
-  /* A failing pair is struck through, so it reads as unusable even where the
-	   ratio itself is illegible — which is exactly the point. */
-  .matrix__cell--fail .matrix__ratio {
-    text-decoration: line-through;
+  .matrix__corner,
+  .matrix__row {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    width: 7.25rem;
+    min-width: 6.5rem;
   }
 
-  .matrix__cell--same {
-    color: var(--muted-foreground);
-    background: none;
+  .matrix__corner span {
+    display: block;
+  }
+
+  .matrix__chip {
+    display: inline-block;
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-inline-end: 0.35em;
+    border: var(--rule) solid var(--border);
+    background: var(--sample);
+  }
+
+  .matrix__cell {
+    min-width: 6.25rem;
+    padding: 0;
+  }
+
+  .matrix__sample {
+    display: grid;
+    place-items: center;
+    min-height: 3.25rem;
+    background: var(--sample-bg);
+    color: var(--sample-fg);
+    font-size: var(--text-body-large);
+    font-weight: var(--text-label--font-weight);
+  }
+
+  .matrix__sample--same {
+    opacity: 0.14;
+  }
+
+  .matrix__reading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border-block-start: var(--rule) solid var(--border);
+    font-size: var(--text-label);
+    white-space: nowrap;
+  }
+
+  .matrix__status {
+    display: inline-grid;
+    min-width: 1.15rem;
+    min-height: 1.15rem;
+    border: var(--rule) solid currentColor;
+    place-items: center;
+    line-height: 1;
+  }
+
+  .matrix__status--meets {
+    color: var(--background);
+    background: var(--foreground);
+    border-color: var(--foreground);
+  }
+
+  .matrix__legend {
+    justify-content: flex-start;
+    border-block-start: var(--rule) solid var(--border);
+  }
+
+  .matrix__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
   }
 </style>
