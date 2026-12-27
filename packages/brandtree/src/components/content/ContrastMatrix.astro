@@ -144,7 +144,9 @@ const rows = colors.map((fg) => ({
 
 <style>
   .matrix-wrap {
-    min-width: 0;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    contain: layout;
     background: var(--background);
     color: var(--foreground);
     border: var(--rule) solid var(--border);
@@ -159,11 +161,17 @@ const rows = colors.map((fg) => ({
     font-size: var(--text-label);
   }
 
+  .matrix__key > span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
   .matrix__title {
     font-weight: var(--text-label--font-weight);
   }
 
   .matrix__scroll {
+    max-inline-size: 100%;
     overflow: auto;
   }
 
