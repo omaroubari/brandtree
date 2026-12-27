@@ -84,7 +84,7 @@ import Badge from '../../components/Badge.ts';
 import { ColorScale as Shades } from 'brandtree/components';
 import * as Brandtree from 'brandtree/components';
 
-<Block>
+<Block id="block-exhibit" class="example-exhibit" layout="stack">
 <Fragment slot="copy">
 
 ## Block heading
@@ -188,6 +188,12 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
+    expect(output.indexOf("## Block heading")).toBeLessThan(
+      output.indexOf("Block note survives Markdown export."),
+    );
+    expect(output.indexOf("Block note survives Markdown export.")).toBeLessThan(
+      output.indexOf("Block content survives Markdown export."),
+    );
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
@@ -221,6 +227,10 @@ await build({root, logLevel: 'silent'});
     [dev, "ar", "ltr"],
   ]) {
     expect(page).toContain(`data-dir="${dir}"`);
+    expect(page).toMatch(
+      /<section[^>]*class="[^"]*\bexample-exhibit\b[^"]*"[^>]*id="block-exhibit"/u,
+    );
+    expect(page).toContain('data-layout="stack"');
     expect(page).toContain(
       `data-ui="${resolveUIStrings(locale!, { defaultLocale: "en" }).typography.letters}"`,
     );

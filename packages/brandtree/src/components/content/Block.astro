@@ -17,45 +17,59 @@
  *   </Block>
  */
 interface Props {
+  /** Use stack when the specimen needs the whole available width. */
+  layout?: "split" | "stack";
   id?: string;
   class?: string;
 }
 
-const { id, class: className } = Astro.props;
+const { id, layout = "split", class: className } = Astro.props;
 
 const hasNote = Astro.slots.has("note");
 ---
 
 <section class:list={["block", className]} id={id}>
-  <div class="block__copy">
-    <slot name="copy" />
+  <div class="block__layout" data-layout={layout}>
+    <div class="block__copy">
+      <slot name="copy" />
 
-    {
-      hasNote && (
-        <aside class="block__note">
-          <slot name="note" />
-        </aside>
-      )
-    }
-  </div>
+      {
+        hasNote && (
+          <aside class="block__note">
+            <slot name="note" />
+          </aside>
+        )
+      }
+    </div>
 
-  <div class="block__content">
-    <slot name="content" />
+    <div class="block__content">
+      <slot name="content" />
+    </div>
   </div>
 </section>
 
 <style>
   .block {
+    container: brandtree-block / inline-size;
+  }
+
+  .block__layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl) var(--space-4xl);
     align-items: start;
   }
 
-  @media (min-width: 48rem) {
-    .block {
-      grid-template-columns: var(--side-column) minmax(0, 1fr);
+  /* The document can have two sidebars. The room left for the exhibit, not
+     the viewport, determines whether the specimen has space beside the copy. */
+  @container brandtree-block (min-width: 38rem) {
+    .block__layout[data-layout="split"] {
+      grid-template-columns: min(var(--side-column), 40%) minmax(0, 1fr);
     }
+  }
+
+  .block__copy {
+    overflow-wrap: anywhere;
   }
 
   .block__copy > :global(* + *),
@@ -71,10 +85,6 @@ const hasNote = Astro.slots.has("note");
     letter-spacing: var(--text-title--letter-spacing);
     font-weight: var(--text-title--font-weight);
     text-wrap: balance;
-  }
-
-  .block__note {
-    max-width: var(--measure);
   }
 
   .block__note > :global(* + *) {
