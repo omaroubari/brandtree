@@ -88,14 +88,16 @@ Useful options:
 
 - `init`: `--yes`, `--title`, and `--package-manager npm|pnpm|yarn|bun`.
 - `dev` and `preview`: `--host [address]`, `--port <number>`, and `--open`.
-- `dev` and `check`: `--strict` to fail on recoverable content diagnostics,
-  and `--preview` to include draft content.
-- `check`: `--isolated` to check through `.brandtree-verify/` without replacing a
-  running development session's `.brandtree/` directory.
+- `dev` and `check`: `--strict` to fail on recoverable content diagnostics.
+  Both commands include drafts. Production builds omit them.
+
+You can build and check while dev runs. Check reads the live dev app and
+types when they match the project. Otherwise it generates its own app in
+`.brandtree/check/`. Use `check --isolated` to force independent generation.
 
 Run `brandtree <command> --help` for command-specific options. Stop the development
 or preview server with Ctrl+C. Preview requires a previous build and both its
-`.brandtree/` and `dist/` directories.
+`.brandtree/build/` and `dist/` directories.
 
 ## How it works
 

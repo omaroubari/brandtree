@@ -31,6 +31,11 @@ const firstExisting = (root: string, names: string[]): string | null => {
 export const findConfigFile = (root: string): string | null =>
   firstExisting(root, CONFIG_FILENAMES);
 
+export type ProjectMode = "dev" | "check" | "build";
+
+export const commandRuntime = (command: ProjectMode) =>
+  join(".brandtree", command);
+
 /**
  * Resolve the generated runtime directory for a project. Defaults to
  * `<root>/.brandtree`; an override may be relative to the root or absolute.
@@ -51,6 +56,7 @@ export const resolveRuntimeDir = (
 export const resolveProjectContext = (
   root: string,
   options?: {
+    mode?: ProjectMode;
     runtimeDir?: string;
     config?: ResolvedConfig;
   },
@@ -61,12 +67,16 @@ export const resolveProjectContext = (
     ? collectConfigAssetReferences(options.config, absoluteRoot)
     : [];
 
-  const outDir = resolveRuntimeDir(absoluteRoot, options?.runtimeDir);
+  const outDir = resolveRuntimeDir(
+    absoluteRoot,
+    options?.runtimeDir ?? commandRuntime(options?.mode ?? "dev"),
+  );
   // A relocated runtime keeps its build output self-contained under itself, so a
   // verify build never empties the user's real `<root>/dist`.
-  const distDir = options?.runtimeDir
-    ? join(outDir, "dist")
-    : join(absoluteRoot, "dist");
+  const distDir =
+    options?.runtimeDir || options?.mode === "check"
+      ? join(outDir, "dist")
+      : join(absoluteRoot, "dist");
 
   return {
     assetReferences,
