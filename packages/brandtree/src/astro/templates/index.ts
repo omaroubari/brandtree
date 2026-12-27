@@ -67,7 +67,6 @@ const layoutProps = {
   },
   imageZoom: true,
   codeWrap: false,
-  themeMode: localizedBrand.theme.default,
   fontCssVariables: config.fonts.map(({ cssVariable }) => cssVariable),
   searchEnabled: false,
   indexable: true,

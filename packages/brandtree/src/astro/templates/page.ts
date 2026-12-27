@@ -124,7 +124,6 @@ const layoutProps = {
   headings,
   imageZoom: true,
   codeWrap: false,
-  themeMode: localizedBrand.theme.default,
   fontCssVariables: config.fonts.map(({ cssVariable }) => cssVariable),
   searchEnabled: false,
   indexable: !noindex,

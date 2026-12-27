@@ -1,197 +1,76 @@
 "use client";
 
-import { useTheme } from "../hooks/use-theme";
-import {
-  getSuggestedThemeSetting,
-  type ThemeSetting,
-} from "../lib/theme-state";
-import { Button } from "./ui/button";
-import { cn } from "../lib/utils";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { useId, useSyncExternalStore } from "react";
 import type { UIStrings } from "../core/i18n-ui";
 
-/**
- * Theme control driven by the shared theme state (../lib/theme via useTheme).
- * The icon reflects the next useful action: moon switches to dark, monitor
- * returns to the system preference, and sun switches to light.
- */
-export function ThemeToggle({
-  className,
-  defaultTheme = "system",
-  onClick,
-  size = "icon",
-  variant = "link",
-  labels,
-  ...props
-}: React.ComponentProps<typeof Button> & {
-  defaultTheme?: ThemeSetting;
-  labels: UIStrings["theme"];
-}) {
-  const theme = useTheme({ defaultTheme });
-  const mode = getSuggestedThemeSetting(theme);
-  const actionLabel = `${labels.switchTo} ${labels[mode].toLowerCase()}`;
+const options = [
+  ["light", Sun],
+  ["system", Monitor],
+  ["dark", Moon],
+] as const;
+
+function subscribe(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
+
+function selectTheme(value: (typeof options)[number][0]) {
+  document.documentElement.dataset.theme = value;
+  try {
+    localStorage.setItem("theme", value);
+  } catch {
+    // The selection still applies to this page when storage is blocked.
+  }
+}
+
+export function ThemeToggle({ labels }: { labels: UIStrings["theme"] }) {
+  const name = useId();
+  const preference = useSyncExternalStore(
+    subscribe,
+    () => document.documentElement.dataset.theme,
+    () => undefined,
+  );
+  if (!preference) return null;
 
   return (
-    <Button
-      type="button"
-      data-theme-mode={mode}
-      aria-label={actionLabel}
-      title={actionLabel}
-      onClick={(e) => {
-        onClick?.(e);
-        theme.setTheme(mode);
-      }}
-      size={size}
-      variant={variant}
-      className={cn("", className)}
-      // className="hover:text-primary relative flex cursor-pointer items-center justify-center p-2 transition-[stroke]">
-      {...props}>
-      {mode === "system" ? (
-        <svg
-          id="monitor"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 256 256">
-          <rect width="256" height="256" fill="none" />
-          <rect
-            x="32"
-            y="48"
-            width="192"
-            height="144"
-            rx="16"
-            transform="translate(256 240) rotate(180)"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
+    <fieldset
+      aria-label={labels.switchTo}
+      className="group/theme ring-muted relative flex w-fit self-start rounded-full bg-transparent px-[5px] py-0.5 ring-1 ring-inset">
+      {/* The 34px thumb moves one 28px slot per step, extending 3px past each edge. */}
+      <span
+        aria-hidden="true"
+        className={`bg-muted ring-ring absolute start-0.5 top-0.5 h-7 w-[34px] rounded-full group-has-[:focus-visible]/theme:ring-2 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${
+          preference === options[2][0]
+            ? "translate-x-14 rtl:-translate-x-14"
+            : preference === options[1][0]
+              ? "translate-x-7 rtl:-translate-x-7"
+              : ""
+        }`}
+      />
+      {options.map(([value, Icon]) => (
+        <label
+          key={value}
+          title={labels[value]}
+          className="relative cursor-pointer">
+          <input
+            aria-label={labels[value]}
+            className="sr-only"
+            type="radio"
+            name={name}
+            value={value}
+            checked={preference === value}
+            onChange={() => selectTheme(value)}
           />
-          <line
-            x1="160"
-            y1="224"
-            x2="96"
-            y2="224"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-        </svg>
-      ) : mode === "light" ? (
-        <svg id="sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-          <rect width="256" height="256" fill="none" />
-          <line
-            x1="128"
-            y1="40"
-            x2="128"
-            y2="16"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <circle
-            cx="128"
-            cy="128"
-            r="56"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="64"
-            y1="64"
-            x2="48"
-            y2="48"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="64"
-            y1="192"
-            x2="48"
-            y2="208"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="192"
-            y1="64"
-            x2="208"
-            y2="48"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="192"
-            y1="192"
-            x2="208"
-            y2="208"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="40"
-            y1="128"
-            x2="16"
-            y2="128"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="128"
-            y1="216"
-            x2="128"
-            y2="240"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-          <line
-            x1="216"
-            y1="128"
-            x2="240"
-            y2="128"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-        </svg>
-      ) : (
-        <svg id="moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-          <rect width="256" height="256" fill="none" />
-          <path
-            d="M108.11,28.11A96.09,96.09,0,0,0,227.89,147.89,96,96,0,1,1,108.11,28.11Z"
-            fill="none"
-            stroke="currentColor"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="20"
-          />
-        </svg>
-      )}
-    </Button>
+          <span className="text-muted-foreground flex size-7 items-center justify-center">
+            <Icon size={14} aria-hidden="true" />
+          </span>
+        </label>
+      ))}
+    </fieldset>
   );
 }
 

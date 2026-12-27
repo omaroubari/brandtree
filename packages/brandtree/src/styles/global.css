@@ -8,7 +8,19 @@
  * explicitly, including when Brandtree is installed under node_modules. */
 @source "../";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Global styles for the brand guidelines site.
@@ -205,28 +217,21 @@ hr {
   min-height: 100dvh;
 }
 
-/* Tailwind handles the sidebar's layout and visual styling. These selectors
-   are only the no-JavaScript theme fallback for artwork that cannot use a
-   colour variable. */
-
-:root[data-theme="dark"] .theme-light-art,
-:root[data-theme="dark"] .theme-sun {
+/* Swap artwork that cannot use a colour variable. */
+:root[data-theme="dark"] .theme-light-art {
   display: none;
 }
 
-:root[data-theme="dark"] .theme-dark-art,
-:root[data-theme="dark"] .theme-moon {
+:root[data-theme="dark"] .theme-dark-art {
   display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-light-art,
-  :root:not([data-theme="light"]) .theme-sun {
+  :root:not([data-theme="light"]) .theme-light-art {
     display: none;
   }
 
-  :root:not([data-theme="light"]) .theme-dark-art,
-  :root:not([data-theme="light"]) .theme-moon {
+  :root:not([data-theme="light"]) .theme-dark-art {
     display: block;
   }
 }
