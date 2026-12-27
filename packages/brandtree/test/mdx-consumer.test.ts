@@ -107,7 +107,9 @@ import * as Brandtree from 'brandtree/components';
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
+<Figure id="identity-exhibit" caption="Identity examples">
 <Panel id="identity-panel" aria-label="Identity" data-exhibit="brand" ratio="3 / 2" style={{opacity: 0.9}}><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
+</Figure>
 
 <Glyphs />
 
@@ -236,6 +238,9 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
+    expect(page).toMatch(
+      /<figure[^>]*id="identity-exhibit"[^>]*>[\s\S]*?<figcaption[^>]*>\s*Identity examples\s*<\/figcaption>/u,
+    );
     const figure = page!.match(
       /<figure\b[^>]*\bid="identity-panel"[^>]*>/u,
     )?.[0];
