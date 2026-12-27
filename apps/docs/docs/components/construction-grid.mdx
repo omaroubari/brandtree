@@ -1,6 +1,6 @@
 ---
 title: Construction Grid
-description: Overlay a division grid on logo artwork to explain its proportions.
+description: Show approved logo artwork against a reference grid without claiming path alignment.
 sidebar:
   order: 12
 ---
@@ -32,31 +32,32 @@ Omitting these options uses ten divisions and a generated caption instead.
   mark="brandmark"
   cols={8}
   rows={8}
-  caption="Construction grid for the mark"
+  caption="Use the supplied brandmark unchanged; the grid is a visual reference."
 />
 ```
 
 ### Use the generated caption
 
 Omit `cols`, `rows`, and `caption` for a ten-by-ten brandmark field with the
-built-in construction explanation. Replace that caption when it does not
-accurately describe your artwork.
+built-in reminder to use the supplied artwork without redrawing or stretching it.
+Supply your own caption for a translated guide.
 
 <ComponentPreview path="construction-grid-default" code={defaultCode} />
 
 ### Use a rectangular field
 
 Choose separate horizontal and vertical divisions for a wider mark. Supply a
-caption that explains your actual artwork rather than relying on the generic caption.
+caption for any construction rule that is documented in your approved source artwork.
 
 <ComponentPreview path="construction-grid-logotype" code={variantCode} />
 
 ## Grid behavior
 
 `cols` and `rows` control both the division count and the field’s aspect ratio.
-The grid is an illustration over the supplied artwork, not an SVG geometry
-editor; it does not inspect paths or prove that curves align with grid lines.
-Use positive division counts.
+The caption strip lists divisions across × down. The artwork is fitted proportionally
+inside the field using its configured aspect ratio; the inset is for display, not
+a clear-space rule. The component does not inspect SVG paths or verify alignment.
+Use positive whole numbers; invalid counts fall back to ten on that axis.
 
 ## API reference
 
@@ -74,18 +75,18 @@ Use positive division counts.
     },
     cols: {
       type: "number",
-      description: "Grid divisions across.",
+      description: "Positive whole-number grid divisions across.",
       default: "10",
     },
     rows: {
       type: "number",
-      description: "Grid divisions down.",
+      description: "Positive whole-number grid divisions down.",
       default: "10",
     },
     caption: {
       type: "string",
       description:
-        "Figure caption. Defaults to a generic construction explanation using cols and rows.",
+        "Figure caption. Defaults to an English reminder to use the supplied artwork.",
     },
     class: {
       type: "string",

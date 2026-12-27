@@ -1,19 +1,15 @@
 ---
 import type { ConstructionGridProps as Props } from "../../components";
+import {
+  constructionCaption,
+  constructionField,
+} from "../../components/construction-grid";
 import Logo from "./Logo.astro";
-const {
-  brand,
-  mark = "brandmark",
-  cols = 10,
-  rows = 10,
-  caption,
-} = Astro.props;
+
+const { brand, mark = "brandmark", cols, rows, caption } = Astro.props;
+const { label } = constructionField(cols, rows);
 ---
 
 <Logo brand={brand} mark={mark} />
-<p>
-  {
-    caption ??
-      `Built on a ${cols} × ${rows} field grid. Every curve and terminal lands on a grid line — reproduce the mark from the supplied artwork, never redraw it.`
-  }
-</p>
+<p>{label}</p>
+<p>{caption ?? constructionCaption}</p>
