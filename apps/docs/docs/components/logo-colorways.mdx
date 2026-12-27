@@ -42,7 +42,10 @@ Set `mark="brandmark"` to apply the same approved combinations to the standalone
 Replace `brand.logo.colorways` in `brandtree.config.ts` to change the rendered
 pairs. This fragment uses the universal `black` and `white` references. Add
 palette tokens from your own configuration for other approved combinations.
-An omitted label leaves just the generated foreground/background caption.
+Each card identifies the artwork and background separately, with their
+palette names and source CSS color values. A label is optional; the pair
+still identifies the example. The plate always shows the authored colors,
+independent of the surrounding light or dark theme.
 
 ```ts
 colorways: [
@@ -54,8 +57,9 @@ colorways: [
 ## Layout and selection
 
 Every entry in `brand.logo.colorways` is rendered in configuration order; there
-is no `only` filter. `cols` controls the layout from `48rem` up. Below that
-viewport width, the grid always uses two columns, including when `cols={1}`.
+is no `only` filter. `cols` sets the maximum number of columns. The grid drops
+columns when the available width would make the color values hard to read,
+including when the exhibit is nested in a narrow panel.
 
 ## API reference
 
@@ -73,7 +77,7 @@ viewport width, the grid always uses two columns, including when `cols={1}`.
     },
     cols: {
       type: "number",
-      description: "Columns from the medium breakpoint up.",
+      description: "Maximum columns, when there is enough space.",
       default: "3",
     },
     class: {

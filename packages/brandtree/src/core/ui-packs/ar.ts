@@ -20,6 +20,10 @@ export const ar = {
   color: {
     copied: "تم نسخ اللون",
     textOn: "النص على",
+    artwork: "العلامة",
+    background: "الخلفية",
+    black: "أسود",
+    white: "أبيض",
     sameColorNoContrast: "اللون نفسه، لا يوجد تباين",
     shade: "درجة",
     hex: "HEX",
