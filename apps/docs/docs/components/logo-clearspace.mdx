@@ -1,6 +1,6 @@
 ---
 title: Logo Clearspace
-description: Show the protected space around your logo with a labeled measurement diagram.
+description: Show the protected space around your logo with a labeled diagram.
 sidebar:
   order: 9
 ---
@@ -49,10 +49,15 @@ clearspace: { ratio: 0.5, unit: "the height of the lowercase b" },
 
 ## Clearspace behavior
 
-The diagram uses `brand.logo.clearspace.ratio` for its padding and
-`brand.logo.clearspace.unit` in the localized caption. There is no per-instance
-spacing override. Measurement ticks are hidden at viewport widths up to `34rem`;
-the protected zone and caption remain visible.
+The hatched area is the protected space. The diagram fits the configured artwork
+aspect ratio and uses `brand.logo.clearspace.ratio` for its schematic padding;
+its numeric geometry is not a measurement of visible ink or of a glyph in your
+artwork. For production, follow the author-defined
+`brand.logo.clearspace.unit` in the localized caption. This can be a letter's
+height, part of the mark, or another reference you specify. For SVGs that
+contain extra padding, measure the approved artwork rather than the image box.
+The Markdown export preserves this authored rule without substituting a
+logo-height formula.
 
 ## API reference
 

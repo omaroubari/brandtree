@@ -2,6 +2,10 @@
 import type { BrandConfig } from "../../brand/schema";
 import Logo from "./Logo.astro";
 import type { UIStrings } from "../../core/i18n-ui";
+import {
+  clearspaceInstruction,
+  clearspaceSketch,
+} from "./helpers/logo-clearspace";
 
 interface Props {
   brand: BrandConfig;
@@ -13,110 +17,162 @@ interface Props {
 const { brand, ui, mark = "logotype", class: className } = Astro.props;
 
 const { ratio, unit } = brand.logo.clearspace;
-const clearspaceCopy = ui.logo.clearspaceInstruction
-  .replace("{unit}", unit)
-  .replace("{mark}", mark);
-/** Clear space is expressed as a fraction of the logo's own height. */
-const pad = `calc(var(--logo-h) * ${ratio})`;
+const clearspaceCopy = clearspaceInstruction(ui, mark, unit);
+const artwork = brand.logo[mark];
+
+// The reference unit may be a glyph, not the logo height. The diagram uses the
+// configured artwork box for a proportional sketch; it does not measure ink.
+const sketch = clearspaceSketch(
+  artwork.aspect,
+  ratio,
+  mark === "brandmark" ? 5 : 18,
+);
+const style = {
+  "--clear-width": `${sketch.widthRem}rem`,
+  "--clear-aspect": sketch.aspectRatio,
+  "--clear-inline-inset": `${sketch.inlineInset * 100}%`,
+  "--clear-block-inset": `${sketch.blockInset * 100}%`,
+};
 ---
 
 <figure class:list={["clear", "escape", className]}>
-  <div class="clear__stage" style={`--pad: ${pad};`}>
-    <div class="clear__zone">
-      <div class="clear__logo">
-        <Logo
-          brand={brand}
-          mark={mark}
-          width={mark === "brandmark" ? "5rem" : "18rem"}
-        />
+  <div class="clear__stage">
+    <div class="clear__zone" style={style}>
+      <div
+        class="clear__art"
+        role="img"
+        aria-label={artwork.altText ??
+          `${brand.meta.name} ${ui.logo[mark] ?? mark}`}>
+        <span aria-hidden="true"
+          ><Logo brand={brand} mark={mark} width="100%" /></span
+        >
       </div>
+      {
+        sketch.margin > 0 && (
+          <>
+            <span
+              class="clear__measure clear__measure--block"
+              aria-hidden="true">
+              <span>x</span>
+            </span>
+            <span
+              class="clear__measure clear__measure--inline"
+              aria-hidden="true">
+              <span>x</span>
+            </span>
+          </>
+        )
+      }
     </div>
-    <span class="clear__tick clear__tick--top" aria-hidden="true"
-      ><span class="mono">x</span></span
-    >
-    <span class="clear__tick clear__tick--side" aria-hidden="true"
-      ><span class="mono">x</span></span
-    >
   </div>
 
   <figcaption class="caption clear__caption">
-    {clearspaceCopy}
+    <span>{clearspaceCopy}</span>
+    <span class="clear__qualification">
+      {ui.logo.clearspaceSchematic ?? "Diagram is schematic, not to scale."}
+    </span>
   </figcaption>
 </figure>
 
 <style>
   .clear {
     display: grid;
+    min-inline-size: 0;
     gap: var(--space-s);
   }
 
   .clear__stage {
-    --logo-h: 4.5rem;
-    position: relative;
-    border: var(--rule) solid var(--border);
-    padding: clamp(2rem, 6vw, 4rem);
+    --clear-guide: color-mix(in srgb, var(--primary) 72%, var(--foreground));
     display: grid;
+    min-inline-size: 0;
     place-items: center;
+    padding: clamp(1.75rem, 6vw, 3.5rem) clamp(1.75rem, 7vw, 4rem);
+    border: var(--rule) solid var(--border);
+    border-radius: var(--radius);
+    background: var(--muted);
   }
 
   .clear__zone {
-    padding: var(--pad);
-    outline: 1px dashed color-mix(in srgb, var(--primary) 70%, transparent);
-    outline-offset: 0;
     position: relative;
+    inline-size: min(100%, var(--clear-width));
+    aspect-ratio: var(--clear-aspect);
+    outline: 1px dashed var(--clear-guide);
+    background-color: color-mix(in srgb, var(--primary) 8%, var(--background));
+    background-image: repeating-linear-gradient(
+      135deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--clear-guide) 17%, transparent) 5px 6px
+    );
   }
 
-  .clear__logo {
+  .clear__art {
+    position: absolute;
+    inset-block: var(--clear-block-inset);
+    inset-inline: var(--clear-inline-inset);
     display: grid;
     place-items: center;
+    min-inline-size: 0;
+    background: var(--background);
+    box-shadow: 0 0 0 1px
+      color-mix(in srgb, var(--clear-guide) 30%, transparent);
   }
 
-  /* Dimension ticks, drawn from the same --pad so the diagram cannot drift
-	   out of sync with the stated ratio. */
-  .clear__tick {
+  .clear__art > span {
+    inline-size: 100%;
+  }
+
+  .clear__measure {
+    position: absolute;
+    color: var(--foreground);
+    font-family: var(--font-mono, monospace);
+    font-size: var(--text-label);
+    line-height: 1;
+  }
+
+  .clear__measure--block {
+    inset-block-start: 0;
+    inset-inline-start: 50%;
+    block-size: var(--clear-block-inset);
+    border-inline-start: 1px solid var(--clear-guide);
+  }
+
+  .clear__measure--inline {
+    inset-block-start: 50%;
+    inset-inline-start: 0;
+    inline-size: var(--clear-inline-inset);
+    border-block-start: 1px solid var(--clear-guide);
+  }
+
+  .clear__measure > span {
     position: absolute;
     display: grid;
     place-items: center;
-    color: var(--primary);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    font-weight: var(--text-label--font-weight);
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--background);
   }
 
-  .clear__tick--top {
-    inset-block-start: calc(50% - var(--logo-h) / 2 - var(--pad));
-    inset-inline-start: 50%;
-    height: var(--pad);
-    transform: translateX(-50%);
-    border-inline-start: 1px solid
-      color-mix(in srgb, var(--primary) 55%, transparent);
-    padding-inline-start: 0.35rem;
+  .clear__measure--block > span {
+    inset-block-end: calc(100% + 0.25rem);
+    inset-inline-start: -0.625rem;
   }
 
-  .clear__tick--side {
-    inset-inline-start: calc(50% - var(--logo-w, 9rem) - var(--pad));
-    inset-block-start: 50%;
-    width: var(--pad);
-    transform: translateY(-50%);
-    border-block-start: 1px solid
-      color-mix(in srgb, var(--primary) 55%, transparent);
-    padding-block-start: 0.35rem;
-  }
-
-  @media (max-width: 34rem) {
-    .clear__tick {
-      display: none;
-    }
+  .clear__measure--inline > span {
+    inset-block-start: -0.625rem;
+    inset-inline-end: calc(100% + 0.25rem);
   }
 
   .clear__caption {
+    display: grid;
     max-width: var(--measure);
+    gap: 0.25rem;
+    overflow-wrap: anywhere;
     text-wrap: pretty;
   }
 
-  .clear__caption strong {
-    color: var(--primary);
-    font-weight: var(--text-label--font-weight);
+  .clear__qualification {
+    color: var(--muted-foreground);
   }
 </style>

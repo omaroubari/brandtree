@@ -36,6 +36,9 @@ export const ar = {
   languageSwitcher: { label: "اللغة" },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
+    logotype: "الشعار النصّي",
+    brandmark: "علامة الهوية",
+    clearspaceSchematic: "الرسم توضيحي وليس على مقياس الرسم.",
     clearspaceInstruction:
       "{unit} = x. اترك مساحة فارغة لا تقل عن x حول {mark} من جميع الجهات. لا يجوز أن يدخل أي نص أو صورة أو عنصر رسومي إلى هذه المنطقة.",
   },

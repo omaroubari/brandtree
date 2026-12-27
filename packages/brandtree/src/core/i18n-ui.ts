@@ -57,6 +57,9 @@ const languageSwitcherSchema = z
 const logoSchema = z
   .object({
     minimumSize: z.string().default("Minimum size"),
+    logotype: z.string().optional(),
+    brandmark: z.string().optional(),
+    clearspaceSchematic: z.string().optional(),
     clearspaceInstruction: z
       .string()
       .default(
