@@ -13,8 +13,9 @@ import treatmentsCode from "../../snippets/logo-misuse-treatments.mdx?raw";
 
 ## Usage
 
-Pass at least one misuse rule. The effect creates the visual
-mistake; the title and note explain what readers should do instead.
+Pass at least one misuse rule. Each entry pairs the original artwork (check
+mark) with the same artwork altered by the selected effect (cross). Write the
+title and note so the mistake and its fix are clear without seeing the image.
 The artwork comes from [Logos](/logos).
 
 ```mdx
@@ -76,9 +77,10 @@ preview and legibility group, it covers every preset effect.
 `"obstruct"`, `"rotate"`, `"outline"`, `"shadow"`, and `"pattern"`. These are preset
 visual treatments, not measurements or validators for uploaded artwork.
 
-Items are numbered automatically from one in array order. `cols` applies from
-`48rem` up; narrower viewports always use two columns. An empty `items` array
-renders an empty grid.
+Items are numbered automatically from one in array order. `cols` sets the
+maximum number of columns. The grid uses fewer columns when space is tight,
+keeping each pair together. In right-to-left content, the original sits on
+the right. An empty `items` array renders an empty grid.
 
 ## API reference
 
