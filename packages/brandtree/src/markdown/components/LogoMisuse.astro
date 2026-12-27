@@ -1,0 +1,17 @@
+---
+import type { LogoMisuseProps as Props } from "../../components";
+
+const { items } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <ol>
+      {items.map(({ title, note }) => (
+        <li>
+          <strong>{title}</strong>: {note}
+        </li>
+      ))}
+    </ol>
+  )
+}
