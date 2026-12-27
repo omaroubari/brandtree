@@ -199,15 +199,11 @@ hr {
 
 /* The measure belongs to the text, not to the container — otherwise every
    specimen, palette and diagram inherits a 34rem cage. */
-.prose,
-.block__copy,
-.block__content {
+.prose {
   max-width: none;
 }
 
-.prose > :where(p, ul, ol, dl, blockquote, h2, h3, h4),
-.block__copy > :where(p, ul, ol, dl, blockquote, h2, h3, h4),
-.block__note > :where(p, ul, ol, dl, blockquote, h2, h3, h4) {
+.prose > :where(p, ul, ol, dl, blockquote, h2, h3, h4) {
   max-width: var(--measure);
 }
 
