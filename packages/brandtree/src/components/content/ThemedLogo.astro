@@ -11,23 +11,11 @@ interface Props {
 const { brand, mark, width } = Astro.props;
 ---
 
-<Logo
-  brand={brand}
-  src={mark}
-  on="light"
-  class="theme-light-art"
-  style={{ width }}
-/>
-<Logo
-  brand={brand}
-  src={mark}
-  on="dark"
-  class="theme-dark-art"
-  style={{ width }}
-/>
+<Logo brand={brand} src={mark} on="light" data-on="light" style={{ width }} />
+<Logo brand={brand} src={mark} on="dark" data-on="dark" style={{ width }} />
 
 <style>
-  .theme-dark-art {
+  :where([data-on="dark"]) {
     display: none;
   }
 </style>

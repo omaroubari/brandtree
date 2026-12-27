@@ -16,6 +16,7 @@ const {
   src = "logotype",
   on = "light",
   alt,
+  "data-slot": dataSlot = "logo",
   class: className,
   "class:list": classList,
   ...imageProps
@@ -32,8 +33,9 @@ const description =
 ---
 
 <img
+  data-slot={dataSlot}
   {...imageProps}
-  class:list={["logo", className, classList]}
+  class:list={[className, classList]}
   src={url}
   alt={alt ?? description}
 />

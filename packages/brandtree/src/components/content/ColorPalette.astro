@@ -28,7 +28,7 @@ const {
 const colors = selectSwatches(brand, only, category);
 ---
 
-<div class:list={["palette", "escape", className]} data-color-palette>
+<div class:list={["palette", className]} data-color-palette>
   {
     colors.map((c) => (
       <ColorSwatch brand={brand} ui={ui} color={c} print={print} />
