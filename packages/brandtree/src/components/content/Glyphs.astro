@@ -1,15 +1,5 @@
 ---
-import type { UIStrings } from "../../core/i18n-ui";
-
-interface Props {
-  ui: UIStrings;
-  dir: "ltr" | "rtl";
-  font?: "display" | "text";
-  weight?: number;
-  /** Character sets to print. */
-  sets?: Array<{ label: string; chars: string }>;
-  class?: string;
-}
+import { defaultGlyphSets, type GlyphsProps as Props } from "./glyph-sets";
 
 const {
   ui,
@@ -19,61 +9,149 @@ const {
   sets,
   class: className,
 } = Astro.props;
-const defaultSets =
-  dir === "rtl"
-    ? [
-        { label: ui.typography.letters, chars: "ابتثجحخدذرزسشصضطظعغفقكلمنهوي" },
-        { label: ui.typography.numerals, chars: "٠١٢٣٤٥٦٧٨٩ 0123456789" },
-        {
-          label: ui.typography.punctuation,
-          chars: "،؛؟.!:()[]{}«»/\\&@#٪%*+−=",
-        },
-      ]
-    : [
-        { label: ui.typography.uppercase, chars: "ABCDEFGHIJKLMNOPQRSTUVWXYZ" },
-        { label: ui.typography.lowercase, chars: "abcdefghijklmnopqrstuvwxyz" },
-        { label: ui.typography.numerals, chars: "0123456789" },
-        {
-          label: ui.typography.punctuation,
-          chars: ".,;:!?‘’“”()[]{}/\\&@#%*+−=",
-        },
-      ];
-const resolvedSets = sets ?? defaultSets;
+const defaults = sets === undefined ? defaultGlyphSets(ui, dir) : [];
+const specimenStyle = {
+  "--glyph-family": `var(--font-${font})`,
+  "--glyph-weight": weight,
+};
 ---
 
-<div class:list={["glyphs", "escape", className]}>
-  {
-    resolvedSets.map((set) => (
-      <div class="glyphs__set">
-        <p class="label">{set.label}</p>
-        <p
-          class="glyphs__chars"
-          style={`font-family: var(--font-${font}); font-weight: ${weight};`}>
-          {set.chars}
-        </p>
-      </div>
-    ))
-  }
-</div>
+{
+  (defaults.length > 0 || (sets?.length ?? 0) > 0) && (
+    <div
+      class:list={["glyphs", "escape", className]}
+      dir={dir}
+      style={specimenStyle}>
+      <dl class="glyphs__sets">
+        {defaults.map((set) => (
+          <div class="glyphs__set">
+            <dt class="label glyphs__label">{set.label}</dt>
+            <dd class="glyphs__specimen" lang={set.lang}>
+              {set.rows.map((row) => (
+                <div
+                  class:list={[
+                    "glyphs__cells",
+                    { "glyphs__cells--numerals": set.numerals },
+                  ]}>
+                  {[...row].map((char) => (
+                    <span class="glyphs__cell" dir="ltr">
+                      {char}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </dd>
+          </div>
+        ))}
+        {sets?.map((set) => (
+          <div class="glyphs__set">
+            <dt class="label glyphs__label">{set.label}</dt>
+            <dd class="glyphs__specimen">
+              <p class="glyphs__run" dir={set.dir ?? dir} lang={set.lang}>
+                {set.chars}
+              </p>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
 
 <style>
   .glyphs {
-    display: grid;
-    gap: var(--space-l);
+    container-type: inline-size;
+    min-inline-size: 0;
+  }
+
+  .glyphs__sets {
+    margin: 0;
+    border-block-start: var(--rule) solid var(--border);
   }
 
   .glyphs__set {
     display: grid;
     gap: var(--space-xs);
-    border-block-start: var(--rule) solid var(--border);
-    padding-block-start: var(--space-s);
+    min-inline-size: 0;
+    border-block-end: var(--rule) solid var(--border);
+    padding-block: var(--space-s);
   }
 
-  .glyphs__chars {
+  .glyphs__label {
     margin: 0;
-    font-size: clamp(1.25rem, 3.4vw, 2.25rem);
-    line-height: 1.25;
-    letter-spacing: 0.01em;
-    word-break: break-all;
+    padding-block: var(--space-2xs);
+    overflow-wrap: anywhere;
+  }
+
+  .glyphs:dir(rtl) .glyphs__label {
+    letter-spacing: normal;
+  }
+
+  .glyphs__specimen {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--rule);
+    margin: 0;
+    font-family: var(--glyph-family);
+    font-weight: var(--glyph-weight);
+    font-size: clamp(1.625rem, 3.2cqi, 2.5rem);
+    line-height: 1.5;
+    letter-spacing: normal;
+  }
+
+  .glyphs__cells {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--rule);
+  }
+
+  .glyphs__cells--numerals {
+    direction: ltr;
+  }
+
+  .glyphs__cell,
+  .glyphs__run {
+    background-color: var(--muted);
+    color: var(--foreground);
+  }
+
+  .glyphs__cell {
+    display: grid;
+    min-block-size: 1.85em;
+    place-items: center;
+  }
+
+  .glyphs__run {
+    margin: 0;
+    padding: var(--space-xs) var(--space-s);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+    unicode-bidi: isolate;
+  }
+
+  @container (min-width: 24rem) {
+    .glyphs__cells {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .glyphs__cells--numerals {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 38rem) {
+    .glyphs__set {
+      grid-template-columns: minmax(7rem, 16%) minmax(0, 1fr);
+      gap: var(--space-s);
+    }
+
+    .glyphs__cells {
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+    }
+
+    .glyphs__cells--numerals {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+    }
   }
 </style>

@@ -1,0 +1,19 @@
+---
+import {
+  defaultGlyphSets,
+  type GlyphsProps as Props,
+} from "../../components/content/glyph-sets";
+
+const { ui, dir, sets = defaultGlyphSets(ui, dir) } = Astro.props;
+---
+
+{
+  sets.map((set) => (
+    <>
+      <p>
+        <strong>{set.label}</strong>
+      </p>
+      <p>{set.chars}</p>
+    </>
+  ))
+}
