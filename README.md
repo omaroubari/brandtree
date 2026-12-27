@@ -91,9 +91,9 @@ Useful options:
 - `dev` and `check`: `--strict` to fail on recoverable content diagnostics.
   Both commands include drafts. Production builds omit them.
 
-Dev, build, and check each generate their own app in `.brandtree/dev/`,
-`.brandtree/build/`, and `.brandtree/check/`. You can build and check while
-dev runs. Existing scripts using `check --isolated` still work.
+You can build and check while dev runs. Check reads the live dev app and
+types when they match the project. Otherwise it generates its own app in
+`.brandtree/check/`. Use `check --isolated` to force independent generation.
 
 Run `brandtree <command> --help` for command-specific options. Stop the development
 or preview server with Ctrl+C. Preview requires a previous build and both its

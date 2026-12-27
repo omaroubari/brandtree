@@ -22,8 +22,8 @@ pnpm --filter brandtree-sandbox build
 pnpm --filter brandtree-sandbox check
 ```
 
-You can run check and build alongside dev. Each command keeps its generated
-app and Vite cache in its own directory under `.brandtree/`.
+You can run check and build alongside dev. Check reuses the current dev app
+read-only. Pass `--isolated` to exercise independent generation and Astro sync.
 
 Include both `apps/sandbox/brandtree.tgz` and `pnpm-lock.yaml` when committing a
 snapshot update. This checks packed files and exports inside the monorepo.
@@ -185,7 +185,7 @@ pnpm --filter brandtree-sandbox check
 pnpm --filter brandtree-sandbox preview
 ```
 
-The check command prepares the runtime and validates authored inputs and
+The check command validates authored inputs and
 components without changing `dist/`. Refresh the packed package before checking
 new framework changes. The root check excludes this separately packed snapshot;
 run `pnpm --filter brandtree-sandbox check` explicitly for consumer verification.

@@ -3325,7 +3325,7 @@ packages:
     engines: {node: '>=8'}
 
   brandtree@file:apps/sandbox/brandtree.tgz:
-    resolution: {integrity: sha512-YN9SpaAvRYGa/KMqbzVMCaU9aTUfZCJ2gt8DSs66td/FbIjLhHit9KXwxd3LYTf2py9CvnabCRa338pnnGf87Q==, tarball: file:apps/sandbox/brandtree.tgz}
+    resolution: {integrity: sha512-5KcZ7NVQ1C821HJkGRKKIas6AWH1N/twD7KjPrqdbc8JsODgHrzXGc7vMjm3yjJIpyJdN+kYd02bPXaWhhKqAw==, tarball: file:apps/sandbox/brandtree.tgz}
     version: 0.1.0
     engines: {node: '>=22.12.0'}
     hasBin: true

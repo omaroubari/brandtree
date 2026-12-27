@@ -43,6 +43,7 @@ beforeEach(() => {
   vi.spyOn(process.stderr, "write").mockReturnValue(true);
   vi.resetAllMocks();
   vi.mocked(acquireDevLock).mockReturnValue({
+    publish: vi.fn(),
     owns: vi.fn(() => true),
     updatePort: vi.fn(),
     release: vi.fn(),
@@ -83,6 +84,14 @@ it("scans and generates the runtime for a queued edit", async () => {
   });
 
   await runDev();
+  const publish = vi.mocked(acquireDevLock).mock.results[0]!.value.publish;
+  expect(publish).toHaveBeenLastCalledWith("ready");
+  const watcher = vi.mocked(watch).mock.results[0]!.value;
+  const change = watcher.on.mock.calls.find(
+    ([event]: string[]) => event === "all",
+  )[1];
+  change("change", "content/page.mdx");
+  expect(publish).toHaveBeenLastCalledWith("pending");
   const regenerate = vi.mocked(createRegenerationQueue).mock.calls[0]![0];
   await regenerate([
     { event: "change", path: `${process.cwd()}/content/page.mdx` },
@@ -94,6 +103,17 @@ it("scans and generates the runtime for a queued edit", async () => {
   });
   expect(generateRuntime).toHaveBeenCalledExactlyOnceWith(runtime);
   expect(logger.error).not.toHaveBeenCalled();
+  expect(publish).toHaveBeenLastCalledWith("ready");
+
+  vi.mocked(scanProject).mockImplementationOnce(async () => {
+    change("change", "content/second.mdx");
+    return runtime;
+  });
+  await regenerate([]);
+  expect(publish).toHaveBeenLastCalledWith("pending");
+  vi.mocked(scanProject).mockRejectedValueOnce(new Error("Invalid YAML"));
+  await regenerate([]);
+  expect(publish).toHaveBeenLastCalledWith("failed");
 });
 
 // Lock-file behavior lives in dev-lock.test.ts. These cases cover CLI ordering

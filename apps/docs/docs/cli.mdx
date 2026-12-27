@@ -29,7 +29,7 @@ project dependencies, `pnpm brandtree …` runs the version recorded by that pro
 | ------------ | --------------------------------------------------------------------------------- |
 | `init [dir]` | Create missing starter files in the target directory and print next steps.        |
 | `dev`        | Scan authored inputs, generate `.brandtree/dev/`, start Astro, and watch changes. |
-| `check`      | Prepare a runtime, run Astro sync, and type-check once; leave `dist/` unchanged.  |
+| `check`      | Scan inputs and type-check using current dev files or an independent runtime.     |
 | `build`      | Prepare `.brandtree/build/` and build a static website into `dist/`.              |
 | `preview`    | Serve the existing production output through the generated Astro app.             |
 
@@ -129,9 +129,13 @@ Use the existing server or stop it before starting another. A later invocation
 replaces a stale lock after its process has exited. Never delete an active lock
 to force two servers to share a generated runtime.
 
-You can run `check` and `build` while dev runs. Each command writes its own
-generated files and Vite cache under `.brandtree/check/`, `.brandtree/build/`,
-or `.brandtree/dev/`.
+You can run `check` and `build` while dev runs. Build always writes to its
+own runtime. Check scans the project and reads the dev app and Astro types
+when they are current. It never writes to the dev app.
+
+Check waits up to one second for a pending update. If dev is unavailable,
+regeneration fails, or the project changes during checking, check generates
+and syncs `.brandtree/check/` independently. CI also uses this independent path.
 
 ## Check options and failure behavior
 
@@ -142,7 +146,7 @@ pnpm brandtree check --strict
 | Option       | Behavior                                                                            |
 | ------------ | ----------------------------------------------------------------------------------- |
 | `--strict`   | Fail during preparation on error diagnostics, including invalid frontmatter values. |
-| `--isolated` | Accepted for compatibility. Checks always use `.brandtree/check/`.                  |
+| `--isolated` | Force a fresh scan, generation and Astro sync in `.brandtree/check/`.               |
 
 Dev and check include drafts automatically. Build omits draft routes.
 
