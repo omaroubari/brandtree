@@ -4,6 +4,7 @@ import {
   colorCss,
   colorToHex,
   colorToRgb,
+  contrastRatio,
   formatColor,
   resolveColor,
 } from "../../brand/tokens";
@@ -17,29 +18,41 @@ interface Props {
 }
 
 const { brand, ui, color, print = true } = Astro.props;
-const localizedColor =
-  brand.colors.swatches.find((swatch) => swatch.id === color.id) ?? color;
-
-const resolved = resolveColor(brand, localizedColor.color);
-const source = resolved.value;
+const swatch =
+  brand.colors.swatches.find((entry) => entry.id === color.id) ?? color;
+const { value: source, css: paint } = resolveColor(brand, swatch.color);
+const black = resolveColor(brand, "black");
+const white = resolveColor(brand, "white");
+const foreground = swatch.on
+  ? resolveColor(brand, swatch.on)
+  : contrastRatio(source, black.value) >= contrastRatio(source, white.value)
+    ? black
+    : white;
 const sourceCss = colorCss(source);
-const fg = color.on
-  ? resolveColor(brand, localizedColor.on!).css
-  : "contrast-color(var(--swatch-bg))";
-const [r, g, b] = colorToRgb(source);
-const hex = colorToHex(source).replace("#", "").toLowerCase();
 const sourceLabel = source.space.toUpperCase();
-const sourceValue = formatColor(source).replace("#", "");
+const rows = print
+  ? [
+      ...(source.space === "hex"
+        ? []
+        : [[ui.color.hex, colorToHex(source), "ltr"]]),
+      [ui.color.rgb, colorToRgb(source).join(", "), "ltr"],
+      ...(swatch.cmyk ? [[ui.color.cmyk, swatch.cmyk.join(", "), "ltr"]] : []),
+      ...(swatch.pantone ? [[ui.color.pantone, swatch.pantone, "auto"]] : []),
+    ]
+  : [];
 ---
 
 <article
   class="swatch"
-  style={`--swatch-bg: ${sourceCss}; --swatch-fg: ${fg}; --span: ${localizedColor.span ?? 1}; --rows: ${localizedColor.rows ?? 1};`}>
+  style={`--swatch-bg: ${paint}; --swatch-fg: ${foreground.css}; --span: ${swatch.span ?? 1}; --rows: ${swatch.rows ?? 1};`}>
   <button
-    class="swatch__field soft-outline"
+    class="swatch__field"
     type="button"
     data-copy-color={sourceCss}
-    aria-label={`${ui.actions.copy} ${localizedColor.name} ${sourceLabel} ${ui.actions.copyToClipboard}`}>
+    aria-label={`${ui.actions.copy} ${swatch.name} ${sourceLabel} ${ui.actions.copyToClipboard}`}>
+    <span class="swatch__pairing" aria-hidden="true">
+      <span lang="en">Aa</span><span lang="ar">أب</span>
+    </span>
     <span class="swatch__copy-icon" aria-hidden="true">
       <svg
         viewBox="0 0 24 24"
@@ -53,46 +66,28 @@ const sourceValue = formatColor(source).replace("#", "");
         ></path>
       </svg>
     </span>
-    <h3 class="swatch__name">{localizedColor.name}</h3>
-
-    <div class="swatch__specs">
-      <p class="swatch__spec mono"><span>{sourceLabel}</span> {sourceValue}</p>
-      {
-        print && source.space !== "hex" && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.hex}</span> {hex}
-          </p>
-        )
-      }
-      {
-        print && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.rgb}</span> {r} {g} {b}
-          </p>
-        )
-      }
-      {
-        print && localizedColor.cmyk && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.cmyk}</span> {localizedColor.cmyk.join(" ")}
-          </p>
-        )
-      }
-      {
-        print && localizedColor.pantone && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.pantone}</span> {localizedColor.pantone}
-          </p>
-        )
-      }
-    </div>
   </button>
 
-  {
-    localizedColor.usage && (
-      <p class="caption swatch__usage">{localizedColor.usage}</p>
-    )
-  }
+  <div class="swatch__details">
+    <h3 class="swatch__name">{swatch.name}</h3>
+    {swatch.usage && <p class="caption swatch__usage">{swatch.usage}</p>}
+    <dl class="swatch__specs mono">
+      <div class="swatch__spec swatch__spec--source">
+        <dt>{sourceLabel}</dt>
+        <dd><bdi dir="ltr">{formatColor(source)}</bdi></dd>
+      </div>
+      {
+        rows.map(([label, value, direction]) => (
+          <div class="swatch__spec">
+            <dt>{label}</dt>
+            <dd>
+              <bdi dir={direction}>{value}</bdi>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 </article>
 
 <style>
@@ -100,44 +95,63 @@ const sourceValue = formatColor(source).replace("#", "");
     grid-column: span var(--span);
     grid-row: span var(--rows);
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(6rem, 1fr) auto;
     min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--card-foreground);
   }
 
   .swatch__field {
+    appearance: none;
     background: var(--swatch-bg);
     color: var(--swatch-fg);
     border: 0;
-    font: inherit;
+    border-block-end: 1px solid var(--border);
+    border-radius: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-xs);
+    min-width: 0;
+    padding: var(--space-s);
     text-align: start;
-    position: relative;
-    padding: var(--space-m);
-    padding-inline-end: calc(var(--space-m) + 1.5rem);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: var(--space-m);
-    min-height: 11rem;
-    width: 100%;
     cursor: copy;
-    transition: filter 0.15s var(--ease);
+    position: relative;
   }
 
-  .swatch__field:hover {
-    filter: brightness(1.05);
+  .swatch__field:focus-visible {
+    z-index: 1;
   }
 
-  .swatch__field:active {
-    filter: brightness(0.97);
+  .swatch__pairing {
+    font-family: var(--font-display);
+    font-size: var(--text-title-3);
+    font-weight: var(--text-title-3--font-weight);
+    line-height: 1.2;
+  }
+
+  .swatch__pairing [lang="ar"] {
+    display: none;
+  }
+
+  .swatch:dir(rtl) .swatch__pairing [lang="en"] {
+    display: none;
+  }
+
+  .swatch:dir(rtl) .swatch__pairing [lang="ar"] {
+    display: inline;
   }
 
   .swatch__copy-icon {
-    position: absolute;
-    inset-block-start: var(--space-m);
-    inset-inline-end: var(--space-m);
-    width: 1.1rem;
-    height: 1.1rem;
-    opacity: 0;
-    transition: opacity 0.15s var(--ease);
+    color: var(--card-foreground);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    padding: 0.4rem;
+    inline-size: 1.9rem;
+    block-size: 1.9rem;
+    flex: none;
   }
 
   .swatch__copy-icon svg {
@@ -146,43 +160,58 @@ const sourceValue = formatColor(source).replace("#", "");
     height: 100%;
   }
 
-  .swatch__field:hover .swatch__copy-icon,
-  .swatch__field:focus-visible .swatch__copy-icon {
-    opacity: 1;
+  .swatch__field:is(:hover, :focus-visible) .swatch__copy-icon {
+    outline: 1px solid currentColor;
   }
 
-  /* The name sits large at the top of the field; the build values sit small in
-	   the bottom corner, as on the printed colour page. */
+  .swatch__details {
+    display: grid;
+    align-content: start;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    min-width: 0;
+  }
+
   .swatch__name {
+    margin: 0;
     font-family: var(--font-display);
     font-size: var(--text-title-3);
     line-height: var(--text-title-3--line-height);
-    letter-spacing: var(--text-title-3--letter-spacing);
     font-weight: var(--text-title-3--font-weight);
-    /* Compound names ("Orange/Red") must break rather than run into the
-		   neighbouring field. */
-    overflow-wrap: break-word;
-  }
-
-  .swatch__specs {
-    align-self: end;
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .swatch__spec {
-    display: grid;
-    grid-template-columns: 3.1rem minmax(0, 1fr);
-    gap: 0.35rem;
-    opacity: 0.85;
-  }
-
-  .swatch__spec span {
-    opacity: 0.6;
+    overflow-wrap: anywhere;
   }
 
   .swatch__usage {
-    margin-block-start: var(--space-xs);
+    margin: 0;
     text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .swatch__specs {
+    margin: 0;
+  }
+
+  .swatch__spec {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--space-xs);
+    padding-block: 0.2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .swatch__spec--source {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: var(--space-xs);
+  }
+
+  .swatch__spec dt {
+    font-weight: 600;
+  }
+
+  .swatch__spec dd {
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
   }
 </style>
