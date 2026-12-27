@@ -23,72 +23,127 @@ const {
 } = Astro.props;
 
 const family = brand.typography.families.find((f) => f.id === font);
+const role = font === "display" ? ui.typography.display : ui.typography.text;
 ---
 
-<div class:list={["specimen", "escape", className]}>
-  <p
-    class="specimen__glyph"
-    style={`font-family: var(--font-${font}); font-weight: ${weight};`}>
-    {glyph}
-  </p>
-  <div class="specimen__meta">
-    <p class="label">
-      {font === "display" ? ui.typography.display : ui.typography.text}
-    </p>
-    <p class="specimen__name" style={`font-family: var(--font-${font});`}>
-      {family?.name}
-    </p>
-    {family?.foundry && <p class="caption">{family.foundry}</p>}
-    {family?.note && <p class="caption specimen__note">{family.note}</p>}
+<figure
+  class:list={["specimen", "escape", className]}
+  style={`--specimen-family: var(--font-${font}); --specimen-weight: ${weight};`}>
+  <div class="specimen__plate">
+    <p class="specimen__glyph" dir="auto">{glyph}</p>
+  </div>
+  <figcaption class="specimen__caption">
+    <div class="specimen__identity">
+      <p class="label">{role}</p>
+      {
+        family?.name && (
+          <p class="specimen__name">
+            <bdi>{family.name}</bdi>
+          </p>
+        )
+      }
+      {
+        family?.foundry && (
+          <p class="caption">
+            <bdi>{family.foundry}</bdi>
+          </p>
+        )
+      }
+    </div>
+    <dl class="specimen__weight">
+      <dt class="label">{ui.typography.weight}</dt>
+      <dd class="mono"><bdi>{weight}</bdi></dd>
+    </dl>
     {
-      family?.url && (
-        <p class="caption">
-          <a href={family.url} rel="noreferrer noopener" target="_blank">
-            {ui.brand.licenceAndDownloads}
-          </a>
-        </p>
+      (family?.note || family?.url) && (
+        <div class="specimen__details">
+          {family.note && (
+            <p class="caption">
+              <bdi>{family.note}</bdi>
+            </p>
+          )}
+          {family.url && (
+            <p class="caption">
+              <a href={family.url} rel="noreferrer noopener" target="_blank">
+                {ui.brand.licenceAndDownloads}
+              </a>
+            </p>
+          )}
+        </div>
       )
     }
-  </div>
-</div>
+  </figcaption>
+</figure>
 
 <style>
   .specimen {
-    display: grid;
-    gap: var(--space-l);
-    align-items: end;
-    border-block-start: var(--rule) solid var(--border);
-    padding-block-start: var(--space-m);
+    min-inline-size: 0;
+    margin-block: 0;
+    border: var(--rule) solid var(--border);
+    background: var(--background);
   }
 
-  @media (min-width: 48rem) {
-    .specimen {
-      grid-template-columns: minmax(0, 1fr) 14rem;
-    }
+  .specimen__plate {
+    container-type: inline-size;
+    display: grid;
+    align-items: center;
+    padding: clamp(var(--space-m), 4vw, var(--space-xl));
+    background: var(--muted);
   }
 
   .specimen__glyph {
-    font-size: clamp(7rem, 26vw, 20rem);
-    letter-spacing: -0.04em;
+    min-inline-size: 0;
+    max-inline-size: none;
     margin: 0;
+    font-family: var(--specimen-family);
+    font-size: clamp(2.5rem, 22vw, 13rem);
+    font-size: clamp(2.5rem, 23cqi, 13rem);
+    font-weight: var(--specimen-weight);
+    line-height: 1.4;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
   }
 
-  .specimen__meta {
+  .specimen__caption {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-m);
+    align-items: start;
+    border-block-start: var(--rule) solid var(--border);
+    padding: var(--space-m);
+  }
+
+  .specimen__identity,
+  .specimen__details {
+    display: grid;
+    min-inline-size: 0;
     gap: var(--space-2xs);
-    align-content: end;
-    padding-block-end: var(--space-s);
+    overflow-wrap: anywhere;
   }
 
   .specimen__name {
+    font-family: var(--specimen-family);
     font-size: var(--text-heading);
     line-height: var(--text-heading--line-height);
-    letter-spacing: var(--text-heading--letter-spacing);
     font-weight: var(--text-heading--font-weight);
+    letter-spacing: normal;
+    text-align: start;
   }
 
-  .specimen__note {
-    margin-block-start: var(--space-2xs);
-    text-wrap: pretty;
+  .specimen__weight {
+    display: grid;
+    gap: var(--space-2xs);
+    justify-items: end;
+    margin: 0;
+  }
+
+  .specimen__weight dd {
+    margin: 0;
+  }
+
+  .specimen__details {
+    grid-column: 1 / -1;
+    padding-block-start: var(--space-s);
+    border-block-start: var(--rule) solid var(--border);
   }
 </style>
