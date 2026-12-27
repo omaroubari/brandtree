@@ -30,16 +30,16 @@ Keep structured brand specifications in configuration and read them from
 
 ### Keep longer values in stacked rows
 
-The default layout keeps each term beside its value and stacks the pairs.
-Use this for explanations that need more room than compact metadata.
+The default layout aligns terms and values in two columns. In a narrow
+column, each value moves below its own term. Use this layout for
+production notes and longer explanations.
 
 <ComponentPreview path="spec-list" code={previewCode} />
 
 ### Place short specifications side by side
 
-Use `inline` for a small set of compact values. Each term sits above its value.
-This layout does not wrap or switch back to rows at smaller widths, so prefer
-the stacked default for long values or many items.
+Use `inline` for compact handoff details. Each term sits above its value,
+and the pairs wrap into more rows when space is limited.
 
 <ComponentPreview path="spec-list-inline" code={example0} />
 
@@ -48,13 +48,13 @@ the stacked default for long values or many items.
 <TypeTable
   type={{
     items: {
-      type: "Array<{ term: string; value: string }>",
+      type: 'Array<{ term: string; value: string; valueDir?: "ltr" | "rtl" }>',
       required: true,
       description: "Key/value rows, in order.",
     },
     inline: {
       type: "boolean",
-      description: "Lay the pairs out side by side instead of stacked.",
+      description: "Lay the pairs out side by side when space allows.",
       default: "false",
     },
     class: {
@@ -65,4 +65,11 @@ the stacked default for long values or many items.
 />
 
 Each item has a `term` and a `value`, both strings. Values render as text rather
-than markup. No content slot is rendered.
+than markup, so readers can select and copy the original values. Include any
+units in the value (for example, `85 × 55 mm`); the component does not convert,
+translate, or reformat them. Terms and values each follow their own text
+direction by default. Set `valueDir: "rtl"` when an Arabic sentence
+starts with a Latin acronym, such as `CMYK للأوفست والرقمي`, so the acronym
+does not determine how the whole sentence is read. Markdown exports list the
+same pairs in author order without adding direction markers.
+No content slot is rendered.

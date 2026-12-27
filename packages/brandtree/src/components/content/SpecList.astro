@@ -1,8 +1,13 @@
 ---
 interface Props {
   /** Key/value rows, in order. */
-  items: Array<{ term: string; value: string }>;
-  /** Lay the pairs out side by side instead of stacked. */
+  items: Array<{
+    term: string;
+    value: string;
+    /** Override the first-strong-character direction for mixed prose. */
+    valueDir?: "ltr" | "rtl";
+  }>;
+  /** Lay the pairs out side by side when space allows. */
   inline?: boolean;
   class?: string;
 }
@@ -14,8 +19,12 @@ const { items, inline = false, class: className } = Astro.props;
   {
     items.map((item) => (
       <div class="specs__row">
-        <dt class="label specs__term">{item.term}</dt>
-        <dd class="specs__value mono">{item.value}</dd>
+        <dt class="specs__term">
+          <bdi>{item.term}</bdi>
+        </dt>
+        <dd class="specs__value mono">
+          <bdi dir={item.valueDir}>{item.value}</bdi>
+        </dd>
       </div>
     ))
   }
@@ -23,35 +32,56 @@ const { items, inline = false, class: className } = Astro.props;
 
 <style>
   .specs {
+    container: spec-list / inline-size;
     display: grid;
-    gap: 0.35rem;
-  }
-
-  .specs--inline {
-    grid-auto-flow: column;
-    grid-auto-columns: max-content;
-    gap: var(--space-l);
+    min-inline-size: 0;
+    margin: 0;
+    border-block-end: var(--rule) solid var(--border);
   }
 
   .specs__row {
     display: grid;
-    grid-template-columns: minmax(5rem, 8rem) minmax(0, 1fr);
-    gap: var(--space-s);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2xs);
     align-items: baseline;
-    padding-block: 0.2rem;
+    align-content: start;
+    min-inline-size: 0;
+    border-block-start: var(--rule) solid var(--border);
+    padding-block: var(--space-s);
   }
 
-  .specs--inline .specs__row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.15rem;
+  .specs--inline {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    column-gap: var(--space-m);
+  }
+
+  .specs__term,
+  .specs__value {
+    margin: 0;
+    overflow-wrap: anywhere;
   }
 
   .specs__term {
     color: var(--muted-foreground);
+    font-family: var(--font-body);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    font-weight: var(--text-label--font-weight);
   }
 
   .specs__value {
-    margin: 0;
-    color: inherit;
+    color: var(--foreground);
+  }
+
+  .specs__value bdi:dir(rtl) {
+    font-family: var(--font-body);
+    letter-spacing: normal;
+  }
+
+  @container spec-list (min-width: 22rem) {
+    .specs:not(.specs--inline) .specs__row {
+      grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+      column-gap: var(--space-m);
+    }
   }
 </style>
