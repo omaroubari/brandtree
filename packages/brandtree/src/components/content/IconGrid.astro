@@ -36,89 +36,163 @@ const icons = only
 
 const label = (name: string) =>
   name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
+
+// Keep custom data out of the inline declarations, and prevent an invalid
+// count from invalidating the entire CSS grid.
+const columns = Number.isInteger(cols) && cols > 0 ? cols : 4;
+const divisions = Number.isInteger(unit) && unit > 0 ? unit : 24;
 ---
 
 <div
   class:list={["icons", "escape", className]}
-  style={`--cols: ${cols}; --unit: ${unit};`}>
-  {
-    icons.map((icon, i) => (
-      <figure class="icons__item">
-        <div class:list={["icons__field", i === 0 && "icons__field--gridded"]}>
-          <span class="icons__art" set:html={icon.svg} />
-        </div>
-        <figcaption class="caption icons__caption">
-          <span class="icons__name">{label(icon.name)}</span>
-          <span class="icons__version mono">{version}</span>
-        </figcaption>
-      </figure>
-    ))
-  }
+  style={`--cols: ${columns}; --unit: ${divisions};`}>
+  <div class="icons__tiles">
+    {
+      icons.map((icon, i) => (
+        <figure class="icons__item">
+          <div class="icons__field">
+            <div
+              class:list={["icons__board", i === 0 && "icons__board--gridded"]}>
+              <span class="icons__art" aria-hidden="true" set:html={icon.svg} />
+            </div>
+            {i === 0 && (
+              <bdi class="icons__unit mono">
+                {divisions} × {divisions}
+              </bdi>
+            )}
+          </div>
+          <figcaption class="icons__caption">
+            <span class="icons__name">
+              <bdi>{label(icon.name)}</bdi>
+            </span>
+            <div class="icons__details mono">
+              <bdi class="icons__key">{icon.name}</bdi>
+              <bdi class="icons__version">{version}</bdi>
+            </div>
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
 </div>
 
 <style>
   .icons {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--space-m);
+    container-type: inline-size;
   }
 
-  @media (max-width: 47.999rem) {
-    .icons {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .icons__tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: var(--space-m) var(--space-xs);
+  }
+
+  @container (max-width: 47.999rem) {
+    .icons__tiles {
+      grid-template-columns: repeat(min(3, var(--cols)), minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 29.999rem) {
+    .icons__tiles {
+      grid-template-columns: repeat(min(2, var(--cols)), minmax(0, 1fr));
+    }
+  }
+
+  @container (max-width: 15.999rem) {
+    .icons__tiles {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
   .icons__item {
-    margin: 0;
-    display: grid;
-    gap: var(--space-xs);
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    margin: 0;
+    border: var(--rule) solid var(--border);
+    background: var(--background);
   }
 
   .icons__field {
-    position: relative;
-    aspect-ratio: 1;
-    border: var(--rule) solid var(--border);
     display: grid;
+    position: relative;
     place-items: center;
-    padding: 22%;
+    block-size: clamp(6.75rem, 14cqi, 11rem);
+    min-width: 0;
+    padding: var(--space-s) var(--space-xs);
+    background: color-mix(in srgb, var(--muted) 60%, var(--background));
+    border-block-end: var(--rule) solid var(--border);
   }
 
-  /* The first tile shows the pixel grid the set is drawn on. */
-  .icons__field--gridded::before {
-    content: "";
-    position: absolute;
-    inset: 22%;
+  .icons__board {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: min(70%, 4.25rem);
+    aspect-ratio: 1;
+  }
+
+  /* Only the first board exposes construction geometry. Its grid sits
+     behind the SVG's view box and does not change the artwork or its scale. */
+  .icons__board--gridded {
     background-image:
       linear-gradient(to right, var(--border) 1px, transparent 1px),
       linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size:
-      calc(100% / var(--unit)) calc(100% / var(--unit)),
-      calc(100% / var(--unit)) calc(100% / var(--unit));
-    background-repeat: repeat;
-    opacity: 0.7;
+    background-size: calc(100% / var(--unit)) calc(100% / var(--unit));
+    outline: var(--rule) solid var(--border);
   }
 
   .icons__art {
-    display: block;
+    display: grid;
+    place-items: center;
     width: 100%;
-    position: relative;
   }
 
   .icons__art :global(svg) {
+    display: block;
     width: 100%;
     height: auto;
+    max-height: 4.25rem;
     color: var(--foreground);
+  }
+
+  .icons__unit {
+    position: absolute;
+    inset-inline-end: var(--space-xs);
+    inset-block-end: calc(var(--space-xs) / 2);
+    color: var(--muted-foreground);
+    line-height: 1;
   }
 
   .icons__caption {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-xs);
+    display: grid;
+    gap: calc(var(--space-xs) / 2);
+    padding: var(--space-xs);
+    min-width: 0;
+    color: var(--foreground);
   }
 
   .icons__name {
-    color: var(--foreground);
+    font-weight: var(--text-label--font-weight);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .icons__details {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(var(--space-xs) / 2) var(--space-xs);
+    color: var(--muted-foreground);
+  }
+
+  .icons__key {
+    overflow-wrap: anywhere;
+  }
+
+  .icons__version {
+    overflow-wrap: anywhere;
   }
 </style>

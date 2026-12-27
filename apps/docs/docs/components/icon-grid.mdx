@@ -1,6 +1,6 @@
 ---
 title: Icon Grid
-description: Show a named SVG icon set with version labels and a construction-grid overlay.
+description: Show a named SVG icon set with its exact identifiers, versions, and a labeled construction grid.
 sidebar:
   order: 25
 ---
@@ -41,10 +41,14 @@ Pass icon names to `only` in display order. This example takes the first two sup
 
 Without `only`, icons sort alphabetically by name. An unknown selected name throws
 an error; an empty selection renders no tiles. The first displayed tile gets the
-construction grid; `unit` changes the overlay divisions, not the SVG’s view box.
+construction grid and a dimension label; `unit` changes the overlay divisions,
+not the SVG’s view box. Each tile shows the exact icon name below its readable
+title, so readers can reuse the identifier in code or match it to a source asset.
 
-Below `48rem`, the layout uses two columns regardless of `cols`. SVG strings render
-as HTML, so supply trusted project assets.
+The number of columns never exceeds `cols`. It steps down to three, two, then
+one as the exhibit gets narrower, including inside a constrained container.
+SVG strings render as HTML, so supply trusted project assets. The visual SVG
+is decorative to assistive technology; the icon name in the caption labels it.
 
 ## API reference
 
