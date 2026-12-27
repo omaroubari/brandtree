@@ -102,6 +102,8 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
+<LogoMisuse items={[{effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."}, {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."}]} />
+
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
@@ -190,6 +192,12 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
+    expect(output).toContain(
+      "1. **Keep original proportions**: Do not stretch the logo.",
+    );
+    expect(output).toContain(
+      "2. **Keep edges clean**: Do not add a drop shadow.",
+    );
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
@@ -227,6 +235,8 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toContain("misuse__comparison");
+    expect(page).toContain("Do not add a drop shadow.");
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
