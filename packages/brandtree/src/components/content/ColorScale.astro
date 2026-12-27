@@ -13,128 +13,169 @@ interface Props {
 }
 
 const { brand, ui, only, class: className } = Astro.props;
-
 const colors = selectColorFamilies(brand, only);
 ---
 
-<div
-  class:list={["colour-scale", "bleed", "escape", className]}
-  data-color-palette>
-  <div class="colour-scale__grid">
-    <div class="colour-scale__corner" aria-hidden="true"></div>
-    <div class="colour-scale__steps colour-scale__markers">
-      {
-        shadeSteps.map((step) => (
-          <div
-            class="colour-scale__step"
-            aria-label={`${ui.color.shade} ${step}`}>
-            {step}
-          </div>
-        ))
-      }
-    </div>
-    {
-      colors.map((color) => (
-        <>
-          <div class="colour-scale__name">{color.name}</div>
-          <div class="colour-scale__steps">
-            {shadeSteps.map((step) => {
-              const value = color.shades[step];
-              const css = colorCss(value);
-              return (
+<div class:list={["colour-scale", "escape", className]} data-color-palette>
+  {
+    colors.map((family) => (
+      <section class="colour-scale__family" aria-label={family.name}>
+        <h3 class="colour-scale__heading">
+          <bdi>{family.name}</bdi>
+          <bdi class="colour-scale__id mono" dir="ltr">
+            {family.id}
+          </bdi>
+        </h3>
+        <ol class="colour-scale__steps" role="list" aria-label={ui.color.shade}>
+          {shadeSteps.map((step) => {
+            const css = colorCss(family.shades[step]);
+            return (
+              <li>
                 <button
-                  class="colour-scale__cell soft-outline"
+                  class="colour-scale__cell"
                   type="button"
-                  style={`background: var(--color-${color.id}-${step}); color: contrast-color(${css});`}
                   data-copy-color={css}
-                  aria-label={`${ui.actions.copy} ${color.name} ${step}, ${ui.actions.copyToClipboard}`}>
-                  {/* <span class="colour-scale__value mono">
-                    {formatColor(value).replace("#", "")}
-                  </span> */}
+                  aria-label={`${ui.actions.copy} ${family.name} ${step}, ${css}`}
+                  title={`${ui.actions.copyToClipboard}: ${family.id}-${step}`}>
+                  <span
+                    class="colour-scale__sample"
+                    style={`--shade-fill: ${css}`}
+                    aria-hidden="true"
+                  />
+                  <span class="colour-scale__spec" dir="ltr">
+                    <span class="colour-scale__step">{step}</span>
+                    <code class="colour-scale__value">{css}</code>
+                  </span>
                 </button>
-              );
-            })}
-          </div>
-        </>
-      ))
-    }
-  </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))
+  }
 </div>
 
 <style>
   .colour-scale {
-    /* border: var(--rule) solid var(--border); */
-  }
-
-  .colour-scale__grid {
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
+    gap: var(--space-m);
   }
 
-  /* .colour-scale__corner,
-  .colour-scale__step,
-  .colour-scale__name,
-  .colour-scale__cell {
-    border-inline-end: var(--rule) solid var(--border);
-    border-block-end: var(--rule) solid var(--border);
-  } */
+  .colour-scale__family {
+    min-inline-size: 0;
+  }
+
+  .colour-scale__heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0 0 0.625rem;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .colour-scale__id {
+    color: var(--muted-foreground);
+  }
 
   .colour-scale__steps {
     display: grid;
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-block-start: var(--rule) solid var(--border);
+    border-inline-start: var(--rule) solid var(--border);
   }
 
-  .colour-scale__markers {
-    justify-items: center;
+  .colour-scale__steps > li {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
   }
 
-  .colour-scale__step {
-    color: var(--muted-foreground);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
+  @container (min-width: 35rem) {
+    .colour-scale__steps {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
   }
 
-  .colour-scale__name {
-    padding-inline-end: var(--space-s);
-    font-size: var(--text-body);
-    font-weight: var(--text-body--font-weight);
+  @container (min-width: 49.5rem) {
+    .colour-scale__steps {
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+    }
   }
 
   .colour-scale__cell {
-    padding: var(--space-s);
-    border-block-start: 0;
-    border-inline-start: 0;
-    font: inherit;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    border-block-end: var(--rule) solid var(--border);
+    border-inline-end: var(--rule) solid var(--border);
+    padding: 0;
+    border-radius: 0;
+    background: var(--background);
+    color: var(--foreground);
     text-align: start;
     cursor: copy;
-    transition: filter 0.15s var(--ease);
-    aspect-ratio: 1/1;
   }
 
-  .colour-scale__cell:hover {
-    filter: brightness(1.05);
+  .colour-scale__sample {
+    display: block;
+    block-size: clamp(1.75rem, 8cqi, 5rem);
+    background-color: var(--shade-fill);
   }
 
-  .colour-scale__cell:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
+  .colour-scale__spec {
+    display: grid;
+    align-content: start;
+    gap: 0.15rem;
+    padding: 0.4375rem 0.375rem 0.5rem;
+    border-block-start: var(--rule) solid var(--border);
+    text-align: center;
+  }
+
+  .colour-scale__step,
+  .colour-scale__value {
+    font-family: var(--font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+  }
+
+  .colour-scale__step {
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   .colour-scale__value {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
+    padding: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-size: 0.6875rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
-  .colour-scale__grid > :nth-last-child(-n + 12) {
-    border-block-end: 0;
+  .colour-scale__cell:hover .colour-scale__value,
+  .colour-scale__cell:focus-visible .colour-scale__value {
+    text-decoration: underline;
+    color: var(--foreground);
   }
 
-  .colour-scale__grid > :nth-child(12n) {
-    border-inline-end: 0;
+  .colour-scale__cell:focus-visible {
+    outline: none;
+  }
+
+  .colour-scale__cell:focus-visible .colour-scale__spec {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
   }
 </style>

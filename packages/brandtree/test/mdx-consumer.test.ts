@@ -15,6 +15,7 @@ import fixtureConfig from "../../../apps/sandbox/brandtree.config";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
 import { resolveUIStrings } from "../src/core/i18n-ui";
+import { colorCss, shadeSteps } from "../src/brand/tokens";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -35,6 +36,13 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
+  config.brand.colors.palette[0]!.shades[100] = {
+    space: "oklch",
+    l: 0.9473,
+    c: 0.01234,
+    h: 43.23,
+    alpha: 0.87,
+  };
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -98,7 +106,7 @@ import * as Brandtree from 'brandtree/components';
 
 <ColorPalette category="primary" />
 
-<Shades only={[props.brand.colors.palette[0].id]} />
+<Shades only={[props.brand.colors.palette[1].id, props.brand.colors.palette[0].id]} class="test-scale" />
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
@@ -189,6 +197,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
+    expect(output).toContain(
+      `| ${config.brand.colors.palette[0]!.id}-100 | ${colorCss(config.brand.colors.palette[0]!.shades[100])} |`,
+    );
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
@@ -235,6 +246,24 @@ await build({root, logLevel: 'silent'});
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>
       (part.match(/data-copy-color=/g) ?? []).length;
+    const scale = palettes[3]!;
+    const families = [
+      config.brand.colors.palette[1]!,
+      config.brand.colors.palette[0]!,
+    ];
+    expect(page).toContain("test-scale");
+    expect(
+      [...scale.matchAll(/data-copy-color="([^"]+)"/g)].map(
+        (match) => match[1],
+      ),
+    ).toEqual(
+      families.flatMap((family) =>
+        shadeSteps.map((step) => colorCss(family.shades[step])),
+      ),
+    );
+    expect(scale).toContain(
+      `>${colorCss(config.brand.colors.palette[0]!.shades[100])}</code>`,
+    );
     // Both default-all and category-filtered palettes render without author plumbing.
     expect(swatchCount(palettes[1]!)).toBe(config.brand.colors.swatches.length);
     expect(swatchCount(palettes[2]!)).toBe(

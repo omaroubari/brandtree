@@ -41,11 +41,14 @@ two configured families and reverses their order.
 
 Family IDs come from `brand.colors.palette`, rather than the named swatches in
 `brand.colors.swatches`. An unknown family ID throws an error; `only={[]}`
-renders the shade headers without any family rows.
+displays no shade families.
 
-Each row displays the eleven published stops from `50` through `950`. The
-component uses those configured values directly rather than generating a new
-ramp. Each shade is a copy button in the standard Brandtree runtime.
+Each family displays its eleven published stops from `50` through `950` in
+inline reading order. The rail wraps on narrower layouts, and every tile pairs
+the actual shade with its number and its CSS value. The component uses the
+configured colours directly rather than generating a new ramp or converting
+OKLCH to hex. Values stay visible without JavaScript; select a shade to copy its
+CSS value in the standard Brandtree runtime.
 
 ## API reference
 
