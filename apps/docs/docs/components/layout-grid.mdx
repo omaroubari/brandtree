@@ -21,15 +21,16 @@ Use `LayoutGrid` to document a layout specification. With no props, it draws a
 <LayoutGrid />
 ```
 
-The default preview adds a label and specification row. This diagram describes
-a composition; to arrange actual page content, use [Grid](/components/grid).
+Every diagram lists the column count, gutter, outer margin, and aspect ratio.
+A label identifies the intended format or breakpoint. To arrange actual page
+content, use [Grid](/components/grid).
 
 ## Examples
 
 ### Start with the default grid
 
-With no props, the diagram uses its default columns, gutter, margin, and canvas
-ratio, without a label or specification rows.
+With no props, the diagram and its legend show all four defaults. Add a label
+to tell readers which composition the values describe.
 
 <ComponentPreview path="layout-grid-default" code={defaultCode} />
 
@@ -41,17 +42,24 @@ Supply a label, explicit dimensions, and `specs` to explain the intended layout.
 
 ### Describe a mobile composition
 
-Use fewer columns and a portrait ratio to document a narrow canvas. Include the
-actual dimensions in `specs` so readers can reproduce the grid.
+Use fewer columns and a portrait ratio to document a narrow canvas. The diagram
+shows the same authored settings on a phone and on a desktop; it does not
+switch to a different grid at a browser breakpoint.
 
 <ComponentPreview path="layout-grid-mobile" code={example0} />
 
 ## Diagram scale
 
-The drawing scales the stated margin to one quarter and the gutter to one half
-so the diagram stays readable. These values affect the drawing; they do not
-configure the website's layout. Add `specs` when the real dimensions need to
-appear as text below the diagram.
+The filled bands are columns, the gaps between them are gutters, and the
+hatched area is the outer margin. The drawing compresses spacing to stay
+legible. Read dimensions from the legend, not by measuring the drawing. The
+ratio describes the canvas shape, not its finished size.
+
+In the target canvas, set the outer margins first, then reserve the gutter
+between each pair of columns. Divide the remaining width evenly across the
+columns. Use `specs` for extra rules like bleed or a minimum canvas width, not
+for a second set of grid dimensions. These additional rows are notes; they do
+not affect the drawing.
 
 Use positive whole numbers for columns and CSS lengths for margins and gutters.
 The component has no content slots.
@@ -67,12 +75,12 @@ The component has no content slots.
     },
     gutter: {
       type: "string",
-      description: "CSS length; drawn at half the stated gutter.",
+      description: "CSS length between columns; drawn schematically.",
       default: '"30px"',
     },
     margin: {
       type: "string",
-      description: "CSS length; drawn at one quarter of the stated margin.",
+      description: "CSS length around the canvas; drawn schematically.",
       default: '"100px"',
     },
     ratio: {
@@ -86,7 +94,7 @@ The component has no content slots.
     },
     specs: {
       type: "Array<{ term: string; value: string }>",
-      description: "Rows of specs printed beneath the diagram.",
+      description: "Additional rules or notes; they do not affect the drawing.",
       default: "[]",
     },
     class: {

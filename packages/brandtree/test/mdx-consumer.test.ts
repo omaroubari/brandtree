@@ -104,6 +104,16 @@ import * as Brandtree from 'brandtree/components';
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
+<LayoutGrid />
+<LayoutGrid
+  label="Press sheet"
+  columns={6}
+  gutter="2mm"
+  margin="12mm"
+  ratio="3 / 2"
+  specs={[{ term: "Bleed", value: "3 mm" }]}
+/>
+
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
 <Glyphs />
@@ -192,6 +202,12 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toMatch(/\| Columns\s*\| 12\s*\|/);
+    expect(output).toMatch(/\| Columns\s*\| 6\s*\|/);
+    expect(output).toMatch(/\| Gutter\s*\| 2mm\s*\|/);
+    expect(output).toMatch(/\| Margin\s*\| 12mm\s*\|/);
+    expect(output).toMatch(/\| Aspect ratio\s*\| 3 \/ 2\s*\|/);
+    expect(output).toMatch(/\| Bleed\s*\| 3 mm\s*\|/);
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -231,6 +247,18 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
+    const layoutCopy = resolveUIStrings(locale!, {
+      defaultLocale: "en",
+    }).layoutGrid;
+    expect(page).toContain(layoutCopy.schematic);
+    expect(page).toContain(layoutCopy.columns);
+    expect(page).toContain("Press sheet");
+    expect(page).toContain("2mm");
+    expect(page).toContain("12mm");
+    expect(page).toContain("3 mm");
+    expect(page!.match(/<span class="layout__col(?:\s[^"]*)?"/g)).toHaveLength(
+      18,
+    );
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>

@@ -54,6 +54,20 @@ const languageSwitcherSchema = z
   .object({ label: z.string().default("Language") })
   .strict();
 
+const layoutGridSchema = z
+  .object({
+    columns: z.string().default("Columns"),
+    gutter: z.string().default("Gutter"),
+    margin: z.string().default("Margin"),
+    ratio: z.string().default("Aspect ratio"),
+    schematic: z
+      .string()
+      .default(
+        "Diagram not to scale. Set the outer margins first, then divide the remaining width into equal columns separated by gutters.",
+      ),
+  })
+  .strict();
+
 const logoSchema = z
   .object({
     minimumSize: z.string().default("Minimum size"),
@@ -119,6 +133,7 @@ const uiStringsShape = {
   color: colorSchema.prefault({}),
   content: contentSchema.prefault({}),
   languageSwitcher: languageSwitcherSchema.prefault({}),
+  layoutGrid: layoutGridSchema.prefault({}),
   logo: logoSchema.prefault({}),
   nav: navSchema.prefault({}),
   page: pageSchema.prefault({}),
@@ -152,6 +167,7 @@ export const uiStringsOverrideSchema = z
     color: sparseGroup(colorSchema).optional(),
     content: sparseGroup(contentSchema).optional(),
     languageSwitcher: sparseGroup(languageSwitcherSchema).optional(),
+    layoutGrid: sparseGroup(layoutGridSchema).optional(),
     logo: sparseGroup(logoSchema).optional(),
     nav: sparseGroup(navSchema).optional(),
     page: sparseGroup(pageSchema).optional(),
