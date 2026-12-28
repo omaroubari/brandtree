@@ -94,8 +94,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
-<Logo id="configured-logo" on="dark" />
+<Logo id="configured-logo" on="dark" class="brand-image" style={{ maxWidth: "9rem" }} />
 <Logo id="custom-logo" src="/brand/custom.svg" alt="Custom artwork" width={64} loading="lazy" />
+
+<LogoColorways class="custom-exhibit" aria-label="Pairings" style={{gap: "12px"}} cols={4} />
+<LogoScaling class="custom-exhibit" id="scale" style={{padding: "12px"}} />
+<ConstructionGrid class="custom-exhibit" data-exhibit="construction" style={{gap: "12px"}} />
+<LogoMisuse class="custom-exhibit" aria-label="Misuse" style="gap: 12px;" items={[{effect: "stretch", title: "Stretch", note: "Keep proportions."}]} />
+<Grid><Figure caption="Caption"><Panel>Sample</Panel></Figure></Grid>
 
 <ColorPalette />
 
@@ -250,11 +256,71 @@ await build({root, logLevel: 'silent'});
       /<img\b[^>]*id="configured-logo"[^>]*>/u,
     )?.[0];
     expect(configuredLogo).toContain(config.brand.logo.logotype.onDark);
+    expect(configuredLogo).toContain('class="brand-image"');
+    expect(configuredLogo).toMatch(/max-width:\s*9rem/);
+    for (const [tag, slot, attribute] of [
+      ["div", "logo-colorways", 'aria-label="Pairings"'],
+      ["div", "logo-scaling", 'id="scale"'],
+      ["figure", "construction-grid", 'data-exhibit="construction"'],
+      ["div", "logo-misuse", 'aria-label="Misuse"'],
+    ] as const) {
+      const rootTag = page!.match(
+        new RegExp(`<${tag} [^>]*data-slot="${slot}"[^>]*>`),
+      )?.[0];
+      expect(rootTag).toContain("custom-exhibit");
+      expect(rootTag).toContain(attribute);
+      expect(rootTag).toMatch(/(?:gap|padding):\s*12px/);
+      expect(rootTag).not.toMatch(
+        /\s(?:brand|ui|mark|cols|rows|sizes|items|caption)=/i,
+      );
+      if (slot === "logo-colorways" || slot === "logo-misuse") {
+        expect(rootTag).toMatch(
+          slot === "logo-colorways" ? /--cols:\s*4/ : /--cols:\s*3/,
+        );
+        expect(rootTag).toMatch(/--cols-sm:\s*2/);
+      }
+    }
     const customLogo = page!.match(/<img\b[^>]*id="custom-logo"[^>]*>/u)?.[0];
     expect(customLogo).toContain('src="/brand/custom.svg"');
     expect(customLogo).toContain('alt="Custom artwork"');
     expect(customLogo).toContain('width="64"');
     expect(customLogo).toContain('loading="lazy"');
+    expect(page).not.toMatch(/<[^>]*\sdata-slot="[^"]*"[^>]*\sdata-slot=/u);
+    // Inline CSS can contain the same selectors as the rendered elements.
+    const slots = Array.from(
+      page!.matchAll(/<[\w-]+\b[^>]*\sdata-slot="([^"]+)"/g),
+      (match) => match[1],
+    );
+    for (const slot of [
+      "block",
+      "block-copy",
+      "block-content",
+      "block-note",
+      "grid",
+      "figure",
+      "figure-caption",
+      "panel",
+      "logo",
+      "logo-colorways",
+      "logo-colorway",
+      "logo-colorway-artwork",
+      "logo-scaling-item",
+      "logo-scaling-list",
+      "logo-scaling-label",
+      "logo-scaling-minimum",
+      "construction-grid-stage",
+      "construction-grid-artwork",
+      "construction-grid-caption",
+      "construction-grid-lines",
+      "logo-misuse-item",
+      "logo-misuse-cross",
+      "logo-misuse-artwork",
+      "logo-misuse-title",
+      "logo-misuse-caption",
+      "logo-misuse-field",
+    ]) {
+      expect(slots).toContain(slot);
+    }
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>

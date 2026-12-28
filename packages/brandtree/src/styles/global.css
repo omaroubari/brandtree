@@ -167,22 +167,22 @@ hr {
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
-/* SideNav and ThemedLogo share the same no-JavaScript artwork switch. */
+/* Switch sidebar artwork without JavaScript. */
 
-:root[data-theme="dark"] :is(.theme-light-art, [data-slot="logo"][data-on="light"]) {
+:root[data-theme="dark"] .theme-light-art {
   display: none;
 }
 
-:root[data-theme="dark"] :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]) {
+:root[data-theme="dark"] .theme-dark-art {
   display: block;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.theme-light-art, [data-slot="logo"][data-on="light"]) {
+  :root:not([data-theme="light"]) .theme-light-art {
     display: none;
   }
 
-  :root:not([data-theme="light"]) :is(.theme-dark-art, [data-slot="logo"][data-on="dark"]) {
+  :root:not([data-theme="light"]) .theme-dark-art {
     display: block;
   }
 }

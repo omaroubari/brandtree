@@ -1,9 +1,12 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import { defaultLogoSizes } from "../../brand/selections";
 import ThemedLogo from "./ThemedLogo.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
+  ui?: UIStrings;
   brand: BrandConfig;
   mark?: "logotype" | "brandmark";
   /**
@@ -11,18 +14,18 @@ interface Props {
    * spec as written in the guidelines.
    */
   sizes?: Array<{ width: string; label: string }>;
-  class?: string;
 }
 
 const {
   brand,
   mark = "logotype",
   sizes = defaultLogoSizes,
-  class: className,
+  ui: _ui,
+  ...attrs
 } = Astro.props;
 ---
 
-<div data-slot="logo-scaling" class={className}>
+<div {...attrs} data-slot="logo-scaling">
   <ol data-slot="logo-scaling-list">
     {
       sizes.map((size) => (
@@ -44,31 +47,35 @@ const {
 </div>
 
 <style>
-  :where([data-slot="logo-scaling-list"]) {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-xl);
-    border-block-end: var(--rule) solid var(--border);
-    padding-block-end: var(--space-m);
-  }
+  @layer components {
+    :where([data-slot="logo-scaling-list"]) {
+      min-width: 0;
+      overflow-x: auto;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-xl);
+      border-block-end: var(--rule) solid var(--border);
+      padding-block-end: var(--space-m);
+    }
 
-  :where([data-slot="logo-scaling-item"]) {
-    display: grid;
-    gap: var(--space-xs);
-    justify-items: start;
-  }
+    :where([data-slot="logo-scaling-item"]) {
+      display: grid;
+      gap: var(--space-xs);
+      justify-items: start;
+    }
 
-  :where([data-slot="logo-scaling-label"]) {
-    white-space: nowrap;
-  }
+    :where([data-slot="logo-scaling-label"]) {
+      white-space: nowrap;
+    }
 
-  :where([data-slot="logo-scaling-minimum"]) {
-    margin-block-start: var(--space-m);
-    max-width: var(--measure);
-    text-wrap: pretty;
+    :where([data-slot="logo-scaling-minimum"]) {
+      margin-block-start: var(--space-m);
+      max-width: var(--measure);
+      text-wrap: pretty;
+    }
   }
 </style>
