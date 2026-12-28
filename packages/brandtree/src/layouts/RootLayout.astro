@@ -170,6 +170,10 @@ const navigationRoot = navigation.root ?? "/";
         <Font cssVariable={cssVariable} preload />
       ))
     }
+    <!-- Component CSS can load before Tailwind. Keep resets below component defaults. -->
+    <style is:inline>
+      @layer properties, theme, base, components, utilities;
+    </style>
     <style is:global set:html={tokens}></style>
     <ThemeScript />
     <script
@@ -226,3 +230,13 @@ const navigationRoot = navigation.root ?? "/";
     />
   </body>
 </html>
+
+<style>
+  .main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+</style>

@@ -1,5 +1,9 @@
 ---
-import { defaultGlyphSets, type GlyphsProps as Props } from "./glyph-sets";
+import type { HTMLAttributes } from "astro/types";
+import { defaultGlyphSets, type GlyphsProps } from "./glyph-sets";
+
+interface Props
+  extends Omit<HTMLAttributes<"div">, "dir">, Omit<GlyphsProps, "class"> {}
 
 const {
   ui,
@@ -8,6 +12,8 @@ const {
   weight = 400,
   sets,
   class: className,
+  style,
+  ...attributes
 } = Astro.props;
 const defaults = sets === undefined ? defaultGlyphSets(ui, dir) : [];
 const specimenStyle = {
@@ -19,22 +25,28 @@ const specimenStyle = {
 {
   (defaults.length > 0 || (sets?.length ?? 0) > 0) && (
     <div
-      class:list={["glyphs", "escape", className]}
+      {...attributes}
+      class:list={["escape", className]}
+      data-slot="glyphs"
       dir={dir}
-      style={specimenStyle}>
-      <dl class="glyphs__sets">
+      style={
+        typeof style === "string"
+          ? `--glyph-family: var(--font-${font}); --glyph-weight: ${weight}; ${style}`
+          : { ...specimenStyle, ...style }
+      }>
+      <dl data-slot="glyphs-sets">
         {defaults.map((set) => (
-          <div class="glyphs__set">
-            <dt class="label glyphs__label">{set.label}</dt>
-            <dd class="glyphs__specimen" lang={set.lang}>
+          <div data-slot="glyphs-set">
+            <dt class="label" data-slot="glyphs-label">
+              {set.label}
+            </dt>
+            <dd data-slot="glyphs-specimen" lang={set.lang}>
               {set.rows.map((row) => (
                 <div
-                  class:list={[
-                    "glyphs__cells",
-                    { "glyphs__cells--numerals": set.numerals },
-                  ]}>
+                  data-slot="glyphs-cells"
+                  data-numerals={set.numerals ? "" : undefined}>
                   {[...row].map((char) => (
-                    <span class="glyphs__cell" dir="ltr">
+                    <span data-slot="glyphs-cell" dir="ltr">
                       {char}
                     </span>
                   ))}
@@ -44,10 +56,12 @@ const specimenStyle = {
           </div>
         ))}
         {sets?.map((set) => (
-          <div class="glyphs__set">
-            <dt class="label glyphs__label">{set.label}</dt>
-            <dd class="glyphs__specimen">
-              <p class="glyphs__run" dir={set.dir ?? dir} lang={set.lang}>
+          <div data-slot="glyphs-set">
+            <dt class="label" data-slot="glyphs-label">
+              {set.label}
+            </dt>
+            <dd data-slot="glyphs-specimen">
+              <p data-slot="glyphs-run" dir={set.dir ?? dir} lang={set.lang}>
                 {set.chars}
               </p>
             </dd>
@@ -59,99 +73,101 @@ const specimenStyle = {
 }
 
 <style>
-  .glyphs {
-    container-type: inline-size;
-    min-inline-size: 0;
-  }
-
-  .glyphs__sets {
-    margin: 0;
-    border-block-start: var(--rule) solid var(--border);
-  }
-
-  .glyphs__set {
-    display: grid;
-    gap: var(--space-xs);
-    min-inline-size: 0;
-    border-block-end: var(--rule) solid var(--border);
-    padding-block: var(--space-s);
-  }
-
-  .glyphs__label {
-    margin: 0;
-    padding-block: var(--space-2xs);
-    overflow-wrap: anywhere;
-  }
-
-  .glyphs:dir(rtl) .glyphs__label {
-    letter-spacing: normal;
-  }
-
-  .glyphs__specimen {
-    display: grid;
-    min-inline-size: 0;
-    gap: var(--rule);
-    margin: 0;
-    font-family: var(--glyph-family);
-    font-weight: var(--glyph-weight);
-    font-size: clamp(1.625rem, 3.2cqi, 2.5rem);
-    line-height: 1.5;
-    letter-spacing: normal;
-  }
-
-  .glyphs__cells {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--rule);
-  }
-
-  .glyphs__cells--numerals {
-    direction: ltr;
-  }
-
-  .glyphs__cell,
-  .glyphs__run {
-    background-color: var(--muted);
-    color: var(--foreground);
-  }
-
-  .glyphs__cell {
-    display: grid;
-    min-block-size: 1.85em;
-    place-items: center;
-  }
-
-  .glyphs__run {
-    margin: 0;
-    padding: var(--space-xs) var(--space-s);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    line-height: 1.7;
-    unicode-bidi: isolate;
-  }
-
-  @container (min-width: 24rem) {
-    .glyphs__cells {
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+  @layer components {
+    :where([data-slot="glyphs"]) {
+      container-type: inline-size;
+      min-inline-size: 0;
     }
 
-    .glyphs__cells--numerals {
-      grid-template-columns: repeat(10, minmax(0, 1fr));
-    }
-  }
-
-  @container (min-width: 38rem) {
-    .glyphs__set {
-      grid-template-columns: minmax(7rem, 16%) minmax(0, 1fr);
-      gap: var(--space-s);
+    :where([data-slot="glyphs-sets"]) {
+      margin: 0;
+      border-block-start: var(--rule) solid var(--border);
     }
 
-    .glyphs__cells {
-      grid-template-columns: repeat(13, minmax(0, 1fr));
+    :where([data-slot="glyphs-set"]) {
+      display: grid;
+      gap: var(--space-xs);
+      min-inline-size: 0;
+      border-block-end: var(--rule) solid var(--border);
+      padding-block: var(--space-s);
     }
 
-    .glyphs__cells--numerals {
-      grid-template-columns: repeat(10, minmax(0, 1fr));
+    :where([data-slot="glyphs-label"]) {
+      margin: 0;
+      padding-block: var(--space-2xs);
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="glyphs"][dir="rtl"]) :where([data-slot="glyphs-label"]) {
+      letter-spacing: normal;
+    }
+
+    :where([data-slot="glyphs-specimen"]) {
+      display: grid;
+      min-inline-size: 0;
+      gap: var(--rule);
+      margin: 0;
+      font-family: var(--glyph-family);
+      font-weight: var(--glyph-weight);
+      font-size: clamp(1.625rem, 3.2cqi, 2.5rem);
+      line-height: 1.5;
+      letter-spacing: normal;
+    }
+
+    :where([data-slot="glyphs-cells"]) {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--rule);
+    }
+
+    :where([data-slot="glyphs-cells"][data-numerals]) {
+      direction: ltr;
+    }
+
+    :where([data-slot="glyphs-cell"]),
+    :where([data-slot="glyphs-run"]) {
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+
+    :where([data-slot="glyphs-cell"]) {
+      display: grid;
+      min-block-size: 1.85em;
+      place-items: center;
+    }
+
+    :where([data-slot="glyphs-run"]) {
+      margin: 0;
+      padding: var(--space-xs) var(--space-s);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      unicode-bidi: isolate;
+    }
+
+    @container (min-width: 24rem) {
+      :where([data-slot="glyphs-cells"]) {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+
+      :where([data-slot="glyphs-cells"][data-numerals]) {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
+    }
+
+    @container (min-width: 38rem) {
+      :where([data-slot="glyphs-set"]) {
+        grid-template-columns: minmax(7rem, 16%) minmax(0, 1fr);
+        gap: var(--space-s);
+      }
+
+      :where([data-slot="glyphs-cells"]) {
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+      }
+
+      :where([data-slot="glyphs-cells"][data-numerals]) {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+      }
     }
   }
 </style>
