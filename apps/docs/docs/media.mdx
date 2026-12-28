@@ -35,44 +35,64 @@ unchanged. An import path is relative to the MDX file, while a root-relative
 URL starts at the site's public root. Include your configured `basePath` in
 root-relative links when hosting below a path.
 
-## Imported photographs and mockups
+## Compose an exhibit
 
-Imports resolve relative to the MDX file. For
-`content/02-photography.mdx`, a photograph in `assets/photography/` uses `../assets/`.
-For `content/en/02-photography.mdx`, it uses `../../assets/`.
+| Component | Responsibility |
+| --- | --- |
+| [Figure](/components/figure) | Group the exhibit and its optional caption in a semantic `<figure>`. |
+| [Panel](/components/panel) | Set the frame’s colors, proportions, and padding. |
+| `Image` from `astro:assets` | Generate responsive sources and render imported artwork with its alt text. |
+| [Logo](/components/logo) | Select a logo file for the chosen background. |
+| [Grid](/components/grid) | Arrange complete exhibits in responsive columns. |
+
+### Frame a responsive photograph
+
+In `content/02-photography.mdx`, import the file from `../assets/`. From
+`content/en/02-photography.mdx`, use `../../assets/`. Brandtree supplies
+`Figure` and `Panel`. Import Astro’s `Image` explicitly.
 
 ```mdx
 ---
 title: Photography
 ---
 
+import { Image } from "astro:assets";
 import team from "../assets/photography/team.jpg";
 
-<Figure
-  src={team}
-  alt="The Acme team reviewing printed layouts around a table"
-  caption="Show people doing real work."
-  ratio="3 / 2"
-/>
+<Figure caption="Studio photography">
+  <Panel ratio="3 / 2" style={{ padding: 0 }}>
+    <Image
+      src={team}
+      alt="The team reviewing printed layouts around a table"
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 60rem) 40vw, 100vw"
+      style={{ width: "100%", height: "100%", objectFit: "cover" }}
+    />
+  </Panel>
+</Figure>
 ```
 
-The generated MDX runtime supplies built-in components such as `Figure` and
-`PhotoGrid` and automatically supplies their shared props. An imported image lets `Figure`
-use Astro's responsive image pipeline. `Figure` also accepts a public URL string,
-which renders a regular image:
+The caption identifies the exhibit. The alt text describes what the image
+conveys. Keep the guidelines themselves in the surrounding MDX. Set `sizes`
+to the image’s expected display width in your layout.
+
+Use `cover` to crop the photo to the frame or `contain` to keep every edge
+visible. Omit `Panel` when the image should keep its natural proportions
+without a frame. For a file in `public/`, a native image works too.
 
 ```mdx
-<Figure
-  src="/brand/storefront.jpg"
-  alt="Acme's wordmark above the store entrance"
-  fit="contain"
-/>
+<Figure caption="Storefront">
+  <img src="/brand/storefront.jpg" alt="Acme wordmark above the entrance" />
+</Figure>
 ```
 
-Use `fit="contain"` to show an entire mockup or mark; the default `cover` fills
-and crops the frame. A `Figure` without `src` renders a placeholder, useful while
-artwork is being prepared. Replace intentional draft placeholders before
-publishing final guidance.
+### Migrate an existing exhibit
+
+Move `src` and `alt` from `Figure` to `Image`, and put `ratio` on `Panel`.
+Replace `bg`, `fg`, and `flush` with CSS `background`, `color`, and `padding: 0`
+using `class` or `style`. Replace `fit` with `objectFit` on the image. Move any `Panel`
+caption to the surrounding `Figure`. Place labels inside the panel as children.
+For draft artwork, use `{props.ui.content.artworkPending}` in place of the image.
 
 ### Photography grids
 

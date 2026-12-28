@@ -1,6 +1,9 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+import Figure from "./Figure.astro";
 
 interface PhotoItem {
   src: ImageMetadata;
@@ -12,7 +15,7 @@ interface PhotoItem {
   focalPoint?: readonly [number, number];
 }
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   /** Images imported in MDX so Astro can optimize the responsive sources. */
   images: Array<ImageMetadata | PhotoItem>;
   cols?: number;
@@ -20,16 +23,21 @@ interface Props {
   ratio?: string;
   /** Treatment applied to the whole set — matches the styles in the guidelines. */
   treatment?: "none" | "duotone" | "mono";
-  class?: string;
 }
 
 const {
+  brand: _brand,
+  ui: _ui,
   images,
   cols = 3,
   ratio = "4 / 3",
   treatment = "none",
+  "data-slot": dataSlot = "photo-grid",
   class: className,
-} = Astro.props;
+  "class:list": classList,
+  style,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
 function positiveInteger(value: number, fallback = 1) {
   return Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
@@ -40,15 +48,22 @@ function percent(value: number) {
 }
 
 const columns = positiveInteger(cols);
+const rootStyle =
+  typeof style === "string"
+    ? `--photo-cols: ${columns}; --photo-ratio: ${ratio}; ${style}`
+    : { "--photo-cols": columns, "--photo-ratio": ratio, ...style };
 const items = images.map((item): PhotoItem =>
   "width" in item && "height" in item ? { src: item } : item,
 );
 ---
 
 <div
-  class:list={["photos", "escape", `photos--${treatment}`, className]}
-  style={`--photo-cols: ${columns}; --photo-ratio: ${ratio};`}>
-  <div class="photos__grid">
+  data-slot={dataSlot}
+  data-treatment={treatment}
+  {...attrs}
+  class:list={[className, classList]}
+  style={rootStyle}>
+  <div data-slot="photo-grid-layout">
     {
       items.map(({ src, caption, alt, span, focalPoint }) => {
         const count = Math.min(positiveInteger(span ?? 1), columns);
@@ -61,21 +76,21 @@ const items = images.map((item): PhotoItem =>
         );
 
         return (
-          <figure class="photos__item" style={`--photo-span: ${count};`}>
-            <div class="photos__frame">
+          <Figure
+            data-slot="photo-grid-item"
+            caption={caption}
+            style={`--photo-span: ${count};`}>
+            <div data-slot="photo-grid-frame">
               <Image
                 src={src}
                 alt={alt ?? caption ?? ""}
-                class="photos__img"
+                data-slot="photo-grid-image"
                 style={`object-position: ${percent(x)}% ${percent(y)}%;`}
                 widths={[400, 800, 1200, 1600]}
                 sizes={`auto, (min-width: 64rem) ${wideSize}vw, (min-width: 37rem) ${middleSize}vw, 100vw`}
               />
             </div>
-            {caption && (
-              <figcaption class="caption photos__caption">{caption}</figcaption>
-            )}
-          </figure>
+          </Figure>
         );
       })
     }
@@ -83,74 +98,76 @@ const items = images.map((item): PhotoItem =>
 </div>
 
 <style>
-  .photos {
-    container: brandtree-photos / inline-size;
-  }
-
-  .photos__grid {
-    --photo-active-cols: 1;
-    display: grid;
-    grid-template-columns: repeat(var(--photo-active-cols), minmax(0, 1fr));
-    align-items: start;
-    gap: var(--space-s);
-  }
-
-  @container brandtree-photos (min-width: 28rem) {
-    .photos__grid {
-      --photo-active-cols: min(2, var(--photo-cols));
+  @layer components {
+    :where(div:has(> [data-slot="photo-grid-layout"])) {
+      container: brandtree-photos / inline-size;
     }
-  }
 
-  @container brandtree-photos (min-width: 44rem) {
-    .photos__grid {
-      --photo-active-cols: var(--photo-cols);
+    :where([data-slot="photo-grid-layout"]) {
+      --photo-active-cols: 1;
+      display: grid;
+      grid-template-columns: repeat(var(--photo-active-cols), minmax(0, 1fr));
+      align-items: start;
+      gap: var(--space-s);
     }
-  }
 
-  .photos__item {
-    display: grid;
-    grid-column: span min(var(--photo-span), var(--photo-active-cols));
-    min-inline-size: 0;
-    margin: 0;
-    overflow: hidden;
-    border: var(--rule) solid var(--border);
-    border-radius: var(--radius);
-    background: var(--card);
-  }
+    @container brandtree-photos (min-width: 28rem) {
+      :where([data-slot="photo-grid-layout"]) {
+        --photo-active-cols: min(2, var(--photo-cols));
+      }
+    }
 
-  .photos__frame {
-    aspect-ratio: var(--photo-ratio);
-    overflow: hidden;
-    background: var(--muted);
-  }
+    @container brandtree-photos (min-width: 44rem) {
+      :where([data-slot="photo-grid-layout"]) {
+        --photo-active-cols: var(--photo-cols);
+      }
+    }
 
-  .photos__img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
+    :where([data-slot="photo-grid-item"]) {
+      gap: 0;
+      grid-column: span min(var(--photo-span), var(--photo-active-cols));
+      min-inline-size: 0;
+      overflow: hidden;
+      border: var(--rule) solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
 
-  .photos__caption {
-    max-inline-size: none;
-    margin: 0;
-    padding: var(--space-xs) var(--space-s);
-    border-block-start: var(--rule) solid var(--border);
-    overflow-wrap: anywhere;
-    text-align: start;
-  }
+    :where([data-slot="photo-grid-frame"]) {
+      aspect-ratio: var(--photo-ratio);
+      overflow: hidden;
+      background: var(--muted);
+    }
 
-  .photos--mono .photos__img {
-    filter: grayscale(1) contrast(1.05);
-  }
+    :where([data-slot="photo-grid-image"]) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
 
-  .photos--duotone .photos__frame {
-    isolation: isolate;
-    background: var(--primary);
-  }
+    :where([data-slot="photo-grid-item"])
+      > :global(:where([data-slot="figure-caption"])) {
+      max-inline-size: none;
+      margin: 0;
+      padding: var(--space-xs) var(--space-s);
+      border-block-start: var(--rule) solid var(--border);
+      overflow-wrap: anywhere;
+      text-align: start;
+    }
 
-  .photos--duotone .photos__img {
-    filter: grayscale(1) contrast(1.15);
-    mix-blend-mode: luminosity;
+    :where([data-treatment="mono"]) :where([data-slot="photo-grid-image"]) {
+      filter: grayscale(1) contrast(1.05);
+    }
+
+    :where([data-treatment="duotone"]) :where([data-slot="photo-grid-frame"]) {
+      isolation: isolate;
+      background: var(--primary);
+    }
+
+    :where([data-treatment="duotone"]) :where([data-slot="photo-grid-image"]) {
+      filter: grayscale(1) contrast(1.15);
+      mix-blend-mode: luminosity;
+    }
   }
 </style>
