@@ -44,8 +44,9 @@ export const ar = {
   languageSwitcher: { label: "اللغة" },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
-    clearspaceInstruction:
-      "{unit} = x. اترك مساحة فارغة لا تقل عن x حول {mark} من جميع الجهات. لا يجوز أن يدخل أي نص أو صورة أو عنصر رسومي إلى هذه المنطقة.",
+    clearspaceSides: "أعلى {top}، يمين {right}، أسفل {bottom}، يسار {left}",
+    clearspaceDimension: "{size}٪ من عرض الشعار",
+    clearspaceInstruction: "{symbol} = {unit}",
   },
   nav: {
     contents: "المحتويات",

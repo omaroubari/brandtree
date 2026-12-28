@@ -1,19 +1,19 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig } from "../../brand/schema";
 import { colorToHex, contrastRatio, resolveColor } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Restrict the matrix to these palette ids. */
   only?: string[];
   /** Minimum ratio to highlight, independent of text size. */
   threshold?: number;
-  class?: string;
 }
 
-const { brand, ui, only, threshold = 4.5, class: className } = Astro.props;
+const { brand, ui, only, threshold = 4.5, class: className, ...attrs } = Astro.props;
 const { color: labels } = ui;
 const caption =
   labels.matrixCaption ?? "Color contrast, foreground by background";
@@ -40,30 +40,30 @@ const rows = colors.map((fg) => ({
 }));
 ---
 
-<div class:list={["matrix-wrap", "bleed", "escape", className]}>
-  <div class="matrix__key">
-    <span class="matrix__title">{caption}</span>
+<div {...attrs} data-slot="contrast-matrix" class:list={["bleed", "escape", className]}>
+  <div data-slot="contrast-matrix-key">
+    <span data-slot="contrast-matrix-title">{caption}</span>
     <span>{cutoff} <bdi dir="ltr" class="mono">{threshold}:1</bdi></span>
   </div>
   {
     colors.length ? (
       <div
-        class="matrix__scroll"
+        data-slot="contrast-matrix-scroll"
         role="region"
         aria-label={caption}
         tabindex="0">
-        <table class="matrix">
+        <table data-slot="contrast-matrix-table">
           <caption class="visually-hidden">{caption}</caption>
           <thead>
             <tr>
-              <th scope="col" class="matrix__corner">
+              <th scope="col" data-slot="contrast-matrix-corner">
                 <span>{surface}</span>
                 <span>{text} ↓</span>
               </th>
               {colors.map((color) => (
-                <th scope="col" class="matrix__head">
+                <th scope="col" data-slot="contrast-matrix-axis">
                   <span
-                    class="matrix__chip"
+                    data-slot="contrast-matrix-chip"
                     style={`--sample: ${color.hex}`}
                     aria-hidden="true"
                   />
@@ -75,34 +75,28 @@ const rows = colors.map((fg) => ({
           <tbody>
             {rows.map(({ fg, cells }) => (
               <tr>
-                <th scope="row" class="matrix__head matrix__row">
+                <th scope="row" data-slot="contrast-matrix-axis" data-axis="row">
                   <span
-                    class="matrix__chip"
+                    data-slot="contrast-matrix-chip"
                     style={`--sample: ${fg.hex}`}
                     aria-hidden="true"
                   />
                   <bdi>{fg.name}</bdi>
                 </th>
                 {cells.map(({ bg, ratio, passes, same }) => (
-                  <td class="matrix__cell">
+                  <td data-slot="contrast-matrix-cell">
                     <div
-                      class:list={[
-                        "matrix__sample",
-                        same && "matrix__sample--same",
-                      ]}
+                      data-slot="contrast-matrix-sample" data-same={same || undefined}
                       style={`--sample-bg: ${bg.hex}; --sample-fg: ${fg.hex}`}
                       aria-hidden="true">
                       {!same && <bdi>{sample}</bdi>}
                     </div>
-                    <div class="matrix__reading">
+                    <div data-slot="contrast-matrix-reading">
                       <bdi dir="ltr" class="mono">
                         {ratio.toFixed(2)}:1
                       </bdi>
                       <span
-                        class:list={[
-                          "matrix__status",
-                          passes && "matrix__status--meets",
-                        ]}
+                        data-slot="contrast-matrix-status" data-result={passes ? "meets" : "below"}
                         aria-hidden="true">
                         {passes ? "✓" : "−"}
                       </span>
@@ -119,20 +113,20 @@ const rows = colors.map((fg) => ({
         </table>
       </div>
     ) : (
-      <div class="matrix__key">{empty}</div>
+      <div data-slot="contrast-matrix-key">{empty}</div>
     )
   }
   {
     colors.length > 0 && (
-      <div class="matrix__key matrix__legend">
+      <div data-slot="contrast-matrix-legend">
         <span>
-          <span class="matrix__status matrix__status--meets" aria-hidden="true">
+          <span data-slot="contrast-matrix-status" data-result="meets" aria-hidden="true">
             ✓
           </span>
           {meets}
         </span>
         <span>
-          <span class="matrix__status" aria-hidden="true">
+          <span data-slot="contrast-matrix-status" aria-hidden="true">
             −
           </span>
           {below}
@@ -143,7 +137,8 @@ const rows = colors.map((fg) => ({
 </div>
 
 <style>
-  .matrix-wrap {
+  @layer components {
+  :where([data-slot="contrast-matrix"]) {
     min-inline-size: 0;
     max-inline-size: 100%;
     contain: layout;
@@ -152,7 +147,7 @@ const rows = colors.map((fg) => ({
     border: var(--rule) solid var(--border);
   }
 
-  .matrix__key {
+  :where([data-slot="contrast-matrix-key"], [data-slot="contrast-matrix-legend"]) {
     display: flex;
     justify-content: space-between;
     gap: var(--space-2xs) var(--space-s);
@@ -161,43 +156,43 @@ const rows = colors.map((fg) => ({
     font-size: var(--text-label);
   }
 
-  .matrix__key > span {
+  :where([data-slot="contrast-matrix-key"], [data-slot="contrast-matrix-legend"]) > :where(span) {
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  .matrix__title {
+  :where([data-slot="contrast-matrix-title"]) {
     font-weight: var(--text-label--font-weight);
   }
 
-  .matrix__scroll {
+  :where([data-slot="contrast-matrix-scroll"]) {
     max-inline-size: 100%;
     overflow: auto;
   }
 
-  .matrix__scroll:focus-visible {
+  :where([data-slot="contrast-matrix-scroll"]):focus-visible {
     outline: 2px solid var(--foreground);
     outline-offset: -2px;
   }
 
-  .matrix {
+  :where([data-slot="contrast-matrix-table"]) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
   }
 
-  .matrix :is(th, td) {
+  :where([data-slot="contrast-matrix-table"]) :where(th, td) {
     border-block-start: var(--rule) solid var(--border);
     text-align: start;
     vertical-align: middle;
   }
 
-  .matrix :is(th, td):not(:last-child) {
+  :where([data-slot="contrast-matrix-table"]) :where(th:not(:last-child), td:not(:last-child)) {
     border-inline-end: var(--rule) solid var(--border);
   }
 
-  .matrix__corner,
-  .matrix__head {
+  :where([data-slot="contrast-matrix-corner"]),
+  :where([data-slot="contrast-matrix-axis"]) {
     padding: var(--space-2xs) var(--space-xs);
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
@@ -206,8 +201,8 @@ const rows = colors.map((fg) => ({
     background: var(--background);
   }
 
-  .matrix__corner,
-  .matrix__row {
+  :where([data-slot="contrast-matrix-corner"]),
+  :where([data-slot="contrast-matrix-axis"][data-axis="row"]) {
     position: sticky;
     inset-inline-start: 0;
     z-index: 1;
@@ -215,11 +210,11 @@ const rows = colors.map((fg) => ({
     min-width: 6.5rem;
   }
 
-  .matrix__corner span {
+  :where([data-slot="contrast-matrix-corner"]) :where(span) {
     display: block;
   }
 
-  .matrix__chip {
+  :where([data-slot="contrast-matrix-chip"]) {
     display: inline-block;
     width: 0.65rem;
     height: 0.65rem;
@@ -228,12 +223,12 @@ const rows = colors.map((fg) => ({
     background: var(--sample);
   }
 
-  .matrix__cell {
+  :where([data-slot="contrast-matrix-cell"]) {
     min-width: 6.25rem;
     padding: 0;
   }
 
-  .matrix__sample {
+  :where([data-slot="contrast-matrix-sample"]) {
     display: grid;
     place-items: center;
     min-height: 3.25rem;
@@ -243,11 +238,11 @@ const rows = colors.map((fg) => ({
     font-weight: var(--text-label--font-weight);
   }
 
-  .matrix__sample--same {
+  :where([data-slot="contrast-matrix-sample"][data-same]) {
     opacity: 0.14;
   }
 
-  .matrix__reading {
+  :where([data-slot="contrast-matrix-reading"]) {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -258,7 +253,7 @@ const rows = colors.map((fg) => ({
     white-space: nowrap;
   }
 
-  .matrix__status {
+  :where([data-slot="contrast-matrix-status"]) {
     display: inline-grid;
     min-width: 1.15rem;
     min-height: 1.15rem;
@@ -267,20 +262,21 @@ const rows = colors.map((fg) => ({
     line-height: 1;
   }
 
-  .matrix__status--meets {
+  :where([data-slot="contrast-matrix-status"][data-result="meets"]) {
     color: var(--background);
     background: var(--foreground);
     border-color: var(--foreground);
   }
 
-  .matrix__legend {
+  :where([data-slot="contrast-matrix-legend"]) {
     justify-content: flex-start;
     border-block-start: var(--rule) solid var(--border);
   }
 
-  .matrix__legend > span {
+  :where([data-slot="contrast-matrix-legend"]) > :where(span) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2xs);
+  }
   }
 </style>

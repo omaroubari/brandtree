@@ -1,5 +1,34 @@
 # brandtree
 
+## 0.2.0
+
+### Minor Changes
+
+- a730062: Load an optional project-level `theme.css` on the generated cover and content pages so authors can customize shared styles without editing built-in components.
+- c52f6fb: Ship version-matched guides and component references with inline examples and Markdown API tables for offline reading through `brandtree/docs/*`.
+- c15f2a4: Breaking changes to logo guidelines and exhibit components require updates to existing sites.
+
+  - Remove `brand.logo.clearspace` and its locale overrides. Define `units` on each `LogoClearspace` in MDX. For example, `<LogoClearspace units={{ X: 10 }} />` reserves 10% of the logo width on each side. To preserve an old height ratio, use `100 * ratio / aspect` for X, where aspect is the mark's width divided by its height. Supply `viewBox` when the logo is not a local public SVG. Move translated unit descriptions into each page's unit label. Update custom `logo.clearspaceInstruction` strings to use `{symbol}` and `{unit}` and move guidance about the mark into the page.
+  - On `Logo`, replace `mark` with `src`. Choose `on="light"` (the default) or `on="dark"`. For automatic switching, render both variants and toggle them in theme CSS. Move relative widths to CSS and set an explicit width to retain the old 12rem default. Use a CSS mask for custom tints.
+  - Put an image or placeholder inside `Figure` as children. Move `src` and `alt` to the image, `fit` to CSS object-fit, and `ratio` and background styling to a nested `Panel`.
+  - Replace `Panel` props `bg`, `fg`, and `flush` with CSS background, color, and padding. Render labels as children and move captions to a wrapping `Figure`.
+  - Update custom exhibit selectors to use the documented `data-slot` hooks in the styling guide.
+
+- 5d6f394: Set section cover colors with palette references in folder metadata and page frontmatter. Pages inherit each color independently, and low contrast triggers a warning without changing explicit colors.
+- 976b57b: Use sidebar theme colors for navigation links and keyboard focus. Inactive links show the sidebar accent at 50% opacity on hover. Pressed links and the current page use the full accent. Icons, numbers and badges inherit the link color.
+
+  Style the sidebar and navigation tree through stable part and state attributes. NavTree forwards native list attributes and accepts CSS overrides in the components layer.
+
+  The theme toggle uses sidebar colors, forwards native fieldset props and exposes its radio inputs and icons for styling.
+
+### Patch Changes
+
+- 110705a: Keep build and check writes separate from dev to prevent React hydration failures. Check reuses current dev files and types read-only. Use `check --isolated` to force independent generation. Preview uses the build runtime. Run build once after upgrading before using preview.
+
+  Dev and check now include drafts automatically. Remove `--preview` from those commands. Build omits draft routes and preview serves the existing build.
+
+- e12d21e: Restore decimal numbers and bullets in Markdown and MDX prose lists, including nested lists in right-to-left layouts.
+
 ## 0.1.0
 
 ### Minor Changes

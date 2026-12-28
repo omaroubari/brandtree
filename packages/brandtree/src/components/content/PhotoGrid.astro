@@ -38,7 +38,7 @@ const items = images.map((item) =>
 ---
 
 <div
-  class:list={["photos", "escape", `photos--${treatment}`, className]}
+  class:list={["photos", `photos--${treatment}`, className]}
   style={`--cols: ${cols}; --ratio: ${ratio};`}>
   {
     items.map((item) => (

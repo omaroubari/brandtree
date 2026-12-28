@@ -64,12 +64,12 @@ const languageSwitcherSchema = z
 
 const logoSchema = z
   .object({
-    minimumSize: z.string().default("Minimum size"),
-    clearspaceInstruction: z
+    clearspaceSides: z
       .string()
-      .default(
-        "{unit} = x. Keep at least x of clear space on every side of the {mark}. No type, image or graphic element may enter this zone.",
-      ),
+      .default("Top {top}, right {right}, bottom {bottom}, left {left}"),
+    clearspaceDimension: z.string().default("{size}% of the logo’s width"),
+    minimumSize: z.string().default("Minimum size"),
+    clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })
   .strict();
 
