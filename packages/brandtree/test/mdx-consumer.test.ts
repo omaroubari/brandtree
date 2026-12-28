@@ -245,8 +245,12 @@ await build({root, logLevel: 'silent'});
       /<ol(?=[^>]*role="list")(?=[^>]*id="brand-values")(?=[^>]*class="escape consumer-values")[^>]*data-slot="value-grid"/u,
     );
     expect(page).toMatch(/<ul(?=[^>]*role="list")[^>]*data-slot="value-grid"/u);
-    expect(page!.match(/data-slot="value-grid"/gu)).toHaveLength(2);
-    expect(page!.match(/data-slot="value-grid-question"/gu)).toHaveLength(1);
+    expect(
+      page!.match(/<(?:ol|ul)\b[^>]*\bdata-slot="value-grid"/gu),
+    ).toHaveLength(2);
+    expect(
+      page!.match(/<p\b[^>]*\bdata-slot="value-grid-question"/gu),
+    ).toHaveLength(1);
     expect(page).not.toMatch(
       /<(?:ol|ul)(?=[^>]*data-slot="value-grid")[^>]*\s(?:brand|ui)=/u,
     );
