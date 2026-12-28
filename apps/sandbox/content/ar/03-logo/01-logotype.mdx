@@ -15,8 +15,8 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 استخدم الملف المرفق دائماً. لا تعِد كتابة الاسم بخط العلامة — فالشعار الكتابي
 يحمل مسافات مخصّصة لا يستطيع النص المكتوب مباشرةً إعادة إنتاجها.
 
-<Panel brand={props.brand} ratio="16 / 9">
-  <Logo brand={props.brand} mark="logotype" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
+  <Logo src="logotype" style={{ width: "66%" }} />
 </Panel>
 
 ### على الأسود
@@ -24,6 +24,20 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 على الأسطح الداكنة يُعكس الشعار الكتابي إلى الأبيض. لا توجد نسخة ثالثة — العمل
 الفني متطابق، واللون وحده هو الذي يتغيّر.
 
-<Panel brand={props.brand} bg="black" ratio="16 / 9">
-  <Logo brand={props.brand} mark="logotype" on="dark" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+  <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
+
+### المساحة الآمنة
+
+اترك مسافة لا تقل عن 1X على كل جانب من جوانب الشعار الكتابي الأربعة. أبقِ النصوص
+والصور والعناصر الرسومية الأخرى خارج هذه المساحة.
+
+<LogoClearspace
+  units={{
+    X: {
+      size: 34 / props.brand.logo.logotype.aspect,
+      label: "34٪ من ارتفاع الشعار الكتابي",
+    },
+  }}
+/>

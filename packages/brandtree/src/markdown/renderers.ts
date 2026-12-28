@@ -6,7 +6,6 @@ import ColorSwatch from "./components/ColorSwatch.astro";
 import ContrastMatrix from "./components/ContrastMatrix.astro";
 import TypeScale from "./components/TypeScale.astro";
 import Callout from "./components/Callout.astro";
-import Logo from "./components/Logo.astro";
 import LogoClearspace from "./components/LogoClearspace.astro";
 import LogoColorways from "./components/LogoColorways.astro";
 import LogoScaling from "./components/LogoScaling.astro";
@@ -45,7 +44,7 @@ const alternatives = {
   ContrastMatrix,
   TypeScale,
   Callout,
-  Logo,
+  Logo: builtin.Logo,
   LogoClearspace,
   LogoColorways,
   LogoScaling,
