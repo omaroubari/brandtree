@@ -3,6 +3,7 @@ title: التصوير الفوتوغرافي
 description: نمطان — فاتح وداكن — وما يناسب كلًّا منهما.
 ---
 
+import { Image } from "astro:assets";
 import photo01 from "../../assets/photography/photo-01.jpg";
 import photo02 from "../../assets/photography/photo-02.jpg";
 import photo03 from "../../assets/photography/photo-03.jpg";
@@ -19,11 +20,41 @@ import photo08 from "../../assets/photography/photo-08.jpg";
 
 يوضع النص مباشرةً على هذه الصور باللون الأسود، لذا اترك عند التصوير مساحة هادئة مخصصة له.
 
-<PhotoGrid
-  images={[{ src: photo01, span: 2 }, { src: photo02 }, { src: photo03 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} colsSm={2} gap="var(--space-s)">
+  <Figure style={{ gridColumn: "span 2" }}>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo01}
+        alt="مكتب أبيض عليه شاشة ولوحة مفاتيح ودفاتر مكدّسة"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 66vw, 100vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo02}
+        alt="ساعة خشبية بجانب لوحة مفاتيح بيضاء"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo03}
+        alt="هاتف فضي على خلفية رمادية فاتحة"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+</Grid>
 
 ## النمط الداكن
 
@@ -32,11 +63,41 @@ import photo08 from "../../assets/photography/photo-08.jpg";
 
 ينعكس النص إلى الأبيض؛ أبقِ العنصر الرئيس بعيدًا عن الزاوية التي سيشغلها النص.
 
-<PhotoGrid
-  images={[{ src: photo04 }, { src: photo05 }, { src: photo06, span: 2 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} colsSm={2} gap="var(--space-s)">
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo04}
+        alt="حاسوب محمول مضاء على خلفية داكنة"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo05}
+        alt="ساعة يد في إضاءة خافتة"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure style={{ gridColumn: "span 2" }}>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo06}
+        alt="كرسي أبيض ولوحة مفاتيح على مكتب خشبي داكن"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 66vw, 100vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+</Grid>
 
 ## ثنائي اللون
 

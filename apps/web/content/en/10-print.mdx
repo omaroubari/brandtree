@@ -26,16 +26,16 @@ impression. The reverse stays white and holds the details.
 
 <Grid cols={2}>
 
-<Figure
-  ratio="85 / 55"
-  label="01 / A"
-  caption="Front — accent field, logotype centred."
-/>
-<Figure
-  ratio="85 / 55"
-  label="01 / B"
-  caption="Back — white, name and contact details."
-/>
+<Figure label="01 / A" caption="Front — accent field, logotype centred.">
+  <Panel ratio="85 / 55" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure label="01 / B" caption="Back — white, name and contact details.">
+  <Panel ratio="85 / 55" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -60,8 +60,16 @@ printed in full accent, so correspondence arrives recognisable before it is read
 
 <Grid cols={2}>
 
-<Figure ratio="210 / 297" caption="A4 letterhead — front." />
-<Figure ratio="210 / 297" caption="Reverse — full accent flood." />
+<Figure caption="A4 letterhead — front.">
+  <Panel ratio="210 / 297" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Reverse — full accent flood.">
+  <Panel ratio="210 / 297" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -89,11 +97,16 @@ paragraph.
 
 <Grid cols={2}>
 
-<Figure
-  ratio="2 / 3"
-  caption="A1 — display type, one image, one accent element."
-/>
-<Figure ratio="2 / 3" caption="A1 — accent flood, reversed logotype." />
+<Figure caption="A1 — display type, one image, one accent element.">
+  <Panel ratio="2 / 3" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="A1 — accent flood, reversed logotype.">
+  <Panel ratio="2 / 3" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -125,10 +138,26 @@ brandmark, single colour, with no attempt to reproduce hairlines.
 
 <Grid cols={4}>
 
-<Figure ratio="1 / 1" caption="Mug — brandmark, oversized" />
-<Figure ratio="1 / 1" caption="Cap — logotype, white on black" />
-<Figure ratio="1 / 1" caption="Tote — accent, logotype repeated" />
-<Figure ratio="1 / 1" caption="T-shirt — brandmark at the chest" />
+<Figure caption="Mug — brandmark, oversized">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Cap — logotype, white on black">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Tote — accent, logotype repeated">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="T-shirt — brandmark at the chest">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -153,14 +182,16 @@ and check contrast against the actual wall colour, not a rendering of it.
 
 <Grid cols={2}>
 
-<Figure
-  ratio="4 / 3"
-  caption="Illuminated sign — accent face, logotype in black."
-/>
-<Figure
-  ratio="4 / 3"
-  caption="Building signage — flush-mounted, no backing panel."
-/>
+<Figure caption="Illuminated sign — accent face, logotype in black.">
+  <Panel ratio="4 / 3" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Building signage — flush-mounted, no backing panel.">
+  <Panel ratio="4 / 3" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
