@@ -1,26 +1,20 @@
 ---
-import { Grid, Panel, Logo } from "brandtree/components";
+import { Grid, Figure, Panel, Logo } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
 import { demoBrand as brand } from "../previews/brand";
 ---
 
 <PreviewShell>
   <Grid cols={2} colsSm={1}>
-    <Panel
-      brand={brand}
-      bg="neutral-50"
-      fg="neutral-950"
-      ratio="5 / 1"
-      caption="Artwork for a light background">
-      <Logo brand={brand} on="light" style={{ width: "60%" }} />
-    </Panel>
-    <Panel
-      brand={brand}
-      bg="neutral-950"
-      fg="neutral-50"
-      ratio="5 / 1"
-      caption="Artwork for a dark background">
-      <Logo brand={brand} on="dark" style={{ width: "60%" }} />
-    </Panel>
+    <Figure caption="Artwork for a light background">
+      <Panel ratio="5 / 1" style={{ background: "var(--color-neutral-50)", color: "var(--color-neutral-950)" }}>
+        <Logo brand={brand} on="light" style={{ width: "60%" }} />
+      </Panel>
+    </Figure>
+    <Figure caption="Artwork for a dark background">
+      <Panel ratio="5 / 1" style={{ background: "var(--color-neutral-950)", color: "var(--color-neutral-50)" }}>
+        <Logo brand={brand} on="dark" style={{ width: "60%" }} />
+      </Panel>
+    </Figure>
   </Grid>
 </PreviewShell>
