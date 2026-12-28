@@ -80,7 +80,7 @@ const rows = print
   </button>
 
   <div data-slot="color-swatch-details">
-    <h3 data-slot="color-swatch-name">{swatch.name}</h3>
+    <h3 class="m-0" data-slot="color-swatch-name">{swatch.name}</h3>
     {
       swatch.usage && (
         <p class="caption" data-slot="color-swatch-usage">
@@ -196,7 +196,6 @@ const rows = print
     }
 
     :where([data-slot="color-swatch-name"]) {
-      margin: 0;
       font-family: var(--font-display);
       font-size: var(--text-title-3);
       line-height: var(--text-title-3--line-height);
