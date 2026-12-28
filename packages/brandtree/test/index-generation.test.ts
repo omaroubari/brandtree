@@ -69,6 +69,7 @@ it("generates locale covers, respects the default prefix, and removes disabled l
     `export { default } from ${JSON.stringify(configPath)};`,
   );
   await mkdir(join(root, "content/en"), { recursive: true });
+  await writeFile(join(root, "theme.css"), "body { color: inherit; }");
   await writeFile(join(root, "content/en/index.md"), "# Home\n");
   const project = await scanProject(root, { mode: "build" });
   const pages = join(project.context.outDir, "src/pages");
@@ -76,6 +77,14 @@ it("generates locale covers, respects the default prefix, and removes disabled l
 
   expect((await generateRuntime(project)).structuralChange).toBe(true);
   expect(await readFile(index, "utf8")).toContain('from "brandtree:data"');
+  for (const route of [index, join(pages, "[...slug].astro")]) {
+    const source = await readFile(route, "utf8");
+    const theme = source.match(/^import "([^"]+theme\.css)";/m)?.[1];
+    expect(theme).toBeDefined();
+    expect(new URL(theme!, pathToFileURL(route)).href).toBe(
+      pathToFileURL(join(root, "theme.css")).href,
+    );
+  }
   const dataPath = join(project.context.outDir, "src/generated/data.json");
   const data = JSON.parse(await readFile(dataPath, "utf8"));
   expect(data.config).toEqual(JSON.parse(JSON.stringify(project.config)));
