@@ -230,21 +230,21 @@ hr {
 }
 
 /* Restore markers after Preflight while leaving component lists alone. */
-.prose ul:not([class]) {
+.prose ul:not([class], [data-slot]) {
   list-style-type: disc;
   padding-inline-start: 1.5em;
 }
 
-.prose ol:not([class]) {
+.prose ol:not([class], [data-slot]) {
   list-style-type: decimal;
   padding-inline-start: 2em;
 }
 
-.prose li + li {
+.prose :where(ul, ol):not([class], [data-slot]) > li + li {
   margin-block-start: var(--space-xs);
 }
 
-.prose li::marker {
+.prose :where(ul, ol):not([class], [data-slot]) > li::marker {
   color: var(--muted-foreground);
 }
 
