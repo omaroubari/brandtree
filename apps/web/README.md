@@ -28,7 +28,7 @@ prefers the compiled CLI when available and otherwise loads the TypeScript sourc
 | `pnpm preview` | Serve the existing production build through the generated Astro app |
 | `pnpm deploy`  | Build and deploy the site to Cloudflare                             |
 
-Run `pnpm build` before preview. Both `.brandtree/` and `dist/` must exist.
+Run `pnpm build` before preview. Both `.brandtree/build/` and `dist/` must exist.
 
 ## Project files
 
@@ -254,16 +254,16 @@ split blocks:
 
 The primary logo is a logotype. Always place the supplied artwork.
 
-<Panel ratio="16 / 9">
-  <Logo mark="logotype" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
+  <Logo src="logotype" style={{ width: "66%" }} />
 </Panel>
 
 ### On black
 
 On dark surfaces the logotype reverses to white.
 
-<Panel bg="black" ratio="16 / 9">
-  <Logo mark="logotype" on="dark" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+  <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
 ```
 
@@ -321,7 +321,7 @@ Brand guideline MDX files can use built-in components directly:
 ```mdx
 <ColorPalette />
 <ColorPalette category="primary" />
-<Logo mark="brandmark" />
+<Logo src="brandmark" />
 <Glyphs />
 ```
 
@@ -409,8 +409,10 @@ step at its real size beside its spec).
 **Everything else** — `IconGrid`, `PhotoGrid`, `LayoutGrid`, `ValueGrid`,
 `PersonaCard`, `ToneSliders`, `Downloads`.
 
-`Figure` renders a labelled placeholder frame when you give it no `src`, so
-application pages read correctly before the client's mockups exist.
+Wrap each exhibit in `Figure` and put its caption there. Use `Panel` for
+framing and import `Image` from `astro:assets` for responsive photographs.
+In draft panels, replace `{props.ui.content.artworkPending}` with the image
+when the mockup is ready. See `content/en/07-photography.mdx` for examples.
 
 ---
 

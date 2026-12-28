@@ -313,10 +313,6 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       pronunciation: "FIELD • work",
-      clearspace: {
-        unit: "the height of the lowercase “e”",
-        ratio: 0.34,
-      },
       minSize: {
         digital: "96 px wide",
         print: "20 mm wide",
@@ -365,9 +361,6 @@ export default defineConfig({
         },
         logo: {
           pronunciation: "فيلد • وورك",
-          clearspace: {
-            unit: "ارتفاع الحرف الصغير «e»",
-          },
           colorways: [
             {
               id: "primary",
