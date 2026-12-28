@@ -4,11 +4,13 @@ import {
   mkdtempSync,
   mkdirSync,
   existsSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,6 +109,59 @@ test("public API declarations resolve outside the workspace", () => {
       // This runs a full declaration check, which can exceed 5s on CI runners.
       { cwd: directory, encoding: "utf8", stdio: "inherit", timeout: 25_000 },
     );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}, 30_000);
+
+test("a standalone consumer can read packaged guides and preview snippets", () => {
+  const directory = mkdtempSync(join(tmpdir(), "brandtree-docs-"));
+  try {
+    // Global setup already built dist. Running prepack again would replace it
+    // while other test workers are using it.
+    const archive = execFileSync(
+      "npm",
+      ["pack", "--ignore-scripts", "--silent", "--pack-destination", directory],
+      { cwd: root, encoding: "utf8" },
+    ).trim();
+    const installed = join(directory, "node_modules/brandtree");
+    mkdirSync(installed, { recursive: true });
+    execFileSync("tar", [
+      "-xzf",
+      join(directory, archive),
+      "-C",
+      installed,
+      "--strip-components=1",
+    ]);
+
+    const consumer = createRequire(join(directory, "index.cjs"));
+    const readDoc = (path: string) =>
+      readFileSync(consumer.resolve(`brandtree/docs/${path}`), "utf8");
+    expect(readDoc("authoring.mdx")).toContain("Pages and MDX");
+    expect(readDoc("components/index.mdx")).toContain("title: Components");
+    expect(readDoc("configuration.mdx")).toContain(
+      "| `brand` | `BrandConfig` | Yes |",
+    );
+    const palette = readDoc("components/color-palette.mdx");
+    expect(palette).toContain(
+      '```mdx\n<ColorPalette category="secondary" />\n```',
+    );
+    expect(palette).toContain(
+      '| `category` | `"primary" \\| "secondary"` | No |',
+    );
+    expect(palette).toContain(
+      "| `print` | `boolean` | No | `true` | Show CMYK",
+    );
+    expect(existsSync(join(installed, "dist/snippets"))).toBe(false);
+    for (const path of readdirSync(join(root, "../../apps/docs/docs"), {
+      encoding: "utf8",
+      recursive: true,
+    })) {
+      if (path.endsWith(".mdx"))
+        expect(readDoc(path)).not.toMatch(
+          /<ComponentPreview\b|<TypeTable\b|\.mdx\?raw/,
+        );
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
