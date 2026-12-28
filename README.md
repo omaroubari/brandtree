@@ -218,7 +218,7 @@ site through the same CLI used by external projects.
 | -------------- | --------------------------------------------------------------- |
 | `pnpm dev`     | Start the example site.                                         |
 | `pnpm check`   | Build the framework and run framework and consumer type checks. |
-| `pnpm test`    | Run framework tests.                                            |
+| `pnpm test`    | Run framework tests (requires Google Chrome).                   |
 | `pnpm build`   | Build the framework and example site.                           |
 | `pnpm preview` | Preview the example site's existing build.                      |
 
