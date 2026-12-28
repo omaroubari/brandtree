@@ -64,6 +64,13 @@ Print specifications appear only when `print` is enabled and the style has a
 The specimen uses the configured font stack and falls back as the browser
 normally would if the requested font isn’t available.
 
+## Styling
+
+Native `div` attributes such as `id`, `class`, `style` and `aria-label`
+apply to the root. Use the [styling hook reference](/styling) to target the
+exhibit's parts. Both specification strips use `data-slot="type-scale-specs"`;
+distinguish them with `data-medium="screen"` or `data-medium="print"`.
+
 ## API reference
 
 <TypeTable

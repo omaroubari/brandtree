@@ -23,7 +23,7 @@ const { meta } = brand;
 ---
 
 <header class="opener" style={colors}>
-  <p class="colophon opener__colophon">
+  <p class="opener__colophon">
     <span>{meta.name}</span>
     <span>{meta.documentTitle}</span>
     <span>{ui.brand.version} {meta.version}</span>
@@ -50,6 +50,12 @@ const { meta } = brand;
   }
 
   .opener__colophon {
+    display: grid;
+    gap: 0.1rem;
+    justify-items: end;
+    text-align: end;
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
     color: inherit;
   }
 

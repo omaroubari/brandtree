@@ -1,9 +1,10 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import { selectTypeStyles } from "../../brand/selections";
 import type { BrandConfig } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Restrict to these style names or IDs, in this order. */
@@ -12,16 +13,24 @@ interface Props {
   print?: boolean;
   /** Sentence used when a step has no `sample` of its own. */
   sample?: string;
-  class?: string;
 }
 
-const { brand, ui, only, print = true, sample, class: className } = Astro.props;
+const {
+  brand,
+  ui,
+  only,
+  print = true,
+  sample,
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props;
 const steps = selectTypeStyles(brand, only);
 const label = ui.typography;
 const defaultSample = "Crafting strategic visual brand identities";
 ---
 
-<div class:list={["scale", "escape", className]}>
+<div {...attrs} data-slot="type-scale" class:list={[className, classList]}>
   {
     steps.map((step) => {
       const screen = [
@@ -38,22 +47,22 @@ const defaultSample = "Crafting strategic visual brand identities";
         ];
 
       return (
-        <div class="scale__row">
-          <div class="scale__identity">
-            <p class="scale__name">
+        <div data-slot="type-scale-row">
+          <div data-slot="type-scale-identity">
+            <p data-slot="type-scale-name">
               <bdi>{step.name}</bdi>
             </p>
             {step.role && (
-              <p class="caption scale__role">
+              <p class="caption" data-slot="type-scale-role">
                 <bdi>{step.role}</bdi>
               </p>
             )}
           </div>
 
-          <div class="scale__proof">
-            <div class="scale__window">
+          <div data-slot="type-scale-proof">
+            <div data-slot="type-scale-window">
               <p
-                class="scale__sample"
+                data-slot="type-scale-sample"
                 lang={
                   step.sample === undefined && sample === undefined
                     ? "en"
@@ -71,9 +80,9 @@ const defaultSample = "Crafting strategic visual brand identities";
               </p>
             </div>
 
-            <dl class="scale__specs">
+            <dl data-slot="type-scale-specs" data-medium="screen">
               {screen.map(([key, value]) => (
-                <div>
+                <div data-slot="type-scale-spec">
                   <dt>{key}</dt>
                   <dd class="mono">
                     <bdi dir="ltr">{value}</bdi>
@@ -83,11 +92,14 @@ const defaultSample = "Crafting strategic visual brand identities";
             </dl>
 
             {printSpec && (
-              <div class="scale__print">
-                <p class="scale__print-label">{label.print}</p>
-                <dl class="scale__specs" aria-label={label.print}>
+              <div data-slot="type-scale-print">
+                <p data-slot="type-scale-print-label">{label.print}</p>
+                <dl
+                  data-slot="type-scale-specs"
+                  data-medium="print"
+                  aria-label={label.print}>
                   {printSpec.map(([key, value]) => (
-                    <div>
+                    <div data-slot="type-scale-spec">
                       <dt>{key}</dt>
                       <dd class="mono">
                         <bdi dir="ltr">{value}</bdi>
@@ -105,103 +117,108 @@ const defaultSample = "Crafting strategic visual brand identities";
 </div>
 
 <style>
-  .scale {
-    min-inline-size: 0;
-    container: type-scale / inline-size;
-  }
-
-  .scale__row {
-    display: grid;
-    gap: var(--space-s);
-    align-items: start;
-    padding-block: var(--space-m);
-    border-block-start: var(--rule) solid var(--border);
-  }
-
-  .scale__row:last-child {
-    border-block-end: var(--rule) solid var(--border);
-  }
-
-  .scale__identity,
-  .scale__proof {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
-
-  @container type-scale (min-width: 38rem) {
-    .scale__row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-      gap: var(--space-l);
+  @layer components {
+    :where([data-slot="type-scale"]) {
+      min-inline-size: 0;
+      container: type-scale / inline-size;
     }
-  }
 
-  .scale__name {
-    margin: 0;
-    font-weight: var(--text-heading--font-weight);
-    color: var(--foreground);
-  }
+    :where([data-slot="type-scale-row"]) {
+      display: grid;
+      gap: var(--space-s);
+      align-items: start;
+      padding-block: var(--space-m);
+      border-block-start: var(--rule) solid var(--border);
+    }
 
-  .scale__role {
-    margin-block: var(--space-2xs) 0;
-    text-wrap: pretty;
-  }
+    :where([data-slot="type-scale-row"]:last-child) {
+      border-block-end: var(--rule) solid var(--border);
+    }
 
-  .scale__window {
-    /* If even one glyph is wider than the exhibit, keep overflow local. */
-    overflow: auto;
-  }
+    :where([data-slot="type-scale-identity"]),
+    :where([data-slot="type-scale-proof"]) {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
 
-  .scale__sample {
-    margin: 0;
-    max-inline-size: none;
-    /* Leave room for marks and descenders at tight configured line heights. */
-    padding-block: 0.22em;
-  }
+    @container type-scale (min-width: 38rem) {
+      :where([data-slot="type-scale-row"]) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+        gap: var(--space-l);
+      }
+    }
 
-  .scale__specs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-m);
-    margin: 0;
-    padding: var(--space-xs) var(--space-s);
-    background: var(--muted);
-  }
+    :where([data-slot="type-scale-name"]) {
+      margin: 0;
+      font-weight: var(--text-heading--font-weight);
+      color: var(--foreground);
+    }
 
-  .scale__specs > div {
-    flex: 1 1 4em;
-    min-inline-size: 0;
-  }
+    :where([data-slot="type-scale-role"]) {
+      margin-block: var(--space-2xs) 0;
+      text-wrap: pretty;
+    }
 
-  .scale__specs > div:first-child {
-    flex-basis: 11em;
-  }
+    :where([data-slot="type-scale-window"]) {
+      /* If even one glyph is wider than the exhibit, keep overflow local. */
+      overflow: auto;
+    }
 
-  .scale__specs dt,
-  .scale__print-label {
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    color: var(--muted-foreground);
-  }
+    :where([data-slot="type-scale-sample"]) {
+      margin: 0;
+      max-inline-size: none;
+      /* Leave room for marks and descenders at tight configured line heights. */
+      padding-block: 0.22em;
+    }
 
-  .scale__specs dd {
-    margin: 0;
-    color: var(--foreground);
-  }
+    :where([data-slot="type-scale-specs"]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-m);
+      margin: 0;
+      padding: var(--space-xs) var(--space-s);
+      background: var(--muted);
+    }
 
-  .scale__print {
-    margin-block-start: var(--space-xs);
-  }
+    :where([data-slot="type-scale-specs"])
+      > :where([data-slot="type-scale-spec"]) {
+      flex: 1 1 4em;
+      min-inline-size: 0;
+    }
 
-  .scale__print-label {
-    margin: 0;
-    padding-inline: var(--space-s);
-  }
+    :where([data-slot="type-scale-specs"])
+      > :where([data-slot="type-scale-spec"]:first-child) {
+      flex-basis: 11em;
+    }
 
-  .scale__print .scale__specs {
-    background: transparent;
-  }
+    :where([data-slot="type-scale-specs"]) dt,
+    :where([data-slot="type-scale-print-label"]) {
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      color: var(--muted-foreground);
+    }
 
-  .scale__print .scale__specs > div:first-child {
-    flex-basis: 4em;
+    :where([data-slot="type-scale-specs"]) dd {
+      margin: 0;
+      color: var(--foreground);
+    }
+
+    :where([data-slot="type-scale-print"]) {
+      margin-block-start: var(--space-xs);
+    }
+
+    :where([data-slot="type-scale-print-label"]) {
+      margin: 0;
+      padding-inline: var(--space-s);
+    }
+
+    :where([data-slot="type-scale-specs"][data-medium="print"]) {
+      background: transparent;
+    }
+
+    :where([data-slot="type-scale-specs"][data-medium="print"])
+      > :where([data-slot="type-scale-spec"]:first-child) {
+      flex-basis: 4em;
+    }
   }
 </style>
