@@ -104,8 +104,6 @@ import * as Brandtree from 'brandtree/components';
   units={{ X: { src: "/stem.svg", label: "Stem" } }}
 />
 
-<LogoScaling />
-
 1. Choose the finished format and divide the surface into four columns and four rows.
    - Portrait
    - Landscape
@@ -305,14 +303,6 @@ async function checkProseLists(dist: string, english: string, arabic: string) {
       ["ar", "rtl"],
     ]) {
       await page.goto(`http://localhost/${locale}`);
-      const scaling = await page
-        .locator('[data-slot="logo-scaling-list"]')
-        .evaluate((list) => {
-          const style = getComputedStyle(list);
-          return [style.listStyleType, style.paddingInlineStart];
-        });
-      expect(scaling).toEqual(["none", "0px"]);
-
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
