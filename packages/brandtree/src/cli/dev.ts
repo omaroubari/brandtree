@@ -8,7 +8,11 @@ import { prepareProject } from "./prepare.ts";
 import { scanProject } from "../core/project-tree.ts";
 import { BrandtreeError } from "../core/diagnostics.ts";
 import { watch } from "chokidar";
-import { CONFIG_FILENAMES, resolveRuntimeDir } from "../core/project.ts";
+import {
+  CONFIG_FILENAMES,
+  resolveRuntimeDir,
+  THEME_FILENAMES,
+} from "../core/project.ts";
 import { acquireDevLock } from "./dev-lock.ts";
 import type { ProjectContext } from "../core/types.ts";
 import {
@@ -186,11 +190,10 @@ export const devCommand = defineCommand({
     // Astro/Vite watches author components through its module graph.
     const dirTargets = [project.context.contentRoot];
 
-    const fileTargets = [
-      project.context.configFile,
-      project.context.themeFile,
-      ...CONFIG_FILENAMES.map((file) => resolve(project.context.root, file)),
-    ].filter((target) => target !== null);
+    // Watch conventional paths even when the files don't exist at startup.
+    const fileTargets = [...CONFIG_FILENAMES, ...THEME_FILENAMES].map((file) =>
+      resolve(project.context.root, file),
+    );
 
     const watcher = watch([...fileTargets, ...dirTargets, ...assetFiles], {
       ignoreInitial: true,
