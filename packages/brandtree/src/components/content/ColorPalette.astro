@@ -1,11 +1,12 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import { selectSwatches } from "../../brand/selections";
 import type { BrandConfig, BrandSwatch } from "../../brand/schema";
 import { contrastRatio, resolveColor } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
 import ColorSwatch from "./ColorSwatch.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Limit and order named swatches by id. Defaults to every configured swatch. */
@@ -14,7 +15,6 @@ interface Props {
   category?: BrandSwatch["category"];
   /** Show CMYK / RGB breakdowns alongside the hex. */
   print?: boolean;
-  class?: string;
 }
 
 const {
@@ -23,10 +23,17 @@ const {
   only,
   category,
   print = true,
-  class: className,
+  style,
+  ...attrs
 } = Astro.props;
 
 const colors = selectSwatches(brand, only, category);
+const medium = Math.max(1, Math.min(2, colors.length));
+const wide = Math.max(1, Math.min(3, colors.length));
+const paletteStyle =
+  typeof style === "string"
+    ? `--palette-medium: ${medium}; --palette-wide: ${wide}; ${style}`
+    : { "--palette-medium": medium, "--palette-wide": wide, ...style };
 const black = resolveColor(brand, "black");
 const white = resolveColor(brand, "white");
 
@@ -41,16 +48,27 @@ function automaticInk(color: BrandSwatch) {
 ---
 
 <div
-  class:list={["palette", "escape", className]}
+  {...attrs}
+  data-slot="color-palette"
   data-color-palette
-  style={`--palette-medium: ${Math.max(1, Math.min(2, colors.length))}; --palette-wide: ${Math.max(1, Math.min(3, colors.length))}`}>
-  <ul class="palette__atlas" role="list">
+  style={paletteStyle}>
+  <ul data-slot="color-palette-grid" role="list">
     {
       colors.map((color) => (
         <li
-          class="palette__tile"
-          style={`--palette-span: ${color.span ?? 1}; --palette-rows: ${color.rows ?? 1}; --palette-ink: ${automaticInk(color) ?? "var(--swatch-fg)"}`}>
-          <ColorSwatch brand={brand} ui={ui} color={color} print={print} />
+          data-slot="color-palette-tile"
+          style={{
+            "--palette-span": color.span ?? 1,
+            "--palette-rows": color.rows ?? 1,
+            "--palette-ink": automaticInk(color),
+          }}>
+          <ColorSwatch
+            brand={brand}
+            ui={ui}
+            color={color}
+            print={print}
+            style="flex: 1"
+          />
         </li>
       ))
     }
@@ -58,105 +76,63 @@ function automaticInk(color: BrandSwatch) {
 </div>
 
 <style>
-  .palette {
-    min-inline-size: 0;
-    container: brand-palette / inline-size;
-  }
+  @layer components {
+    :where([data-slot="color-palette"]) {
+      min-inline-size: 0;
+      container: brand-palette / inline-size;
+    }
 
-  .palette__atlas {
-    --palette-columns: 1;
-    display: grid;
-    grid-template-columns: repeat(var(--palette-columns), minmax(0, 1fr));
-    gap: var(--space-s);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
+    :where([data-slot="color-palette-grid"]) {
+      --palette-columns: 1;
+      display: grid;
+      grid-template-columns: repeat(var(--palette-columns), minmax(0, 1fr));
+      gap: var(--space-s);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
 
-  .palette__atlas > .palette__tile {
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    min-inline-size: 0;
-    border: var(--rule) solid var(--border);
-    background: var(--card);
-  }
+    :where([data-slot="color-palette-tile"]) {
+      margin: 0;
+      --palette-hover-filter: none;
+      --palette-copy-opacity: 1;
+      --palette-spec-opacity: 1;
+      --palette-caption-margin: 0;
+      --palette-caption-padding: var(--space-xs) var(--space-m);
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      border: var(--rule) solid var(--border);
+      background: var(--card);
+    }
 
-  .palette__tile > :global(.swatch) {
-    flex: 1;
-  }
-
-  /* Show the copy affordance on touch as well as on hover. Keep the displayed
-     pigment exact, even when someone is about to copy the value. */
-  .palette__tile :global(.swatch__copy-icon) {
-    opacity: 1;
-  }
-
-  .palette__tile :global(.swatch__field) {
-    color: var(--palette-ink);
-  }
-
-  .palette__tile :global(.swatch__spec),
-  .palette__tile :global(.swatch__spec span) {
-    opacity: 1;
-  }
-
-  /* Channel tuples are technical notation. Keep their order in Arabic,
-     while retaining the right-hand label and RTL card flow. */
-  .palette__tile :global(.swatch__spec:dir(rtl)) {
-    direction: ltr;
-    grid-template-columns: minmax(0, 1fr) 3.1rem;
-    text-align: end;
-  }
-
-  .palette__tile :global(.swatch__spec:dir(rtl) > span:first-child) {
-    direction: rtl;
-    grid-area: 1 / 2;
-    unicode-bidi: isolate;
-  }
-
-  .palette__tile :global(.swatch__field:hover),
-  .palette__tile :global(.swatch__field:active) {
-    filter: none;
-  }
-
-  .palette__tile :global(.swatch__name),
-  .palette__tile :global(.swatch__spec),
-  .palette__tile :global(.swatch__usage) {
-    overflow-wrap: anywhere;
-  }
-
-  .palette__tile :global(.swatch__usage) {
-    margin: 0;
-    padding: var(--space-xs) var(--space-m);
-  }
-
-  /* Respond to the actual exhibit measure, not the viewport. No authored
+    /* Respond to the actual exhibit measure, not the viewport. No authored
      width or height can create implicit tracks in the one-column reading order. */
-  @container brand-palette (min-width: 32rem) {
-    .palette__atlas {
-      --palette-columns: var(--palette-medium);
+    @container brand-palette (min-width: 32rem) {
+      :where([data-slot="color-palette-grid"]) {
+        --palette-columns: var(--palette-medium);
+      }
+
+      :where([data-slot="color-palette-tile"]) {
+        grid-column: span min(var(--palette-span), var(--palette-columns));
+      }
     }
 
-    .palette__tile {
-      grid-column: span min(var(--palette-span), var(--palette-columns));
-    }
-  }
+    @container brand-palette (min-width: 47rem) {
+      :where([data-slot="color-palette-grid"]) {
+        --palette-columns: var(--palette-wide);
+        grid-auto-rows: minmax(13rem, auto);
+      }
 
-  @container brand-palette (min-width: 47rem) {
-    .palette__atlas {
-      --palette-columns: var(--palette-wide);
-      grid-auto-rows: minmax(13rem, auto);
+      :where([data-slot="color-palette-tile"]) {
+        grid-row: span var(--palette-rows);
+      }
     }
 
-    .palette__tile {
-      grid-row: span var(--palette-rows);
-    }
-  }
-
-  @media print {
-    .palette__tile {
-      break-inside: avoid;
+    @media print {
+      :where([data-slot="color-palette-tile"]) {
+        break-inside: avoid;
+      }
     }
   }
 </style>

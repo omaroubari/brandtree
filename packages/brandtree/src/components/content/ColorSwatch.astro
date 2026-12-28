@@ -1,4 +1,5 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig, BrandSwatch } from "../../brand/schema";
 import {
   colorCss,
@@ -9,14 +10,14 @@ import {
 } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<"article">, "color"> {
   brand: BrandConfig;
   ui: UIStrings;
   color: BrandSwatch;
   print?: boolean;
 }
 
-const { brand, ui, color, print = true } = Astro.props;
+const { brand, ui, color, print = true, style, ...attrs } = Astro.props;
 const localizedColor =
   brand.colors.swatches.find((swatch) => swatch.id === color.id) ?? color;
 
@@ -30,17 +31,28 @@ const [r, g, b] = colorToRgb(source);
 const hex = colorToHex(source).replace("#", "").toLowerCase();
 const sourceLabel = source.space.toUpperCase();
 const sourceValue = formatColor(source).replace("#", "");
+const span = localizedColor.span ?? 1;
+const rows = localizedColor.rows ?? 1;
+const swatchStyle =
+  typeof style === "string"
+    ? `--swatch-bg: ${sourceCss}; --swatch-fg: ${fg}; --span: ${span}; --rows: ${rows}; ${style}`
+    : {
+        "--swatch-bg": sourceCss,
+        "--swatch-fg": fg,
+        "--span": span,
+        "--rows": rows,
+        ...style,
+      };
 ---
 
-<article
-  class="swatch"
-  style={`--swatch-bg: ${sourceCss}; --swatch-fg: ${fg}; --span: ${localizedColor.span ?? 1}; --rows: ${localizedColor.rows ?? 1};`}>
+<article {...attrs} data-slot="color-swatch" style={swatchStyle}>
   <button
-    class="swatch__field soft-outline"
+    class="soft-outline"
+    data-slot="color-swatch-pigment"
     type="button"
     data-copy-color={sourceCss}
     aria-label={`${ui.actions.copy} ${localizedColor.name} ${sourceLabel} ${ui.actions.copyToClipboard}`}>
-    <span class="swatch__copy-icon" aria-hidden="true">
+    <span data-slot="color-swatch-copy-icon" aria-hidden="true">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -53,35 +65,43 @@ const sourceValue = formatColor(source).replace("#", "");
         ></path>
       </svg>
     </span>
-    <h3 class="swatch__name">{localizedColor.name}</h3>
+    <h3 data-slot="color-swatch-name">{localizedColor.name}</h3>
 
-    <div class="swatch__specs">
-      <p class="swatch__spec mono"><span>{sourceLabel}</span> {sourceValue}</p>
+    <div data-slot="color-swatch-specs">
+      <p class="mono" data-slot="color-swatch-spec">
+        <span>{sourceLabel}</span>
+        <bdi dir="ltr">{sourceValue}</bdi>
+      </p>
       {
         print && source.space !== "hex" && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.hex}</span> {hex}
+          <p class="mono" data-slot="color-swatch-spec">
+            <span>{ui.color.hex}</span> <bdi dir="ltr">{hex}</bdi>
           </p>
         )
       }
       {
         print && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.rgb}</span> {r} {g} {b}
+          <p class="mono" data-slot="color-swatch-spec">
+            <span>{ui.color.rgb}</span>{" "}
+            <bdi dir="ltr">
+              {r} {g} {b}
+            </bdi>
           </p>
         )
       }
       {
         print && localizedColor.cmyk && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.cmyk}</span> {localizedColor.cmyk.join(" ")}
+          <p class="mono" data-slot="color-swatch-spec">
+            <span>{ui.color.cmyk}</span>{" "}
+            <bdi dir="ltr">{localizedColor.cmyk.join(" ")}</bdi>
           </p>
         )
       }
       {
         print && localizedColor.pantone && (
-          <p class="swatch__spec mono">
-            <span>{ui.color.pantone}</span> {localizedColor.pantone}
+          <p class="mono" data-slot="color-swatch-spec">
+            <span>{ui.color.pantone}</span>{" "}
+            <bdi dir="ltr">{localizedColor.pantone}</bdi>
           </p>
         )
       }
@@ -90,99 +110,107 @@ const sourceValue = formatColor(source).replace("#", "");
 
   {
     localizedColor.usage && (
-      <p class="caption swatch__usage">{localizedColor.usage}</p>
+      <p class="caption" data-slot="color-swatch-usage">
+        {localizedColor.usage}
+      </p>
     )
   }
 </article>
 
 <style>
-  .swatch {
-    grid-column: span var(--span);
-    grid-row: span var(--rows);
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    min-width: 0;
-  }
+  @layer components {
+    :where([data-slot="color-swatch"]) {
+      grid-column: span var(--span);
+      grid-row: span var(--rows);
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      min-width: 0;
+    }
 
-  .swatch__field {
-    background: var(--swatch-bg);
-    color: var(--swatch-fg);
-    border: 0;
-    font: inherit;
-    text-align: start;
-    position: relative;
-    padding: var(--space-m);
-    padding-inline-end: calc(var(--space-m) + 1.5rem);
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: var(--space-m);
-    min-height: 11rem;
-    width: 100%;
-    cursor: copy;
-    transition: filter 0.15s var(--ease);
-  }
+    :where([data-slot="color-swatch-pigment"]) {
+      background: var(--swatch-bg);
+      color: var(--palette-ink, var(--swatch-fg));
+      border: 0;
+      font: inherit;
+      text-align: start;
+      position: relative;
+      padding: var(--space-m);
+      padding-inline-end: calc(var(--space-m) + 1.5rem);
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: var(--space-m);
+      min-height: 11rem;
+      width: 100%;
+      cursor: copy;
+      transition: filter 0.15s var(--ease);
+    }
 
-  .swatch__field:hover {
-    filter: brightness(1.05);
-  }
+    :where([data-slot="color-swatch-pigment"]):hover {
+      filter: var(--palette-hover-filter, brightness(1.05));
+    }
 
-  .swatch__field:active {
-    filter: brightness(0.97);
-  }
+    :where([data-slot="color-swatch-pigment"]):active {
+      filter: var(--palette-hover-filter, brightness(0.97));
+    }
 
-  .swatch__copy-icon {
-    position: absolute;
-    inset-block-start: var(--space-m);
-    inset-inline-end: var(--space-m);
-    width: 1.1rem;
-    height: 1.1rem;
-    opacity: 0;
-    transition: opacity 0.15s var(--ease);
-  }
+    :where([data-slot="color-swatch-copy-icon"]) {
+      position: absolute;
+      inset-block-start: var(--space-m);
+      inset-inline-end: var(--space-m);
+      width: 1.1rem;
+      height: 1.1rem;
+      opacity: var(--palette-copy-opacity, 0);
+      transition: opacity 0.15s var(--ease);
+    }
 
-  .swatch__copy-icon svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
+    :where([data-slot="color-swatch-copy-icon"]) svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-  .swatch__field:hover .swatch__copy-icon,
-  .swatch__field:focus-visible .swatch__copy-icon {
-    opacity: 1;
-  }
+    :where([data-slot="color-swatch-pigment"]):hover
+      :where([data-slot="color-swatch-copy-icon"]),
+    :where([data-slot="color-swatch-pigment"]):focus-visible
+      :where([data-slot="color-swatch-copy-icon"]) {
+      opacity: 1;
+    }
 
-  /* The name sits large at the top of the field; the build values sit small in
+    /* The name sits large at the top of the field; the build values sit small in
 	   the bottom corner, as on the printed colour page. */
-  .swatch__name {
-    font-family: var(--font-display);
-    font-size: var(--text-title-3);
-    line-height: var(--text-title-3--line-height);
-    letter-spacing: var(--text-title-3--letter-spacing);
-    font-weight: var(--text-title-3--font-weight);
-    /* Compound names ("Orange/Red") must break rather than run into the
+    :where([data-slot="color-swatch-name"]) {
+      font-family: var(--font-display);
+      font-size: var(--text-title-3);
+      line-height: var(--text-title-3--line-height);
+      letter-spacing: var(--text-title-3--letter-spacing);
+      font-weight: var(--text-title-3--font-weight);
+      /* Compound names ("Orange/Red") must break rather than run into the
 		   neighbouring field. */
-    overflow-wrap: break-word;
-  }
+      overflow-wrap: anywhere;
+    }
 
-  .swatch__specs {
-    align-self: end;
-    display: grid;
-    gap: 0.15rem;
-  }
+    :where([data-slot="color-swatch-specs"]) {
+      align-self: end;
+      display: grid;
+      gap: 0.15rem;
+    }
 
-  .swatch__spec {
-    display: grid;
-    grid-template-columns: 3.1rem minmax(0, 1fr);
-    gap: 0.35rem;
-    opacity: 0.85;
-  }
+    :where([data-slot="color-swatch-spec"]) {
+      display: grid;
+      grid-template-columns: 3.1rem minmax(0, 1fr);
+      gap: 0.35rem;
+      overflow-wrap: anywhere;
+      opacity: var(--palette-spec-opacity, 0.85);
+    }
 
-  .swatch__spec span {
-    opacity: 0.6;
-  }
+    :where([data-slot="color-swatch-spec"]) span {
+      opacity: var(--palette-spec-opacity, 0.6);
+    }
 
-  .swatch__usage {
-    margin-block-start: var(--space-xs);
-    text-wrap: pretty;
+    :where([data-slot="color-swatch-usage"]) {
+      margin-block-start: var(--palette-caption-margin, var(--space-xs));
+      padding: var(--palette-caption-padding, 0);
+      text-wrap: pretty;
+    }
   }
 </style>
