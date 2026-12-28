@@ -289,7 +289,6 @@ export default defineConfig({
       },
       favicon: "/brand/brandmark-on-light.svg",
       pronunciation: "brand tree",
-      clearspace: { unit: "the height of the lowercase b", ratio: 0.5 },
       minSize: { digital: "96 px wide", print: "20 mm wide" },
       colorways: [
         { id: "primary", fg: "black", bg: "white", label: "Light" },

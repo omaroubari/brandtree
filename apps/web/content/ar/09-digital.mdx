@@ -15,15 +15,16 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 <Callout tone="note">
 
 استبدل هذه الإطارات بلقطات شاشة حقيقية: ضع الملفات في
-`assets/applications/`، واستوردها في أعلى هذا الملف، ومرّرها إلى
+`assets/applications/`، واستوردها في أعلى هذا الملف، واستبدل كل عبارة مؤقتة بمكوّن Image من Astro مع
 `src={...}`.
 
 </Callout>
 
-<Figure
-  ratio="16 / 10"
-  caption="سطح المكتب — ترويسة باللون المميّز، شعار كتابي، شبكة من 12 عمودًا."
-/>
+<Figure caption="سطح المكتب — ترويسة باللون المميّز، شعار كتابي، شبكة من 12 عمودًا.">
+  <Panel ratio="16 / 10" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 ### الهاتف المحمول
 
@@ -32,9 +33,21 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 
 <Grid cols={3}>
 
-<Figure ratio="9 / 16" caption="الرئيسية" />
-<Figure ratio="9 / 16" caption="الأعمال" />
-<Figure ratio="9 / 16" caption="التواصل" />
+<Figure caption="الرئيسية">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="الأعمال">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="التواصل">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -48,17 +61,23 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 
 <Grid cols={3}>
 
-<Panel bg="white" ratio="1 / 1" caption="16 px" label="أيقونة الموقع">
-  <Logo mark="brandmark" on="light" width="1rem" />
-</Panel>
+<Figure caption="أيقونة الموقع · 16 px">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "1rem" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="white" ratio="1 / 1" caption="32 px">
-  <Logo mark="brandmark" on="light" width="2rem" />
-</Panel>
+<Figure caption="32 px">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "2rem" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="black" ratio="1 / 1" caption="على واجهة متصفح داكنة">
-  <Logo mark="brandmark" on="dark" width="2rem" />
-</Panel>
+<Figure caption="على واجهة متصفح داكنة">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-black)" }}>
+    <Logo src="brandmark" on="dark" style={{ width: "2rem" }} />
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -80,13 +99,17 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 
 <Grid cols={2}>
 
-<Panel bg="black" ratio="1 / 1" caption="أبيض على أسود.">
-  <Logo mark="brandmark" on="dark" width="45%" />
-</Panel>
+<Figure caption="أبيض على أسود.">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-black)" }}>
+    <Logo src="brandmark" on="dark" style={{ width: "45%" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="white" ratio="1 / 1" caption="أسود على أبيض. بلا تدرج أو ظل.">
-  <Logo mark="brandmark" on="light" width="45%" />
-</Panel>
+<Figure caption="أسود على أبيض. بلا تدرج أو ظل.">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "45%" }} />
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -102,9 +125,21 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 
 <Grid cols={3}>
 
-<Figure ratio="1 / 1" caption="عمل" />
-<Figure ratio="1 / 1" caption="اقتباس" />
-<Figure ratio="1 / 1" caption="الاستوديو" />
+<Figure caption="عمل">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="اقتباس">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="الاستوديو">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -115,8 +150,20 @@ description: الموقع الإلكتروني وأيقونة التطبيق و�
 
 <Grid cols={3}>
 
-<Figure ratio="9 / 16" caption="إعلان" />
-<Figure ratio="9 / 16" caption="خلف الكواليس" />
-<Figure ratio="9 / 16" caption="إعادة نشر" />
+<Figure caption="إعلان">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="خلف الكواليس">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="إعادة نشر">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>

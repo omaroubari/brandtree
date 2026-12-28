@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllEnvs());
 const runBuild = () => runCommand(mainCommand, { rawArgs: ["build"] });
 
 it("waits for project preparation before building the generated runtime", async () => {
-  const runtimeRoot = `${process.cwd()}/.brandtree`;
+  const runtimeRoot = `${process.cwd()}/.brandtree/build`;
   let finishPreparation!: (
     project: Awaited<ReturnType<typeof prepareProject>>,
   ) => void;
@@ -51,7 +51,7 @@ it("does not invoke Astro when preparation fails", async () => {
 
 it("propagates Astro build failures", async () => {
   vi.mocked(prepareProject).mockResolvedValue({
-    context: { outDir: "/project/.brandtree" },
+    context: { outDir: "/project/.brandtree/build" },
   } as Awaited<ReturnType<typeof prepareProject>>);
   const error = new Error("Build failed");
   vi.mocked(build).mockRejectedValue(error);

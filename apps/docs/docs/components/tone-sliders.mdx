@@ -43,6 +43,13 @@ boxed number show the same position. Keep `at` between `0` and `100`. Finite
 values outside the scale clamp consistently on screen and in Markdown.
 Non-finite values show a dash and no marker.
 
+## Styling
+
+The root forwards native list attributes, including `class`, `style` and
+`aria-label`. Target its [documented slots](/styling#style-built-in-exhibits)
+in CSS. On an endpoint, `data-side="start"` means the first authored trait,
+regardless of direction.
+
 ## API reference
 
 <TypeTable

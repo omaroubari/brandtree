@@ -1,44 +1,56 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
 import { normalizeTonePosition } from "./tone-position";
 
-interface Props {
+interface Props extends HTMLAttributes<"ul"> {
   /**
    * Where the brand sits between each pair of opposites.
    * `at` is 0–100: 0 is `left` (inline start), 100 is `right` (inline end).
    */
   items: Array<{ left: string; right: string; at: number }>;
-  class?: string;
 }
 
-const { items, class: className } = Astro.props;
+const {
+  items,
+  class: className,
+  role = "list",
+  brand: _brand,
+  ui: _ui,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 ---
 
-<ul class:list={["tone", "escape", className]} role="list">
+<ul
+  {...attrs}
+  data-slot="tone-sliders"
+  class:list={["escape", className]}
+  role={role}>
   {
     items.map((item) => {
       const position = normalizeTonePosition(item.at);
       return (
-        <li class="tone__row">
-          <span class="tone__endpoint tone__endpoint--start">
-            <span class="tone__word">
+        <li data-slot="tone-sliders-row">
+          <span data-slot="tone-sliders-endpoint" data-side="start">
+            <span data-slot="tone-sliders-word">
               <bdi>{item.left}</bdi>
             </span>
-            <span class="tone__limit">0</span>
+            <span data-slot="tone-sliders-limit">0</span>
           </span>
-          <span class="tone__endpoint tone__endpoint--end">
-            <span class="tone__word">
+          <span data-slot="tone-sliders-endpoint" data-side="end">
+            <span data-slot="tone-sliders-word">
               <bdi>{item.right}</bdi>
             </span>
-            <span class="tone__limit">100</span>
+            <span data-slot="tone-sliders-limit">100</span>
           </span>
-          <bdi class="tone__position" dir="ltr">
+          <bdi data-slot="tone-sliders-position" dir="ltr">
             {position ?? "—"}
           </bdi>
-          <span class="tone__axis" aria-hidden="true">
-            <span class="tone__middle" />
+          <span data-slot="tone-sliders-axis" aria-hidden="true">
+            <span data-slot="tone-sliders-middle" />
             {position !== null && (
               <span
-                class="tone__marker"
+                data-slot="tone-sliders-marker"
                 style={`--tone-position: ${position}%;`}
               />
             )}
@@ -50,114 +62,116 @@ const { items, class: className } = Astro.props;
 </ul>
 
 <style>
-  .tone {
-    list-style: none;
-    padding: 0;
-  }
+  @layer components {
+    :where(ul) {
+      list-style: none;
+      padding: 0;
+    }
 
-  .tone__row {
-    display: grid;
-    grid-template-areas:
-      "start position end"
-      "axis axis axis";
-    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-    align-items: start;
-    gap: var(--space-xs) var(--space-2xs);
-    padding-block: var(--space-s);
-    border-block-end: var(--rule) solid var(--border);
-  }
+    :where([data-slot="tone-sliders-row"]) {
+      display: grid;
+      grid-template-areas:
+        "start position end"
+        "axis axis axis";
+      grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-xs) var(--space-2xs);
+      padding-block: var(--space-s);
+      border-block-end: var(--rule) solid var(--border);
+    }
 
-  .tone__row:first-child {
-    border-block-start: var(--rule) solid var(--border);
-  }
+    :where([data-slot="tone-sliders-row"]:first-child) {
+      border-block-start: var(--rule) solid var(--border);
+    }
 
-  .tone__row + .tone__row {
-    margin-block-start: 0;
-  }
+    :where([data-slot="tone-sliders-row"] + [data-slot="tone-sliders-row"]) {
+      margin-block-start: 0;
+    }
 
-  .tone__endpoint {
-    display: grid;
-    gap: var(--space-2xs);
-  }
+    :where([data-slot="tone-sliders-endpoint"]) {
+      display: grid;
+      gap: var(--space-2xs);
+    }
 
-  .tone__endpoint--start {
-    grid-area: start;
-  }
+    :where([data-slot="tone-sliders-endpoint"][data-side="start"]) {
+      grid-area: start;
+    }
 
-  .tone__endpoint--end {
-    grid-area: end;
-    text-align: end;
-  }
+    :where([data-slot="tone-sliders-endpoint"][data-side="end"]) {
+      grid-area: end;
+      text-align: end;
+    }
 
-  .tone__word {
-    color: var(--foreground);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="tone-sliders-word"]) {
+      color: var(--foreground);
+      font-weight: var(--text-label--font-weight);
+      overflow-wrap: anywhere;
+    }
 
-  .tone__limit,
-  .tone__position {
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    font-variant-numeric: tabular-nums;
-  }
+    :where([data-slot="tone-sliders-limit"]),
+    :where([data-slot="tone-sliders-position"]) {
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-variant-numeric: tabular-nums;
+    }
 
-  .tone__limit {
-    color: var(--muted-foreground);
-  }
+    :where([data-slot="tone-sliders-limit"]) {
+      color: var(--muted-foreground);
+    }
 
-  .tone__position {
-    grid-area: position;
-    max-inline-size: 9ch;
-    min-inline-size: 4ch;
-    padding: 0.15em 0.5em;
-    border: var(--rule) solid var(--border);
-    color: var(--foreground);
-    font-weight: 600;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="tone-sliders-position"]) {
+      grid-area: position;
+      max-inline-size: 9ch;
+      min-inline-size: 4ch;
+      padding: 0.15em 0.5em;
+      border: var(--rule) solid var(--border);
+      color: var(--foreground);
+      font-weight: var(--text-label--font-weight);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
 
-  .tone__axis {
-    grid-area: axis;
-    position: relative;
-    display: block;
-    block-size: 0.9375rem;
-    margin-inline: 1px;
-  }
+    :where([data-slot="tone-sliders-axis"]) {
+      grid-area: axis;
+      position: relative;
+      display: block;
+      block-size: 0.9375rem;
+      margin-inline: 1px;
+    }
 
-  .tone__axis::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: 50%;
-    border-block-start: 1px solid var(--muted-foreground);
-  }
+    :where([data-slot="tone-sliders-axis"])::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-start: 50%;
+      border-block-start: 1px solid var(--muted-foreground);
+    }
 
-  .tone__axis::after,
-  .tone__middle {
-    content: "";
-    position: absolute;
-    inset-block-start: calc(50% - 3px);
-    block-size: 7px;
-    color: var(--muted-foreground);
-  }
+    :where([data-slot="tone-sliders-axis"])::after,
+    :where([data-slot="tone-sliders-middle"]) {
+      content: "";
+      position: absolute;
+      inset-block-start: calc(50% - 3px);
+      block-size: 7px;
+      color: var(--muted-foreground);
+    }
 
-  .tone__axis::after {
-    inset-inline: 0;
-    border-inline: 1px solid currentColor;
-  }
+    :where([data-slot="tone-sliders-axis"])::after {
+      inset-inline: 0;
+      border-inline: 1px solid currentColor;
+    }
 
-  .tone__middle {
-    inset-inline-start: 50%;
-    border-inline-start: 1px solid currentColor;
-  }
+    :where([data-slot="tone-sliders-middle"]) {
+      inset-inline-start: 50%;
+      border-inline-start: 1px solid currentColor;
+    }
 
-  .tone__marker {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: var(--tone-position);
-    margin-inline-start: -1.5px;
-    border-inline-start: 3px solid var(--foreground);
+    :where([data-slot="tone-sliders-marker"]) {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: var(--tone-position);
+      margin-inline-start: -1.5px;
+      border-inline-start: 3px solid var(--foreground);
+    }
   }
 </style>
