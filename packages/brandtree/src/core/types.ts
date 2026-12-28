@@ -75,11 +75,11 @@ export interface ProjectContext {
   root: string;
   /** Absolute path to the content root (e.g. `<root>/docs`). */
   contentRoot: string;
-  /** Absolute path to the generated runtime (`<root>/.brandtree`). */
+  /** Absolute path to the generated runtime (`<root>/.brandtree/<mode>`). */
   outDir: string;
   /**
-   * Absolute path to the Astro build output. `<root>/dist` normally; for a
-   * relocated runtime (isolated verify build) it lives under the runtime dir so
+   * Absolute path to the Astro build output. `<root>/dist` normally; for checks or
+   * a relocated runtime it lives under the runtime dir so
    * it never empties the real `dist/`. Optional so hand-built test contexts and
    * older callers still typecheck; `resolveProjectContext` always sets it.
    */

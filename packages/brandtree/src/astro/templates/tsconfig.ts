@@ -19,7 +19,14 @@ export const runtimeTsconfigTemplate = (
           `**/${directory}/**`,
           `${author}/**/${directory}/**`,
         ]),
-        ...[".brandtree", ".brandtree-verify"]
+        // Excluding the entire parent would also hide this runtime's source.
+        ...[
+          ".brandtree/dev",
+          ".brandtree/build",
+          ".brandtree/check",
+          ".brandtree/src",
+          ".brandtree-verify",
+        ]
           .filter(
             (directory) =>
               resolve(runtimeRoot) !== resolve(authorRoot, directory),

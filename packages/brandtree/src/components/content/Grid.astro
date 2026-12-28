@@ -1,62 +1,85 @@
 ---
-interface Props {
-  /** Desktop columns, or the maximum when minItemWidth is set. */
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** Columns from the medium breakpoint up. */
   cols?: number;
-  /** Small-viewport columns in the legacy breakpoint layout. */
+  /** Columns on small screens. */
   colsSm?: number;
-  /** A single CSS length or spacing token. */
+  /** Any CSS length, or a `--space-*` value. */
   gap?: string;
-  /** Let the grid wrap against its own width instead of the viewport. */
+  /** Switch from viewport breakpoints to wrapping at the available grid width. */
   minItemWidth?: string;
-  class?: string;
 }
 
 const {
+  brand: _brand,
+  ui: _ui,
   cols = 3,
   colsSm = 1,
   gap,
   minItemWidth,
+  "data-slot": dataSlot = "grid",
   class: className,
-} = Astro.props;
-const style = [
-  `--cols: ${cols};`,
-  `--cols-sm: ${colsSm};`,
-  gap && `gap: ${gap};`,
-  minItemWidth && `--brand-grid-gap: ${gap ?? "var(--space-m)"};`,
-  minItemWidth && `--brand-grid-item-min: ${minItemWidth};`,
-]
-  .filter(Boolean)
-  .join(" ");
+  "class:list": classList,
+  style,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
+
+const gridStyle =
+  typeof style === "string"
+    ? `--cols: ${cols}; --cols-sm: ${colsSm}; ${gap ? `--grid-gap: ${gap};` : ""} ${minItemWidth ? `--grid-item-min: ${minItemWidth};` : ""} ${style}`
+    : {
+        "--cols": cols,
+        "--cols-sm": colsSm,
+        "--grid-gap": gap,
+        "--grid-item-min": minItemWidth,
+        ...style,
+      };
 ---
 
 <div
-  class:list={["grid", "escape", className, minItemWidth && "grid--intrinsic"]}
-  style={style}>
+  data-slot={dataSlot}
+  {...attrs}
+  data-grid-layout={minItemWidth ? "intrinsic" : undefined}
+  class:list={[className, classList]}
+  style={gridStyle}>
   <slot />
 </div>
 
 <style>
-  .grid--intrinsic {
-    /* Include gaps in the column cap. Clamp the floor to 100% so that a
-       specimen in an especially narrow embed still fits in a single track. */
-    --brand-grid-column-floor: calc(
-      (100% - (var(--cols) - 1) * var(--brand-grid-gap)) / var(--cols)
-    );
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(
-        min(
-          100%,
-          max(var(--brand-grid-item-min), var(--brand-grid-column-floor))
-        ),
-        1fr
-      )
-    );
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
+  @layer components {
+    :where(div) {
+      display: grid;
+      min-width: 0;
+      gap: var(--grid-gap, var(--space-m));
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    }
 
-  .grid > :global([data-grid-wide]) {
-    grid-column: 1 / -1;
+    :where([data-grid-layout="intrinsic"]) {
+      --grid-column-floor: calc(
+        (100% - (var(--cols) - 1) * var(--grid-gap, var(--space-m))) /
+          var(--cols)
+      );
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(
+          min(100%, max(var(--grid-item-min), var(--grid-column-floor))),
+          1fr
+        )
+      );
+      overflow-wrap: anywhere;
+    }
+
+    :where(div) > :global(:where([data-grid-wide])) {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 47.999rem) {
+      :where(div:not([data-grid-layout="intrinsic"])) {
+        grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+      }
+    }
   }
 </style>

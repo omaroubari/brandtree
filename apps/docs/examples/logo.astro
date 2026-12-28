@@ -1,9 +1,11 @@
 ---
-import { Logo } from "brandtree/components";
+import { Panel, Logo } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
 import { demoBrand as brand } from "../previews/brand";
 ---
 
 <PreviewShell>
-  <Logo brand={brand} mark="logotype" width="66%" />
+  <Panel style={{ background: "var(--color-white)" }}>
+    <Logo brand={brand} src="logotype" style={{ width: "66%" }} />
+  </Panel>
 </PreviewShell>

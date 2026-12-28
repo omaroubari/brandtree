@@ -1,3 +1,4 @@
+import { chromium } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
   mkdir,
@@ -94,13 +95,21 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
-<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)">
+<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
 <section data-grid-wide="">
 <SpecList items={[{term: "Grid export", value: "sRGB"}]} />
 </section>
 <Statement>Last specimen in Grid</Statement>
 </Grid>
+
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
+
+1. Choose the finished format and divide the surface into four columns and four rows.
+   - Portrait
+   - Landscape
+
+<ValueGrid items={[{title: "Clarity", body: "Keep it simple."}]} />
 
 <ColorPalette />
 
@@ -223,6 +232,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
+  await checkProseLists(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -238,8 +248,10 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
-    expect(page).toContain("grid--intrinsic");
-    expect(page).toContain("--brand-grid-item-min: 15rem");
+    expect(page).toContain('data-grid-layout="intrinsic"');
+    expect(page).toContain('id="fixture-grid"');
+    expect(page).toContain('aria-label="Grid fixture"');
+    expect(page).toMatch(/--grid-item-min:\s*15rem/u);
     expect(page).toMatch(
       /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
     );
@@ -274,3 +286,66 @@ await build({root, logLevel: 'silent'});
     }
   }
 }, 120000);
+
+// Use the production CSS so this catches resets that leave the HTML intact.
+async function checkProseLists(dist: string, english: string, arabic: string) {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 640 },
+    });
+    await page.route("**/*", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/en" || path === "/ar") {
+        return route.fulfill({
+          contentType: "text/html",
+          body: path === "/en" ? english : arabic,
+        });
+      }
+      if (path.endsWith(".css"))
+        return route.fulfill({ path: join(dist, path) });
+      return route.abort();
+    });
+
+    for (const [locale, dir] of [
+      ["en", "ltr"],
+      ["ar", "rtl"],
+    ]) {
+      await page.goto(`http://localhost/${locale}`);
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        const visible = await page
+          .locator('[data-slot="logo-clearspace-artwork"] img')
+          .evaluateAll((images) =>
+            images
+              .filter((image) => getComputedStyle(image).display !== "none")
+              .map((image) => image.getAttribute("data-on")),
+          );
+        expect(visible).toEqual([colorScheme]);
+      }
+
+      const markers = await page
+        .locator(
+          ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
+        )
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const style = getComputedStyle(item);
+            return [
+              style.direction,
+              style.listStyleType,
+              style.listStylePosition,
+            ];
+          }),
+        );
+      expect(markers).toEqual([
+        [dir, "decimal", "outside"],
+        [dir, "disc", "outside"],
+        [dir, "none", "outside"],
+      ]);
+    }
+  } finally {
+    await browser.close();
+  }
+}
