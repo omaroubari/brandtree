@@ -1,55 +1,64 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+
 /**
  * Sets authored positioning or voice apart from surrounding guide prose.
  * Keep the wrapper neutral: MDX may supply real paragraphs or inline text.
  */
-interface Props {
-  class?: string;
-}
+interface Props extends HTMLAttributes<"div"> {}
 
-const { class: className } = Astro.props;
+const {
+  brand: _brand,
+  ui: _ui,
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 ---
 
-<div class:list={["statement", className]}>
+<div {...attrs} data-slot="statement" class:list={[className, classList]}>
+  <span data-slot="statement-rule" aria-hidden="true"></span>
   <slot />
 </div>
 
 <style>
-  .statement {
-    min-inline-size: 0;
-    font-family: var(--font-body);
-    font-size: clamp(var(--text-body-large), 2.2vw, var(--text-display-3));
-    font-weight: var(--text-body-large--font-weight);
-    line-height: 1.45;
-    letter-spacing: normal;
-    text-wrap: pretty;
-    overflow-wrap: anywhere;
-  }
+  @layer components {
+    :where(div) {
+      min-inline-size: 0;
+      font-family: var(--font-body);
+      font-size: clamp(var(--text-body-large), 2.2vw, var(--text-display-3));
+      font-weight: var(--text-body-large--font-weight);
+      line-height: 1.45;
+      letter-spacing: normal;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
 
-  /* An opening rule, not a quotation or an extra label. */
-  .statement::before {
-    content: "";
-    display: block;
-    inline-size: var(--space-xl);
-    margin-block-end: var(--space-s);
-    border-block-start: calc(2 * var(--rule)) solid currentColor;
-  }
+    /* An opening rule, not a quotation or an extra label. */
+    :where([data-slot="statement-rule"]) {
+      display: block;
+      inline-size: var(--space-xl);
+      margin-block-end: var(--space-s);
+      border-block-start: calc(2 * var(--rule)) solid currentColor;
+    }
 
-  .statement > :global(p) {
-    margin: 0;
-    max-inline-size: 46ch;
-    font: inherit;
-    letter-spacing: inherit;
-  }
+    :where(div) > :global(:where(p)) {
+      margin: 0;
+      max-inline-size: 46ch;
+      font: inherit;
+      letter-spacing: inherit;
+    }
 
-  .statement > :global(p + p) {
-    margin-block-start: 0.8em;
-  }
+    :where(div) > :global(:where(p + p)) {
+      margin-block-start: 0.8em;
+    }
 
-  .statement > :global(a),
-  .statement > :global(p a) {
-    text-decoration: underline;
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.15em;
+    :where(div) > :global(:where(a)),
+    :where(div) > :global(:where(p a)) {
+      text-decoration: underline;
+      text-decoration-thickness: from-font;
+      text-underline-offset: 0.15em;
+    }
   }
 </style>

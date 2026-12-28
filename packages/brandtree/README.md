@@ -46,6 +46,28 @@ Then make it yours:
 
 Before the first npm release, use the local development setup below.
 
+## Read the installed docs offline
+
+Each release includes its own guides and component examples. From a project
+with Brandtree installed, resolve the local MDX files with Node.js. No checkout,
+network connection, or docs server is required.
+
+```sh
+node -p "require.resolve('brandtree/docs/authoring.mdx')"
+node -p "require.resolve('brandtree/docs/components/index.mdx')"
+node -p "require.resolve('brandtree/docs/components/color-palette.mdx')"
+```
+
+Read the files as UTF-8 text. For example, print the authoring guide with
+
+```sh
+node -p "require('node:fs').readFileSync(require.resolve('brandtree/docs/authoring.mdx'), 'utf8')"
+```
+
+Each component reference includes its preview examples as fenced MDX code
+blocks. API tables list each property's type, whether it is required, its
+default value, and its description. You can read them directly in the same file.
+
 ## Features
 
 - **One typed brand configuration.** Centralize structured brand data and validate
@@ -88,14 +110,16 @@ Useful options:
 
 - `init`: `--yes`, `--title`, and `--package-manager npm|pnpm|yarn|bun`.
 - `dev` and `preview`: `--host [address]`, `--port <number>`, and `--open`.
-- `dev` and `check`: `--strict` to fail on recoverable content diagnostics,
-  and `--preview` to include draft content.
-- `check`: `--isolated` to check through `.brandtree-verify/` without replacing a
-  running development session's `.brandtree/` directory.
+- `dev` and `check`: `--strict` to fail on recoverable content diagnostics.
+  Both commands include drafts. Production builds omit them.
+
+You can build and check while dev runs. Check reads the live dev app and
+types when they match the project. Otherwise it generates its own app in
+`.brandtree/check/`. Use `check --isolated` to force independent generation.
 
 Run `brandtree <command> --help` for command-specific options. Stop the development
 or preview server with Ctrl+C. Preview requires a previous build and both its
-`.brandtree/` and `dist/` directories.
+`.brandtree/build/` and `dist/` directories.
 
 ## How it works
 
