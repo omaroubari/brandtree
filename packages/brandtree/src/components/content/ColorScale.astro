@@ -1,50 +1,66 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import { selectColorFamilies } from "../../brand/selections";
 import type { BrandConfig } from "../../brand/schema";
 import { colorCss, shadeSteps } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Limit and order shade families by id. Defaults to every configured scale. */
   only?: string[];
-  class?: string;
 }
 
-const { brand, ui, only, class: className } = Astro.props;
+const {
+  brand,
+  ui,
+  only,
+  class: className,
+  "class:list": classList,
+  style,
+  ...attrs
+} = Astro.props;
 const colors = selectColorFamilies(brand, only);
 ---
 
-<div class:list={["colour-scale", "escape", className]} data-color-palette>
+<div
+  {...attrs}
+  data-slot="color-scale"
+  class:list={["escape", className, classList]}
+  style={style}
+  data-color-palette>
   {
     colors.map((family) => (
-      <section class="colour-scale__family" aria-label={family.name}>
-        <h3 class="colour-scale__heading">
+      <section data-slot="color-scale-family" aria-label={family.name}>
+        <h3 data-slot="color-scale-heading">
           <bdi>{family.name}</bdi>
-          <bdi class="colour-scale__id mono" dir="ltr">
+          <bdi class="mono" data-slot="color-scale-id" dir="ltr">
             {family.id}
           </bdi>
         </h3>
-        <ol class="colour-scale__steps" role="list" aria-label={ui.color.shade}>
+        <ol
+          data-slot="color-scale-steps"
+          role="list"
+          aria-label={ui.color.shade}>
           {shadeSteps.map((step) => {
             const css = colorCss(family.shades[step]);
             return (
-              <li>
+              <li data-slot="color-scale-item">
                 <button
-                  class="colour-scale__cell"
+                  data-slot="color-scale-cell"
                   type="button"
                   data-copy-color={css}
                   aria-label={`${ui.actions.copy} ${family.name} ${step}, ${css}`}
                   title={`${ui.actions.copyToClipboard}: ${family.id}-${step}`}>
                   <span
-                    class="colour-scale__sample"
+                    data-slot="color-scale-sample"
                     style={`--shade-fill: ${css}`}
                     aria-hidden="true"
                   />
-                  <span class="colour-scale__spec" dir="ltr">
-                    <span class="colour-scale__step">{step}</span>
-                    <code class="colour-scale__value">{css}</code>
+                  <span data-slot="color-scale-spec" dir="ltr">
+                    <span data-slot="color-scale-step">{step}</span>
+                    <code data-slot="color-scale-value">{css}</code>
                   </span>
                 </button>
               </li>
@@ -57,125 +73,131 @@ const colors = selectColorFamilies(brand, only);
 </div>
 
 <style>
-  .colour-scale {
-    container-type: inline-size;
-    display: grid;
-    gap: var(--space-m);
-  }
-
-  .colour-scale__family {
-    min-inline-size: 0;
-  }
-
-  .colour-scale__heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.25rem 1rem;
-    margin: 0 0 0.625rem;
-    font-size: var(--text-body);
-    line-height: var(--text-body--line-height);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-
-  .colour-scale__id {
-    color: var(--muted-foreground);
-  }
-
-  .colour-scale__steps {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    border-block-start: var(--rule) solid var(--border);
-    border-inline-start: var(--rule) solid var(--border);
-  }
-
-  .colour-scale__steps > li {
-    min-inline-size: 0;
-    margin: 0;
-    padding: 0;
-  }
-
-  @container (min-width: 35rem) {
-    .colour-scale__steps {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+  @layer components {
+    :where(div) {
+      container-type: inline-size;
+      min-inline-size: 0;
+      display: grid;
+      gap: var(--space-m);
     }
-  }
 
-  @container (min-width: 49.5rem) {
-    .colour-scale__steps {
-      grid-template-columns: repeat(11, minmax(0, 1fr));
+    :where([data-slot="color-scale-family"]) {
+      min-inline-size: 0;
     }
-  }
 
-  .colour-scale__cell {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    inline-size: 100%;
-    block-size: 100%;
-    border: 0;
-    border-block-end: var(--rule) solid var(--border);
-    border-inline-end: var(--rule) solid var(--border);
-    padding: 0;
-    border-radius: 0;
-    background: var(--background);
-    color: var(--foreground);
-    text-align: start;
-    cursor: copy;
-  }
+    :where([data-slot="color-scale-heading"]) {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+      margin: 0 0 0.625rem;
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
 
-  .colour-scale__sample {
-    display: block;
-    block-size: clamp(1.75rem, 8cqi, 5rem);
-    background-color: var(--shade-fill);
-  }
+    :where([data-slot="color-scale-id"]) {
+      color: var(--muted-foreground);
+    }
 
-  .colour-scale__spec {
-    display: grid;
-    align-content: start;
-    gap: 0.15rem;
-    padding: 0.4375rem 0.375rem 0.5rem;
-    border-block-start: var(--rule) solid var(--border);
-    text-align: center;
-  }
+    :where([data-slot="color-scale-steps"]) {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      border-block-start: var(--rule) solid var(--border);
+      border-inline-start: var(--rule) solid var(--border);
+    }
 
-  .colour-scale__step,
-  .colour-scale__value {
-    font-family: var(--font-mono, monospace);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.45;
-  }
+    :where([data-slot="color-scale-item"]) {
+      min-inline-size: 0;
+      margin: 0;
+      padding: 0;
+    }
 
-  .colour-scale__step {
-    font-size: 0.75rem;
-    font-weight: 600;
-  }
+    @container (min-width: 35rem) {
+      :where([data-slot="color-scale-steps"]) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
 
-  .colour-scale__value {
-    padding: 0;
-    background: transparent;
-    color: var(--muted-foreground);
-    font-size: 0.6875rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+    @container (min-width: 49.5rem) {
+      :where([data-slot="color-scale-steps"]) {
+        grid-template-columns: repeat(11, minmax(0, 1fr));
+      }
+    }
 
-  .colour-scale__cell:hover .colour-scale__value,
-  .colour-scale__cell:focus-visible .colour-scale__value {
-    text-decoration: underline;
-    color: var(--foreground);
-  }
+    :where([data-slot="color-scale-cell"]) {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      inline-size: 100%;
+      block-size: 100%;
+      border: 0;
+      border-block-end: var(--rule) solid var(--border);
+      border-inline-end: var(--rule) solid var(--border);
+      padding: 0;
+      border-radius: 0;
+      background: var(--background);
+      color: var(--foreground);
+      text-align: start;
+      cursor: copy;
+    }
 
-  .colour-scale__cell:focus-visible {
-    outline: none;
-  }
+    :where([data-slot="color-scale-sample"]) {
+      display: block;
+      block-size: clamp(1.75rem, 8cqi, 5rem);
+      background-color: var(--shade-fill);
+    }
 
-  .colour-scale__cell:focus-visible .colour-scale__spec {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
+    :where([data-slot="color-scale-spec"]) {
+      display: grid;
+      align-content: start;
+      gap: 0.15rem;
+      padding: 0.4375rem 0.375rem 0.5rem;
+      border-block-start: var(--rule) solid var(--border);
+      text-align: center;
+    }
+
+    :where([data-slot="color-scale-step"]),
+    :where([data-slot="color-scale-value"]) {
+      font-family: var(--font-mono, monospace);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.45;
+    }
+
+    :where([data-slot="color-scale-step"]) {
+      font-size: var(--text-label);
+      font-weight: 600;
+    }
+
+    :where([data-slot="color-scale-value"]) {
+      padding: 0;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: var(--text-caption);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="color-scale-cell"]):hover
+      :where([data-slot="color-scale-value"]),
+    :where([data-slot="color-scale-cell"]):focus-visible
+      :where([data-slot="color-scale-value"]) {
+      text-decoration: underline;
+      color: var(--foreground);
+    }
+
+    :where([data-slot="color-scale-cell"]):focus-visible {
+      outline: none;
+    }
+
+    :where([data-slot="color-scale-cell"]):focus-visible
+      :where([data-slot="color-scale-spec"]) {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
   }
 </style>

@@ -9,7 +9,7 @@ Start with the first diagnostic and follow its file and field path to the author
 
 | Symptom                                         | What to check                                                                                                                                                                       |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Preview reports no build                        | Run `brandtree build` from the consumer root. Keep both the generated `.brandtree/astro.config.mjs` and nonempty `dist/`; preview does not rebuild them.                            |
+| Preview reports no build                        | Run `brandtree build` from the consumer root. Keep both the generated `.brandtree/build/astro.config.mjs` and nonempty `dist/`; preview does not rebuild them.                      |
 | A page is missing                               | Check draft flags, underscores/partials, locale filenames, malformed frontmatter, duplicate normalized routes, and dropped-page diagnostics. Run strict checking.                   |
 | Config rejects an unfamiliar field              | Use the [configuration reference](/configuration). Schemas reject unknown keys; an ADR may describe a future API.                                                                   |
 | A component fails reading `brand` or `ui`       | Built-ins receive shared props automatically in Brandtree content MDX. Check explicit overrides for incomplete values. In custom Astro templates, pass the required props yourself. |
@@ -26,4 +26,4 @@ use the accompanying file, field path, and message to locate the problem.
 
 For a clean regeneration, first stop dev, remove only the disposable
 `.brandtree/` directory, and rerun the command. Keep authored inputs intact.
-Ignore `.brandtree/`, `.brandtree-verify/`, and `dist/` in version control.
+Ignore `.brandtree/` and `dist/` in version control.

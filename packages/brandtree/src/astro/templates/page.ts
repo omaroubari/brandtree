@@ -1,4 +1,4 @@
-export const catchAllPageTemplate = (): string =>
+export const catchAllPageTemplate = (themePath?: string): string =>
   `---
 import { getEntry, render, type CollectionKey } from "astro:content";
 import data from "brandtree:data";
@@ -14,6 +14,7 @@ import {
   type ContentRootLayoutProps,
 } from "brandtree/runtime";
 import * as components from "brandtree/components";
+${themePath ? `import ${JSON.stringify(themePath)};` : ""}
 
 const config = data.config;
 const tree: ContentTree = { ...data.tree, routes: new Map(data.tree.routes) };
