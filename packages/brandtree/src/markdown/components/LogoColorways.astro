@@ -2,13 +2,13 @@
 import type { LogoColorwaysProps as Props } from "../../components";
 import { colorName, colorCss, resolveColor } from "../../brand/tokens";
 import Table from "./Table.astro";
-import Logo from "./Logo.astro";
+import Logo from "../../components/content/Logo.astro";
 const { brand, mark = "logotype" } = Astro.props;
 const color = (ref: string) =>
   `${colorName(brand, ref)} (${colorCss(resolveColor(brand, ref).value)})`;
 ---
 
-<Logo brand={brand} mark={mark} />
+<Logo brand={brand} src={mark} />
 <Table
   headers={[mark, "Foreground", "Background"]}
   rows={brand.logo.colorways.map((way) => [

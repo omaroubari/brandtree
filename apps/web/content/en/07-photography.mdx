@@ -3,6 +3,7 @@ title: Photography
 description: Two styles — light and dark — and what belongs in each.
 ---
 
+import { Image } from "astro:assets";
 import photo01 from "../../assets/photography/photo-01.jpg";
 import photo02 from "../../assets/photography/photo-02.jpg";
 import photo03 from "../../assets/photography/photo-03.jpg";
@@ -19,11 +20,41 @@ progress — anything that should feel open and unguarded.
 
 Type sits directly on these images in black, so shoot with a quiet area reserved for it.
 
-<PhotoGrid
-  images={[{ src: photo01, span: 2 }, { src: photo02 }, { src: photo03 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} colsSm={2} gap="var(--space-s)">
+  <Figure style={{ gridColumn: "span 2" }}>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo01}
+        alt="White desk with a monitor, keyboard and stacked notebooks"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 66vw, 100vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo02}
+        alt="Wooden watch beside a white keyboard"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo03}
+        alt="Silver phone on a pale gray background"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+</Grid>
 
 ## Dark style
 
@@ -32,11 +63,41 @@ where the message needs gravity.
 
 Type reverses to white; keep the subject away from the corner the type will occupy.
 
-<PhotoGrid
-  images={[{ src: photo04 }, { src: photo05 }, { src: photo06, span: 2 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} colsSm={2} gap="var(--space-s)">
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo04}
+        alt="Illuminated laptop against a dark background"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo05}
+        alt="Watch on a wrist in low light"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 33vw, 50vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+  <Figure style={{ gridColumn: "span 2" }}>
+    <Panel ratio="4 / 3" style={{ padding: 0 }}>
+      <Image
+        src={photo06}
+        alt="White chair and keyboard at a dark wooden desk"
+        widths={[400, 800, 1200]}
+        sizes="(min-width: 48rem) 66vw, 100vw"
+        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+      />
+    </Panel>
+  </Figure>
+</Grid>
 
 ## Duotone
 

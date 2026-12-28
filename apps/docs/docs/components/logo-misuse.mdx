@@ -82,6 +82,9 @@ renders an empty grid.
 
 ## API reference
 
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/styling) to target inner parts.
+
 <TypeTable
   type={{
     brand: {
@@ -101,6 +104,10 @@ renders an empty grid.
     cols: {
       type: "number",
       default: "3",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",
