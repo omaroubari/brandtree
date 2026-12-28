@@ -1,0 +1,23 @@
+---
+import { LogoClearspace } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand, demoUI as ui } from "../previews/brand";
+---
+
+<PreviewShell>
+  <LogoClearspace
+    brand={brand}
+    ui={ui}
+    viewBox={[0, 0, 195, 32]}
+    units={{
+      X: {
+        src: "/brand/brandmark-on-light.svg",
+        axis: "height",
+        size: 8.205,
+        label: "half the brandmark height",
+      },
+    }}
+    space="2X"
+    guides={{ measurements: "both" }}
+  />
+</PreviewShell>

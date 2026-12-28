@@ -56,6 +56,10 @@ const languageSwitcherSchema = z
 
 const logoSchema = z
   .object({
+    clearspaceSides: z
+      .string()
+      .default("Top {top}, right {right}, bottom {bottom}, left {left}"),
+    clearspaceDimension: z.string().default("{size}% of the logo’s width"),
     minimumSize: z.string().default("Minimum size"),
     screen: z.string().default("Screen"),
     scalingPreviewNote: z
@@ -63,11 +67,7 @@ const logoSchema = z
       .default(
         "Artwork may shrink to fit. Use the written dimensions, not the preview, to size your logo.",
       ),
-    clearspaceInstruction: z
-      .string()
-      .default(
-        "{unit} = x. Keep at least x of clear space on every side of the {mark}. No type, image or graphic element may enter this zone.",
-      ),
+    clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })
   .strict();
 

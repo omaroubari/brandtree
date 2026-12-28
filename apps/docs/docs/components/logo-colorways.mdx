@@ -25,10 +25,10 @@ Define the foreground, background, and optional label of each combination in
 ### Use two columns for the logotype
 
 The opening preview sets `cols={2}` to show approved logotype pairs in a compact
-grid. Compare it with the default three-column brandmark example below.
+grid. Use `style` to adjust the gap without changing the column count.
 
 ```mdx
-<LogoColorways cols={2} />
+<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />
 ```
 
 ### Show brandmark colorways
@@ -59,6 +59,9 @@ viewport width, the grid always uses two columns, including when `cols={1}`.
 
 ## API reference
 
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/styling) to target inner parts.
+
 <TypeTable
   type={{
     brand: {
@@ -75,6 +78,10 @@ viewport width, the grid always uses two columns, including when `cols={1}`.
       type: "number",
       description: "Columns from the medium breakpoint up.",
       default: "3",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",

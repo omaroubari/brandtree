@@ -5,5 +5,16 @@ import { demoBrand as brand, demoUI as ui } from "../previews/brand";
 ---
 
 <PreviewShell>
-  <LogoClearspace brand={brand} ui={ui} />
+  <LogoClearspace
+    brand={brand}
+    ui={ui}
+    mark="brandmark"
+    viewBox={[0, 0, 21, 32]}
+    units={{
+      X: { from: [0, 6], to: [4.62, 6], label: "stem width" },
+      Y: { from: [4.62, 0], to: [4.62, 9.24], label: "ascender height" },
+    }}
+    space={{ top: "1Y", right: "2X", bottom: "0.5Y", left: "2X" }}
+    guides={{ corners: true }}
+  />
 </PreviewShell>

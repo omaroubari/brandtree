@@ -1,32 +1,13 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
 import type { NavNode } from "../../core/types";
-import { cn } from "../../lib/utils";
-import { cva } from "class-variance-authority";
 import Icon from "./Icon.astro";
 
-const sidebarMenuButtonVariants = cva(
-  "peer/menu-button group/menu-button ring-sidebar-ring hover:bg-sidebar-accent hover:text-sidebar-accent-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:text-sidebar-accent-foreground flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-start text-sm outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-2! focus-visible:ring-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:font-semibold [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate",
-  {
-    variants: {
-      variant: {
-        default: "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
-        outline:
-          "bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
-      },
-      size: {
-        default: "h-8 text-sm",
-        sm: "h-7 text-xs",
-        lg: "h-12 text-sm group-data-[collapsible=icon]:p-0!",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
-
-interface Props {
+interface Props
+  extends
+    HTMLAttributes<"ul">,
+    Partial<Pick<BrandtreeBaseComponentProps, "brand" | "ui">> {
   items: NavNode[];
   currentRoute: string;
   numbering: boolean;
@@ -35,23 +16,24 @@ interface Props {
 }
 
 const {
+  "data-slot": slot = "sidebar-menu",
+  brand: _brand,
+  ui: _ui,
   items,
   currentRoute,
   numbering,
   depth = 0,
   idPrefix = "n",
+  ...attrs
 } = Astro.props;
 const root = depth === 0;
 const normalizedPath = (path: string) => path.replace(/\/$/, "") || "/";
 ---
 
 <ul
-  data-slot="sidebar-menu"
+  {...attrs}
+  data-slot={slot}
   data-sidebar="menu"
-  class:list={[
-    "flex w-full min-w-0 flex-col gap-px",
-    !root && "border-sidebar-border ms-[17px] border-s-1 ps-[9px]",
-  ]}
   data-nav-depth={depth}
   data-nav-root={root}>
   {
@@ -68,30 +50,21 @@ const normalizedPath = (path: string) => path.replace(/\/$/, "") || "/";
         <li
           data-slot="sidebar-menu-item"
           data-sidebar="menu-item"
-          class="group/menu-item relative"
           data-nav-id={id}
           data-nav-kind={item.kind}>
           <Tag
             href={href}
             aria-current={isActive ? "page" : undefined}
-            data-slot={href ? "sidebar-menu-button" : undefined}
+            data-slot={href ? "sidebar-menu-button" : "sidebar-menu-label"}
             data-sidebar={href ? "menu-button" : undefined}
+            data-variant={href ? "default" : undefined}
             data-size={href ? "default" : undefined}
-            data-active={isActive ? "" : undefined}
-            class={
-              href
-                ? cn(
-                    sidebarMenuButtonVariants(),
-                    "nav-sidebar__button text-muted-foreground data-active:text-foreground hover:text-accent bg-transparent hover:bg-transparent active:bg-transparent data-active:bg-transparent",
-                    item.kind === "page" && "data-active:font-medium",
-                  )
-                : "nav-sidebar__label text-muted-foreground"
-            }>
+            data-active={isActive ? "" : undefined}>
             <Icon iconName={item.icon} />
-            {number && <span class="tnum nav-sidebar__number">{number}</span>}
-            <span class="nav-sidebar__title">{item.label}</span>
+            {number && <span data-slot="sidebar-menu-number">{number}</span>}
+            <span data-slot="sidebar-menu-title">{item.label}</span>
             {item.kind === "page" && item.badge && (
-              <span class="nav-sidebar__badge">{item.badge}</span>
+              <span data-slot="sidebar-menu-badge">{item.badge}</span>
             )}
           </Tag>
           {item.kind === "group" && item.children.length > 0 && (
@@ -108,3 +81,126 @@ const normalizedPath = (path: string) => path.replace(/\/$/, "") || "/";
     })
   }
 </ul>
+
+<style>
+  @layer components {
+    :where(ul) {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 1px;
+    }
+
+    :where(ul[data-nav-depth="0"]) {
+      width: 100%;
+    }
+
+    /* Auto width leaves room for the indentation at every depth. */
+    :where(ul:not([data-nav-depth="0"])) {
+      margin-block-start: 1px;
+      margin-inline-start: 17px;
+      border-inline-start: 1px solid var(--sidebar-border);
+      padding-inline-start: 9px;
+    }
+
+    :where([data-slot="sidebar-menu-item"]) {
+      position: relative;
+    }
+
+    :where(
+      [data-slot="sidebar-menu-button"],
+      [data-slot="sidebar-menu-label"]
+    ) {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      color: var(--sidebar-foreground);
+    }
+
+    :where([data-slot="sidebar-menu-label"]) {
+      min-height: 2rem;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      letter-spacing: var(--text-caption--letter-spacing);
+      font-weight: var(--text-label--font-weight);
+    }
+
+    :where([data-slot="sidebar-menu-button"]) {
+      height: 2rem;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+      text-align: start;
+      transition-property: width, height, padding;
+      transition-duration: var(--default-transition-duration);
+      transition-timing-function: var(--default-transition-timing-function);
+    }
+
+    @media (hover: hover) {
+      :where(
+        [data-slot="sidebar-menu-button"]:not([data-active]):hover:not(:active)
+      ) {
+        background-color: color-mix(
+          in oklab,
+          var(--sidebar-accent) 50%,
+          transparent
+        );
+      }
+    }
+
+    :where([data-slot="sidebar-menu-button"]:is(:active, [data-active])) {
+      background-color: var(--sidebar-accent);
+      color: var(--sidebar-accent-foreground);
+    }
+
+    :where([data-slot="sidebar-menu-button"][data-active]) {
+      font-weight: var(--font-weight-medium);
+    }
+
+    :where(
+      [data-nav-kind="group"] > [data-slot="sidebar-menu-button"][data-active]
+    ) {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    :where([data-slot="sidebar-menu-button"]:focus-visible) {
+      outline: 2px solid var(--sidebar-ring);
+      outline-offset: -2px;
+    }
+
+    :where([data-slot="sidebar-menu-item"])
+      :global(:where([data-slot="sidebar-menu-icon"])) {
+      flex: none;
+      width: 1rem;
+      height: 1rem;
+    }
+
+    :where([data-slot="sidebar-menu-number"]) {
+      flex: none;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.4;
+    }
+
+    :where([data-slot="sidebar-menu-title"]) {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    :where([data-slot="sidebar-menu-badge"]) {
+      flex: none;
+      margin-inline-start: auto;
+      border: var(--rule) solid var(--sidebar-border);
+      border-radius: 999px;
+      padding-inline: 0.35rem;
+      font-size: var(--text-caption);
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+  }
+</style>

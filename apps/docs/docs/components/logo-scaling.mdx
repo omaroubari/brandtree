@@ -87,6 +87,9 @@ values or prevent artwork from rendering below the stated minimum.
 
 ## API reference
 
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/styling) to target inner parts.
+
 <TypeTable
   type={{
     brand: {
@@ -108,6 +111,10 @@ values or prevent artwork from rendering below the stated minimum.
       type: "Array<{ width: string; label: string }>",
       description:
         "Display widths and editorial labels, in supplied order. Defaults to the five demonstration sizes listed above.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",
