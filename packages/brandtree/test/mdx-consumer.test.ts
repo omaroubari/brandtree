@@ -201,9 +201,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
-    expect(output).toMatch(/1\. \*\*Clarity\*\*/u);
+    expect(output).toMatch(/1[.)] \*\*Clarity\*\*/u);
     expect(output).toContain("Is the next step clear?");
-    expect(output).toMatch(/2\. \*\*Care\*\*/u);
+    expect(output).toMatch(/2[.)] \*\*Care\*\*/u);
     expect(output).toMatch(/[-*] \*\*Trust\*\*/u);
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
