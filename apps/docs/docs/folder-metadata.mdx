@@ -1,6 +1,6 @@
 ---
 title: Folder metadata
-description: Reference for folder labels, ordering, icons, and metadata modules.
+description: Reference for folder labels, cover colors, ordering, icons, and metadata modules.
 ---
 
 A metadata module describes its containing content folder. Add `meta.ts`,
@@ -14,6 +14,7 @@ export default defineMeta({
   title: "Logo system",
   order: 3,
   icon: "ph:shapes",
+  cover: { background: "neutral-100", foreground: "neutral-950" },
   pages: ["index", "logotype", "brandmark", "usage-rules"],
 });
 ```
@@ -35,6 +36,11 @@ export default defineMeta({
       type: "string",
       description: "Group icon name, such as ph:shapes.",
     },
+    cover: {
+      type: "{ background?: string, foreground?: string }",
+      description:
+        "Default palette colors for section headers on the folder index and descendant pages.",
+    },
     collapsed: {
       type: "boolean",
       description:
@@ -47,6 +53,28 @@ export default defineMeta({
     },
   }}
 />
+
+## Cover defaults
+
+Each page inherits `background` and `foreground` independently. Brandtree
+reads folder metadata from the content root down to the page’s folder.
+At each level, locale-specific fields override shared fields. Page
+[frontmatter](/frontmatter#section-header-colors) takes precedence last.
+
+With the folder settings above, this page keeps the `neutral-100` background
+and changes only its text color.
+
+```yaml
+---
+title: Logotype
+cover:
+  foreground: orange-700
+---
+```
+
+Use palette shades or the built-in `black` and `white` tokens. If the merged
+cover has only a background, Brandtree picks black or white for contrast.
+Low contrast produces a warning and preserves explicit colors.
 
 ## Child keys and ordering
 

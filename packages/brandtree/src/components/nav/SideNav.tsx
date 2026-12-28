@@ -24,7 +24,6 @@ interface SideNavBrand {
     "name" | "documentTitle" | "year" | "version"
   >;
   logotype: BrandConfig["logo"]["logotype"];
-  defaultTheme: BrandConfig["theme"]["default"];
 }
 
 interface SideNavUi {
@@ -111,7 +110,7 @@ export default function SideNav({
         </SidebarContent>
 
         <SidebarFooter className="gap-[var(--space-m)] p-[var(--space-m)]">
-          <ThemeToggle defaultTheme={brand.defaultTheme} labels={ui.theme} />
+          <ThemeToggle labels={ui.theme} />
           <nav
             className="flex items-center gap-2 text-[length:var(--text-caption)]"
             aria-label={ui.languageSwitcher.label}>
@@ -120,6 +119,8 @@ export default function SideNav({
                 {index > 0 && <span aria-hidden="true">/</span>}
                 <a
                   href={candidate.href}
+                  lang={candidate.code}
+                  className="underline-offset-4 hover:underline focus-visible:underline aria-[current=page]:underline"
                   aria-current={candidate.isCurrent ? "page" : undefined}
                   data-fallback={candidate.isFallback ? "true" : undefined}
                   dir={candidate.dir}>

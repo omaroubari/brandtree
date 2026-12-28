@@ -8,7 +8,19 @@
  * explicitly, including when Brandtree is installed under node_modules. */
 @source "../";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Global styles for the brand guidelines site.
@@ -168,7 +180,6 @@ hr {
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
 /* Switch sidebar artwork without JavaScript. */
-
 :root[data-theme="dark"] .theme-light-art {
   display: none;
 }
@@ -243,9 +254,15 @@ hr {
   font-weight: 600;
 }
 
-.prose ul,
-.prose ol {
-  padding-inline-start: 1.1em;
+/* Restore markers after Preflight while leaving component lists alone. */
+.prose ul:not([class]) {
+  list-style-type: disc;
+  padding-inline-start: 1.5em;
+}
+
+.prose ol:not([class]) {
+  list-style-type: decimal;
+  padding-inline-start: 2em;
 }
 
 .prose li + li {

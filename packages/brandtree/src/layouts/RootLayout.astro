@@ -3,7 +3,6 @@ import "../styles/global.css";
 import { Font } from "astro:assets";
 import { brandStyleSheet } from "../brand/tokens";
 import type { RootLayoutProps } from "../lib/root-layout";
-import { getInitialThemeAttributes } from "../lib/theme-state";
 import { LOCALE_COOKIE_NAME } from "../core/i18n";
 import SideNav from "../components/nav/SideNav";
 import NavTree from "../components/nav/NavTree.astro";
@@ -34,7 +33,6 @@ const {
   headings,
   imageZoom = true,
   codeWrap = false,
-  themeMode,
   fontCssVariables = ["--font-brand", "--font-arabic"],
   // fontCssVars,
   searchEnabled,
@@ -101,17 +99,12 @@ const twitterCard = ogImage ? "summary_large_image" : "summary";
 
 const currentRoute = Astro.url.pathname.replace(/\/$/, "") || "/";
 const tokens = brandStyleSheet(brand);
-const initialTheme = getInitialThemeAttributes(brand.theme.default);
 
 const navigationRoot = navigation.root ?? "/";
 ---
 
 <!doctype html>
-<html
-  lang={locale}
-  dir={dir}
-  data-theme={initialTheme.theme}
-  data-theme-preference={initialTheme.preference}>
+<html lang={locale} dir={dir} data-theme={brand.theme.default}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -178,7 +171,7 @@ const navigationRoot = navigation.root ?? "/";
       ))
     }
     <style is:global set:html={tokens}></style>
-    <ThemeScript defaultTheme={brand.theme.default} />
+    <ThemeScript />
     <script
       is:inline
       define:vars={{ locale, localeCookieName: LOCALE_COOKIE_NAME }}
@@ -193,7 +186,6 @@ const navigationRoot = navigation.root ?? "/";
         brand={{
           meta: brand.meta,
           logotype: brand.logo.logotype,
-          defaultTheme: brand.theme.default,
         }}
         ui={{
           brand: { version: ui.brand.version },

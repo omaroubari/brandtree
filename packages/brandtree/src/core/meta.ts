@@ -3,9 +3,35 @@ import { glob } from "tinyglobby";
 
 import { createModuleLoader } from "./load-module.ts";
 import { folderMetaSchema, type FolderMeta } from "./schema.ts";
-import type { Diagnostic } from "./types.ts";
+import type { Diagnostic, PageRecord } from "./types.ts";
 import { trimChar } from "./trim.ts";
 import { diagnosticsFromZod } from "./diagnostics.ts";
+
+/** Match navigation's source keys, including numeric prefixes and group folders.
+ * Merge individual fields from the root down without mutating shared page metadata. */
+export function pageCover(
+  page: PageRecord,
+  localized: ReadonlyMap<string, FolderMeta>,
+  shared: ReadonlyMap<string, FolderMeta>,
+  localeDir: string,
+): FolderMeta["cover"] {
+  const cover: NonNullable<FolderMeta["cover"]> = {};
+  let sharedKey = page.version ?? "";
+  let localKey = [sharedKey, localeDir].filter(Boolean).join("/");
+  for (const dir of ["", ...page.navPath.split("/").slice(0, -1)]) {
+    if (dir) {
+      sharedKey = sharedKey ? `${sharedKey}/${dir}` : dir;
+      localKey = localKey ? `${localKey}/${dir}` : dir;
+    }
+    Object.assign(
+      cover,
+      shared.get(sharedKey)?.cover,
+      localized.get(localKey)?.cover,
+    );
+  }
+  Object.assign(cover, page.meta.cover);
+  return Object.keys(cover).length ? cover : undefined;
+}
 
 const META_FILES = [
   "**/meta.ts",

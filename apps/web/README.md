@@ -28,7 +28,7 @@ prefers the compiled CLI when available and otherwise loads the TypeScript sourc
 | `pnpm preview` | Serve the existing production build through the generated Astro app |
 | `pnpm deploy`  | Build and deploy the site to Cloudflare                             |
 
-Run `pnpm build` before preview. Both `.brandtree/` and `dist/` must exist.
+Run `pnpm build` before preview. Both `.brandtree/build/` and `dist/` must exist.
 
 ## Project files
 

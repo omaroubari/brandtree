@@ -64,6 +64,46 @@ afterAll(async () => {
 });
 
 describe("scanProject", () => {
+  it("merges shared, localized, nested and page cover fields without changing siblings", async () => {
+    const root = await makeProject({
+      "brandtree.config.mjs": validConfigModule,
+      "content/03-logo/meta.$.ts":
+        'export default { cover: { background: "neutral-950", foreground: "white" } };',
+      "content/en/03-logo/meta.ts":
+        'export default { cover: { foreground: "orange-300" } };',
+      "content/en/03-logo/index.mdx": "# Logo",
+      "content/ar/03-logo/index.mdx": "# Logo",
+      "content/en/03-logo/01-marks/meta.ts":
+        'export default { cover: { background: "black" } };',
+      "content/en/03-logo/01-marks/index.mdx": "# Marks",
+      "content/en/03-logo/01-marks/icon.mdx":
+        "---\ncover:\n  foreground: white\n---\n# Icon",
+      "content/en/other.mdx": "# Other",
+    });
+    const { tree, diagnostics } = await scanProject(root);
+    const colors = Object.fromEntries(
+      tree.pages.map((p) => [p.route, p.coverColors]),
+    );
+    expect(colors["/en/logo"]).toEqual({
+      background: "var(--color-neutral-950)",
+      color: "var(--color-orange-300)",
+    });
+    expect(colors["/ar/logo"]).toEqual({
+      background: "var(--color-neutral-950)",
+      color: "white",
+    });
+    expect(colors["/en/logo/marks"]).toEqual({
+      background: "black",
+      color: "var(--color-orange-300)",
+    });
+    expect(colors["/en/logo/marks/icon"]).toEqual({
+      background: "black",
+      color: "white",
+    });
+    expect(colors["/en/other"]).toBeUndefined();
+    expect(diagnostics).toEqual([]);
+  });
+
   it("preserves brand warnings alongside folder errors without dropping pages", async () => {
     const root = await makeProject({
       "brandtree.config.mjs": `import config from ${JSON.stringify(fixtureConfig)};
@@ -220,35 +260,31 @@ export default { ...config, brand: { ...config.brand, typography: { ...config.br
   });
 
   it.each([
-    { mode: "dev" as const, preview: false, keepsDrafts: true },
-    { mode: "build" as const, preview: false, keepsDrafts: false },
-    { mode: "build" as const, preview: true, keepsDrafts: true },
-  ])(
-    "handles drafts in $mode mode (preview: $preview)",
-    async ({ mode, preview, keepsDrafts }) => {
-      const root = await makeProject({
-        "brandtree.config.mjs": validConfigModule,
-        "content/01-public.mdx": "# Public\n",
-        "content/02-draft.mdx": "---\ndraft: true\n---\n# Draft\n",
-      });
+    { mode: "dev" as const, keepsDrafts: true },
+    { mode: "build" as const, keepsDrafts: false },
+    { mode: "check" as const, keepsDrafts: true },
+  ])("handles drafts in $mode mode", async ({ mode, keepsDrafts }) => {
+    const root = await makeProject({
+      "brandtree.config.mjs": validConfigModule,
+      "content/01-public.mdx": "# Public\n",
+      "content/02-draft.mdx": "---\ndraft: true\n---\n# Draft\n",
+    });
 
-      const project = await scanProject(root, { mode, preview });
+    const project = await scanProject(root, { mode });
 
-      expect(project.mode).toBe(mode);
-      expect(project.tree.pages.some((page) => page.meta.draft)).toBe(
-        keepsDrafts,
-      );
-      expect(project.tree.pages.map((page) => page.route)).toEqual(
-        keepsDrafts
-          ? ["/en/public", "/en/draft", "/ar/public", "/ar/draft"]
-          : ["/en/public", "/ar/public"],
-      );
-      expect(
-        project.tree.pages.find((page) => page.route === "/ar/public")
-          ?.fallback,
-      ).toBe(true);
-    },
-  );
+    expect(project.mode).toBe(mode);
+    expect(project.tree.pages.some((page) => page.meta.draft)).toBe(
+      keepsDrafts,
+    );
+    expect(project.tree.pages.map((page) => page.route)).toEqual(
+      keepsDrafts
+        ? ["/en/public", "/en/draft", "/ar/public", "/ar/draft"]
+        : ["/en/public", "/ar/public"],
+    );
+    expect(
+      project.tree.pages.find((page) => page.route === "/ar/public")?.fallback,
+    ).toBe(true);
+  });
 
   it("reports config validation failures through structured diagnostics", async () => {
     const invalidConfigRoot = await makeProject({
