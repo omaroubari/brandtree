@@ -41,9 +41,9 @@ possible, because their values already change with the theme.
 
 ## Import a stylesheet
 
-The scanner recognizes a root `theme.css` path, but the generated runtime does
-not import it automatically. Import a stylesheet explicitly from your authored
-component or MDX module:
+Place shared styles in `theme.css` beside `brandtree.config.ts`. Brandtree
+loads it on the generated cover and every content page. For styles specific
+to one exhibit, import a stylesheet from its component or MDX module:
 
 ```mdx content/01-introduction.mdx
 import "../styles/exhibits.css";

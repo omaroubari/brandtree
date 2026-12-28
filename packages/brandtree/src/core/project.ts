@@ -14,7 +14,7 @@ export const CONFIG_FILENAMES = new Array(
   "brandtree.config.cjs",
 );
 
-const THEME_FILENAMES = ["theme.css"];
+export const THEME_FILENAMES = ["theme.css"];
 export const COMPONENTS_FILENAMES = ["components.tsx", "components.ts"];
 
 const firstExisting = (root: string, names: string[]): string | null => {

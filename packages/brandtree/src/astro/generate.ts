@@ -12,6 +12,7 @@ import { dirname, join, normalize } from "node:path";
 import type { BrandtreeProject } from "../core/project-tree.ts";
 import { ensureDepsLink } from "./ensure-deps-link.ts";
 
+import { relativePath } from "./templates/helpers.ts";
 import { astroConfigTemplate } from "./templates/astro-config.ts";
 import {
   runtimeDependencies,
@@ -77,6 +78,9 @@ export const generateRuntime = async (
     return writeIfChanged(path, content);
   };
 
+  const themePath = (directory: string) =>
+    context.themeFile ? relativePath(directory, context.themeFile) : undefined;
+
   const depsLinkWarning = await ensureDepsLink(out);
   const ogAssets = await buildOgAssets(project);
 
@@ -125,14 +129,17 @@ export const onRequest = defineMiddleware((_context, next) => next());
           ),
         }),
       ),
-      write(join(srcDir, "pages", "[...slug].astro"), catchAllPageTemplate()),
+      write(
+        join(srcDir, "pages", "[...slug].astro"),
+        catchAllPageTemplate(themePath(join(srcDir, "pages"))),
+      ),
       write(
         join(srcDir, "pages", "[...slug].md.ts"),
         markdownEndpointTemplate(),
       ),
       write(
         join(srcDir, "pages", "[...base]", "index.astro"),
-        indexPageTemplate(),
+        indexPageTemplate(themePath(join(srcDir, "pages", "[...base]"))),
       ),
       write(
         join(srcDir, "pages", "og", "[...slug].png.ts"),
