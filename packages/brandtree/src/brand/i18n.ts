@@ -61,7 +61,6 @@ export function resolveBrand<T extends BrandConfig>(
       logotype: { ...brand.logo.logotype, ...override.logo?.logotype },
       brandmark: { ...brand.logo.brandmark, ...override.logo?.brandmark },
       pronunciation: override.logo?.pronunciation ?? brand.logo.pronunciation,
-      clearspace: { ...brand.logo.clearspace, ...override.logo?.clearspace },
       colorways: mergeLocalizedCollection(
         brand.logo.colorways,
         override.logo?.colorways,

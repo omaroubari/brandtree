@@ -1,18 +1,18 @@
 ---
 import { Panel } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
-import { demoBrand as brand } from "../previews/brand";
+import { Image } from "astro:assets";
 import { demoPhoto as photo } from "../previews/media";
 ---
 
 <PreviewShell>
-  <Panel brand={brand} flush>
-    <img
-      src={photo.src}
-      alt="A photograph filling the panel without additional padding"
-      width={photo.width}
-      height={photo.height}
-      style="width: 100%; height: auto;"
+  <Panel style={{ padding: 0 }}>
+    <Image
+      src={photo}
+      alt="Monitor and keyboard on a white desk"
+      widths={[480, 800, 1200]}
+      sizes="100vw"
+      style={{ width: "100%", height: "auto" }}
     />
   </Panel>
 </PreviewShell>

@@ -1,13 +1,25 @@
 ---
-import { Grid, Figure } from "brandtree/components";
+import { Grid, Figure, Panel } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
 import { demoUI as ui } from "../previews/brand";
 ---
 
 <PreviewShell>
   <Grid cols={3} colsSm={1}>
-    <Figure ui={ui} caption="Front view" />
-    <Figure ui={ui} caption="Side view" />
-    <Figure ui={ui} caption="Detail view" />
+    <Figure caption="Front view">
+      <Panel ratio="4 / 3" style={{ padding: 0 }}>
+        <span class="caption">{ui.content.artworkPending}</span>
+      </Panel>
+    </Figure>
+    <Figure caption="Side view">
+      <Panel ratio="4 / 3" style={{ padding: 0 }}>
+        <span class="caption">{ui.content.artworkPending}</span>
+      </Panel>
+    </Figure>
+    <Figure caption="Detail view">
+      <Panel ratio="4 / 3" style={{ padding: 0 }}>
+        <span class="caption">{ui.content.artworkPending}</span>
+      </Panel>
+    </Figure>
   </Grid>
 </PreviewShell>
