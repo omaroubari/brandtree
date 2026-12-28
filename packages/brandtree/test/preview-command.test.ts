@@ -41,7 +41,7 @@ afterEach(() => {
 it("uses Astro preview with the existing generated runtime without preparing a project", async () => {
   await runPreview();
   expect(preview).toHaveBeenCalledExactlyOnceWith({
-    root: resolve(".brandtree"),
+    root: resolve(".brandtree/build"),
     server: { host: false, port: 4321, open: false },
   });
   expect(prepareProject).not.toHaveBeenCalled();

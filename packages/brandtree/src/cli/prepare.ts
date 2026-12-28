@@ -1,21 +1,18 @@
 import { generateRuntime } from "../astro/generate.ts";
 import { BrandtreeError } from "../core/diagnostics.ts";
-import type { BrandtreeProject, BuildMode } from "../core/project-tree.ts";
+import type { ProjectMode } from "../core/project.ts";
+import type { BrandtreeProject } from "../core/project-tree.ts";
 import { scanProject } from "../core/project-tree.ts";
 import { logger, reportDiagnostics } from "./log.ts";
 
 export interface PrepareOptions {
   root: string;
-  mode?: BuildMode;
+  mode: ProjectMode;
   strict?: boolean;
   /** Local dev server URL, used as the `deployment.site` fallback (dev only). */
   devServerUrl?: string;
-  /** Include draft content. */
-  preview?: boolean;
   /** Force remote sources to re-fetch instead of serving the cached snapshot. */
   refresh?: boolean;
-  /** Relocate the generated runtime (e.g. `.brandtree-verify` for `--isolated`). */
-  runtimeDir?: string;
 }
 
 /**
@@ -31,9 +28,7 @@ export const prepareProject = async (
     project = await scanProject(options.root, {
       devServerUrl: options.devServerUrl,
       mode: options.mode,
-      preview: options.preview,
       refresh: options.refresh,
-      runtimeDir: options.runtimeDir,
     });
   } catch (error) {
     if (error instanceof BrandtreeError) {
