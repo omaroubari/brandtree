@@ -80,12 +80,6 @@ body {
   color: var(--primary);
 }
 
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
 /*a {
   color: inherit;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -178,25 +172,6 @@ hr {
 }
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
-
-/* Switch sidebar artwork without JavaScript. */
-:root[data-theme="dark"] .theme-light-art {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-dark-art {
-  display: block;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-light-art {
-    display: none;
-  }
-
-  :root:not([data-theme="light"]) .theme-dark-art {
-    display: block;
-  }
-}
 
 .page {
   flex: 1;
@@ -370,6 +345,10 @@ hr {
  ---break---
  */
 @layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
   * {
     @apply border-border outline-ring/50;
   }
