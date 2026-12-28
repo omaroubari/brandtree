@@ -1,6 +1,6 @@
 ---
 title: Logos
-description: Configure artwork variants, clearspace, sizes, and colorways.
+description: Configure artwork variants, minimum sizes, and colorways.
 ---
 
 Store approved artwork files in your project's `public/` directory, then
@@ -25,7 +25,6 @@ logo: {
   },
   favicon: "/favicon.svg",
   pronunciation: "ACK • mee",
-  clearspace: { unit: "the height of the capital A", ratio: 0.25 },
   minSize: { digital: "96 px wide", print: "20 mm wide" },
   colorways: [
     { id: "primary", fg: "black", bg: "white", label: "Primary" },
@@ -35,10 +34,9 @@ logo: {
 ```
 
 Both artwork objects require `onLight`, `onDark`, and numeric `aspect`
-(width divided by height); `altText` is optional. `clearspace`, `minSize`, and
-`colorways` are required. The clearspace ratio controls the diagram's visual
-padding; write the human explanation in `unit`. Digital and print minimum sizes
-are descriptive strings.
+(width divided by height). `altText` is optional. Both `minSize` and
+`colorways` are required. Define measurements on [Logo Clearspace](/components/logo-clearspace).
+Digital and print minimum sizes are descriptive strings.
 
 Each colorway needs a unique `id` plus `fg` and `bg` palette references;
 `label` is optional. Keep the preferred pairing first. `favicon` and

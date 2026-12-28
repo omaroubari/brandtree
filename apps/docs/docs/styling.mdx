@@ -41,9 +41,9 @@ possible, because their values already change with the theme.
 
 ## Import a stylesheet
 
-The scanner recognizes a root `theme.css` path, but the generated runtime does
-not import it automatically. Import a stylesheet explicitly from your authored
-component or MDX module:
+Place shared styles in `theme.css` beside `brandtree.config.ts`. Brandtree
+loads it on the generated cover and every content page. For styles specific
+to one exhibit, import a stylesheet from its component or MDX module:
 
 ```mdx content/01-introduction.mdx
 import "../styles/exhibits.css";
@@ -59,6 +59,120 @@ If a color or type value is missing from the token system, add the corresponding
 structured setting to configuration instead of hardcoding a client value in CSS.
 
 </Callout>
+
+## Style built-in exhibits
+
+Use `data-slot` in an imported stylesheet to target a component or one of its
+parts. For example, these rules adjust the clear-space label and only the
+captions inside logo colorways.
+
+```css
+[data-slot="logo-clearspace-label"] {
+  font-weight: var(--text-label--font-weight);
+}
+
+[data-slot="logo-colorways"] [data-slot="figure-caption"] {
+  text-align: center;
+}
+```
+
+| Root hook               | Part hooks                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block`                 | `block-copy`, `block-note`, `block-content`                                                                                                                                                                                                                                                                                            |
+| `figure`                | `figure-caption`                                                                                                                                                                                                                                                                                                                       |
+| `grid`, `panel`, `logo` | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
+| `logo-clearspace`       | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
+| `logo-colorways`        | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption`                                                                                                                                                                                                                                                                    |
+| `logo-scaling`          | `logo-scaling-list`, `logo-scaling-item`, `logo`, `logo-scaling-label`, `logo-scaling-minimum`                                                                                                                                                                                                                                         |
+| `logo-misuse`           | `logo-misuse-item`, `logo-misuse-comparison`, `logo-misuse-specimen`, `logo-misuse-original`, `logo-misuse-field`, `logo-misuse-check`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-index`, `logo-misuse-rule`, `logo-misuse-title`, `logo-misuse-note`                                    |
+| `construction-grid`     | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                 |
+
+Use `class` or `style` on the exhibit to set its layout. For example,
+`<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />` keeps two columns
+and changes only the spacing. Use `[data-slot="logo-colorways"][data-mark="brandmark"]`
+to target grids of standalone marks.
+
+When two components share an element, the outer component names the hook.
+For example, the panel that draws the clear-space diagram uses
+`data-slot="logo-clearspace"`. Narrow a band by `data-side` (`top`, `bottom`,
+`start`, or `end`), a colorway by `data-colorway` (its configured ID), or a
+misuse field by `data-effect`. Theme-switched logo images expose
+`data-on="light"` and `data-on="dark"`.
+
+On [Logo Clearspace](/components/logo-clearspace), set
+`style={{ "--reference-color": "var(--foreground)", "--reference-opacity": 0.25 }}`
+to customize the symbols on one diagram. Use `[data-slot="logo-clearspace-corner"][data-highlighted]`
+to target just the tinted corners.
+
+## Style the navigation tree
+
+Import a stylesheet as shown above. NavTree puts its defaults in
+`@layer components`. In that same layer, a single slot selector can tie
+with Astro's generated scope attribute. The later rule wins a tie.
+To override a default regardless of load order, select both the parent
+and the part:
+
+```css
+@layer components {
+  [data-slot="sidebar-menu-button"] [data-slot="sidebar-menu-badge"] {
+    padding-inline: var(--space-s);
+  }
+
+  [data-slot="sidebar-menu-button"][data-active]
+    [data-slot="sidebar-menu-title"] {
+    text-decoration: underline;
+  }
+}
+```
+
+Tailwind utilities in the later `utilities` layer can override these rules.
+Unlayered styles take precedence over both layers for normal declarations.
+The surrounding React sidebar still uses utilities, so use unlayered CSS for
+parts such as `sidebar-header`.
+
+Use the [sidebar hook reference](/navigation#sidebar-hook-reference) to find
+the public slot names, variants and states. The root list is `sidebar-menu`
+at `data-nav-depth="0"`. Nested lists increment the depth. Target
+`[data-active]` for the current link and `:focus-visible` for keyboard focus.
+
+When composing NavTree directly in Astro, native `ul` attributes such as
+`class`, `style`, `aria-label` and `data-*` apply to the outer list only.
+A wrapping component can supply its own root `data-slot` while keeping the
+list layout and the original slots on its parts and nested lists.
+
+## Style the theme toggle
+
+The sidebar's theme toggle uses `sidebarForeground` for its icons,
+`sidebarBorder` for the track, and `sidebarRing` for keyboard focus.
+The selected icon uses `sidebarAccentForeground` on `sidebarAccent`.
+The toggle appears when JavaScript is available. Without JavaScript the
+page still follows the configured theme and system preference.
+
+The toggle's defaults use `:where()` in `@layer components`. A single
+slot selector in your project's `theme.css` can override them. Declare the
+layer order first because Astro can place this file before the framework's
+CSS. This keeps base resets below component styles.
+
+```css theme.css
+@layer theme, base, components, utilities;
+
+@layer components {
+  [data-slot="theme-toggle-indicator"] {
+    border-radius: var(--radius-md);
+  }
+
+  [data-slot="theme-toggle-option"][data-active]
+    [data-slot="theme-toggle-icon"] {
+    stroke-width: 2.5;
+  }
+}
+```
+
+Use `[data-preference="system"]` on the fieldset to target system mode
+regardless of which color scheme the device currently uses. When composing
+`ThemeToggle` in React, pass native fieldset props such as `className`,
+`style`, `disabled` and `aria-label` directly. A custom root `data-slot`
+keeps the default layout and the slots on the internal parts.
 
 ## Review your styles
 
