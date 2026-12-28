@@ -37,6 +37,28 @@ is MDX.** Keep it that way.
   container. The page body never scrolls horizontally.
 - The measure (`--measure`) belongs to text elements, not to containers.
 
+### Built-in component styling
+
+- Give each root and independently stylable part a stable, kebab-case
+  `data-slot` such as `logo-clearspace` or `logo-clearspace-band`. Use native
+  state attributes or separate `data-*` hooks for variants.
+- Compose existing primitives. When components share a root, emit one
+  `data-slot` owned by the outer component. Keep the primitive's base styles
+  working when its slot name changes.
+- Extend Astro's `HTMLAttributes` for the root element. Consume component props
+  and injected `brand` and `ui` objects, then forward native attributes,
+  including caller classes, styles and Astro scoping attributes.
+- Place built-in component defaults in `@layer components`. Keep scoped selectors
+  low-specificity so consumer styles and utility classes can override defaults
+  without `!important`. Use `:where(div)` for a single root or
+  `:where([data-slot="…"])` for parts. Avoid duplicate styling classes.
+  Reserve `global.css` for shared rules and utilities.
+- Use `class` and `style` for presentation. Reserve custom props for behaviour,
+  brand concepts and coordinated layout. Keep captions supplementary.
+- Treat documented hooks as public API. When changing them, check callers,
+  update `apps/docs/docs/styling.mdx` and verify rendered hooks and overrides
+  in composed layouts.
+
 ## Development
 
 The web app is a CLI consumer. Start it with:
