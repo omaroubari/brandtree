@@ -1,178 +1,295 @@
 ---
-import type { BrandConfig } from "../../brand/schema";
-import Logo from "./Logo.astro";
-import type { UIStrings } from "../../core/i18n-ui";
-import {
-  clearspaceInstruction,
-  clearspaceSketch,
-} from "./helpers/logo-clearspace";
+import { resolveClearspace, type ClearspaceProps as Props } from "./clearspace";
+import ThemedLogo from "./ThemedLogo.astro";
+import Panel from "./Panel.astro";
 
-interface Props {
-  brand: BrandConfig;
-  ui: UIStrings;
-  mark?: "logotype" | "brandmark";
-  class?: string;
-}
-
-const { brand, ui, mark = "logotype", class: className } = Astro.props;
-
-const { ratio, unit } = brand.logo.clearspace;
-const clearspaceCopy = clearspaceInstruction(ui, mark, unit);
-const artwork = brand.logo[mark];
-
-// The reference unit may be a glyph, not the logo height. The diagram uses the
-// configured artwork box for a proportional sketch; it does not measure ink.
-const sketch = clearspaceSketch(
-  artwork.aspect,
-  ratio,
-  mark === "brandmark" ? 5 : 18,
-);
-const style = {
-  "--clear-width": `${sketch.widthRem}rem`,
-  "--clear-aspect": sketch.aspectRatio,
-  "--clear-inline-inset": `${sketch.inlineInset * 100}%`,
-  "--clear-block-inset": `${sketch.blockInset * 100}%`,
-};
+const {
+  brand,
+  ui,
+  mark = "logotype",
+  viewBox,
+  units,
+  space,
+  guides: guideOptions,
+  ...attrs
+} = Astro.props;
+const {
+  width,
+  height,
+  top,
+  right,
+  bottom,
+  left,
+  gaps,
+  summary,
+  references,
+  guides,
+} = resolveClearspace({
+  brand,
+  ui,
+  mark,
+  viewBox,
+  units,
+  space,
+  guides: guideOptions,
+});
+const fullWidth = width + left + right;
+const fullHeight = height + top + bottom;
+// Percentages also work for artwork with a viewBox smaller than one unit.
+const tracks = (sizes: number[], total: number) =>
+  sizes.map((size) => (size / total) * 100 + "%").join(" ");
+const columns = tracks([left, width, right], fullWidth);
+const rows = tracks([top, height, bottom], fullHeight);
+const uniform = gaps.every((g) => g.text === gaps[0]!.text);
+const cornerText = uniform ? gaps[0]!.text.replace(/^1(?=[A-Za-z])/, "") : "";
+const positions = ["1 / 2", "2 / 3", "3 / 2", "2 / 1"];
+const corners = [
+  { gridArea: "1 / 1", w: left, h: top },
+  { gridArea: "1 / 3", w: right, h: top },
+  { gridArea: "3 / 3", w: right, h: bottom },
+  { gridArea: "3 / 1", w: left, h: bottom },
+];
+// Limit a label by both the band height and the length of its text.
+const labelLimit = (w: number, h: number, text: string) =>
+  (Math.min(h * 0.75, (w / Math.max(1, text.length)) * 0.95) / fullWidth) *
+    100 +
+  "cqi";
 ---
 
-<figure class:list={["clear", "escape", className]}>
-  <div class="clear__stage">
-    <div class="clear__zone" style={style}>
-      <div
-        class="clear__art"
-        role="img"
-        aria-label={artwork.altText ??
-          `${brand.meta.name} ${ui.logo[mark] ?? mark}`}>
-        <span aria-hidden="true"
-          ><Logo brand={brand} mark={mark} width="100%" /></span
-        >
-      </div>
-      {
-        sketch.margin > 0 && (
-          <>
-            <span
-              class="clear__measure clear__measure--block"
-              aria-hidden="true">
-              <span>x</span>
-            </span>
-            <span
-              class="clear__measure clear__measure--inline"
-              aria-hidden="true">
-              <span>x</span>
-            </span>
-          </>
-        )
-      }
+<Panel {...attrs} data-slot="logo-clearspace">
+  <div
+    data-slot="logo-clearspace-stage"
+    dir="ltr"
+    style={{
+      aspectRatio: fullWidth / fullHeight,
+      gridTemplateColumns: columns,
+      gridTemplateRows: rows,
+    }}>
+    <div data-slot="logo-clearspace-artwork">
+      <ThemedLogo brand={brand} mark={mark} width="100%" />
     </div>
+    {
+      gaps.map(({ side, text, size, artwork, unitSize, showText }, i) => (
+        <div
+          data-slot="logo-clearspace-band"
+          data-side={
+            side === "left" ? "start" : side === "right" ? "end" : side
+          }
+          aria-hidden="true"
+          style={{
+            gridArea: positions[i],
+            "--limit":
+              i % 2
+                ? labelLimit(size, height, text)
+                : labelLimit(width, size, text),
+          }}>
+          {artwork && size > 0 && (
+            <span
+              data-slot="logo-clearspace-symbol"
+              style={{
+                [artwork.axis]: (unitSize / fullWidth) * 100 + "cqi",
+                maskImage: `url(${JSON.stringify(artwork.src)})`,
+              }}>
+              <img alt="" src={artwork.src} />
+            </span>
+          )}
+          {showText && size > 0 && (
+            <span data-slot="logo-clearspace-measurement">{text}</span>
+          )}
+        </div>
+      ))
+    }
+    {
+      corners.map(({ gridArea, w, h }) => (
+        <div
+          aria-hidden="true"
+          data-slot="logo-clearspace-corner"
+          data-highlighted={guides.boundaries || guides.corners || undefined}
+          style={{
+            gridArea,
+            "--limit": labelLimit(w, h, cornerText),
+          }}>
+          {guides.corners && cornerText}
+        </div>
+      ))
+    }
+    {
+      guides.boundaries && (
+        <svg
+          data-slot="logo-clearspace-boundaries"
+          aria-hidden="true"
+          viewBox={`0 0 ${fullWidth} ${fullHeight}`}>
+          <path
+            d={`M0 ${top}H${fullWidth} M0 ${top + height}H${fullWidth} M${left} 0V${fullHeight} M${left + width} 0V${fullHeight}`}
+          />
+        </svg>
+      )
+    }
   </div>
-
-  <figcaption class="caption clear__caption">
-    <span>{clearspaceCopy}</span>
-    <span class="clear__qualification">
-      {ui.logo.clearspaceSchematic ?? "Diagram is schematic, not to scale."}
-    </span>
-  </figcaption>
-</figure>
+  <div
+    data-slot="logo-clearspace-legend"
+    class:list={{ "sr-only": !guides.labels && !guides.dimensions }}>
+    {
+      references.map(({ symbol, description, dimension }) => (
+        <div data-slot="logo-clearspace-unit">
+          <span data-slot="logo-clearspace-label">
+            {guides.labels ? (
+              description
+            ) : (
+              <>
+                <span aria-hidden="true">{symbol}</span>
+                <span class="sr-only">{description}</span>
+              </>
+            )}
+          </span>
+          <span
+            data-slot="logo-clearspace-dimension"
+            class:list={{ "sr-only": !guides.dimensions }}>
+            {dimension}
+          </span>
+        </div>
+      ))
+    }
+    <span
+      data-slot="logo-clearspace-summary"
+      data-repeated-in-diagram={(uniform &&
+        gaps.every(
+          (g) => g.showText || (g.artwork && g.size === g.unitSize),
+        )) ||
+        undefined}>{summary}</span
+    >
+  </div>
+</Panel>
 
 <style>
-  .clear {
-    display: grid;
-    min-inline-size: 0;
-    gap: var(--space-s);
-  }
-
-  .clear__stage {
-    --clear-guide: color-mix(in srgb, var(--primary) 72%, var(--foreground));
-    display: grid;
-    min-inline-size: 0;
-    place-items: center;
-    padding: clamp(1.75rem, 6vw, 3.5rem) clamp(1.75rem, 7vw, 4rem);
-    border: var(--rule) solid var(--border);
-    border-radius: var(--radius);
-    background: var(--muted);
-  }
-
-  .clear__zone {
-    position: relative;
-    inline-size: min(100%, var(--clear-width));
-    aspect-ratio: var(--clear-aspect);
-    outline: 1px dashed var(--clear-guide);
-    background-color: color-mix(in srgb, var(--primary) 8%, var(--background));
-    background-image: repeating-linear-gradient(
-      135deg,
-      transparent 0 5px,
-      color-mix(in srgb, var(--clear-guide) 17%, transparent) 5px 6px
-    );
-  }
-
-  .clear__art {
-    position: absolute;
-    inset-block: var(--clear-block-inset);
-    inset-inline: var(--clear-inline-inset);
-    display: grid;
-    place-items: center;
-    min-inline-size: 0;
-    background: var(--background);
-    box-shadow: 0 0 0 1px
-      color-mix(in srgb, var(--clear-guide) 30%, transparent);
-  }
-
-  .clear__art > span {
-    inline-size: 100%;
-  }
-
-  .clear__measure {
-    position: absolute;
-    color: var(--foreground);
-    font-family: var(--font-mono, monospace);
-    font-size: var(--text-label);
-    line-height: 1;
-  }
-
-  .clear__measure--block {
-    inset-block-start: 0;
-    inset-inline-start: 50%;
-    block-size: var(--clear-block-inset);
-    border-inline-start: 1px solid var(--clear-guide);
-  }
-
-  .clear__measure--inline {
-    inset-block-start: 50%;
-    inset-inline-start: 0;
-    inline-size: var(--clear-inline-inset);
-    border-block-start: 1px solid var(--clear-guide);
-  }
-
-  .clear__measure > span {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: var(--background);
-  }
-
-  .clear__measure--block > span {
-    inset-block-end: calc(100% + 0.25rem);
-    inset-inline-start: -0.625rem;
-  }
-
-  .clear__measure--inline > span {
-    inset-block-start: -0.625rem;
-    inset-inline-end: calc(100% + 0.25rem);
-  }
-
-  .clear__caption {
-    display: grid;
-    max-width: var(--measure);
-    gap: 0.25rem;
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
-  }
-
-  .clear__qualification {
-    color: var(--muted-foreground);
+  @layer components {
+    :where([data-slot="logo-clearspace"]) {
+      inline-size: 100%;
+      padding: 0;
+      outline: none;
+      background: var(--background);
+      color: var(--foreground);
+      --band-edge: color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+    :where([data-slot="logo-clearspace-stage"]) {
+      container-type: inline-size;
+      display: grid;
+      position: relative;
+      width: 100%;
+      min-width: 0;
+    }
+    :where([data-slot="logo-clearspace-artwork"]) {
+      grid-area: 2 / 2;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+    :where([data-slot="logo-clearspace-artwork"]) :global(:where(img)) {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+    }
+    :where([data-slot="logo-clearspace-boundaries"]) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      /* Draw the outer band edges inside the diagram, clear of the caption. */
+      box-shadow: inset 0 0 0 1px var(--band-edge);
+    }
+    :where(path) {
+      vector-effect: non-scaling-stroke;
+      fill: none;
+      stroke: var(--band-edge);
+      stroke-dasharray: 3 3;
+    }
+    :where([data-slot="logo-clearspace-corner"]),
+    :where([data-slot="logo-clearspace-band"]) {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.35em;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      font-size: min(var(--text-label), var(--limit));
+      line-height: 1;
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    :where([data-side="start"], [data-side="end"]) {
+      flex-direction: column;
+    }
+    :where([data-slot="logo-clearspace-symbol"]) {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      max-width: 100%;
+      max-height: 100%;
+      mask-position: center;
+      mask-repeat: no-repeat;
+      mask-size: contain;
+      background-color: var(--reference-color, var(--accent));
+      opacity: var(--reference-opacity, 0.3);
+    }
+    /* A mask has no intrinsic size. The image sizes the box beside the multiplier. */
+    :where([data-slot="logo-clearspace-symbol"]) :where(img) {
+      visibility: hidden;
+      max-width: 100%;
+      max-height: 100%;
+    }
+    :global(:where(:root[data-theme="dark"]))
+      :where([data-slot="logo-clearspace-symbol"]) {
+      opacity: var(--reference-opacity, 0.45);
+    }
+    @media (prefers-color-scheme: dark) {
+      :global(:where(:root:not([data-theme="light"])))
+        :where([data-slot="logo-clearspace-symbol"]) {
+        opacity: var(--reference-opacity, 0.45);
+      }
+    }
+    :where([data-slot="logo-clearspace-corner"][data-highlighted]) {
+      background: color-mix(in srgb, var(--accent) 24%, transparent);
+    }
+    :where([data-slot="logo-clearspace-legend"]) {
+      display: grid;
+      width: 100%;
+      min-width: 0;
+      gap: 0.25rem;
+      font-size: var(--text-label);
+      padding-block-start: 0.75rem;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+      container-type: inline-size;
+    }
+    :where([data-slot="logo-clearspace-summary"]) {
+      color: var(--muted-foreground);
+      text-wrap: pretty;
+    }
+    /* The same physical measurements remain readable below a narrow diagram
+       even when the in-band type shrinks to fit the available geometry. */
+    @container (min-width: 24rem) {
+      :where([data-slot="logo-clearspace-summary"][data-repeated-in-diagram]) {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+      }
+    }
+    :where([data-slot="logo-clearspace-unit"]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 1rem;
+    }
+    :where([data-slot="logo-clearspace-dimension"]) {
+      font-variant-numeric: tabular-nums;
+      margin-inline-start: auto;
+    }
   }
 </style>

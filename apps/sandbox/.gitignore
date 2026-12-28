@@ -1,4 +1,5 @@
 node_modules/
 .brandtree/
+.brandtree-verify/
 .astro/
 dist/
