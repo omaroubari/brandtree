@@ -1,3 +1,4 @@
+import { chromium } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
   mkdir,
@@ -94,6 +95,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
+
+1. Choose the finished format and divide the surface into four columns and four rows.
+   - Portrait
+   - Landscape
+
+<ValueGrid items={[{title: "Clarity", body: "Keep it simple."}]} />
+
 <ColorPalette />
 
 <ColorPalette category="primary" />
@@ -102,7 +111,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
-<Callout title="Export note" class="export-note">Keep **nested prose**.</Callout>
+<Callout title="Export note" class="export-note" aria-label="Export guidance">Keep **nested prose**.</Callout>
 <Callout tone="dont" title="Keep original proportions">
 
 Do not stretch the mark. [Download the original](https://example.test/brand.svg).
@@ -230,6 +239,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
+  await checkProseLists(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -247,14 +257,14 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain("Our identity");
     const labels = resolveUIStrings(locale!, { defaultLocale: "en" }).content;
     expect(page).toMatch(
-      /<aside class="callout callout--note export-note"[^>]*>/,
+      /<aside(?=[^>]*data-slot="callout")(?=[^>]*data-tone="note")(?=[^>]*class="[^"]*export-note)(?=[^>]*aria-label="Export guidance")[^>]*>/,
     );
     expect(page).toContain(">Export note</strong>");
     expect(page).toContain(">Keep original proportions</strong>");
     for (const label of [labels.note, labels.do, labels.dont]) {
       expect(page).toMatch(
         new RegExp(
-          `class="callout__tone"[^>]*>${label.replaceAll("'", "(?:'|&#39;|&#x27;)")}</strong>`,
+          `data-slot="callout-tone"[^>]*>${label.replaceAll("'", "(?:'|&#39;|&#x27;)")}</strong>`,
           "u",
         ),
       );
@@ -262,7 +272,7 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(
       'href="https://example.test/brand.svg">Download the original</a>',
     );
-    expect(page).not.toMatch(/class="callout[^"]*"[^>]*role="alert"/u);
+    expect(page).not.toMatch(/data-slot="callout"[^>]*role="alert"/u);
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
@@ -294,3 +304,66 @@ await build({root, logLevel: 'silent'});
     }
   }
 }, 120000);
+
+// Use the production CSS so this catches resets that leave the HTML intact.
+async function checkProseLists(dist: string, english: string, arabic: string) {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 640 },
+    });
+    await page.route("**/*", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/en" || path === "/ar") {
+        return route.fulfill({
+          contentType: "text/html",
+          body: path === "/en" ? english : arabic,
+        });
+      }
+      if (path.endsWith(".css"))
+        return route.fulfill({ path: join(dist, path) });
+      return route.abort();
+    });
+
+    for (const [locale, dir] of [
+      ["en", "ltr"],
+      ["ar", "rtl"],
+    ]) {
+      await page.goto(`http://localhost/${locale}`);
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        const visible = await page
+          .locator('[data-slot="logo-clearspace-artwork"] img')
+          .evaluateAll((images) =>
+            images
+              .filter((image) => getComputedStyle(image).display !== "none")
+              .map((image) => image.getAttribute("data-on")),
+          );
+        expect(visible).toEqual([colorScheme]);
+      }
+
+      const markers = await page
+        .locator(
+          ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
+        )
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const style = getComputedStyle(item);
+            return [
+              style.direction,
+              style.listStyleType,
+              style.listStylePosition,
+            ];
+          }),
+        );
+      expect(markers).toEqual([
+        [dir, "decimal", "outside"],
+        [dir, "disc", "outside"],
+        [dir, "none", "outside"],
+      ]);
+    }
+  } finally {
+    await browser.close();
+  }
+}

@@ -73,7 +73,10 @@ const withGuard = (path: string, action: () => void): void => {
   }
 };
 
-const writeLock = (path: string, record: LockRecord): void => {
+const writeRecord = (
+  path: string,
+  record: LockRecord | RuntimeStatus,
+): void => {
   const temporary = `${path}.${record.token}.tmp`;
   try {
     writeFileSync(temporary, JSON.stringify(record), { flag: "wx" });
@@ -83,7 +86,32 @@ const writeLock = (path: string, record: LockRecord): void => {
   }
 };
 
+type RuntimeState = "pending" | "ready" | "failed";
+interface RuntimeStatus {
+  token: string;
+  state: RuntimeState;
+  revision: string;
+}
+
+// Only dev writes status. Match it to the current lock before trusting it.
+export const readRuntimeStatus = (
+  outDir: string,
+): RuntimeStatus | undefined => {
+  try {
+    const owner = readLock(join(outDir, "dev.lock"));
+    if (!owner?.token || !isAlive(owner.pid)) return;
+    const status: RuntimeStatus = JSON.parse(
+      readFileSync(join(outDir, "dev.status"), "utf8"),
+    );
+    if (status.token === owner.token && typeof status.revision === "string")
+      return status;
+  } catch {
+    // Old, missing or unreadable state is never permission to reuse dev.
+  }
+};
+
 export interface DevLock {
+  publish(state: RuntimeState): void;
   owns(outDir: string): boolean;
   updatePort(port: number): void;
   release(): void;
@@ -112,23 +140,34 @@ export const acquireDevLock = (outDir: string, port: number): DevLock => {
         `A Brandtree dev session (PID ${existing.pid}) owns this runtime at http://localhost:${existing.port}/. Stop the existing session first.`,
       );
     }
-    writeLock(path, record);
+    writeRecord(path, record);
   });
 
   const owns = (directory: string): boolean =>
     directory === outDir && readLock(path)?.token === record.token;
   return {
     owns,
+    publish(state) {
+      if (!owns(outDir)) return;
+      writeRecord(join(outDir, "dev.status"), {
+        token: record.token,
+        state,
+        revision: randomUUID(),
+      });
+    },
     updatePort(port) {
       withGuard(path, () => {
         if (!owns(outDir))
           throw new Error("Brandtree dev lock ownership was lost.");
-        writeLock(path, { ...record, port });
+        writeRecord(path, { ...record, port });
       });
     },
     release() {
       withGuard(path, () => {
-        if (owns(outDir)) rmSync(path, { force: true });
+        if (owns(outDir)) {
+          rmSync(path, { force: true });
+          rmSync(join(outDir, "dev.status"), { force: true });
+        }
       });
     },
   };
