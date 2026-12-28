@@ -14,10 +14,11 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 يحمل مسافات مخصّصة لا يستطيع النص المكتوب مباشرةً إعادة إنتاجها.
 
 <Logo
-  mark="logotype"
-  width="66%"
+  src="logotype"
+  on="auto"
+  style={{ width: "66%" }}
   caption="الشعار الكتابي الأساسي"
-  sourceLabel="افتح ملف الشعار الأصلي"
+  sourceLabel="افتح الملف الأصلي للشعار الكتابي"
 />
 
 ### على الأسود
@@ -25,6 +26,8 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 على الأسطح الداكنة يُعكس الشعار الكتابي إلى الأبيض. لا توجد نسخة ثالثة — العمل
 الفني متطابق، واللون وحده هو الذي يتغيّر.
 
-<Panel bg="black" ratio="16 / 9">
-  <Logo mark="logotype" on="dark" width="66%" />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+    <Logo src="logotype" on="dark" style={{ width: "66%" }} />
+  </Panel>
+</Figure>

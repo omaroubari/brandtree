@@ -5,12 +5,37 @@ description: Clear space, approved combinations, minimum sizes, and misuse to av
 
 ## Logo
 
-### Safezone
+### Clear space
 
-Clear space is a protective buffer. It keeps the logo legible and stops surrounding
-elements from crowding it, whatever the layout.
+X is the height of the lowercase “e” in the logotype. Leave at least 1X clear on
+all four sides. Keep text, images, and other graphics outside this area.
 
-<LogoClearspace mark="logotype" />
+<LogoClearspace
+  mark="logotype"
+  viewBox={[0, 0, 551.13, 108.81]}
+  units={{
+    X: {
+      from: [331.7, 29.06],
+      to: [331.7, 89.06],
+      label: "55.14% of the logo’s height",
+    },
+  }}
+  space="1X"
+  guides={{ measurements: "text", dimensions: true }}
+/>
+
+<LogoClearspace
+  mark="logotype"
+  units={{
+    X: {
+      src: "/brand/letter-e.svg",
+      axis: "height",
+      label: "height of the lowercase “e”",
+    },
+  }}
+  space="1X"
+  guides={{ measurements: "symbol", dimensions: true }}
+/>
 
 ### Usage
 
@@ -33,14 +58,14 @@ further.
   ]}
 />
 
-### Misusage
+### Misuse
 
 Six ways to break the logo. Each one is a real mistake we have had to correct.
 
 <Callout tone="dont" title="Also never">
 
-Add a drop shadow, outline, gradient or bevel. Place the logo on a busy photograph without
-a solid field behind it. Redraw or trace any part of the artwork.
+Never add a drop shadow, outline, gradient or bevel. Never place the logo on a busy
+photograph without a solid background behind it. Never redraw or trace any part of the artwork.
 
 </Callout>
 
@@ -50,7 +75,7 @@ a solid field behind it. Redraw or trace any part of the artwork.
     {
       effect: "stretch",
       title: "Distortion",
-      note: "Never scale one axis. Hold shift, always.",
+      note: "Keep the original proportions when resizing the logo.",
     },
     {
       effect: "recolor",

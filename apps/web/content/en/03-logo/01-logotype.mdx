@@ -14,8 +14,9 @@ Always place the supplied file. Never re-set the name in the typeface — the lo
 carries custom spacing that live text will not reproduce.
 
 <Logo
-  mark="logotype"
-  width="66%"
+  src="logotype"
+  on="auto"
+  style={{ width: "66%" }}
   caption="Primary logotype"
   sourceLabel="Open original logotype file"
 />
@@ -25,6 +26,8 @@ carries custom spacing that live text will not reproduce.
 On dark surfaces the logotype reverses to white. There is no third version — the artwork
 is identical, only the colour changes.
 
-<Panel bg="black" ratio="16 / 9">
-  <Logo mark="logotype" on="dark" width="66%" />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+    <Logo src="logotype" on="dark" style={{ width: "66%" }} />
+  </Panel>
+</Figure>

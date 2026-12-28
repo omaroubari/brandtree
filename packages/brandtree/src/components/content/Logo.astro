@@ -1,108 +1,157 @@
 ---
-import type { ComponentProps } from "astro/types";
-import LogoArtwork from "./LogoArtwork.astro";
+import type { HTMLAttributes } from "astro/types";
+import type { BrandConfig } from "../../brand/schema";
+import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props extends ComponentProps<typeof LogoArtwork> {
-  /** Optional exhibit caption, written in the language of the surrounding page. */
+import Figure from "./Figure.astro";
+
+interface Props extends Omit<HTMLAttributes<"img">, "src"> {
+  brand: BrandConfig;
+  ui?: UIStrings;
+  src?: "logotype" | "brandmark" | (string & {});
+  on?: "light" | "dark" | "auto";
   caption?: string;
-  /** Optional label for the link to the configured, unmodified artwork. */
   sourceLabel?: string;
 }
 
-const { caption, sourceLabel, class: className, ...artworkProps } = Astro.props;
-const { brand, mark = "logotype", on = "auto", tint } = artworkProps;
-const artwork = brand.logo[mark];
-const auto = !tint && on === "auto";
-const source = !tint && on === "dark" ? artwork.onDark : artwork.onLight;
+const {
+  brand,
+  ui: _ui,
+  src = "logotype",
+  on = "light",
+  alt,
+  caption,
+  sourceLabel,
+  id,
+  "data-slot": dataSlot = "logo",
+  class: className,
+  "class:list": classList,
+  ...imageProps
+} = Astro.props;
+
+function isConfiguredMark(value: string): value is "logotype" | "brandmark" {
+  return value === "logotype" || value === "brandmark";
+}
+
+const artwork = isConfiguredMark(src) ? brand.logo[src] : undefined;
+const url = artwork ? (on === "dark" ? artwork.onDark : artwork.onLight) : src;
+const description =
+  artwork?.altText ?? (artwork ? `${brand.meta.name} ${src}` : brand.meta.name);
+const automatic =
+  on === "auto" && artwork && artwork.onDark !== artwork.onLight;
+const images = automatic
+  ? [
+      { url, surface: "light" },
+      { url: artwork.onDark, surface: "dark" },
+    ]
+  : [{ url, surface: undefined }];
+const exhibit = Boolean(caption || sourceLabel || automatic);
 ---
 
 {
-  caption || sourceLabel ? (
-    <figure class:list={["logo-exhibit", className]}>
-      <div class="logo-exhibit__stage">
-        <LogoArtwork {...artworkProps} />
+  exhibit ? (
+    <Figure id={id} data-slot="logo-exhibit">
+      <div data-slot="logo-exhibit-stage">
+        {images.map(({ url, surface }) => (
+          <img
+            data-slot={dataSlot}
+            {...imageProps}
+            data-logo-surface={surface}
+            class:list={[className, classList]}
+            src={url}
+            alt={alt ?? description}
+          />
+        ))}
       </div>
-      <figcaption class="caption logo-exhibit__legend">
-        {caption && <span>{caption}</span>}
-        {sourceLabel && (
-          <a
-            class:list={[
-              "logo-exhibit__source",
-              auto && "logo-exhibit__source--light",
-            ]}
-            href={source}>
-            {sourceLabel}
-          </a>
-        )}
-        {sourceLabel && auto && (
-          <a
-            class="logo-exhibit__source logo-exhibit__source--dark"
-            href={artwork.onDark}>
-            {sourceLabel}
-          </a>
-        )}
-      </figcaption>
-    </figure>
+      <Fragment slot="caption">
+        {caption && <span data-slot="logo-exhibit-caption">{caption}</span>}
+        {sourceLabel &&
+          images.map(({ url, surface }) => (
+            <a
+              data-slot="logo-exhibit-source"
+              data-logo-surface={surface}
+              href={url}>
+              {sourceLabel}
+            </a>
+          ))}
+      </Fragment>
+    </Figure>
   ) : (
-    <LogoArtwork {...artworkProps} class={className} />
+    <img
+      id={id}
+      data-slot={dataSlot}
+      {...imageProps}
+      class:list={[className, classList]}
+      src={url}
+      alt={alt ?? description}
+    />
   )
 }
 
 <style>
-  .logo-exhibit {
-    display: grid;
-    min-inline-size: 0;
-    margin: 0;
-  }
+  @layer components {
+    :where([data-slot="logo-exhibit-stage"]) {
+      display: grid;
+      place-items: center;
+      min-inline-size: 0;
+      min-block-size: clamp(8rem, 24vw, 15rem);
+      padding: clamp(1rem, 5%, 3rem);
+      border: var(--rule) solid var(--border);
+      background: var(--surface);
+    }
 
-  .logo-exhibit__stage {
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    min-inline-size: 0;
-    min-block-size: clamp(8rem, 24vw, 15rem);
-    padding: clamp(1.25rem, 5%, 3rem);
-    border: var(--rule) solid var(--border);
-  }
+    :where([data-slot="logo-exhibit-stage"] > img) {
+      max-inline-size: 100%;
+      block-size: auto;
+    }
 
-  .logo-exhibit__legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.375rem 1.25rem;
-    padding-block: 0.75rem 0;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
+    :global(:where([data-slot="logo-exhibit"] > [data-slot="figure-caption"])) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2xs) var(--space-s);
+      overflow-wrap: anywhere;
+    }
 
-  .logo-exhibit__source {
-    color: inherit;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
-  .logo-exhibit__source:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 3px;
-  }
-
-  .logo-exhibit__source--dark,
-  :global(:root[data-theme="dark"]) .logo-exhibit__source--light {
-    display: none;
-  }
-
-  :global(:root[data-theme="dark"]) .logo-exhibit__source--dark {
-    display: block;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme="light"])) .logo-exhibit__source--light {
+    :global(
+      :where([data-slot="logo-exhibit"] > [data-slot="figure-caption"]:empty)
+    ) {
       display: none;
     }
 
-    :global(:root:not([data-theme="light"])) .logo-exhibit__source--dark {
+    :where([data-slot="logo-exhibit-source"]) {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+
+    :where([data-slot="logo-exhibit-source"]:focus-visible) {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    :where([data-logo-surface="dark"]),
+    :global(:where(:root[data-theme="dark"]))
+      :where([data-logo-surface="light"]) {
+      display: none;
+    }
+
+    :global(:where(:root[data-theme="dark"]))
+      :where([data-logo-surface="dark"]) {
       display: block;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :global(:where(:root:not([data-theme="light"])))
+        :where([data-logo-surface="light"]) {
+        display: none;
+      }
+
+      :global(:where(:root:not([data-theme="light"])))
+        :where([data-logo-surface="dark"]) {
+        display: block;
+      }
     }
   }
 </style>

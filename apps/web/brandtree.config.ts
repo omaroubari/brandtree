@@ -12,6 +12,7 @@ import { defineConfig } from "brandtree";
  * drop new artwork into `public/brand/`, and rewrite the MDX sections.
  * See README.md for the full checklist.
  */
+
 export default defineConfig({
   fonts: [
     {
@@ -204,7 +205,7 @@ export default defineConfig({
         sidebarForeground: "white",
         sidebarPrimary: "orange-500",
         sidebarPrimaryForeground: "white",
-        sidebarAccent: "orange-500",
+        sidebarAccent: "neutral-800",
         sidebarAccentForeground: "white",
         sidebarBorder: "neutral-800",
         sidebarRing: "orange-500",
@@ -417,7 +418,7 @@ export default defineConfig({
       logotype: {
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
-        aspect: 1200 / 260,
+        aspect: 551.13 / 108.81,
         altText: "Valence logotype",
       },
       brandmark: {
@@ -427,10 +428,6 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       pronunciation: "VAY • luhns",
-      clearspace: {
-        unit: "the height of the lowercase “e”",
-        ratio: 0.34,
-      },
       minSize: {
         digital: "96 px wide",
         print: "20 mm wide",
@@ -620,7 +617,6 @@ export default defineConfig({
         logo: {
           logotype: { altText: "الشعار الكتابي لفالنس" },
           pronunciation: "فاي • لَنس",
-          clearspace: { unit: "ارتفاع الحرف الصغير «e»" },
           colorways: [
             { id: "primary", label: "أساسي" },
             { id: "primary-reversed", label: "الأساسي المعكوس" },

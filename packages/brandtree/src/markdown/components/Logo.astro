@@ -1,30 +1,39 @@
 ---
 import type { LogoProps as Props } from "../../components";
+
 const {
   brand,
-  mark = "logotype",
-  on = "auto",
-  tint,
+  src = "logotype",
+  on = "light",
+  alt,
   caption,
   sourceLabel,
-} = Astro.props;
-const artwork = brand.logo[mark];
-const source = !tint && on === "dark" ? artwork.onDark : artwork.onLight;
+} = Astro.props as Props;
+const artwork =
+  src === "logotype"
+    ? brand.logo.logotype
+    : src === "brandmark"
+      ? brand.logo.brandmark
+      : undefined;
+const url = artwork ? (on === "dark" ? artwork.onDark : artwork.onLight) : src;
+const description =
+  artwork?.altText ?? (artwork ? `${brand.meta.name} ${src}` : brand.meta.name);
 ---
 
-<figure>
-  <img src={source} alt={artwork.altText ?? `${brand.meta.name} ${mark}`} />
-  {
-    (caption || tint || sourceLabel) && (
+{
+  caption || sourceLabel ? (
+    <figure>
+      <img src={url} alt={alt ?? description} />
       <figcaption>
         {caption && <p>{caption}</p>}
-        {tint && <p>{tint}</p>}
         {sourceLabel && (
           <p>
-            <a href={source}>{sourceLabel}</a>
+            <a href={url}>{sourceLabel}</a>
           </p>
         )}
       </figcaption>
-    )
-  }
-</figure>
+    </figure>
+  ) : (
+    <img src={url} alt={alt ?? description} />
+  )
+}
