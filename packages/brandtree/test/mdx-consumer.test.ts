@@ -95,6 +95,8 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
+
 1. Choose the finished format and divide the surface into four columns and four rows.
    - Portrait
    - Landscape
@@ -293,6 +295,18 @@ async function checkProseLists(dist: string, english: string, arabic: string) {
       ["ar", "rtl"],
     ]) {
       await page.goto(`http://localhost/${locale}`);
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        const visible = await page
+          .locator('[data-slot="logo-clearspace-artwork"] img')
+          .evaluateAll((images) =>
+            images
+              .filter((image) => getComputedStyle(image).display !== "none")
+              .map((image) => image.getAttribute("data-on")),
+          );
+        expect(visible).toEqual([colorScheme]);
+      }
+
       const markers = await page
         .locator(
           ".prose > ol > li:first-child, .prose > ol ul > li:first-child",

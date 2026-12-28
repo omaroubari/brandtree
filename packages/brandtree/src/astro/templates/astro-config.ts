@@ -72,6 +72,7 @@ const [{ defineConfig, fontProviders }, { default: mdx }, { default: react }, { 
     (specifier) => frameworkRequire(specifier),
   );
 
+const publicDir = fileURLToPath(new URL(${literal(relativePath(context.outDir, join(context.root, "public")) + "/")}, import.meta.url));
 // Vite hashes plugin names but omits cacheDir from browser dependency URLs.
 // Version both together so cached islands cannot import React from an old path.
 const cacheDir = process.env.NODE_ENV === 'production' ? '.vite-production' : '.vite-dev';
@@ -81,7 +82,7 @@ const runtimeCache = {
 };
 
 export default defineConfig({
-  publicDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, join(context.root, "public")) + "/")}, import.meta.url)),
+  publicDir,
   outDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, context.distDir ?? join(context.root, "dist")) + "/")}, import.meta.url)),
   site: ${literal(config.brand.meta.url)},
   output: 'static',
@@ -89,6 +90,7 @@ export default defineConfig({
   integrations: [${integrations.join(", ")}],
   i18n: ${i18n},
   vite: {
+    define: { __BRANDTREE_PUBLIC_DIR__: JSON.stringify(publicDir) },
     // Packed runtimes can share a node_modules symlink. Keep production checks
     // from replacing the development server's optimized React modules.
     plugins: [runtimeCache, tailwindcss(), prerenderDeps(), devContentModules(${literal(context.contentRoot)})],

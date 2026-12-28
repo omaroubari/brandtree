@@ -20,7 +20,7 @@ const { meta, contact } = brand;
 <div class="page">
   <section class="cover">
     <div class="cover__mark">
-      <Logo brand={brand} mark="brandmark" on="dark" width="2.75rem" />
+      <Logo brand={brand} src="brandmark" on="dark" style={{ width: "2.75rem" }} />
     </div>
     <h1 class="cover__title">{meta.documentTitle}</h1>
     <p class="cover__foot">
@@ -33,7 +33,7 @@ const { meta, contact } = brand;
   </section>
 
   <section class="contents" aria-labelledby="contents-title">
-    <h2 class="doc-title contents__heading" id="contents-title">
+    <h2 class="heading-1 contents__heading" id="contents-title">
       {ui.nav.contents}
     </h2>
     <ContentTree items={navigation.sidebar} numbering={numbering} />

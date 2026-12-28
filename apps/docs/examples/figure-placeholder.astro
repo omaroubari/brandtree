@@ -1,9 +1,13 @@
 ---
-import { Figure } from "brandtree/components";
+import { Figure, Panel } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
 import { demoUI as ui } from "../previews/brand";
 ---
 
 <PreviewShell>
-  <Figure ui={ui} ratio="9 / 16" caption="Mobile layout — artwork pending" />
+  <Figure caption="Mobile layout">
+    <Panel ratio="9 / 16" style={{ padding: 0 }}>
+      <span class="caption">{ui.content.artworkPending}</span>
+    </Panel>
+  </Figure>
 </PreviewShell>
