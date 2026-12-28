@@ -44,11 +44,14 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@mdx-js/mdx": "3.1.1",
     "@types/estree": "^1.0.9",
     "@types/node": "^22.20.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
-    "playwright-core": "^1.66.1"
+    "playwright-core": "^1.66.1",
+    "remark-frontmatter": "5.0.0",
+    "unist-util-visit": "5.1.0"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -63,6 +66,7 @@
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*",
     "./core/*": "./src/core/*.ts",
+    "./docs/*": "./dist/docs/*",
     "./markdown": "./src/markdown/index.ts",
     "./mdx": "./src/mdx/index.ts",
     "./mdx/runtime": "./src/mdx/runtime.ts",

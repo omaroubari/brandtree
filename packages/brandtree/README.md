@@ -46,6 +46,28 @@ Then make it yours:
 
 Before the first npm release, use the local development setup below.
 
+## Read the installed docs offline
+
+Each release includes its own guides and component examples. From a project
+with Brandtree installed, resolve the local MDX files with Node.js. No checkout,
+network connection, or docs server is required.
+
+```sh
+node -p "require.resolve('brandtree/docs/authoring.mdx')"
+node -p "require.resolve('brandtree/docs/components/index.mdx')"
+node -p "require.resolve('brandtree/docs/components/color-palette.mdx')"
+```
+
+Read the files as UTF-8 text. For example, print the authoring guide with
+
+```sh
+node -p "require('node:fs').readFileSync(require.resolve('brandtree/docs/authoring.mdx'), 'utf8')"
+```
+
+Each component reference includes its preview examples as fenced MDX code
+blocks. API tables list each property's type, whether it is required, its
+default value, and its description. You can read them directly in the same file.
+
 ## Features
 
 - **One typed brand configuration.** Centralize structured brand data and validate
