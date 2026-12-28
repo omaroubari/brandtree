@@ -1,9 +1,13 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import { constructionCaption, constructionField } from "../construction-grid";
-import Logo from "./Logo.astro";
+import Figure from "./Figure.astro";
+import ThemedLogo from "./ThemedLogo.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"figure"> {
+  ui?: UIStrings;
   brand: BrandConfig;
   mark?: "logotype" | "brandmark";
   /** Grid divisions across. */
@@ -11,7 +15,6 @@ interface Props {
   /** Grid divisions down. */
   rows?: number;
   caption?: string;
-  class?: string;
 }
 
 const {
@@ -20,7 +23,8 @@ const {
   cols,
   rows,
   caption,
-  class: className,
+  ui: _ui,
+  ...attrs
 } = Astro.props;
 const { across, down, label } = constructionField(cols, rows);
 const artwork = brand.logo[mark];
@@ -29,105 +33,120 @@ const artwork = brand.logo[mark];
 const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
 ---
 
-<figure class:list={["construction", "escape", className]}>
+<Figure {...attrs} data-slot="construction-grid">
   <div
-    class="construction__plate"
+    data-slot="construction-grid-plate"
     style={`--cols: ${across}; --rows: ${down}; --art-width: ${fit * 100}%;`}>
-    <div class="construction__stage">
-      <div class="construction__field" aria-hidden="true"></div>
-      <div
-        class="construction__art"
-        role="img"
-        aria-label={artwork.altText ?? `${brand.meta.name} ${mark}`}>
-        <Logo brand={brand} mark={mark} width="var(--art-width)" />
+    <div data-slot="construction-grid-stage">
+      <div data-slot="construction-grid-lines" aria-hidden="true"></div>
+      <div data-slot="construction-grid-artwork">
+        <ThemedLogo brand={brand} mark={mark} width="var(--art-width)" />
       </div>
     </div>
   </div>
-  <figcaption class="construction__footer">
-    <bdi class="construction__dimensions" dir="ltr">{label}</bdi>
-    <span class="caption construction__caption"
+  <figcaption data-slot="construction-grid-footer">
+    <bdi data-slot="construction-grid-dimensions" dir="ltr">{label}</bdi>
+    <span class="caption" data-slot="construction-grid-caption"
       >{caption ?? constructionCaption}</span
     >
   </figcaption>
-</figure>
+</Figure>
 
 <style>
-  .construction {
-    --construction-line: color-mix(in srgb, var(--foreground) 16%, transparent);
-    --construction-edge: color-mix(in srgb, var(--foreground) 42%, transparent);
-    display: grid;
-    inline-size: min(100%, 38rem);
-  }
+  @layer components {
+    :where([data-slot="construction-grid"]) {
+      --construction-line: color-mix(
+        in srgb,
+        var(--foreground) 16%,
+        transparent
+      );
+      --construction-edge: color-mix(
+        in srgb,
+        var(--foreground) 42%,
+        transparent
+      );
+      display: grid;
+      inline-size: min(100%, 38rem);
+    }
 
-  .construction__plate {
-    display: grid;
-    place-items: center;
-    background: var(--card);
-    border: var(--rule) solid var(--border);
-    padding: clamp(1.5rem, 5vw, 3rem);
-  }
+    :where([data-slot="construction-grid-plate"]) {
+      display: grid;
+      place-items: center;
+      background: var(--card);
+      border: var(--rule) solid var(--border);
+      padding: clamp(1.5rem, 5vw, 3rem);
+    }
 
-  .construction__stage {
-    position: relative;
-    inline-size: min(100%, calc(28rem * var(--cols) / var(--rows)));
-    aspect-ratio: var(--cols) / var(--rows);
-  }
+    :where([data-slot="construction-grid-stage"]) {
+      position: relative;
+      inline-size: min(100%, calc(28rem * var(--cols) / var(--rows)));
+      aspect-ratio: var(--cols) / var(--rows);
+    }
 
-  .construction__field {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(to right, var(--construction-line) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--construction-line) 1px, transparent 1px);
-    background-size:
-      calc(100% / var(--cols)) 100%,
-      100% calc(100% / var(--rows));
-    box-shadow: inset 0 0 0 1px var(--construction-edge);
-  }
+    :where([data-slot="construction-grid-lines"]) {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(
+          to right,
+          var(--construction-line) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          to bottom,
+          var(--construction-line) 1px,
+          transparent 1px
+        );
+      background-size:
+        calc(100% / var(--cols)) 100%,
+        100% calc(100% / var(--rows));
+      box-shadow: inset 0 0 0 1px var(--construction-edge);
+    }
 
-  /* Registration ticks mark the boundaries of the field, not the artwork. */
-  .construction__field::before,
-  .construction__field::after {
-    content: "";
-    position: absolute;
-    inset: -0.375rem 0;
-    border-inline: 1px solid var(--construction-edge);
-  }
+    /* Registration ticks mark the boundaries of the field, not the artwork. */
+    :where([data-slot="construction-grid-lines"])::before,
+    :where([data-slot="construction-grid-lines"])::after {
+      content: "";
+      position: absolute;
+      inset: -0.375rem 0;
+      border-inline: 1px solid var(--construction-edge);
+    }
 
-  .construction__field::after {
-    inset: 0 -0.375rem;
-    border-inline: 0;
-    border-block: 1px solid var(--construction-edge);
-  }
+    :where([data-slot="construction-grid-lines"])::after {
+      inset: 0 -0.375rem;
+      border-inline: 0;
+      border-block: 1px solid var(--construction-edge);
+    }
 
-  .construction__art {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-  }
+    :where([data-slot="construction-grid-artwork"]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
 
-  .construction__footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-xs) var(--space-m);
-    padding-block: var(--space-s);
-    border-block-end: var(--rule) solid var(--border);
-  }
+    :where([data-slot="construction-grid-footer"]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-xs) var(--space-m);
+      padding-block: var(--space-s);
+      border-block-end: var(--rule) solid var(--border);
+    }
 
-  .construction__dimensions {
-    color: var(--foreground);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    font-variant-numeric: tabular-nums;
-  }
+    :where([data-slot="construction-grid-dimensions"]) {
+      color: var(--foreground);
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-variant-numeric: tabular-nums;
+    }
 
-  .construction__caption {
-    flex: 1 1 12rem;
-    min-inline-size: 0;
-    max-inline-size: var(--measure);
-    overflow-wrap: anywhere;
-    text-wrap: pretty;
+    :where([data-slot="construction-grid-caption"]) {
+      flex: 1 1 12rem;
+      min-inline-size: 0;
+      max-inline-size: var(--measure);
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
   }
 </style>

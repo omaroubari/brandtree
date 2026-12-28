@@ -1,0 +1,79 @@
+@layer components {
+  /* Anchor the layout to the indicator so a wrapper can name the fieldset. */
+  :where(fieldset:has(> [data-slot="theme-toggle-indicator"])) {
+    --theme-option-size: 1.75rem;
+    position: relative;
+    display: flex;
+    align-self: flex-start;
+    width: fit-content;
+    padding: 0.125rem 5px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--sidebar-border);
+    color: var(--sidebar-foreground);
+  }
+
+  :where([data-slot="theme-toggle-indicator"]) {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline-start: 0.125rem;
+    height: var(--theme-option-size);
+    /* Extend 3px past the selected option on each side. */
+    width: calc(var(--theme-option-size) + 6px);
+    border-radius: inherit;
+    background-color: var(--sidebar-accent);
+    translate: var(--theme-offset, 0) 0;
+    transition-property: none;
+  }
+
+  :where([data-preference="system"] > [data-slot="theme-toggle-indicator"]) {
+    --theme-offset: var(--theme-option-size);
+  }
+
+  :where([data-preference="dark"] > [data-slot="theme-toggle-indicator"]) {
+    --theme-offset: calc(2 * var(--theme-option-size));
+  }
+
+  :where([data-slot="theme-toggle-indicator"]:dir(rtl)) {
+    translate: calc(-1 * var(--theme-offset, 0px)) 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-slot="theme-toggle-indicator"]) {
+      transition: translate 200ms ease-out;
+    }
+  }
+
+  :where([data-slot="theme-toggle-option"]) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--theme-option-size);
+    height: var(--theme-option-size);
+    cursor: pointer;
+  }
+
+  :where([data-slot="theme-toggle-option"][data-active]) {
+    color: var(--sidebar-accent-foreground);
+  }
+
+  :where([data-slot="theme-toggle-option"]:has(:disabled)) {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  :where([data-slot="theme-toggle-input"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  :where(
+    fieldset:has(> [data-slot="theme-toggle-option"] > :focus-visible)
+      > [data-slot="theme-toggle-indicator"]
+  ) {
+    outline: 2px solid var(--sidebar-ring);
+    outline-offset: -2px;
+  }
+}

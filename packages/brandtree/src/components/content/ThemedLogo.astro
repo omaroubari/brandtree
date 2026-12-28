@@ -1,0 +1,54 @@
+---
+import type { BrandConfig } from "../../brand/schema";
+import Logo from "./Logo.astro";
+
+interface Props {
+  brand: BrandConfig;
+  mark: "logotype" | "brandmark";
+  width: string;
+}
+
+const { brand, mark, width } = Astro.props;
+---
+
+<Logo
+  brand={brand}
+  src={mark}
+  on="light"
+  data-on="light"
+  style={{ "--logo-width": width }}
+/>
+<Logo
+  brand={brand}
+  src={mark}
+  on="dark"
+  data-on="dark"
+  style={{ "--logo-width": width }}
+/>
+
+<style>
+  @layer components {
+    :where([data-slot="logo"]) {
+      width: var(--logo-width);
+    }
+    :where([data-on="dark"]) {
+      display: none;
+    }
+    :global(:where(:root[data-theme="dark"])) :where([data-on="light"]) {
+      display: none;
+    }
+    :global(:where(:root[data-theme="dark"])) :where([data-on="dark"]) {
+      display: block;
+    }
+    @media (prefers-color-scheme: dark) {
+      :global(:where(:root:not([data-theme="light"])))
+        :where([data-on="light"]) {
+        display: none;
+      }
+      :global(:where(:root:not([data-theme="light"])))
+        :where([data-on="dark"]) {
+        display: block;
+      }
+    }
+  }
+</style>

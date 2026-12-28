@@ -61,6 +61,9 @@ Use positive whole numbers; invalid counts fall back to ten on that axis.
 
 ## API reference
 
+Native `<figure>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/styling) to target inner parts.
+
 <TypeTable
   type={{
     brand: {
@@ -87,6 +90,10 @@ Use positive whole numbers; invalid counts fall back to ten on that axis.
       type: "string",
       description:
         "Figure caption. Defaults to an English reminder to use the supplied artwork.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",
