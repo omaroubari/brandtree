@@ -36,8 +36,9 @@ export const ar = {
   languageSwitcher: { label: "اللغة" },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
-    clearspaceInstruction:
-      "X = {unit} ({percentage}٪ من ارتفاع الشعار)",
+    clearspaceSides: "أعلى {top}، يمين {right}، أسفل {bottom}، يسار {left}",
+    clearspaceDimension: "{size}٪ من عرض الشعار",
+    clearspaceInstruction: "{symbol} = {unit}",
   },
   nav: {
     contents: "المحتويات",

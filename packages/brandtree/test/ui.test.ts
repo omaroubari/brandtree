@@ -71,7 +71,7 @@ describe("template UI language packs", () => {
   });
 
   it("preserves placeholders in translated templates", () => {
-    for (const placeholder of ["{unit}", "{percentage}"]) {
+    for (const placeholder of ["{unit}", "{symbol}"]) {
       expect(EN_UI.logo.clearspaceInstruction).toContain(placeholder);
       for (const [locale, pack] of Object.entries(UI_PACKS)) {
         const template = pack.logo?.clearspaceInstruction;

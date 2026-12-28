@@ -56,12 +56,12 @@ const languageSwitcherSchema = z
 
 const logoSchema = z
   .object({
-    minimumSize: z.string().default("Minimum size"),
-    clearspaceInstruction: z
+    clearspaceSides: z
       .string()
-      .default(
-        "X = {unit} ({percentage}% of the {mark}’s height)",
-      ),
+      .default("Top {top}, right {right}, bottom {bottom}, left {left}"),
+    clearspaceDimension: z.string().default("{size}% of the logo’s width"),
+    minimumSize: z.string().default("Minimum size"),
+    clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })
   .strict();
 
@@ -206,21 +206,6 @@ export function resolveUIStrings(
   resolved = mergeUI(resolved, packFor(defaultLocale));
   if (locale !== defaultLocale) resolved = mergeUI(resolved, packFor(locale));
   return resolved;
-}
-
-export function formatClearspaceInstruction(
-  template: string,
-  mark: string,
-  { unit, ratio }: { unit: string; ratio: number },
-): string {
-  const percentage = new Intl.NumberFormat("en", {
-    maximumFractionDigits: 2,
-    useGrouping: false,
-  }).format(ratio * 100);
-  return template
-    .replace("{percentage}", percentage)
-    .replace("{mark}", mark)
-    .replace("{unit}", unit);
 }
 
 export { UI_PACKS } from "./ui-packs";

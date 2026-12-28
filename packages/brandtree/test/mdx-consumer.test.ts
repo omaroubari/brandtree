@@ -29,9 +29,13 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components"].map((path) =>
+    ["content/en", "content/ar", "components", "public"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
+  );
+  await writeFile(
+    join(root, "public/stem.svg"),
+    '<svg viewBox="1 2 10 5"><path d="M1 2h10v5H1z"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
@@ -97,6 +101,17 @@ import * as Brandtree from 'brandtree/components';
 <Logo id="configured-logo" on="dark" class="brand-image" style={{ maxWidth: "9rem" }} />
 <Logo id="custom-logo" src="/brand/custom.svg" alt="Custom artwork" width={64} loading="lazy" />
 
+<LogoClearspace
+  id="clearspace-example"
+  class="custom-diagram"
+  aria-label="Logo spacing"
+  data-exhibit="clearance"
+  style={{ "--reference-color": "var(--foreground)", "--reference-opacity": 0.25 }}
+  viewBox={[0, 0, 200, 100]}
+  units={{ X: { size: 10, label: "Minimum clearance" }, Y: { src: "/stem.svg", label: "Stem" } }}
+  space={{ top: "1X", right: "2Y", bottom: "1X", left: "3Y" }}
+  guides={{ corners: true, boundaries: false, measurements: "both" }}
+/>
 <LogoColorways class="custom-exhibit" aria-label="Pairings" style={{gap: "12px"}} cols={4} />
 <LogoScaling class="custom-exhibit" id="scale" style={{padding: "12px"}} />
 <ConstructionGrid class="custom-exhibit" data-exhibit="construction" style={{gap: "12px"}} />
@@ -207,6 +222,11 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("**nested prose**");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  expect(englishMarkdown).toContain(
+    "X = Minimum clearance — 10% of the logo’s width",
+  );
+  expect(englishMarkdown).toContain("Y = Stem — 2.5% of the logo’s width");
+  expect(englishMarkdown).toContain("Top 1X, right 2Y, bottom 1X, left 3Y");
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
@@ -285,6 +305,19 @@ await build({root, logLevel: 'silent'});
     expect(customLogo).toContain('alt="Custom artwork"');
     expect(customLogo).toContain('width="64"');
     expect(customLogo).toContain('loading="lazy"');
+    const diagram = page!.match(
+      /<div\b[^>]*\bid="clearspace-example"[^>]*>/u,
+    )?.[0];
+    expect(diagram).toContain('data-slot="logo-clearspace"');
+    expect(diagram).toContain('aria-label="Logo spacing"');
+    expect(diagram).toContain('data-exhibit="clearance"');
+    expect(diagram).toMatch(/class="[^"]*custom-diagram/);
+    expect(diagram).toMatch(/--reference-color:\s*var\(--foreground\)/);
+    expect(diagram).toMatch(/--reference-opacity:\s*0\.25/);
+    expect(diagram).not.toMatch(
+      /\s(?:brand|ui|mark|viewbox|units|space|guides)=/iu,
+    );
+    expect(page).toContain("X = Minimum clearance");
     expect(page).not.toMatch(/<[^>]*\sdata-slot="[^"]*"[^>]*\sdata-slot=/u);
     // Inline CSS can contain the same selectors as the rendered elements.
     const slots = Array.from(
@@ -301,6 +334,16 @@ await build({root, logLevel: 'silent'});
       "figure-caption",
       "panel",
       "logo",
+      "logo-clearspace",
+      "logo-clearspace-stage",
+      "logo-clearspace-artwork",
+      "logo-clearspace-legend",
+      "logo-clearspace-unit",
+      "logo-clearspace-summary",
+      "logo-clearspace-label",
+      "logo-clearspace-dimension",
+      "logo-clearspace-measurement",
+      "logo-clearspace-symbol",
       "logo-colorways",
       "logo-colorway",
       "logo-colorway-artwork",
@@ -320,6 +363,13 @@ await build({root, logLevel: 'silent'});
       "logo-misuse-field",
     ]) {
       expect(slots).toContain(slot);
+    }
+    expect(slots).not.toContain("logo-clearspace-reference");
+    expect(slots).not.toContain("logo-clearspace-boundaries");
+    for (const part of ["band", "corner"]) {
+      expect(
+        slots.filter((slot) => slot === `logo-clearspace-${part}`),
+      ).toHaveLength(4);
     }
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);

@@ -72,8 +72,10 @@ const [{ defineConfig, fontProviders }, { default: mdx }, { default: react }, { 
     (specifier) => frameworkRequire(specifier),
   );
 
+const publicDir = fileURLToPath(new URL(${literal(relativePath(context.outDir, join(context.root, "public")) + "/")}, import.meta.url));
+
 export default defineConfig({
-  publicDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, join(context.root, "public")) + "/")}, import.meta.url)),
+  publicDir,
   outDir: fileURLToPath(new URL(${literal(relativePath(context.outDir, context.distDir ?? join(context.root, "dist")) + "/")}, import.meta.url)),
   site: ${literal(config.brand.meta.url)},
   output: 'static',
@@ -81,6 +83,7 @@ export default defineConfig({
   integrations: [${integrations.join(", ")}],
   i18n: ${i18n},
   vite: {
+    define: { __BRANDTREE_PUBLIC_DIR__: JSON.stringify(publicDir) },
     plugins: [tailwindcss(), prerenderDeps(), devContentModules(${literal(context.contentRoot)})],
     // Framework islands are imported from the installed package, outside the
     // app's initial dependency scan. Convert their nested CommonJS dependency

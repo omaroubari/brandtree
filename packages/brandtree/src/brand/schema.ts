@@ -193,7 +193,10 @@ const logoSchema = z
     brandmark: artworkSchema,
     favicon: z.string().optional(),
     pronunciation: z.string().optional(),
-    clearspace: z.object({ unit: z.string(), ratio: z.number() }).strict(),
+    clearspace: z
+      .object({ unit: z.string(), ratio: z.number() })
+      .strict()
+      .optional(),
     minSize: z.object({ digital: z.string(), print: z.string() }).strict(),
     colorways: z.array(colorwaySchema),
   })
