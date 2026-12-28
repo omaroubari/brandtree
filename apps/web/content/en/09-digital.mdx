@@ -16,15 +16,16 @@ Everything below returns to white, black and the type scale.
 <Callout tone="note">
 
 Replace these frames with real screenshots: drop the files into
-`assets/applications/`, import them at the top of this file, and pass them as
+`assets/applications/`, import them at the top of this file, and replace each pending label with an Astro Image using
 `src={...}`.
 
 </Callout>
 
-<Figure
-  ratio="16 / 10"
-  caption="Desktop — accent header, logotype, 12-column grid."
-/>
+<Figure caption="Desktop — accent header, logotype, 12-column grid.">
+  <Panel ratio="16 / 10" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 ### Mobile
 
@@ -33,9 +34,21 @@ the logotype, making better use of the screen while staying recognisable.
 
 <Grid cols={3}>
 
-<Figure ratio="9 / 16" caption="Home" />
-<Figure ratio="9 / 16" caption="Work" />
-<Figure ratio="9 / 16" caption="Contact" />
+<Figure caption="Home">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Work">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Contact">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -48,17 +61,23 @@ Ship SVG with a light/dark media query, plus a 180 px PNG for iOS.
 
 <Grid cols={3}>
 
-<Panel bg="white" ratio="1 / 1" caption="16 px" label="Favicon">
-  <Logo src="brandmark" on="light" style={{ width: "1rem" }} />
-</Panel>
+<Figure caption="Favicon · 16 px">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "1rem" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="white" ratio="1 / 1" caption="32 px">
-  <Logo src="brandmark" on="light" style={{ width: "2rem" }} />
-</Panel>
+<Figure caption="32 px">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "2rem" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="black" ratio="1 / 1" caption="On dark browser chrome">
-  <Logo src="brandmark" on="dark" style={{ width: "2rem" }} />
-</Panel>
+<Figure caption="On dark browser chrome">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-black)" }}>
+    <Logo src="brandmark" on="dark" style={{ width: "2rem" }} />
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -80,16 +99,17 @@ Nothing else.
 
 <Grid cols={2}>
 
-<Panel bg="black" ratio="1 / 1" caption="White on black.">
-  <Logo src="brandmark" on="dark" style={{ width: "45%" }} />
-</Panel>
+<Figure caption="White on black.">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-black)" }}>
+    <Logo src="brandmark" on="dark" style={{ width: "45%" }} />
+  </Panel>
+</Figure>
 
-<Panel
-  bg="white"
-  ratio="1 / 1"
-  caption="Black on white. No gradient, no shadow.">
-  <Logo src="brandmark" on="light" style={{ width: "45%" }} />
-</Panel>
+<Figure caption="Black on white. No gradient, no shadow.">
+  <Panel ratio="1 / 1" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "45%" }} />
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -104,9 +124,21 @@ Profile images use the brandmark, never the logotype — it will be cropped to a
 
 <Grid cols={3}>
 
-<Figure ratio="1 / 1" caption="Work" />
-<Figure ratio="1 / 1" caption="Quote" />
-<Figure ratio="1 / 1" caption="Studio" />
+<Figure caption="Work">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Quote">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Studio">
+  <Panel ratio="1 / 1" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>
 
@@ -117,8 +149,20 @@ project updates. Ephemeral, but held to the same grid.
 
 <Grid cols={3}>
 
-<Figure ratio="9 / 16" caption="Announcement" />
-<Figure ratio="9 / 16" caption="Behind the work" />
-<Figure ratio="9 / 16" caption="Repost" />
+<Figure caption="Announcement">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Behind the work">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
+<Figure caption="Repost">
+  <Panel ratio="9 / 16" style={{ padding: 0 }}>
+    <span class="caption">{props.ui.content.artworkPending}</span>
+  </Panel>
+</Figure>
 
 </Grid>

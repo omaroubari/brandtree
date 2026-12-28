@@ -13,15 +13,19 @@ a single piece of artwork. It is the default in every context where there is roo
 Always place the supplied file. Never re-set the name in the typeface — the logotype
 carries custom spacing that live text will not reproduce.
 
-<Panel bg="white" ratio="16 / 9">
-  <Logo src="logotype" style={{ width: "66%" }} />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
+    <Logo src="logotype" style={{ width: "66%" }} />
+  </Panel>
+</Figure>
 
 ### On black
 
 On dark surfaces the logotype reverses to white. There is no third version — the artwork
 is identical, only the colour changes.
 
-<Panel bg="black" ratio="16 / 9">
-  <Logo src="logotype" on="dark" style={{ width: "66%" }} />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+    <Logo src="logotype" on="dark" style={{ width: "66%" }} />
+  </Panel>
+</Figure>

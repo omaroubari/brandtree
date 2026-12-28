@@ -254,7 +254,7 @@ split blocks:
 
 The primary logo is a logotype. Always place the supplied artwork.
 
-<Panel bg="white" ratio="16 / 9">
+<Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
   <Logo src="logotype" style={{ width: "66%" }} />
 </Panel>
 
@@ -262,7 +262,7 @@ The primary logo is a logotype. Always place the supplied artwork.
 
 On dark surfaces the logotype reverses to white.
 
-<Panel bg="black" ratio="16 / 9">
+<Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
   <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
 ```
@@ -409,8 +409,10 @@ step at its real size beside its spec).
 **Everything else** — `IconGrid`, `PhotoGrid`, `LayoutGrid`, `ValueGrid`,
 `PersonaCard`, `ToneSliders`, `Downloads`.
 
-`Figure` renders a labelled placeholder frame when you give it no `src`, so
-application pages read correctly before the client's mockups exist.
+Wrap each exhibit in `Figure` and put its caption there. Use `Panel` for
+framing and import `Image` from `astro:assets` for responsive photographs.
+In draft panels, replace `{props.ui.content.artworkPending}` with the image
+when the mockup is ready. See `content/en/07-photography.mdx` for examples.
 
 ---
 
