@@ -204,7 +204,7 @@ export default defineConfig({
         sidebarForeground: "white",
         sidebarPrimary: "orange-500",
         sidebarPrimaryForeground: "white",
-        sidebarAccent: "orange-500",
+        sidebarAccent: "neutral-800",
         sidebarAccentForeground: "white",
         sidebarBorder: "neutral-800",
         sidebarRing: "orange-500",
