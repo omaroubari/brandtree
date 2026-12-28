@@ -10,7 +10,34 @@ description: Clear space, approved combinations, minimum sizes, and misuse to av
 Leave at least one X of clear space on all four sides of the logotype. Keep text,
 images, and other graphic elements outside this area.
 
-<LogoClearspace mark="logotype" />
+<LogoClearspace units={{ X: 18.14454 }} />
+
+<LogoClearspace
+  mark="logotype"
+  viewBox={[0, 0, 551.13, 108.81]}
+  units={{
+    X: {
+      from: [331.7, 29.06],
+      to: [331.7, 89.06],
+      label: "55.14% of the logo’s height",
+    },
+  }}
+  space="1X"
+  guides={{ measurements: "text", dimensions: true }}
+/>
+
+<LogoClearspace
+  mark="logotype"
+  units={{
+    X: {
+      src: "/brand/letter-e.svg",
+      axis: "height",
+      label: "height of the lowercase “e”",
+    },
+  }}
+  space="1X"
+  guides={{ measurements: "symbol", dimensions: true }}
+/>
 
 ### Usage
 

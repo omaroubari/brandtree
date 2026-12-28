@@ -427,11 +427,6 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       pronunciation: "VAY • luhns",
-      clearspace: {
-        unit: "height of the lowercase “e”",
-        // The e spans y = 29.06 to 89.06 in the 108.81-unit SVG viewBox.
-        ratio: 60 / 108.81,
-      },
       minSize: {
         digital: "96 px wide",
         print: "20 mm wide",
@@ -620,7 +615,6 @@ export default defineConfig({
         },
         logo: {
           pronunciation: "فاي • لَنس",
-          clearspace: { unit: "ارتفاع الحرف الصغير «e»" },
           colorways: [
             { id: "primary", label: "أساسي" },
             { id: "primary-reversed", label: "الأساسي المعكوس" },
