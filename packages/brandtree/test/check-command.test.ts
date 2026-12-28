@@ -8,10 +8,12 @@ vi.mock("node:fs", async (importOriginal) => ({
   existsSync: vi.fn(),
 }));
 
+vi.mock("../src/cli/dev-runtime.ts", () => ({ findDevRuntime: vi.fn() }));
 vi.mock("astro", () => ({ sync: vi.fn(), build: vi.fn() }));
 vi.mock("@astrojs/check", () => ({ check: vi.fn() }));
 vi.mock("../src/cli/prepare.ts", () => ({ prepareProject: vi.fn() }));
 
+import { findDevRuntime } from "../src/cli/dev-runtime.ts";
 import { sync, build } from "astro";
 import { check } from "@astrojs/check";
 import { mainCommand } from "../src/cli/command.ts";
@@ -20,9 +22,10 @@ import { prepareProject } from "../src/cli/prepare.ts";
 beforeEach(() => {
   vi.resetAllMocks();
   vi.stubEnv("NODE_ENV", undefined);
+  vi.stubEnv("CI", undefined);
   process.exitCode = undefined;
   vi.mocked(prepareProject).mockResolvedValue({
-    context: { outDir: "/author/.brandtree" },
+    context: { outDir: "/author/.brandtree/check" },
   } as Awaited<ReturnType<typeof prepareProject>>);
 });
 afterEach(() => {
@@ -33,22 +36,22 @@ afterEach(() => {
 const runCheck = (...flags: string[]) =>
   runCommand(mainCommand, { rawArgs: ["check", ...flags] });
 
-it("prepares cwd without drafts, syncs types, then checks without building", async () => {
+it("prepares cwd with drafts, syncs types, then checks without building", async () => {
   vi.mocked(sync).mockImplementation(async () => {
     expect(prepareProject).toHaveBeenCalledExactlyOnceWith({
       root: process.cwd(),
-      mode: "build",
+      mode: "check",
       strict: false,
-      preview: false,
-      runtimeDir: undefined,
     });
     expect(check).not.toHaveBeenCalled();
   });
   await runCheck();
-  expect(sync).toHaveBeenCalledExactlyOnceWith({ root: "/author/.brandtree" });
+  expect(sync).toHaveBeenCalledExactlyOnceWith({
+    root: "/author/.brandtree/check",
+  });
   expect(check).toHaveBeenCalledExactlyOnceWith({
-    root: "/author/.brandtree",
-    tsconfig: "/author/.brandtree/tsconfig.json",
+    root: "/author/.brandtree/check",
+    tsconfig: "/author/.brandtree/check/tsconfig.json",
     watch: false,
     minimumFailingSeverity: "error",
   });
@@ -83,24 +86,68 @@ it("selects the author's tsconfig without merging generated coverage", async () 
   );
 });
 
-it("forwards strict, preview and isolated options to preparation", async () => {
+it("forces independent preparation with --isolated while forwarding strict", async () => {
   vi.mocked(prepareProject).mockResolvedValue({
-    context: { outDir: "/author/.brandtree-verify" },
+    context: { outDir: "/author/.brandtree/check" },
   } as Awaited<ReturnType<typeof prepareProject>>);
-  await runCheck("--strict", "--preview", "--isolated");
+  await runCheck("--strict", "--isolated");
+  expect(findDevRuntime).not.toHaveBeenCalled();
   expect(prepareProject).toHaveBeenCalledExactlyOnceWith({
     root: process.cwd(),
-    mode: "build",
+    mode: "check",
     strict: true,
-    preview: true,
-    runtimeDir: ".brandtree-verify",
   });
   expect(sync).toHaveBeenCalledExactlyOnceWith({
-    root: "/author/.brandtree-verify",
+    root: "/author/.brandtree/check",
   });
   expect(check).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
-      tsconfig: "/author/.brandtree-verify/tsconfig.json",
+      tsconfig: "/author/.brandtree/check/tsconfig.json",
     }),
   );
+});
+
+it("always prepares an independent runtime in CI", async () => {
+  vi.stubEnv("CI", "true");
+  await runCheck();
+  expect(findDevRuntime).not.toHaveBeenCalled();
+  expect(sync).toHaveBeenCalledExactlyOnceWith({
+    root: "/author/.brandtree/check",
+  });
+});
+
+it("uses ready dev types read-only and preserves the type-check exit status", async () => {
+  vi.mocked(findDevRuntime).mockResolvedValue({
+    outDir: "/author/.brandtree/dev",
+    current: () => true,
+  });
+  vi.mocked(check).mockResolvedValue(true);
+  await runCheck("--strict");
+  expect(prepareProject).not.toHaveBeenCalled();
+  expect(sync).not.toHaveBeenCalled();
+  expect(check).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      root: "/author/.brandtree/dev",
+      tsconfig: "/author/.brandtree/dev/tsconfig.json",
+      watch: false,
+    }),
+  );
+  expect(process.exitCode).toBe(1);
+});
+
+it("discards a result if dev regenerated during type checking", async () => {
+  vi.mocked(findDevRuntime).mockResolvedValue({
+    outDir: "/author/.brandtree/dev",
+    current: () => false,
+  });
+  vi.mocked(check).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  await runCheck("--strict");
+  expect(prepareProject).toHaveBeenCalledWith(
+    expect.objectContaining({ mode: "check", strict: true }),
+  );
+  expect(sync).toHaveBeenCalledExactlyOnceWith({
+    root: "/author/.brandtree/check",
+  });
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(process.exitCode).toBe(1);
 });

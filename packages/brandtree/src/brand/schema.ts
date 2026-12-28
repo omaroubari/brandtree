@@ -193,7 +193,6 @@ const logoSchema = z
     brandmark: artworkSchema,
     favicon: z.string().optional(),
     pronunciation: z.string().optional(),
-    clearspace: z.object({ unit: z.string(), ratio: z.number() }).strict(),
     minSize: z.object({ digital: z.string(), print: z.string() }).strict(),
     colorways: z.array(colorwaySchema),
   })
@@ -325,10 +324,6 @@ const localeOverrideSchema = z
           .strict()
           .optional(),
         pronunciation: z.string().optional(),
-        clearspace: z
-          .object({ unit: z.string().optional() })
-          .strict()
-          .optional(),
         colorways: z
           .array(
             z.object({ id: z.string(), label: z.string().optional() }).strict(),

@@ -1,5 +1,8 @@
 ---
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+
+interface Props extends HTMLAttributes<"div"> {
   /** Explicit named SVG data supplied by the author. */
   icons: Array<{ name: string; svg: string }>;
   /** Restrict and order by names in the supplied icon set. */
@@ -9,17 +12,21 @@ interface Props {
   /** Version label printed under each icon. */
   version?: string;
   cols?: number;
-  class?: string;
 }
 
 const {
+  brand: _brand,
+  ui: _ui,
   icons: suppliedIcons,
   only,
   unit = 24,
   version = "v1.0",
   cols = 4,
   class: className,
-} = Astro.props;
+  "class:list": classList,
+  style,
+  ...attributes
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
 const all = [...suppliedIcons].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -41,33 +48,48 @@ const label = (name: string) =>
 // count from invalidating the entire CSS grid.
 const columns = Number.isInteger(cols) && cols > 0 ? cols : 4;
 const divisions = Number.isInteger(unit) && unit > 0 ? unit : 24;
+const gridStyle =
+  typeof style === "string"
+    ? `--icon-grid-cols: ${columns}; --icon-grid-divisions: ${divisions}; ${style}`
+    : {
+        "--icon-grid-cols": columns,
+        "--icon-grid-divisions": divisions,
+        ...style,
+      };
 ---
 
 <div
-  class:list={["icons", "escape", className]}
-  style={`--cols: ${columns}; --unit: ${divisions};`}>
-  <div class="icons__tiles">
+  {...attributes}
+  data-slot="icon-grid"
+  class:list={[className, classList]}
+  style={gridStyle}>
+  <div data-slot="icon-grid-tiles">
     {
       icons.map((icon, i) => (
-        <figure class="icons__item">
-          <div class="icons__field">
+        <figure data-slot="icon-grid-item">
+          <div data-slot="icon-grid-field">
             <div
-              class:list={["icons__board", i === 0 && "icons__board--gridded"]}>
-              <span class="icons__art" aria-hidden="true" set:html={icon.svg} />
+              data-slot="icon-grid-board"
+              data-gridded={i === 0 ? "" : undefined}>
+              <span
+                data-slot="icon-grid-art"
+                aria-hidden="true"
+                set:html={icon.svg}
+              />
             </div>
             {i === 0 && (
-              <bdi class="icons__unit mono">
+              <bdi data-slot="icon-grid-unit" class="mono">
                 {divisions} × {divisions}
               </bdi>
             )}
           </div>
-          <figcaption class="icons__caption">
-            <span class="icons__name">
+          <figcaption data-slot="icon-grid-caption">
+            <span data-slot="icon-grid-name">
               <bdi>{label(icon.name)}</bdi>
             </span>
-            <div class="icons__details mono">
-              <bdi class="icons__key">{icon.name}</bdi>
-              <bdi class="icons__version">{version}</bdi>
+            <div data-slot="icon-grid-details" class="mono">
+              <bdi data-slot="icon-grid-key">{icon.name}</bdi>
+              <bdi data-slot="icon-grid-version">{version}</bdi>
             </div>
           </figcaption>
         </figure>
@@ -77,122 +99,131 @@ const divisions = Number.isInteger(unit) && unit > 0 ? unit : 24;
 </div>
 
 <style>
-  .icons {
-    container-type: inline-size;
-  }
-
-  .icons__tiles {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--space-m) var(--space-xs);
-  }
-
-  @container (max-width: 47.999rem) {
-    .icons__tiles {
-      grid-template-columns: repeat(min(3, var(--cols)), minmax(0, 1fr));
+  @layer components {
+    :where([data-slot="icon-grid"]) {
+      container-type: inline-size;
     }
-  }
 
-  @container (max-width: 29.999rem) {
-    .icons__tiles {
-      grid-template-columns: repeat(min(2, var(--cols)), minmax(0, 1fr));
+    :where([data-slot="icon-grid-tiles"]) {
+      display: grid;
+      grid-template-columns: repeat(var(--icon-grid-cols), minmax(0, 1fr));
+      gap: var(--space-m) var(--space-xs);
     }
-  }
 
-  @container (max-width: 15.999rem) {
-    .icons__tiles {
-      grid-template-columns: minmax(0, 1fr);
+    @container (max-width: 47.999rem) {
+      :where([data-slot="icon-grid-tiles"]) {
+        grid-template-columns: repeat(
+          min(3, var(--icon-grid-cols)),
+          minmax(0, 1fr)
+        );
+      }
     }
-  }
 
-  .icons__item {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    margin: 0;
-    border: var(--rule) solid var(--border);
-    background: var(--background);
-  }
+    @container (max-width: 29.999rem) {
+      :where([data-slot="icon-grid-tiles"]) {
+        grid-template-columns: repeat(
+          min(2, var(--icon-grid-cols)),
+          minmax(0, 1fr)
+        );
+      }
+    }
 
-  .icons__field {
-    display: grid;
-    position: relative;
-    place-items: center;
-    block-size: clamp(6.75rem, 14cqi, 11rem);
-    min-width: 0;
-    padding: var(--space-s) var(--space-xs);
-    background: color-mix(in srgb, var(--muted) 60%, var(--background));
-    border-block-end: var(--rule) solid var(--border);
-  }
+    @container (max-width: 15.999rem) {
+      :where([data-slot="icon-grid-tiles"]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
 
-  .icons__board {
-    display: grid;
-    place-items: center;
-    position: relative;
-    width: min(70%, 4.25rem);
-    aspect-ratio: 1;
-  }
+    :where([data-slot="icon-grid-item"]) {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      margin: 0;
+      border: var(--rule) solid var(--border);
+      background: var(--background);
+    }
 
-  /* Only the first board exposes construction geometry. Its grid sits
+    :where([data-slot="icon-grid-field"]) {
+      display: grid;
+      position: relative;
+      place-items: center;
+      block-size: clamp(6.75rem, 14cqi, 11rem);
+      min-width: 0;
+      padding: var(--space-s) var(--space-xs);
+      background: color-mix(in srgb, var(--muted) 60%, var(--background));
+      border-block-end: var(--rule) solid var(--border);
+    }
+
+    :where([data-slot="icon-grid-board"]) {
+      display: grid;
+      place-items: center;
+      position: relative;
+      width: min(70%, 4.25rem);
+      aspect-ratio: 1;
+    }
+
+    /* Only the first board exposes construction geometry. Its grid sits
      behind the SVG's view box and does not change the artwork or its scale. */
-  .icons__board--gridded {
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size: calc(100% / var(--unit)) calc(100% / var(--unit));
-    outline: var(--rule) solid var(--border);
-  }
+    :where([data-slot="icon-grid-board"][data-gridded]) {
+      background-image:
+        linear-gradient(to right, var(--border) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+      background-size: calc(100% / var(--icon-grid-divisions))
+        calc(100% / var(--icon-grid-divisions));
+      outline: var(--rule) solid var(--border);
+    }
 
-  .icons__art {
-    display: grid;
-    place-items: center;
-    width: 100%;
-  }
+    :where([data-slot="icon-grid-art"]) {
+      display: grid;
+      place-items: center;
+      width: 100%;
+    }
 
-  .icons__art :global(svg) {
-    display: block;
-    width: 100%;
-    height: auto;
-    max-height: 4.25rem;
-    color: var(--foreground);
-  }
+    :where([data-slot="icon-grid-art"]) :global(svg) {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 4.25rem;
+      color: var(--foreground);
+    }
 
-  .icons__unit {
-    position: absolute;
-    inset-inline-end: var(--space-xs);
-    inset-block-end: calc(var(--space-xs) / 2);
-    color: var(--muted-foreground);
-    line-height: 1;
-  }
+    :where([data-slot="icon-grid-unit"]) {
+      position: absolute;
+      inset-inline-end: var(--space-xs);
+      inset-block-end: calc(var(--space-xs) / 2);
+      color: var(--muted-foreground);
+      line-height: 1;
+    }
 
-  .icons__caption {
-    display: grid;
-    gap: calc(var(--space-xs) / 2);
-    padding: var(--space-xs);
-    min-width: 0;
-    color: var(--foreground);
-  }
+    :where([data-slot="icon-grid-caption"]) {
+      display: grid;
+      gap: calc(var(--space-xs) / 2);
+      padding: var(--space-xs);
+      min-width: 0;
+      color: var(--foreground);
+    }
 
-  .icons__name {
-    font-weight: var(--text-label--font-weight);
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="icon-grid-name"]) {
+      font-weight: var(--text-label--font-weight);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
 
-  .icons__details {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: calc(var(--space-xs) / 2) var(--space-xs);
-    color: var(--muted-foreground);
-  }
+    :where([data-slot="icon-grid-details"]) {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: calc(var(--space-xs) / 2) var(--space-xs);
+      color: var(--muted-foreground);
+    }
 
-  .icons__key {
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="icon-grid-key"]) {
+      overflow-wrap: anywhere;
+    }
 
-  .icons__version {
-    overflow-wrap: anywhere;
+    :where([data-slot="icon-grid-version"]) {
+      overflow-wrap: anywhere;
+    }
   }
 </style>
