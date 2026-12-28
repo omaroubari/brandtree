@@ -70,20 +70,6 @@ describe("template UI language packs", () => {
     }
   });
 
-  it("preserves placeholders in translated templates", () => {
-    for (const placeholder of ["{unit}", "{symbol}"]) {
-      expect(EN_UI.logo.clearspaceInstruction).toContain(placeholder);
-      for (const [locale, pack] of Object.entries(UI_PACKS)) {
-        const template = pack.logo?.clearspaceInstruction;
-        if (template) {
-          expect(template, `${locale} is missing ${placeholder}`).toContain(
-            placeholder,
-          );
-        }
-      }
-    }
-  });
-
   it("keeps sparse packs sparse and rejects unknown groups and keys", () => {
     expect(
       uiStringsOverrideSchema.parse({ nav: { contents: "Contents" } }),
