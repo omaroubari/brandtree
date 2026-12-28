@@ -101,7 +101,7 @@ import * as Brandtree from 'brandtree/components';
    - Portrait
    - Landscape
 
-<ValueGrid items={[{title: "Clarity", body: "Keep it simple."}]} />
+<ValueGrid id="brand-values" class="consumer-values" items={[{title: "Clarity", body: "State the purpose.", question: "Is the next step clear?"}, {title: "Care", body: "Keep the reader in mind.", question: "  "}]} />
 
 <ColorPalette />
 
@@ -111,7 +111,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
-<ValueGrid id="brand-values" class="consumer-values" items={[{title: "Clarity", body: "State the purpose.", question: "Is the next step clear?"}, {title: "Care", body: "Keep the reader in mind.", question: "  "}]} />\n\n<ValueGrid numbered={false} items={[{title: "Trust", body: "Keep promises."}]} />\n\n<ValueGrid items={[]} />\n\n<Callout title="Export note">Keep **nested prose**.</Callout>
+<ValueGrid numbered={false} items={[{title: "Trust", body: "Keep promises."}]} />\n\n<ValueGrid items={[]} />\n\n<Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
