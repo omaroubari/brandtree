@@ -30,15 +30,17 @@ const {
 </figure>
 
 <style>
-  :where(figure) {
-    display: grid;
-    gap: var(--space-xs);
-    align-content: start;
-    min-width: 0;
-    margin: 0;
-  }
+  @layer components {
+    :where(figure) {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      min-width: 0;
+      margin: 0;
+    }
 
-  :where([data-slot="figure-caption"]) {
-    text-wrap: pretty;
+    :where([data-slot="figure-caption"]) {
+      text-wrap: pretty;
+    }
   }
 </style>
