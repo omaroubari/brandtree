@@ -13,6 +13,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "../ui/sidebar";
+import { cn } from "../../lib/utils";
 import ThemeToggle from "../theme-toggle";
 import type { BrandConfig } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
@@ -34,6 +35,7 @@ interface SideNavUi {
 }
 
 interface Props {
+  className?: string;
   brand: SideNavBrand;
   ui: SideNavUi;
   dir: "ltr" | "rtl";
@@ -53,16 +55,20 @@ function BrandLogo({
   const alt = artwork.altText ?? `${brandName} logotype`;
 
   return (
-    <span className="">
+    <span data-slot="sidebar-logo">
       <img
-        className="theme-light-art block h-6 w-auto"
+        data-slot="sidebar-logo-image"
+        data-theme-art="light"
+        className="block h-6 w-auto dark:hidden"
         src={artwork.onLight}
         alt={alt}
         width="1200"
         height={Math.round(1200 / artwork.aspect)}
       />
       <img
-        className="theme-dark-art hidden h-6 w-auto"
+        data-slot="sidebar-logo-image"
+        data-theme-art="dark"
+        className="hidden h-6 w-auto dark:block"
         src={artwork.onDark}
         alt=""
         aria-hidden="true"
@@ -74,6 +80,7 @@ function BrandLogo({
 }
 
 export default function SideNav({
+  className,
   brand,
   ui,
   dir,
@@ -87,11 +94,11 @@ export default function SideNav({
       <Sidebar
         side={dir === "rtl" ? "right" : "left"}
         labels={ui.nav}
-        className="h-full">
+        className={cn("h-full", className)}>
         <SidebarHeader>
           <div className="flex items-center justify-between ps-2 pt-2">
             <a
-              className=""
+              data-slot="sidebar-brand"
               href={navigationRoot}
               aria-label={`${brand.meta.name} ${brand.meta.documentTitle}`}>
               <BrandLogo artwork={brand.logotype} brandName={brand.meta.name} />
@@ -104,7 +111,9 @@ export default function SideNav({
               {ui.nav.contents}
             </SidebarGroupLabel>
             <SidebarGroupContent>
-              <nav aria-label={ui.nav.sections}>{children}</nav>
+              <nav data-slot="sidebar-navigation" aria-label={ui.nav.sections}>
+                {children}
+              </nav>
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
@@ -112,12 +121,14 @@ export default function SideNav({
         <SidebarFooter className="gap-[var(--space-m)] p-[var(--space-m)]">
           <ThemeToggle labels={ui.theme} />
           <nav
+            data-slot="sidebar-locale-switcher"
             className="flex items-center gap-2 text-[length:var(--text-caption)]"
             aria-label={ui.languageSwitcher.label}>
             {localeSwitch.map((candidate, index) => (
               <Fragment key={candidate.code}>
                 {index > 0 && <span aria-hidden="true">/</span>}
                 <a
+                  data-slot="sidebar-locale-link"
                   href={candidate.href}
                   lang={candidate.code}
                   className="underline-offset-4 hover:underline focus-visible:underline aria-[current=page]:underline"
@@ -129,7 +140,9 @@ export default function SideNav({
               </Fragment>
             ))}
           </nav>
-          <p className="text-[length:var(--text-caption)] leading-[var(--text-caption--line-height)] tracking-[var(--text-caption--letter-spacing)] text-[var(--muted-foreground)]">
+          <p
+            data-slot="sidebar-meta"
+            className="text-[length:var(--text-caption)] leading-[var(--text-caption--line-height)] tracking-[var(--text-caption--letter-spacing)] text-[var(--muted-foreground)]">
             {brand.meta.name} © {brand.meta.year}
             <br />
             {ui.brand.version} {brand.meta.version}
