@@ -36,7 +36,7 @@ const space = z.union([
   }),
 ]);
 const geometry = z.object({
-  viewBox,
+  viewBox: viewBox.optional(),
   units: z.record(z.string().regex(/^[A-Za-z]+$/), unit),
   space: space.default("1X"),
 });
@@ -51,7 +51,7 @@ const guides = z.strictObject({
 });
 
 export interface ClearspaceProps
-  extends HTMLAttributes<"div">, Partial<z.input<typeof geometry>> {
+  extends HTMLAttributes<"div">, z.input<typeof geometry> {
   brand: BrandConfig;
   ui: UIStrings;
   mark?: "logotype" | "brandmark";
@@ -64,37 +64,18 @@ export function resolveClearspace(
   readBox = readClearspaceViewBox,
 ) {
   const { brand, ui, mark = "logotype" } = props;
-  const legacy = props.units === undefined && props.viewBox === undefined;
-  const rule = brand.logo.clearspace;
-  if (legacy && !rule)
-    throw new Error("LogoClearspace requires viewBox and units.");
   const boxFor = (src: string) => {
     const result = viewBox.safeParse(readBox(src));
     if (!result.success)
       throw new Error(`LogoClearspace: ${src} needs a valid SVG viewBox.`);
     return result.data;
   };
-  const parsed = geometry.safeParse(
-    legacy && rule
-      ? {
-          viewBox: [0, 0, brand.logo[mark].aspect, 1],
-          units: {
-            X: (rule.ratio * normalizedWidth) / brand.logo[mark].aspect,
-          },
-          space: props.space,
-        }
-      : {
-          ...props,
-          viewBox: props.viewBox ?? boxFor(brand.logo[mark].onLight),
-        },
-  );
+  const parsed = geometry.safeParse(props);
   if (!parsed.success)
     throw new Error("LogoClearspace: " + parsed.error.message);
-  const {
-    viewBox: [, , sourceWidth, sourceHeight],
-    units,
-    space,
-  } = parsed.data;
+  const { units, space } = parsed.data;
+  const [, , sourceWidth, sourceHeight] =
+    parsed.data.viewBox ?? boxFor(brand.logo[mark].onLight);
   // Only lengths measured from the original SVG need conversion.
   // Numeric units and explicit size overrides are already normalized.
   const scale = normalizedWidth / sourceWidth;
@@ -102,12 +83,7 @@ export function resolveClearspace(
     Object.entries(units).map(([symbol, value]) => {
       let size: number;
       let artwork: { src: string; axis: "width" | "height" } | undefined;
-      const label =
-        typeof value === "number"
-          ? legacy
-            ? rule?.unit
-            : undefined
-          : value.label;
+      const label = typeof value === "number" ? undefined : value.label;
       if (typeof value === "number") size = value;
       else if ("src" in value) {
         const src =
@@ -133,19 +109,17 @@ export function resolveClearspace(
         : symbol;
       // The artwork is 100 units wide, so size already represents a percentage.
       const percentage = size < 0.01 ? size.toPrecision(2) : size.toFixed(2);
-      const dimension = legacy
-        ? undefined
-        : ui.logo.clearspaceDimension.replace(
-            "{size}",
-            String(Number(percentage)),
-          );
+      const dimension = ui.logo.clearspaceDimension.replace(
+        "{size}",
+        String(Number(percentage)),
+      );
       return [
         symbol,
         { symbol, size, description, dimension, artwork },
       ] as const;
     }),
   );
-  const options = guides.parse({ corners: legacy, ...props.guides });
+  const options = guides.parse(props.guides ?? {});
   let summary = ui.logo.clearspaceSides;
   const gaps = sides.map((side) => {
     const text = typeof space === "string" ? space : space[side];

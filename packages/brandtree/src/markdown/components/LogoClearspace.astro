@@ -10,8 +10,7 @@ const { references, summary } = resolveClearspace(Astro.props);
 {
   references.map(({ description, dimension }) => (
     <p>
-      {description}
-      {dimension && ` — ${dimension}`}
+      {description} — {dimension}
     </p>
   ))
 }

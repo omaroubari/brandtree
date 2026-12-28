@@ -107,7 +107,6 @@ export const starterConfig = (name: string): BrandtreeConfigInput => ({
         aspect: 1,
       },
       favicon: "/favicon.svg",
-      clearspace: { unit: "one quarter of the mark's height", ratio: 0.25 },
       minSize: { digital: "32 px wide", print: "10 mm wide" },
       colorways: [
         { id: "primary", fg: "black", bg: "white", label: "Primary" },

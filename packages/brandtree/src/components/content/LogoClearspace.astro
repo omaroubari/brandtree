@@ -142,13 +142,11 @@ const labelLimit = (w: number, h: number, text: string) =>
               </>
             )}
           </span>
-          {dimension && (
-            <span
-              data-slot="logo-clearspace-dimension"
-              class:list={{ "sr-only": !guides.dimensions }}>
-              {dimension}
-            </span>
-          )}
+          <span
+            data-slot="logo-clearspace-dimension"
+            class:list={{ "sr-only": !guides.dimensions }}>
+            {dimension}
+          </span>
         </div>
       ))
     }
