@@ -1,3 +1,4 @@
+import { chromium } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
   mkdir,
@@ -94,6 +95,14 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
+
+1. Choose the finished format and divide the surface into four columns and four rows.
+   - Portrait
+   - Landscape
+
+<ValueGrid items={[{title: "Clarity", body: "Keep it simple."}]} />
+
 <ColorPalette />
 
 <ColorPalette category="primary" />
@@ -106,14 +115,17 @@ import * as Brandtree from 'brandtree/components';
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
-<Panel bg="black" label="Plate 02" caption="Fallback attribution" ratio="4 / 3" flush class="photo-panel">
+<Figure caption="Fallback attribution">
+<Panel ratio="4 / 3" class="photo-panel" aria-label="Proof frame" style={{ background: "var(--color-black)", color: "var(--color-white)", "--panel-padding": "0" }}>
+<span slot="label">Plate 02</span>
 <span>Artwork proof</span>
-<Fragment slot="caption"><a href="https://example.com/photo-credit">Photo credit</a></Fragment>
 </Panel>
+<Fragment slot="caption"><a href="https://example.com/photo-credit">Photo credit</a></Fragment>
+</Figure>
 
-<Panel caption="Plain attribution"><span>Supporting artwork</span></Panel>
+<Figure caption="Plain attribution"><Panel><span>Supporting artwork</span></Panel></Figure>
 
-<Panel><span>Artwork with slot only</span><Fragment slot="caption"><strong>Slot-only attribution</strong></Fragment></Panel>
+<Figure><Panel><span>Artwork with slot only</span></Panel><Fragment slot="caption"><strong>Slot-only attribution</strong></Fragment></Figure>
 
 <Glyphs />
 
@@ -206,7 +218,9 @@ await build({root, logLevel: 'silent'});
   for (const output of [englishMarkdown, arabicMarkdown, devMarkdown]) {
     expect(output).toContain("Plate 02");
     expect(output).toContain("Artwork proof");
-    expect(output).toContain("[Photo credit](https://example.com/photo-credit)");
+    expect(output).toContain(
+      "[Photo credit](https://example.com/photo-credit)",
+    );
     expect(output).toContain("Plain attribution");
     expect(output).toContain("**Slot-only attribution**");
     expect(output).not.toContain("Fallback attribution");
@@ -229,6 +243,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
+  await checkProseLists(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -261,8 +276,9 @@ await build({root, logLevel: 'silent'});
     );
   }
   expect(english).toMatch(
-    /<figure class="panel-wrap photo-panel[^"]*"[^>]*>.*?--panel-bg: black; --panel-fg: white; --panel-ratio: 4 \/ 3/s,
+    /<div[^>]*data-slot="panel"[^>]*aria-label="Proof frame"[^>]*data-panel-labeled[^>]*>.*?data-slot="panel-label"[^>]*>.*?Plate 02.*?data-slot="panel-artwork"[^>]*>.*?Artwork proof/s,
   );
+  expect(english).not.toMatch(/<div[^>]*data-slot="panel"[^>]* (?:brand|ui)=/);
   expect(english).toMatch(
     /<figcaption[^>]*><strong>Slot-only attribution<\/strong><\/figcaption>/,
   );
@@ -281,3 +297,66 @@ await build({root, logLevel: 'silent'});
     }
   }
 }, 120000);
+
+// Use the production CSS so this catches resets that leave the HTML intact.
+async function checkProseLists(dist: string, english: string, arabic: string) {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 640 },
+    });
+    await page.route("**/*", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/en" || path === "/ar") {
+        return route.fulfill({
+          contentType: "text/html",
+          body: path === "/en" ? english : arabic,
+        });
+      }
+      if (path.endsWith(".css"))
+        return route.fulfill({ path: join(dist, path) });
+      return route.abort();
+    });
+
+    for (const [locale, dir] of [
+      ["en", "ltr"],
+      ["ar", "rtl"],
+    ]) {
+      await page.goto(`http://localhost/${locale}`);
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        const visible = await page
+          .locator('[data-slot="logo-clearspace-artwork"] img')
+          .evaluateAll((images) =>
+            images
+              .filter((image) => getComputedStyle(image).display !== "none")
+              .map((image) => image.getAttribute("data-on")),
+          );
+        expect(visible).toEqual([colorScheme]);
+      }
+
+      const markers = await page
+        .locator(
+          ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
+        )
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const style = getComputedStyle(item);
+            return [
+              style.direction,
+              style.listStyleType,
+              style.listStylePosition,
+            ];
+          }),
+        );
+      expect(markers).toEqual([
+        [dir, "decimal", "outside"],
+        [dir, "disc", "outside"],
+        [dir, "none", "outside"],
+      ]);
+    }
+  } finally {
+    await browser.close();
+  }
+}

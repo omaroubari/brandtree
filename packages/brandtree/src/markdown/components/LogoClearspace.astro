@@ -1,15 +1,17 @@
 ---
 import type { LogoClearspaceProps as Props } from "../../components";
-import Logo from "./Logo.astro";
-const { brand, ui, mark = "logotype" } = Astro.props;
+import { resolveClearspace } from "../../components/content/clearspace";
+import Logo from "../../components/content/Logo.astro";
+const { brand, mark = "logotype" } = Astro.props;
+const { references, summary } = resolveClearspace(Astro.props);
 ---
 
-<Logo brand={brand} mark={mark} />
-<p>
-  {
-    ui.logo.clearspaceInstruction
-      .replace("{unit}", brand.logo.clearspace.unit)
-      .replace("{mark}", mark)
-  }
-</p>
-<p>{brand.logo.clearspace.ratio} × {mark} height</p>
+<Logo brand={brand} src={mark} />
+{
+  references.map(({ description, dimension }) => (
+    <p>
+      {description} — {dimension}
+    </p>
+  ))
+}
+<p>{summary}</p>

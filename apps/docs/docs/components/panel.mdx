@@ -1,6 +1,6 @@
 ---
 title: Panel
-description: Frame artwork with a configured color pairing, consistent proportions, and an optional caption.
+description: Frame content with a background, foreground, aspect ratio, and padding.
 sidebar:
   order: 3
 ---
@@ -16,115 +16,57 @@ import captionCode from "../../snippets/panel-caption.mdx?raw";
 
 ## Usage
 
-Use Panel for a standalone brand exhibit: a logo on an approved field, a crop
-with an attribution, or a short treatment and its usage note. Put the artwork
-or composition in the default slot. Set `ratio` for a preferred frame shape;
-the frame can grow when the label or content needs more room. Omit it to let
-the artwork determine the height.
+Put artwork in the default slot. Omitting `ratio` lets the
+content determine the frame height.
 
 ```mdx
-<Panel>
-  <Logo width="60%" />
+<Panel style={{ background: "var(--color-white)" }}>
+  <Logo style={{ width: "60%" }} />
 </Panel>
 ```
 
-The preview uses the first configured logo colorway, a `16 / 9` frame, and a
-label and caption. Define approved pairs in [Logo configuration](/logos).
+The panel renders a `<div>` and centers its children. Add a surrounding
+[Figure](/components/figure) when the content needs a caption or forms a
+self-contained exhibit. See [Compose an exhibit](/media#compose-an-exhibit).
 
 ## Examples
 
-### Let the artwork determine the height
+### Use the theme surface
 
-Omit `ratio` and color props to use a padded frame with the active theme's
-card surface and foreground.
+Without explicit colors, the panel uses the theme’s card background and foreground.
 
 <ComponentPreview path="panel-surface" code={surfaceCode} />
 
-### Apply an approved color pairing
+### Set a color pair
 
-Pass a configured background and foreground together. `ratio` holds the frame's
-shape; `label` identifies the specimen and `caption` adds text below it.
-
-<ComponentPreview path="panel" code={previewCode} />
-
-### Derive text contrast from the background
-
-Supply only `bg` to use whichever of the built-in black and white tokens
-has higher contrast with the configured background. Specify both tokens
-when demonstrating an approved pair.
+Set `background` and `color` together in a CSS class or inline style.
+Use the palette variables generated from your brand configuration. For logos, choose the artwork with `on="light"` or `on="dark"`.
 
 <ComponentPreview path="panel-background" code={backgroundCode} />
 
 ### Let artwork reach the edges
 
-Set `flush` to remove the padding. This image fills the panel width and keeps
-its original aspect ratio. The import assumes a content-root document;
-substitute your own asset and adjust its relative path.
+Set `style={{ padding: 0 }}` to remove padding. The image here keeps its natural proportions.
 
 <ComponentPreview path="panel-flush" code={flushCode} />
 
-### Add rich caption content
+### Label and caption a framed logo
 
-Use the named `caption` slot for emphasis, links, or attribution. It works
-without a fallback string. If both are supplied, the slot takes precedence.
+The optional named `label` slot belongs to `Panel`. It places a short label in its own row above the artwork, so it does not overlap the exhibit. The named `caption` slot belongs to `Figure` and accepts emphasis and links. For a labeled plate, set `--panel-padding: 0` to let artwork reach the frame edges.
 
 <ComponentPreview path="panel-caption" code={captionCode} />
 
-## Color and caption behavior
-
-An unknown color token throws an error during rendering. Explicit color
-props override the current theme; the label shares the foreground of the
-artwork. The caption stays on the page surface, outside the color pairing.
-The label follows the reading direction and has its own row so it doesn't
-overlap the artwork, even when flush.
-
-A flush panel removes the artwork padding, not the label or caption. Images,
-SVGs, and videos supplied directly in the artwork slot shrink to fit. Wider
-compositions scroll inside the artwork area instead of widening the page.
-Artwork, labels, and captions render without JavaScript.
-
 ## API reference
+
+Native `<div>` attributes pass through to the root. Inline styles override
+the corresponding panel props. Set `ratio` to width divided by height.
 
 <TypeTable
   type={{
-    brand: {
-      type: "BrandConfig",
-      default: "props.brand",
-      description:
-        "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
-    },
-    bg: {
-      type: "BrandColorToken",
-      description:
-        "Palette shade reference for the background. Defaults to the themed card surface.",
-    },
-    fg: {
-      type: "BrandColorToken",
-      description:
-        "Palette shade for contents. With bg, defaults to the higher-contrast black or white token; otherwise uses the themed card foreground.",
-    },
     ratio: {
       type: "string",
       description:
-        "Preferred width / height. Content can grow past the preferred ratio.",
-    },
-    flush: {
-      type: "boolean",
-      description:
-        "Remove the internal padding — for artwork that should bleed.",
-      default: "false",
-    },
-    caption: {
-      type: "string",
-      description: "Caption under the panel.",
-    },
-    label: {
-      type: "string",
-      description: "Small label at the inline start of the frame.",
-    },
-    class: {
-      type: "string",
-      description: "Additional class on the outer element.",
+        "width / height. Use to hold a consistent shape across a row.",
     },
   }}
 />
