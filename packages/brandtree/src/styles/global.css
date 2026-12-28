@@ -336,9 +336,15 @@ hr {
   font-weight: 600;
 }
 
-.prose ul,
-.prose ol {
-  padding-inline-start: 1.1em;
+/* Restore markers after Preflight while leaving component lists alone. */
+.prose ul:not([class]) {
+  list-style-type: disc;
+  padding-inline-start: 1.5em;
+}
+
+.prose ol:not([class]) {
+  list-style-type: decimal;
+  padding-inline-start: 2em;
 }
 
 .prose li + li {
