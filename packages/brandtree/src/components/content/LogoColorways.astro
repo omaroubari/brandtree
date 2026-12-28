@@ -1,182 +1,206 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import { EN_UI, type UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import { colorCss, colorName, resolveColor } from "../../brand/tokens";
-import { EN_UI, type UIStrings } from "../../core/i18n-ui";
-import Logo from "./Logo.astro";
+import Figure from "./Figure.astro";
+import Grid from "./Grid.astro";
+import Panel from "./Panel.astro";
 
-interface Props {
-  brand: BrandConfig;
+interface Props extends HTMLAttributes<"div"> {
   ui?: UIStrings;
+  brand: BrandConfig;
   mark?: "logotype" | "brandmark";
   /** Maximum columns, when there is enough space. */
   cols?: number;
-  class?: string;
 }
 
 const {
   brand,
-  ui = EN_UI,
   mark = "logotype",
   cols = 3,
-  class: className,
+  ui = EN_UI,
+  ...attrs
 } = Astro.props;
 const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
-
+const artwork = brand.logo[mark];
+const alt = artwork.altText ?? `${brand.meta.name} ${mark}`;
 const pigment = (ref: string) => {
   const { css, value } = resolveColor(brand, ref);
   const name =
     ref === "black" || ref === "white" ? ui.color[ref] : colorName(brand, ref);
   return { css, name, value: colorCss(value) };
 };
-
 const colorways = brand.logo.colorways.map((way) => ({
-  label: way.label,
-  artwork: pigment(way.fg),
+  ...way,
+  foreground: pigment(way.fg),
   background: pigment(way.bg),
 }));
 ---
 
-<div class:list={["ways", "escape", className]} style={`--cols: ${columns};`}>
+<Grid {...attrs} data-slot="logo-colorways" cols={columns} data-mark={mark}>
   {
-    colorways.map(({ label, artwork, background }) => (
-      <figure class="ways__item">
-        <div class="ways__field" style={`--way-background: ${background.css};`}>
-          <Logo
-            brand={brand}
-            mark={mark}
-            tint={artwork.css}
-            width={mark === "brandmark" ? "min(42%, 5rem)" : "min(76%, 14rem)"}
+    colorways.map(({ id, label, foreground, background }) => (
+      <Figure data-slot="logo-colorway" data-colorway={id}>
+        <Panel
+          style={{
+            "--colorway-background": background.css,
+            "--colorway-foreground": foreground.css,
+          }}>
+          <span
+            data-slot="logo-colorway-artwork"
+            role={alt ? "img" : undefined}
+            aria-label={alt || undefined}
+            style={{
+              "--artwork-aspect": artwork.aspect,
+              "--artwork-mask": `url(${JSON.stringify(artwork.onLight)})`,
+            }}
           />
-        </div>
-        <figcaption class="ways__caption">
-          {label && <bdi class="ways__label">{label}</bdi>}
-          <dl class="ways__pair">
+        </Panel>
+        <Fragment slot="caption">
+          {label && <bdi data-slot="logo-colorway-label">{label}</bdi>}
+          <dl data-slot="logo-colorway-pair">
             {(
               [
-                [ui.color.artwork, artwork],
+                [ui.color.artwork, foreground],
                 [ui.color.background, background],
               ] as const
             ).map(([role, color]) => (
-              <div class="ways__color">
-                <dt>{role}</dt>
-                <dd>
+              <div data-slot="logo-colorway-color">
+                <dt data-slot="logo-colorway-role">{role}</dt>
+                <dd data-slot="logo-colorway-spec">
                   <span
-                    class="ways__chip"
-                    style={`--way-chip: ${color.css};`}
+                    data-slot="logo-colorway-chip"
+                    style={{ "--colorway-chip": color.css }}
                     aria-hidden="true"
                   />
-                  <bdi class="ways__name">{color.name}</bdi>
-                  <code dir="ltr">{color.value}</code>
+                  <bdi data-slot="logo-colorway-name">{color.name}</bdi>
+                  <code data-slot="logo-colorway-value" dir="ltr">
+                    {color.value}
+                  </code>
                 </dd>
               </div>
             ))}
           </dl>
-        </figcaption>
-      </figure>
+        </Fragment>
+      </Figure>
     ))
   }
-</div>
+</Grid>
 
 <style>
-  .ways {
-    --way-gap: var(--space-m);
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(
-        max(
-          min(100%, 13rem),
-          calc((100% - (var(--cols) - 1) * var(--way-gap)) / var(--cols))
-        ),
-        1fr
-      )
-    );
-    gap: var(--way-gap);
-  }
+  @layer components {
+    :where([data-slot="logo-colorways"]) {
+      --colorway-gap: var(--space-m);
+      min-inline-size: 0;
+      gap: var(--colorway-gap);
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(
+          max(
+            min(100%, 13rem),
+            calc((100% - (var(--cols) - 1) * var(--colorway-gap)) / var(--cols))
+          ),
+          1fr
+        )
+      );
+    }
 
-  .ways__item {
-    margin: 0;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    min-inline-size: 0;
-    border: var(--rule) solid var(--border);
-    background: var(--background);
-  }
+    :where([data-slot="logo-colorway"]) {
+      gap: 0;
+      grid-template-rows: auto 1fr;
+      border: var(--rule) solid var(--border);
+      background: var(--background);
+    }
 
-  .ways__field {
-    aspect-ratio: 3 / 2;
-    min-inline-size: 0;
-    display: grid;
-    place-items: center;
-    background: var(--way-background);
-  }
+    :where([data-slot="panel"]) {
+      aspect-ratio: 3 / 2;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      background: var(--colorway-background);
+      color: var(--colorway-foreground);
+      padding: 0;
+    }
 
-  .ways__caption {
-    min-inline-size: 0;
-    border-block-start: var(--rule) solid var(--border);
-  }
+    :where([data-slot="logo-colorway-artwork"]) {
+      inline-size: min(76%, 14rem);
+      max-inline-size: 100%;
+      max-block-size: 80%;
+      aspect-ratio: var(--artwork-aspect);
+      background-color: currentColor;
+      mask: var(--artwork-mask) center / contain no-repeat;
+    }
 
-  .ways__label {
-    display: block;
-    padding: var(--space-xs) var(--space-s);
-    border-block-end: var(--rule) solid var(--border);
-    color: var(--foreground);
-    font-size: var(--text-label);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
+    :where([data-mark="brandmark"] [data-slot="logo-colorway-artwork"]) {
+      inline-size: min(42%, 5rem);
+    }
 
-  .ways__pair {
-    margin: 0;
-  }
+    :where([data-slot="figure-caption"]) {
+      min-inline-size: 0;
+      border-block-start: var(--rule) solid var(--border);
+    }
 
-  .ways__color {
-    display: grid;
-    grid-template-columns: minmax(4.25rem, 0.65fr) minmax(0, 1fr);
-    gap: var(--space-xs);
-    align-items: start;
-    padding: var(--space-xs) var(--space-s);
-  }
+    :where([data-slot="logo-colorway-label"]) {
+      display: block;
+      padding: var(--space-xs) var(--space-s);
+      border-block-end: var(--rule) solid var(--border);
+      color: var(--foreground);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
 
-  .ways__color + .ways__color {
-    border-block-start: var(--rule) solid var(--border);
-  }
+    :where([data-slot="logo-colorway-pair"]) {
+      margin: 0;
+    }
 
-  .ways__color dt,
-  .ways__color dd {
-    min-inline-size: 0;
-    color: var(--foreground);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="logo-colorway-color"]) {
+      display: grid;
+      grid-template-columns: minmax(4.25rem, 0.65fr) minmax(0, 1fr);
+      gap: var(--space-xs);
+      align-items: start;
+      padding: var(--space-xs) var(--space-s);
+      color: var(--foreground);
+      font-size: var(--text-label);
+      line-height: var(--text-label--line-height);
+      overflow-wrap: anywhere;
+    }
 
-  .ways__color dd {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 var(--space-xs);
-    align-items: center;
-    margin: 0;
-  }
+    :where(
+      [data-slot="logo-colorway-color"] + [data-slot="logo-colorway-color"]
+    ) {
+      border-block-start: var(--rule) solid var(--border);
+    }
 
-  .ways__chip {
-    inline-size: 0.8em;
-    block-size: 0.8em;
-    border: var(--rule) solid var(--border);
-    border-radius: 50%;
-    background: var(--way-chip);
-  }
+    :where([data-slot="logo-colorway-role"], [data-slot="logo-colorway-spec"]) {
+      min-inline-size: 0;
+    }
 
-  .ways__name {
-    font-weight: 600;
-  }
+    :where([data-slot="logo-colorway-spec"]) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 var(--space-xs);
+      align-items: center;
+      margin: 0;
+    }
 
-  .ways__color code {
-    grid-column: 2;
-    justify-self: start;
-    max-inline-size: 100%;
-    color: var(--muted-foreground);
-    font-size: 0.9em;
-    text-align: start;
+    :where([data-slot="logo-colorway-chip"]) {
+      inline-size: 0.8em;
+      block-size: 0.8em;
+      border: var(--rule) solid var(--border);
+      border-radius: 50%;
+      background: var(--colorway-chip);
+    }
+
+    :where([data-slot="logo-colorway-name"]) {
+      font-weight: 600;
+    }
+
+    :where([data-slot="logo-colorway-value"]) {
+      grid-column: 2;
+      justify-self: start;
+      max-inline-size: 100%;
+      color: var(--muted-foreground);
+      font-size: 0.9em;
+      text-align: start;
+    }
   }
 </style>
