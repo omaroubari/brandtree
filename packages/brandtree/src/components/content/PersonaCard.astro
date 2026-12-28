@@ -17,7 +17,7 @@ interface Props {
 const { ui, name, role, image, facts = [], class: className } = Astro.props;
 ---
 
-<article class:list={["persona", "escape", className]}>
+<article class:list={["persona", className]}>
   <div class="persona__media">
     {
       image && typeof image !== "string" ? (

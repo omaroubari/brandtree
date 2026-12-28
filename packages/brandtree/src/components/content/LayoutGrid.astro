@@ -1,7 +1,10 @@
 ---
-import { EN_UI, type UIStrings } from "../../core/i18n-ui";
+import type { HTMLAttributes } from "astro/types";
+import { EN_UI } from "../../core/i18n-ui";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+import Figure from "./Figure.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"figure"> {
   /** Column count. */
   columns?: number;
   /** Gutter between columns, as a CSS length. */
@@ -14,9 +17,6 @@ interface Props {
   label?: string;
   /** Additional specifications printed beneath the diagram. */
   specs?: Array<{ term: string; value: string }>;
-  /** Brandtree supplies template copy automatically in MDX. */
-  ui?: UIStrings;
-  class?: string;
 }
 
 const {
@@ -27,8 +27,9 @@ const {
   label,
   specs = [],
   ui,
-  class: className,
-} = Astro.props;
+  brand: _brand,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
 const copy = ui?.layoutGrid ?? EN_UI.layoutGrid;
 const measurements = [
@@ -39,52 +40,57 @@ const measurements = [
 ];
 ---
 
-<figure class:list={["layout", className]}>
+<Figure {...attrs} data-slot="layout-grid">
   {
     label && (
-      <figcaption class="layout__label">
+      <figcaption data-slot="layout-grid-label">
         <bdi>{label}</bdi>
       </figcaption>
     )
   }
   <div
-    class="layout__canvas"
+    data-slot="layout-grid-canvas"
     aria-hidden="true"
     style={`--columns: ${columns}; --gutter: ${gutter}; --margin: ${margin}; aspect-ratio: ${ratio};`}>
-    <div class="layout__cols">
-      {Array.from({ length: columns }, () => <span class="layout__col" />)}
+    <div data-slot="layout-grid-columns">
+      {
+        Array.from({ length: columns }, () => (
+          <span data-slot="layout-grid-column" />
+        ))
+      }
     </div>
   </div>
-  <dl class="layout__measurements">
+  <dl data-slot="layout-grid-measurements">
     {
       measurements.map(({ area, term, value }) => (
-        <div class="layout__measurement">
-          <dt class="layout__term">
+        <div data-slot="layout-grid-measurement">
+          <dt data-slot="layout-grid-term">
             {area && (
               <span
-                class:list={["layout__key", `layout__key--${area}`]}
+                data-slot="layout-grid-key"
+                data-kind={area}
                 aria-hidden="true"
               />
             )}
             {term}
           </dt>
-          <dd class="layout__value mono">
+          <dd data-slot="layout-grid-value" class="mono">
             <bdi dir="ltr">{value}</bdi>
           </dd>
         </div>
       ))
     }
   </dl>
-  <div class="caption layout__note">{copy.schematic}</div>
+  <div class="caption" data-slot="layout-grid-note">{copy.schematic}</div>
   {
     specs.length > 0 && (
-      <dl class="layout__specs">
+      <dl data-slot="layout-grid-specs">
         {specs.map(({ term, value }) => (
-          <div class="layout__measurement">
-            <dt class="layout__term">
+          <div data-slot="layout-grid-measurement">
+            <dt data-slot="layout-grid-term">
               <bdi>{term}</bdi>
             </dt>
-            <dd class="layout__value">
+            <dd data-slot="layout-grid-value">
               <bdi>{value}</bdi>
             </dd>
           </div>
@@ -92,126 +98,132 @@ const measurements = [
       </dl>
     )
   }
-</figure>
+</Figure>
 
 <style>
-  .layout {
-    --layout-hatch: repeating-linear-gradient(
-      135deg,
-      transparent 0 4px,
-      color-mix(in srgb, var(--muted-foreground) 26%, transparent) 4px 5px
-    );
-    --layout-column-fill: color-mix(
-      in srgb,
-      var(--primary) 22%,
-      var(--background)
-    );
-    --layout-column-edge: color-mix(
-      in srgb,
-      var(--primary) 62%,
-      var(--foreground)
-    );
-    display: grid;
-    gap: var(--space-s);
-    min-inline-size: 0;
-    align-content: start;
-  }
-
-  @media (min-width: 48rem) {
-    .layout--mobile-capped {
-      max-inline-size: 24.5rem;
+  @layer components {
+    :where(figure) {
+      --layout-hatch: repeating-linear-gradient(
+        135deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--muted-foreground) 26%, transparent) 4px 5px
+      );
+      --layout-column-fill: color-mix(
+        in srgb,
+        var(--primary) 22%,
+        var(--background)
+      );
+      --layout-column-edge: color-mix(
+        in srgb,
+        var(--primary) 62%,
+        var(--foreground)
+      );
+      display: grid;
+      gap: var(--space-s);
+      min-inline-size: 0;
+      align-content: start;
     }
-  }
 
-  .layout__label {
-    color: var(--foreground);
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
+    @media (min-width: 48rem) {
+      :where(.layout--mobile-capped) {
+        max-inline-size: 24.5rem;
+      }
+    }
 
-  .layout__canvas {
-    position: relative;
-    min-inline-size: 0;
-    overflow: hidden;
-    border: var(--rule) solid var(--border);
-    background: var(--layout-hatch), var(--background);
-  }
+    :where([data-slot="layout-grid-label"]) {
+      color: var(--foreground);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
 
-  .layout__cols {
-    position: absolute;
-    /* Keep the schematic legible even with a large authored margin or gutter.
-       The legend always reports the source values, not these display lengths. */
-    inset-block: min(calc(var(--margin) * 0.25), 18%);
-    inset-inline: min(calc(var(--margin) * 0.25), 18%);
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: min(calc(var(--gutter) * 0.5), calc(40% / max(1, var(--columns) - 1)));
-    background: var(--background);
-    outline: 1px dashed var(--muted-foreground);
-    outline-offset: -1px;
-  }
+    :where([data-slot="layout-grid-canvas"]) {
+      position: relative;
+      min-inline-size: 0;
+      overflow: hidden;
+      border: var(--rule) solid var(--border);
+      background: var(--layout-hatch), var(--background);
+    }
 
-  .layout__col {
-    min-inline-size: 0;
-    background: var(--layout-column-fill);
-    border-inline: 1px solid var(--layout-column-edge);
-  }
+    :where([data-slot="layout-grid-columns"]) {
+      position: absolute;
+      /* Keep the schematic legible even with a large authored margin or gutter.
+         The legend always reports the source values, not these display lengths. */
+      inset-block: min(calc(var(--margin) * 0.25), 18%);
+      inset-inline: min(calc(var(--margin) * 0.25), 18%);
+      display: grid;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      gap: min(
+        calc(var(--gutter) * 0.5),
+        calc(40% / max(1, var(--columns) - 1))
+      );
+      background: var(--background);
+      outline: 1px dashed var(--muted-foreground);
+      outline-offset: -1px;
+    }
 
-  .layout__measurements,
-  .layout__specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-    gap: var(--space-xs);
-    margin: 0;
-  }
+    :where([data-slot="layout-grid-column"]) {
+      min-inline-size: 0;
+      background: var(--layout-column-fill);
+      border-inline: 1px solid var(--layout-column-edge);
+    }
 
-  .layout__measurement {
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-  }
+    :where([data-slot="layout-grid-measurements"]),
+    :where([data-slot="layout-grid-specs"]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+      gap: var(--space-xs);
+      margin: 0;
+    }
 
-  .layout__measurements .layout__measurement {
-    background: color-mix(in srgb, var(--muted) 52%, var(--background));
-    border: var(--rule) solid var(--border);
-    padding: var(--space-xs);
-  }
+    :where([data-slot="layout-grid-measurement"]) {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
 
-  .layout__specs {
-    border-block-start: var(--rule) solid var(--border);
-    padding-block-start: var(--space-xs);
-  }
+    :where([data-slot="layout-grid-measurements"])
+      :where([data-slot="layout-grid-measurement"]) {
+      background: color-mix(in srgb, var(--muted) 52%, var(--background));
+      border: var(--rule) solid var(--border);
+      padding: var(--space-xs);
+    }
 
-  .layout__term {
-    display: flex;
-    align-items: baseline;
-    gap: 0.35em;
-    color: var(--muted-foreground);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-  }
+    :where([data-slot="layout-grid-specs"]) {
+      border-block-start: var(--rule) solid var(--border);
+      padding-block-start: var(--space-xs);
+    }
 
-  .layout__value {
-    margin: 0;
-  }
+    :where([data-slot="layout-grid-term"]) {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35em;
+      color: var(--muted-foreground);
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+    }
 
-  .layout__key {
-    flex: 0 0 0.8em;
-    block-size: 0.65em;
-    border: 1px solid var(--muted-foreground);
-  }
+    :where([data-slot="layout-grid-value"]) {
+      margin: 0;
+    }
 
-  .layout__key--columns {
-    background: var(--layout-column-fill);
-    border-color: var(--layout-column-edge);
-  }
+    :where([data-slot="layout-grid-key"]) {
+      flex: 0 0 0.8em;
+      block-size: 0.65em;
+      border: 1px solid var(--muted-foreground);
+    }
 
-  .layout__key--gutter {
-    background: var(--background);
-    border-block-color: transparent;
-  }
+    :where([data-slot="layout-grid-key"][data-kind="columns"]) {
+      background: var(--layout-column-fill);
+      border-color: var(--layout-column-edge);
+    }
 
-  .layout__key--margin {
-    background: var(--layout-hatch), var(--background);
-    border-style: dashed;
+    :where([data-slot="layout-grid-key"][data-kind="gutter"]) {
+      background: var(--background);
+      border-block-color: transparent;
+    }
+
+    :where([data-slot="layout-grid-key"][data-kind="margin"]) {
+      background: var(--layout-hatch), var(--background);
+      border-style: dashed;
+    }
   }
 </style>
