@@ -1,11 +1,11 @@
 ---
 import type { LogoScalingProps as Props } from "../../components";
 import { defaultLogoSizes } from "../../brand/selections";
-import Logo from "./Logo.astro";
+import Logo from "../../components/content/Logo.astro";
 const { brand, mark = "logotype", sizes = defaultLogoSizes } = Astro.props;
 ---
 
-<Logo brand={brand} mark={mark} />
+<Logo brand={brand} src={mark} />
 <p>
   <strong>{mark}</strong>: {brand.logo.minSize.digital} / {
     brand.logo.minSize.print

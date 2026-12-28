@@ -1,9 +1,11 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"article"> {
   ui: UIStrings;
   name: string;
   /** The audience segment this persona represents. */
@@ -11,26 +13,34 @@ interface Props {
   image?: ImageMetadata | string;
   /** Labeled facts about the persona, in author-supplied order. */
   facts?: Array<{ term: string; value: string }>;
-  class?: string;
 }
 
-const { ui, name, role, image, facts = [], class: className } = Astro.props;
+const {
+  brand: _brand,
+  ui,
+  name,
+  role,
+  image,
+  facts = [],
+  "data-slot": dataSlot = "persona-card",
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 ---
 
 <article
-  class:list={[
-    "persona",
-    "escape",
-    { "persona--with-image": image },
-    className,
-  ]}>
-  <div class="persona__layout">
-    <header class="persona__identity">
-      <h3 class="persona__name">{name}</h3>
-      {role?.trim() && <p class="persona__segment">{role}</p>}
+  {...attrs}
+  data-slot={dataSlot}
+  data-has-image={image ? "" : undefined}
+  class:list={[className, classList]}>
+  <div data-slot="persona-card-layout">
+    <header data-slot="persona-card-identity">
+      <h3 data-slot="persona-card-name" class="m-0">{name}</h3>
+      {role?.trim() && <p data-slot="persona-card-segment">{role}</p>}
       {
         !image && (
-          <p class="caption persona__placeholder">
+          <p data-slot="persona-card-portrait-status" class="caption">
             {ui.content.portraitPending}
           </p>
         )
@@ -38,18 +48,18 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
     </header>
     {
       image && (
-        <div class="persona__media">
+        <div data-slot="persona-card-media">
           {typeof image !== "string" ? (
             <Image
               src={image}
               alt=""
-              class="persona__img"
+              data-slot="persona-card-portrait"
               widths={[160, 320, 480]}
               sizes="(min-width: 48rem) 9rem, min(26vw, 9rem)"
             />
           ) : (
             <img
-              class="persona__img"
+              data-slot="persona-card-portrait"
               src={image}
               alt=""
               loading="lazy"
@@ -61,11 +71,13 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
     }
     {
       facts.length > 0 && (
-        <dl class="persona__facts">
+        <dl data-slot="persona-card-facts">
           {facts.map((fact) => (
-            <div class="persona__fact">
-              <dt class="label">{fact.term}</dt>
-              <dd>{fact.value}</dd>
+            <div data-slot="persona-card-fact">
+              <dt data-slot="persona-card-term" class="label">
+                {fact.term}
+              </dt>
+              <dd data-slot="persona-card-value">{fact.value}</dd>
             </div>
           ))}
         </dl>
@@ -73,7 +85,7 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
     }
     {
       Astro.slots.has("default") && (
-        <div class="persona__notes">
+        <div data-slot="persona-card-notes">
           <slot />
         </div>
       )
@@ -82,106 +94,107 @@ const { ui, name, role, image, facts = [], class: className } = Astro.props;
 </article>
 
 <style>
-  .persona {
-    container: persona / inline-size;
-    padding: clamp(var(--space-s), 4vw, var(--space-l));
-    border: var(--rule) solid var(--border);
-    background: var(--surface);
-    overflow-wrap: anywhere;
-  }
-
-  .persona__layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-m);
-    align-items: start;
-  }
-
-  .persona--with-image .persona__layout {
-    grid-template-columns: minmax(0, 1fr) min(26%, 9rem);
-  }
-
-  .persona__identity {
-    display: grid;
-    gap: var(--space-xs);
-    min-inline-size: 0;
-  }
-
-  .persona__name {
-    margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-heading);
-    line-height: var(--text-heading--line-height);
-    letter-spacing: var(--text-heading--letter-spacing);
-    font-weight: var(--text-heading--font-weight);
-  }
-
-  .persona__segment,
-  .persona__placeholder {
-    margin: 0;
-  }
-
-  .persona__media {
-    grid-column: 2;
-    aspect-ratio: 3 / 4;
-    overflow: hidden;
-    background: var(--muted);
-  }
-
-  .persona__img {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
-  }
-
-  .persona__facts {
-    margin: 0;
-    display: grid;
-    grid-column: 1 / -1;
-    column-gap: var(--space-m);
-  }
-
-  .persona__fact {
-    display: grid;
-    gap: var(--space-xs);
-    align-content: start;
-    border-block-start: var(--rule) solid var(--border);
-    padding-block: var(--space-s);
-  }
-
-  .persona__fact dd {
-    margin: 0;
-  }
-
-  .persona__notes {
-    grid-column: 1 / -1;
-    border-block-start: var(--rule) solid var(--border);
-    padding-block-start: var(--space-m);
-  }
-
-  .persona__notes:empty {
-    display: none;
-  }
-
-  .persona__notes > :global(:first-child) {
-    margin-block-start: 0;
-  }
-
-  .persona__notes > :global(* + *) {
-    margin-block-start: var(--space-s);
-  }
-  @container persona (min-width: 34rem) {
-    .persona--with-image .persona__media {
-      grid-row: 1 / span 2;
+  @layer components {
+    :where(article) {
+      container: persona / inline-size;
+      padding: clamp(var(--space-s), 4vw, var(--space-l));
+      border: var(--rule) solid var(--border);
+      background: var(--surface);
+      overflow-wrap: anywhere;
     }
 
-    .persona--with-image .persona__facts {
-      grid-column: 1;
+    :where([data-slot="persona-card-layout"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-m);
+      align-items: start;
     }
 
-    .persona__facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    :where(article[data-has-image]) :where([data-slot="persona-card-layout"]) {
+      grid-template-columns: minmax(0, 1fr) min(26%, 9rem);
+    }
+
+    :where([data-slot="persona-card-identity"]) {
+      display: grid;
+      gap: var(--space-xs);
+      min-inline-size: 0;
+    }
+
+    :where([data-slot="persona-card-name"]) {
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      letter-spacing: var(--text-heading--letter-spacing);
+      font-weight: var(--text-heading--font-weight);
+    }
+
+    :where([data-slot="persona-card-segment"]),
+    :where([data-slot="persona-card-portrait-status"]) {
+      margin: 0;
+    }
+
+    :where([data-slot="persona-card-media"]) {
+      grid-column: 2;
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+      background: var(--muted);
+    }
+
+    :where([data-slot="persona-card-portrait"]) {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    :where([data-slot="persona-card-facts"]) {
+      margin: 0;
+      display: grid;
+      grid-column: 1 / -1;
+      column-gap: var(--space-m);
+    }
+
+    :where([data-slot="persona-card-fact"]) {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      border-block-start: var(--rule) solid var(--border);
+      padding-block: var(--space-s);
+    }
+
+    :where([data-slot="persona-card-value"]) {
+      margin: 0;
+    }
+
+    :where([data-slot="persona-card-notes"]) {
+      grid-column: 1 / -1;
+      border-block-start: var(--rule) solid var(--border);
+      padding-block-start: var(--space-m);
+    }
+
+    :where([data-slot="persona-card-notes"]:empty) {
+      display: none;
+    }
+
+    :where([data-slot="persona-card-notes"]) > :global(:first-child) {
+      margin-block-start: 0;
+    }
+
+    :where([data-slot="persona-card-notes"]) > :global(* + *) {
+      margin-block-start: var(--space-s);
+    }
+    @container persona (min-width: 34rem) {
+      :where(article[data-has-image]) :where([data-slot="persona-card-media"]) {
+        grid-row: 1 / span 2;
+      }
+
+      :where(article[data-has-image]) :where([data-slot="persona-card-facts"]) {
+        grid-column: 1;
+      }
+
+      :where([data-slot="persona-card-facts"]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
   }
 </style>

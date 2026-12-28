@@ -54,7 +54,11 @@ it.each([
       droppedPages: severity === "error" ? 1 : 0,
     } as BrandtreeProject;
     vi.mocked(scanProject).mockResolvedValue(project);
-    const preparing = prepareProject({ root: "/project", strict });
+    const preparing = prepareProject({
+      mode: "check",
+      root: "/project",
+      strict,
+    });
     if (aborts) {
       await expect(preparing).rejects.toBe(exitError);
       expect(process.exit).toHaveBeenCalledWith(1);
@@ -83,7 +87,9 @@ it.each([
 
 it("reports thrown BrandtreeError diagnostics to stderr before aborting", async () => {
   vi.mocked(scanProject).mockRejectedValue(new BrandtreeError(diagnostic));
-  await expect(prepareProject({ root: "/project" })).rejects.toBe(exitError);
+  await expect(
+    prepareProject({ mode: "check", root: "/project" }),
+  ).rejects.toBe(exitError);
   expect(stderrText()).toContain("INVALID_META Invalid metadata");
   expect(process.stdout.write).not.toHaveBeenCalled();
   expect(process.exit).toHaveBeenCalledWith(1);

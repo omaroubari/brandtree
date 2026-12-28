@@ -260,35 +260,31 @@ export default { ...config, brand: { ...config.brand, typography: { ...config.br
   });
 
   it.each([
-    { mode: "dev" as const, preview: false, keepsDrafts: true },
-    { mode: "build" as const, preview: false, keepsDrafts: false },
-    { mode: "build" as const, preview: true, keepsDrafts: true },
-  ])(
-    "handles drafts in $mode mode (preview: $preview)",
-    async ({ mode, preview, keepsDrafts }) => {
-      const root = await makeProject({
-        "brandtree.config.mjs": validConfigModule,
-        "content/01-public.mdx": "# Public\n",
-        "content/02-draft.mdx": "---\ndraft: true\n---\n# Draft\n",
-      });
+    { mode: "dev" as const, keepsDrafts: true },
+    { mode: "build" as const, keepsDrafts: false },
+    { mode: "check" as const, keepsDrafts: true },
+  ])("handles drafts in $mode mode", async ({ mode, keepsDrafts }) => {
+    const root = await makeProject({
+      "brandtree.config.mjs": validConfigModule,
+      "content/01-public.mdx": "# Public\n",
+      "content/02-draft.mdx": "---\ndraft: true\n---\n# Draft\n",
+    });
 
-      const project = await scanProject(root, { mode, preview });
+    const project = await scanProject(root, { mode });
 
-      expect(project.mode).toBe(mode);
-      expect(project.tree.pages.some((page) => page.meta.draft)).toBe(
-        keepsDrafts,
-      );
-      expect(project.tree.pages.map((page) => page.route)).toEqual(
-        keepsDrafts
-          ? ["/en/public", "/en/draft", "/ar/public", "/ar/draft"]
-          : ["/en/public", "/ar/public"],
-      );
-      expect(
-        project.tree.pages.find((page) => page.route === "/ar/public")
-          ?.fallback,
-      ).toBe(true);
-    },
-  );
+    expect(project.mode).toBe(mode);
+    expect(project.tree.pages.some((page) => page.meta.draft)).toBe(
+      keepsDrafts,
+    );
+    expect(project.tree.pages.map((page) => page.route)).toEqual(
+      keepsDrafts
+        ? ["/en/public", "/en/draft", "/ar/public", "/ar/draft"]
+        : ["/en/public", "/ar/public"],
+    );
+    expect(
+      project.tree.pages.find((page) => page.route === "/ar/public")?.fallback,
+    ).toBe(true);
+  });
 
   it("reports config validation failures through structured diagnostics", async () => {
     const invalidConfigRoot = await makeProject({

@@ -1,6 +1,6 @@
 ---
 import type { ConstructionGridProps as Props } from "../../components";
-import Logo from "./Logo.astro";
+import Logo from "../../components/content/Logo.astro";
 const {
   brand,
   mark = "brandmark",
@@ -10,7 +10,7 @@ const {
 } = Astro.props;
 ---
 
-<Logo brand={brand} mark={mark} />
+<Logo brand={brand} src={mark} />
 <p>
   {
     caption ??
