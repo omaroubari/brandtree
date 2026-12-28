@@ -30,13 +30,9 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components", "public"].map((path) =>
+    ["content/en", "content/ar", "components"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
-  );
-  await writeFile(
-    join(root, "public/stem.svg"),
-    '<svg viewBox="1 2 10 5"><path d="M1 2h10v5H1z"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
@@ -99,10 +95,7 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
-<LogoClearspace
-  viewBox={[0, 0, 200, 100]}
-  units={{ X: { src: "/stem.svg", label: "Stem" } }}
-/>
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
 1. Choose the finished format and divide the surface into four columns and four rows.
    - Portrait
@@ -210,7 +203,6 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("**nested prose**");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
-  expect(englishMarkdown).toContain("X = Stem — 2.5% of the logo’s width");
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,

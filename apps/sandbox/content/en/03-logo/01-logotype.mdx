@@ -27,3 +27,17 @@ is identical, only the colour changes.
 <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
   <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
+
+### Clear space
+
+Leave at least 1X on all four sides of the logotype. Keep text, images and other
+graphics outside this area.
+
+<LogoClearspace
+  units={{
+    X: {
+      size: 34 / props.brand.logo.logotype.aspect,
+      label: "34% of the logotype’s height",
+    },
+  }}
+/>

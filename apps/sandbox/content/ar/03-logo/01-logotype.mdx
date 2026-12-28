@@ -27,3 +27,17 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
   <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
+
+### المساحة الآمنة
+
+اترك مسافة لا تقل عن 1X على كل جانب من جوانب الشعار الكتابي الأربعة. أبقِ النصوص
+والصور والعناصر الرسومية الأخرى خارج هذه المساحة.
+
+<LogoClearspace
+  units={{
+    X: {
+      size: 34 / props.brand.logo.logotype.aspect,
+      label: "34٪ من ارتفاع الشعار الكتابي",
+    },
+  }}
+/>
