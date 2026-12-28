@@ -1,6 +1,6 @@
 ---
 title: Logos
-description: Configure artwork variants, clearspace, sizes, and colorways.
+description: Configure artwork variants, minimum sizes, and colorways.
 ---
 
 Store approved artwork files in your project's `public/` directory, then
@@ -36,9 +36,7 @@ logo: {
 Both artwork objects require `onLight`, `onDark`, and numeric `aspect`
 (width divided by height). `altText` is optional. Both `minSize` and
 `colorways` are required. Define measurements on [Logo Clearspace](/components/logo-clearspace).
-Older sites can keep an optional `clearspace` object with a descriptive `unit`
-and a `ratio` relative to artwork height. Digital and print minimum sizes
-are descriptive strings.
+Digital and print minimum sizes are descriptive strings.
 
 Each colorway needs a unique `id` plus `fg` and `bg` palette references;
 `label` is optional. Keep the preferred pairing first. `favicon` and

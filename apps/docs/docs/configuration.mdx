@@ -366,12 +366,12 @@ for hosted and local examples and warning behavior.
 ## Logo specifications
 
 `brand.logo` requires `logotype`, `brandmark`, `minSize`, and
-`colorways`. Optional fields are `favicon`, `pronunciation`, and the legacy `clearspace` rule. Set measurements on [Logo Clearspace](/components/logo-clearspace).
+`colorways`. Optional fields are `favicon` and `pronunciation`. Set measurements
+on [Logo Clearspace](/components/logo-clearspace) in MDX.
 
 | Object                  | Required fields                                                     | Optional fields |
 | ----------------------- | ------------------------------------------------------------------- | --------------- |
 | `logotype`, `brandmark` | `onLight`, `onDark` (file paths); `aspect` (numeric width / height) | `altText`       |
-| `clearspace`            | `unit` (description), `ratio` (clear space per side ÷ selected logo height)                              | —               |
 | `minSize`               | `digital`, `print` (descriptive strings)                            | —               |
 | Each `colorways` entry  | Unique `id`, `fg`, `bg` (color references)                          | `label`         |
 

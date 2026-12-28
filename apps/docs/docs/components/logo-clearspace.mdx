@@ -39,8 +39,7 @@ the same spacing without a description.
 
 ### Convert existing measurements
 
-Use a number for X. To migrate a percentage string, remove the quotes and
-percent sign. For a length measured in the original SVG, divide by the
+For a length measured in the original SVG, divide by the
 logo’s original `viewBox` width and multiply by 100. For example, 12 SVG
 units on a 195-unit-wide logo become about 6.15 normalized units.
 
@@ -113,7 +112,7 @@ To apply the same treatment to every diagram, use your stylesheet.
 }
 ```
 
-To style one diagram, pass a `class` to `<LogoClearspace />` and use that
+To style one diagram, pass a `class` to `LogoClearspace` and use that
 class as the selector.
 
 ### Measure two features of a brandmark
@@ -146,8 +145,8 @@ stay fixed in right-to-left layouts.
 | `labels` | `true` | Descriptions beside unit symbols |
 | `corners` | `false` | Corner labels when all sides match. Keeps the corner tint even when boundaries are hidden. |
 
-Automatic measurement requires local public SVGs. For other assets, provide the logo’s `viewBox` and the reference’s `size`. Omitting both `viewBox` and `units` uses the optional
-`brand.logo.clearspace` rule for older sites, with corners on by default. Legacy ratios keep their height-based spacing and omit the dimension caption.
+Every diagram requires `units`. Automatic measurement requires local public
+SVGs. For other assets, provide the logo’s `viewBox` and the reference’s `size`.
 Unknown units, invalid lengths and missing measurements fail at build time.
 
 ## API reference
@@ -178,6 +177,7 @@ and `data-*`. See [Styling](/styling) for the part selectors.
       description: "Original SVG origin x, origin y, width and height. Inferred for local SVGs.",
     },
     units: {
+      required: true,
       type: "Record<string, number | { size: number, label?: string } | { from: [number, number], to: [number, number], label?: string } | { src: string, axis?: 'width' | 'height', size?: number, label?: string }>",
       description: "Numbers and size overrides use the 100-unit scale. Point pairs and SVG references use the original artwork coordinates.",
     },
