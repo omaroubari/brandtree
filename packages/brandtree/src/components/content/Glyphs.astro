@@ -1,11 +1,15 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import type { BrandConfig } from "../../brand/schema";
 import { defaultGlyphSets, type GlyphsProps } from "./glyph-sets";
 
 interface Props
-  extends Omit<HTMLAttributes<"div">, "dir">, Omit<GlyphsProps, "class"> {}
+  extends Omit<HTMLAttributes<"div">, "dir">, Omit<GlyphsProps, "class"> {
+  brand?: BrandConfig;
+}
 
 const {
+  brand: _brand,
   ui,
   dir,
   font = "display",
