@@ -65,8 +65,8 @@ function PanelSection({
           <ChevronDown aria-hidden="true" />
         </CollapsibleTrigger>
       </h2>
-      <CollapsibleContent className="panel-content">
-        {children}
+      <CollapsibleContent>
+        <div className="panel-content">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   );
