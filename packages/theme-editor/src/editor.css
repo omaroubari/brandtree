@@ -1,0 +1,291 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/DMSans-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.chrome {
+  color-scheme: light;
+  --foreground: CanvasText;
+  --background: Canvas;
+  --muted-foreground: var(--quiet);
+  --muted: var(--wash);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: CanvasText;
+  --accent: var(--wash);
+  --accent-foreground: CanvasText;
+  --popover: Canvas;
+  --popover-foreground: CanvasText;
+  --line: color-mix(in srgb, CanvasText 12%, Canvas);
+  --wash: color-mix(in srgb, CanvasText 5%, Canvas);
+  --quiet: color-mix(in srgb, CanvasText 62%, Canvas);
+  background: Canvas;
+  color: CanvasText;
+  font:
+    13px/1.45 "DM Sans",
+    system-ui,
+    sans-serif;
+}
+:root[data-theme="dark"] .chrome {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chrome {
+    color-scheme: dark;
+  }
+}
+.chrome :is(button, input) {
+  cursor: pointer;
+}
+.chrome :is(.actions, .row, strong, button),
+header.chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chrome .row,
+header.chrome {
+  justify-content: space-between;
+}
+.chrome button {
+  justify-content: center;
+  border-radius: 8px;
+  min-height: 32px;
+  padding: 5px 9px;
+  font-weight: 500;
+}
+.chrome button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.chrome button:enabled:hover:where(:not([data-slot="collapsible-trigger"])),
+.chrome button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.chrome button.solid {
+  background: CanvasText;
+  color: Canvas;
+  padding-inline: 14px;
+}
+.chrome button.solid:hover {
+  background: var(--quiet);
+}
+:root {
+  --editor-header: 60px;
+}
+header.chrome {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0 24px;
+  height: var(--editor-header);
+  border-bottom: 1px solid var(--line);
+}
+.chrome strong {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+}
+.studio main {
+  min-width: 0;
+  padding: clamp(20px, 4vw, 64px);
+  width: 100%;
+  max-width: 1150px;
+  margin-inline: auto;
+}
+@media (width > 800px) {
+  .studio {
+    min-height: calc(100dvh - var(--editor-header));
+    align-items: start;
+    background: var(--background);
+  }
+  .studio > * {
+    /* Scroll tall columns until their last row is visible, then pin them. */
+    position: sticky;
+    top: min(var(--editor-header), calc(100dvh - var(--column-height, 0px)));
+  }
+}
+aside.chrome {
+  min-height: calc(100dvh - var(--editor-header));
+  --section-padding: 16px;
+  border-left: 1px solid var(--line);
+}
+.chrome .panel-settings {
+  padding: var(--section-padding);
+}
+.chrome .panel-content {
+  padding: 0 var(--section-padding) var(--section-padding);
+}
+.chrome .modes {
+  width: 100%;
+  display: flex;
+  gap: 3px;
+  background: var(--wash);
+  padding: 3px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.chrome .modes button {
+  flex: 1;
+  text-transform: capitalize;
+}
+.chrome .modes button[aria-pressed="true"] {
+  background: Canvas;
+  box-shadow: 0 1px 4px var(--line);
+}
+.chrome [data-slot="select-trigger"] {
+  font-size: 12px;
+  background: var(--wash);
+  border-radius: 7px;
+  padding: 6px 8px;
+  width: 120px;
+  margin-left: auto;
+}
+.chrome [data-slot="collapsible"] {
+  border-top: 1px solid var(--line);
+}
+.chrome [data-slot="collapsible-trigger"] {
+  width: 100%;
+  justify-content: flex-start;
+  padding: var(--section-padding);
+  border-radius: 0;
+  border: 0;
+  text-decoration: none;
+  transition: background-color 120ms;
+  font-size: 13px;
+  font-weight: 600;
+}
+.chrome [data-slot="collapsible-trigger"]:hover {
+  background: var(--wash);
+}
+.chrome [data-slot="collapsible-trigger"] > svg {
+  margin-left: auto;
+  color: var(--quiet);
+  width: 15px;
+  height: 15px;
+}
+.chrome [data-slot="collapsible-trigger"][aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.chrome.choices {
+  max-height: min(18rem, var(--available-height));
+  padding: 4px;
+}
+.chrome.choices [data-slot="select-item"] {
+  cursor: pointer;
+  font-size: 13px;
+}
+.chrome.choices [data-slot="select-item"][data-highlighted] {
+  background: var(--wash);
+}
+.chrome small,
+.chrome .score {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 400;
+}
+.chrome .score {
+  margin-bottom: 8px;
+}
+.chrome .ramp {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 12px;
+}
+.chrome .ramp button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 5px;
+  padding: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.chrome .ramp button:is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid CanvasText;
+  outline-offset: 1px;
+  z-index: 1;
+}
+.chrome code {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.chrome .picker input {
+  width: 36px;
+  height: 32px;
+}
+.chrome .role {
+  min-height: 38px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+.chrome .role [data-slot="select-trigger"] {
+  text-transform: none;
+  flex-shrink: 0;
+}
+.chrome.choices i,
+.chrome .role i {
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  flex-shrink: 0;
+}
+@media (max-width: 800px) {
+  .studio {
+    height: calc(100dvh - var(--editor-header));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48% 52%;
+  }
+  .studio main,
+  aside.chrome {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  aside.chrome {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  header.chrome {
+    padding: 0 10px;
+  }
+  header.chrome .actions {
+    gap: 0;
+  }
+  header.chrome strong {
+    font-size: 13px;
+  }
+  header.chrome strong svg {
+    display: none;
+  }
+  header.chrome button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  header.chrome .solid {
+    padding-inline: 7px;
+  }
+}
+.chrome .picker input[type="text"] {
+  margin-left: auto;
+  width: 86px;
+  cursor: text;
+  font:
+    12px ui-monospace,
+    monospace;
+  background: var(--wash);
+  border-radius: 7px;
+  padding: 0 10px;
+}
+.chrome .picker input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}

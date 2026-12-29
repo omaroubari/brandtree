@@ -9,6 +9,7 @@
   "scripts": {
     "sandbox:pack": "pnpm --filter brandtree pack --out ./apps/sandbox/brandtree.tgz",
     "dev": "pnpm --filter brandtree build && pnpm --filter web dev",
+    "editor": "pnpm --filter @brandtree/theme-editor dev",
     "build": "pnpm --filter brandtree build && pnpm --filter web build",
     "test": "pnpm --filter brandtree test",
     "preview": "pnpm --filter web preview",

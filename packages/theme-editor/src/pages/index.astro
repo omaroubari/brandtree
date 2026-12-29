@@ -1,0 +1,29 @@
+---
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { loadConfig, brandStyleSheet } from "brandtree";
+import { configParts } from "../source";
+import Editor from "../Editor";
+import "brandtree/styles.css";
+import "../editor.css";
+
+const {
+  config: { brand },
+  configFile,
+} = await loadConfig(
+  resolve(process.env.BRANDTREE_PROJECT ?? "../../apps/web"),
+);
+const parts = configFile
+  ? configParts(readFileSync(configFile, "utf8"), brand)
+  : null;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{brand.meta.name} · Brandtree Theme Editor</title>
+    <style is:inline set:html={brandStyleSheet(brand)}></style>
+  </head>
+  <body><Editor client:load initial={brand} parts={parts} /></body>
+</html>
