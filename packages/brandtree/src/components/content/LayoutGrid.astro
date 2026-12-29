@@ -1,8 +1,13 @@
 ---
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+import { EN_UI } from "../../core/i18n-ui";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+import Figure from "./Figure.astro";
+
+interface Props extends HTMLAttributes<"figure"> {
   /** Column count. */
   columns?: number;
-  /** Gutter between columns, as a CSS length — label only, drawn proportionally. */
+  /** Gutter between columns, as a CSS length. */
   gutter?: string;
   /** Outer margin, as a CSS length. */
   margin?: string;
@@ -10,9 +15,8 @@ interface Props {
   ratio?: string;
   /** e.g. "Desktop · 1440 px and up". */
   label?: string;
-  /** Rows of specs printed beneath the diagram. */
+  /** Additional specifications printed beneath the diagram. */
   specs?: Array<{ term: string; value: string }>;
-  class?: string;
 }
 
 const {
@@ -22,90 +26,204 @@ const {
   ratio = "16 / 9",
   label,
   specs = [],
-  class: className,
-} = Astro.props;
+  ui,
+  brand: _brand,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
+
+const copy = ui?.layoutGrid ?? EN_UI.layoutGrid;
+const measurements = [
+  { area: "columns", term: copy.columns, value: columns },
+  { area: "gutter", term: copy.gutter, value: gutter },
+  { area: "margin", term: copy.margin, value: margin },
+  { area: null, term: copy.ratio, value: ratio },
+];
 ---
 
-<figure class:list={["layout", className]}>
-  {label && <span class="label layout__label">{label}</span>}
-  <div
-    class="layout__canvas"
-    style={`--columns: ${columns}; --gutter: ${gutter}; --margin: ${margin}; aspect-ratio: ${ratio};`}>
-    <div class="layout__cols" aria-hidden="true">
-      {Array.from({ length: columns }, () => <span class="layout__col" />)}
-    </div>
-  </div>
-
+<Figure {...attrs} data-slot="layout-grid">
   {
-    specs.length > 0 && (
-      <figcaption class="layout__specs">
-        {specs.map((spec) => (
-          <span class="caption layout__spec">
-            <span class="layout__term">{spec.term}</span>
-            <span class="mono">{spec.value}</span>
-          </span>
-        ))}
+    label && (
+      <figcaption data-slot="layout-grid-label">
+        <bdi>{label}</bdi>
       </figcaption>
     )
   }
-</figure>
+  <div
+    data-slot="layout-grid-canvas"
+    aria-hidden="true"
+    style={`--columns: ${columns}; --gutter: ${gutter}; --margin: ${margin}; aspect-ratio: ${ratio};`}>
+    <div data-slot="layout-grid-columns">
+      {
+        Array.from({ length: columns }, () => (
+          <span data-slot="layout-grid-column" />
+        ))
+      }
+    </div>
+  </div>
+  <dl data-slot="layout-grid-measurements">
+    {
+      measurements.map(({ area, term, value }) => (
+        <div data-slot="layout-grid-measurement">
+          <dt data-slot="layout-grid-term">
+            {area && (
+              <span
+                data-slot="layout-grid-key"
+                data-kind={area}
+                aria-hidden="true"
+              />
+            )}
+            {term}
+          </dt>
+          <dd data-slot="layout-grid-value" class="mono">
+            <bdi dir="ltr">{value}</bdi>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+  <div class="caption" data-slot="layout-grid-note">{copy.schematic}</div>
+  {
+    specs.length > 0 && (
+      <dl data-slot="layout-grid-specs">
+        {specs.map(({ term, value }) => (
+          <div data-slot="layout-grid-measurement">
+            <dt data-slot="layout-grid-term">
+              <bdi>{term}</bdi>
+            </dt>
+            <dd data-slot="layout-grid-value">
+              <bdi>{value}</bdi>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+</Figure>
 
 <style>
-  .layout {
-    display: grid;
-    gap: var(--space-s);
-    min-width: 0;
-    align-content: start;
-  }
-
-  @media (min-width: 48rem) {
-    .layout--mobile-capped {
-      max-width: 24.5rem;
+  @layer components {
+    :where(figure) {
+      --layout-hatch: repeating-linear-gradient(
+        135deg,
+        transparent 0 4px,
+        color-mix(in srgb, var(--muted-foreground) 26%, transparent) 4px 5px
+      );
+      --layout-column-fill: color-mix(
+        in srgb,
+        var(--primary) 22%,
+        var(--background)
+      );
+      --layout-column-edge: color-mix(
+        in srgb,
+        var(--primary) 62%,
+        var(--foreground)
+      );
+      display: grid;
+      gap: var(--space-s);
+      min-inline-size: 0;
+      align-content: start;
     }
-  }
 
-  .layout__canvas {
-    position: relative;
-    border: var(--rule) solid var(--border);
-    /* Margins are drawn at a fraction of the stated value so the diagram
-		   stays readable at any width — the numbers below are the real spec. */
-    padding: calc(var(--margin) * 0.25) calc(var(--margin) * 0.25);
-    background: var(--background);
-    min-width: 0;
-  }
+    @media (min-width: 48rem) {
+      :where(.layout--mobile-capped) {
+        max-inline-size: 24.5rem;
+      }
+    }
 
-  .layout__cols {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: calc(var(--gutter) * 0.5);
-    height: 100%;
-  }
+    :where([data-slot="layout-grid-label"]) {
+      color: var(--foreground);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
 
-  .layout__col {
-    background: color-mix(in srgb, var(--primary) 14%, transparent);
-    border-inline: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
-  }
+    :where([data-slot="layout-grid-canvas"]) {
+      position: relative;
+      min-inline-size: 0;
+      overflow: hidden;
+      border: var(--rule) solid var(--border);
+      background: var(--layout-hatch), var(--background);
+    }
 
-  .layout__label {
-  }
+    :where([data-slot="layout-grid-columns"]) {
+      position: absolute;
+      /* Keep the schematic legible even with a large authored margin or gutter.
+         The legend always reports the source values, not these display lengths. */
+      inset-block: min(calc(var(--margin) * 0.25), 18%);
+      inset-inline: min(calc(var(--margin) * 0.25), 18%);
+      display: grid;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      gap: min(
+        calc(var(--gutter) * 0.5),
+        calc(40% / max(1, var(--columns) - 1))
+      );
+      background: var(--background);
+      outline: 1px dashed var(--muted-foreground);
+      outline-offset: -1px;
+    }
 
-  .layout__specs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs) var(--space-l);
-  }
+    :where([data-slot="layout-grid-column"]) {
+      min-inline-size: 0;
+      background: var(--layout-column-fill);
+      border-inline: 1px solid var(--layout-column-edge);
+    }
 
-  .layout__spec {
-    display: grid;
-    gap: 0.1rem;
-  }
+    :where([data-slot="layout-grid-measurements"]),
+    :where([data-slot="layout-grid-specs"]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+      gap: var(--space-xs);
+      margin: 0;
+    }
 
-  .layout__term {
-    color: var(--muted-foreground);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    font-weight: var(--text-label--font-weight);
-    text-transform: uppercase;
+    :where([data-slot="layout-grid-measurement"]) {
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="layout-grid-measurements"])
+      :where([data-slot="layout-grid-measurement"]) {
+      background: color-mix(in srgb, var(--muted) 52%, var(--background));
+      border: var(--rule) solid var(--border);
+      padding: var(--space-xs);
+    }
+
+    :where([data-slot="layout-grid-specs"]) {
+      border-block-start: var(--rule) solid var(--border);
+      padding-block-start: var(--space-xs);
+    }
+
+    :where([data-slot="layout-grid-term"]) {
+      display: flex;
+      align-items: baseline;
+      gap: 0.35em;
+      color: var(--muted-foreground);
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+    }
+
+    :where([data-slot="layout-grid-value"]) {
+      margin: 0;
+    }
+
+    :where([data-slot="layout-grid-key"]) {
+      flex: 0 0 0.8em;
+      block-size: 0.65em;
+      border: 1px solid var(--muted-foreground);
+    }
+
+    :where([data-slot="layout-grid-key"][data-kind="columns"]) {
+      background: var(--layout-column-fill);
+      border-color: var(--layout-column-edge);
+    }
+
+    :where([data-slot="layout-grid-key"][data-kind="gutter"]) {
+      background: var(--background);
+      border-block-color: transparent;
+    }
+
+    :where([data-slot="layout-grid-key"][data-kind="margin"]) {
+      background: var(--layout-hatch), var(--background);
+      border-style: dashed;
+    }
   }
 </style>

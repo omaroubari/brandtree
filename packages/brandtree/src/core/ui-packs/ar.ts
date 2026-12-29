@@ -34,6 +34,14 @@ export const ar = {
     portraitPending: "الصورة قيد الإعداد",
   },
   languageSwitcher: { label: "اللغة" },
+  layoutGrid: {
+    columns: "الأعمدة",
+    gutter: "الفاصل",
+    margin: "الهامش",
+    ratio: "نسبة الأبعاد",
+    schematic:
+      "الرسم توضيحي وليس بمقياس رسم. حدّد الهوامش الخارجية أولًا، ثم قسّم العرض المتبقي إلى أعمدة متساوية تفصل بينها مسافات.",
+  },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
     clearspaceSides: "أعلى {top}، يمين {right}، أسفل {bottom}، يسار {left}",
