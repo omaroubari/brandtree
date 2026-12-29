@@ -1,14 +1,14 @@
 import { Image } from "astro:assets";
 import photo from "../assets/photography/photo-01.jpg";
 
-<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)">
-  <Figure caption="Wide composition">
-    <Panel ratio="3 / 2" style={{ padding: 0 }}>
+<Grid cols={4} minItemWidth="8rem" gap="var(--space-l)">
+  <Figure data-grid-span="3" caption="Wide composition">
+    <Panel ratio="3 / 1" style={{ padding: 0 }}>
       <Image
         src={photo}
         alt="Monitor and keyboard on a white desk"
         widths={[480, 800, 1200]}
-        sizes="(min-width: 48rem) 50vw, 100vw"
+        sizes="(min-width: 48rem) 75vw, 100vw"
         style={{ width: "100%", height: "100%", objectFit: "cover" }}
       />
     </Panel>
@@ -19,7 +19,7 @@ import photo from "../assets/photography/photo-01.jpg";
         src={photo}
         alt="Monitor and keyboard on a white desk"
         widths={[480, 800, 1200]}
-        sizes="(min-width: 48rem) 50vw, 100vw"
+        sizes="(min-width: 48rem) 25vw, 100vw"
         style={{ width: "100%", height: "100%", objectFit: "cover" }}
       />
     </Panel>
