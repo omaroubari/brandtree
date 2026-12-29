@@ -1,0 +1,62 @@
+---
+import { Grid, Figure, SpecList } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { Image } from "astro:assets";
+import { demoPhoto as desk, demoPortrait as portrait } from "../previews/media";
+---
+
+<PreviewShell>
+  <Grid cols={3} minItemWidth="11rem">
+    <Figure data-grid-wide caption="Campaign banner">
+      <Image
+        src={desk}
+        alt="Monitor and keyboard on a white desk"
+        widths={[400, 800, 1200]}
+        sizes="auto, 100vw"
+        style={{
+          width: "100%",
+          height: "auto",
+          aspectRatio: "3 / 1",
+          objectFit: "cover",
+        }}
+      />
+    </Figure>
+    <Figure caption="Profile">
+      <Image
+        src={portrait}
+        alt="Woman working on a laptop"
+        widths={[400, 800, 1200]}
+        sizes="auto, 100vw"
+        style={{
+          width: "100%",
+          height: "auto",
+          aspectRatio: "1 / 1",
+          objectFit: "cover",
+          objectPosition: "center 35%",
+        }}
+      />
+    </Figure>
+    <Figure data-grid-span="2" caption="Cover">
+      <Image
+        src={desk}
+        alt="Monitor and keyboard on a white desk"
+        widths={[400, 800, 1200]}
+        sizes="auto, 100vw"
+        style={{
+          width: "100%",
+          height: "auto",
+          aspectRatio: "2 / 1",
+          objectFit: "cover",
+        }}
+      />
+    </Figure>
+    <section data-grid-wide aria-label="Export specifications">
+      <SpecList
+        items={[
+          { term: "Color space", value: "sRGB" },
+          { term: "Format", value: "WebP" },
+        ]}
+      />
+    </section>
+  </Grid>
+</PreviewShell>

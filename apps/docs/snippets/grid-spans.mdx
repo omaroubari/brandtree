@@ -1,0 +1,65 @@
+import { Image } from "astro:assets";
+import desk from "../assets/photography/photo-01.jpg";
+import portrait from "../assets/photography/persona-portrait.jpg";
+
+<Grid cols={4} minItemWidth="8rem">
+  <Figure data-grid-span="3" caption="Workspace">
+    <Image
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      widths={[400, 800, 1200]}
+      sizes="auto, 100vw"
+      style={{
+        width: "100%",
+        height: "auto",
+        aspectRatio: "3 / 1",
+        objectFit: "cover",
+      }}
+    />
+  </Figure>
+  <Figure caption="Portrait">
+    <Image
+      src={portrait}
+      alt="Woman working on a laptop"
+      widths={[400, 800, 1200]}
+      sizes="auto, 100vw"
+      style={{
+        width: "100%",
+        height: "auto",
+        aspectRatio: "1 / 1",
+        objectFit: "cover",
+        objectPosition: "center 35%",
+      }}
+    />
+  </Figure>
+  <Figure data-grid-span="2" caption="Landscape crop">
+    <Image
+      src={portrait}
+      alt="Woman working on a laptop"
+      widths={[400, 800, 1200]}
+      sizes="auto, 100vw"
+      style={{
+        width: "100%",
+        height: "auto",
+        aspectRatio: "3 / 2",
+        objectFit: "cover",
+        objectPosition: "center 40%",
+      }}
+    />
+  </Figure>
+  <Figure data-grid-span="2" caption="Desk detail">
+    <Image
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      widths={[400, 800, 1200]}
+      sizes="auto, 100vw"
+      style={{
+        width: "100%",
+        height: "auto",
+        aspectRatio: "3 / 2",
+        objectFit: "cover",
+        objectPosition: "center bottom",
+      }}
+    />
+  </Figure>
+</Grid>

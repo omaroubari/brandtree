@@ -1,0 +1,32 @@
+---
+import { Grid, Figure, SpecList, Panel } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { Image } from "astro:assets";
+import { demoPhoto as desk } from "../previews/media";
+---
+
+<PreviewShell>
+  <Grid cols={3} minItemWidth="11rem">
+    <Figure data-grid-span="2" caption="Cover image">
+      <Image
+        src={desk}
+        alt="Monitor and keyboard on a white desk"
+        widths={[400, 800, 1200]}
+        sizes="auto, 100vw"
+        style={{
+          width: "100%",
+          height: "auto",
+          aspectRatio: "2 / 1",
+          objectFit: "cover",
+        }}
+      />
+    </Figure>
+    <SpecList
+      items={[
+        { term: "Ratio", value: "2 ∶ 1" },
+        { term: "Format", value: "WebP" },
+      ]}
+    />
+    <Panel data-grid-wide>Keep the monitor centered when cropping.</Panel>
+  </Grid>
+</PreviewShell>
