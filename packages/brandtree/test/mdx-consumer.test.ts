@@ -117,6 +117,10 @@ import * as Brandtree from 'brandtree/components';
 
 <Glyphs />
 
+<Glyphs class="custom-glyphs" id="specimen" aria-label="Glyph sample" style="--glyph-weight: 550" font="text" weight={500} sets={[{ label: "Shaped sample", chars: "مُحَمَّد · بِحَقٍّ (Brandtree 2.0) — ١٢٣", dir: "auto", lang: "ar" }]} />
+
+<Glyphs class="empty-glyphs" sets={[]} />
+
 <Partial {...props} />
 
 <Badge ui={props.ui} dir={props.dir} client:load />
@@ -201,6 +205,8 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toContain("مُحَمَّد · بِحَقٍّ (Brandtree 2.0) — ١٢٣");
+    expect(output).toContain("0123456789");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -236,6 +242,15 @@ await build({root, logLevel: 'silent'});
     );
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
+    expect(page).toContain("custom-glyphs");
+    expect(page).toContain('id="specimen"');
+    expect(page).toContain('aria-label="Glyph sample"');
+    expect(page).toContain('data-slot="glyphs-cells" data-numerals');
+    expect(page).toMatch(/--glyph-weight:\s*550/u);
+    expect(page).not.toContain("empty-glyphs");
+    expect(page).toMatch(
+      /<p data-slot="glyphs-run" dir="auto" lang="ar"[^>]*>مُحَمَّد · بِحَقٍّ \(Brandtree 2\.0\) — ١٢٣<\/p>/u,
+    );
     expect(page).toContain("Our identity");
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,

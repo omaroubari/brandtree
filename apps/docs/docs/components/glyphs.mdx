@@ -29,14 +29,14 @@ Supply labeled character sets to replace the defaults. Use this for numerals, sy
 
 <ComponentPreview path="glyphs-numerals" code={example0} />
 
-### Show Arabic letters in the text family
+### Compare isolated Arabic letters with a shaped sample
 
 In an Arabic page configured with RTL direction, `<Glyphs />` selects Arabic
 letters and both Arabic and Latin numerals automatically. Here, explicit `dir`
 and `ui` overrides demonstrate an Arabic specimen within an English page.
 This example also switches from the default display family to `font="text"`
-and uses a medium weight. The wrapper sets the reading direction of the example;
-`Glyphs` uses its `dir` prop to choose the character sets.
+and uses a medium weight. The second exhibit shows the same family in a continuous
+Arabic sample with combining marks and mixed-script text.
 
 Both the snippet and preview resolve Arabic labels with
 `resolveUIStrings("ar", ...)` and pass them as `ui`. Overriding direction alone
@@ -53,9 +53,19 @@ numerals, and punctuation. Right-to-left content gets Arabic letters, Arabic and
 Latin numerals, and punctuation. Custom sets replace the defaults entirely;
 `sets={[]}` renders no sets.
 
-Direction chooses these defaults; it does not load a font or prove that the font
-supports those characters. Configure and load the selected family through
+The built-in sets show isolated characters in a grid. When both numeral sets are
+shown, both read from 0 to 9 and equivalent digits line up. For word forms,
+ligatures, combining marks, or mixed-script text, supply a custom set: Brandtree
+renders its `chars` as one continuous text run without inserting spaces or
+splitting letters into cells. Set a specimen’s `dir` to override the component
+direction, or to `"auto"` to use the first strong character. Set `lang` to a
+BCP 47 language tag when the specimen language differs from the page.
+
+These are samples, not an inventory of a font’s supported glyphs. The browser
+can fall back even within a word. Configure and load the selected family through
 [Typography](/typography).
+
+See [glyph styling hooks](/styling#style-glyph-specimens) for native attributes and slot names.
 
 ## API reference
 
@@ -82,7 +92,7 @@ supports those characters. Configure and load the selected family through
       default: "400",
     },
     sets: {
-      type: "Array<{ label: string; chars: string }>",
+      type: 'Array<{ label: string; chars: string; dir?: "ltr" | "rtl" | "auto"; lang?: string }>',
       description:
         "Character sets to print. Defaults to direction-specific sets.",
     },

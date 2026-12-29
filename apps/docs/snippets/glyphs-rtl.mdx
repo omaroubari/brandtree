@@ -7,4 +7,18 @@ import { resolveUIStrings } from "brandtree";
     font="text"
     weight={500}
   />
+  <Glyphs
+    ui={resolveUIStrings("ar", { defaultLocale: "en" })}
+    dir="rtl"
+    font="text"
+    weight={500}
+    sets={[
+      { label: "الأحرف في السياق", chars: "مُحَمَّد · بِحَقٍّ", lang: "ar" },
+      {
+        label: "نص ثنائي اللغة",
+        chars: "الإصدار (Brandtree 2.0) — ١٢٣",
+        lang: "ar",
+      },
+    ]}
+  />
 </div>

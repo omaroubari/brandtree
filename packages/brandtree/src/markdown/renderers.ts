@@ -14,6 +14,7 @@ import LayoutGrid from "./components/LayoutGrid.astro";
 import ToneSliders from "./components/ToneSliders.astro";
 
 import FontWeights from "./components/FontWeights.astro";
+import Glyphs from "./components/Glyphs.astro";
 import ValueGrid from "./components/ValueGrid.astro";
 import SpecList from "./components/SpecList.astro";
 import Downloads from "./components/Downloads.astro";
@@ -31,7 +32,7 @@ const alternatives = {
   Statement: builtin.Statement,
   Downloads,
   FontWeights,
-  Glyphs: builtin.Glyphs,
+  Glyphs,
   IconGrid,
   LogoMisuse: builtin.LogoMisuse,
   PersonaCard: builtin.PersonaCard,
