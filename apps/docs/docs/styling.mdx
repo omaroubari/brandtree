@@ -76,16 +76,17 @@ captions inside logo colorways.
 }
 ```
 
-| Root hook | Part hooks |
-| --- | --- |
-| `block` | `block-copy`, `block-note`, `block-content` |
-| `figure` | `figure-caption` |
-| `grid`, `panel`, `logo` | Each hook targets the element itself. |
-| `logo-clearspace` | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
-| `logo-colorways` | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption` |
-| `logo-scaling` | `logo-scaling-list`, `logo-scaling-item`, `logo`, `logo-scaling-label`, `logo-scaling-minimum` |
-| `logo-misuse` | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-title` |
-| `construction-grid` | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption` |
+| Root hook               | Part hooks                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block`                 | `block-copy`, `block-note`, `block-content`                                                                                                                                                                                                                                                                                            |
+| `figure`                | `figure-caption`                                                                                                                                                                                                                                                                                                                       |
+| `grid`, `panel`, `logo` | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
+| `logo-clearspace`       | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
+| `logo-colorways`        | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption`                                                                                                                                                                                                                                                                    |
+| `logo-scaling`          | `logo-scaling-list`, `logo-scaling-item`, `logo`, `logo-scaling-label`, `logo-scaling-minimum`                                                                                                                                                                                                                                         |
+| `logo-misuse`           | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-title`                                                                                                                                                                                                |
+| `construction-grid`     | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                 |
+| `tone-sliders`          | `tone-sliders-row`, `tone-sliders-endpoint`, `tone-sliders-word`, `tone-sliders-limit`, `tone-sliders-position`, `tone-sliders-axis`, `tone-sliders-middle`, `tone-sliders-marker`                                                                                                                                                     |
 
 Use `class` or `style` on the exhibit to set its layout. For example,
 `<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />` keeps two columns
