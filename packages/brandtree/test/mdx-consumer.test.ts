@@ -111,6 +111,12 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
+<SpecList inline class="custom-specs" data-native="spec-list" aria-label="Print details" items={[
+  { term: "المقاس", value: "85 × 55 mm" },
+  { term: "Stock", value: "400 gsm غير مطلي", valueDir: "rtl" },
+  { term: "Token", value: "--component-token-with-a-long-unbreakable-name" },
+]} />
+
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
@@ -199,6 +205,10 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
+    expect(output).toMatch(
+      /\*\*المقاس:\*\* 85 × 55 mm[\s\S]*\*\*Stock:\*\* 400 gsm غير مطلي[\s\S]*\*\*Token:\*\* --component-token-with-a-long-unbreakable-name/u,
+    );
+    expect(output).not.toContain("<bdi");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
@@ -241,6 +251,16 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
+    expect(page).toMatch(
+      /<dl[^>]*data-slot="spec-list"[^>]*data-layout="inline"[^>]*class="[^"]*custom-specs[^"]*"[^>]*>\s*<div[^>]*>\s*<dt[^>]*><bdi[^>]*>المقاس<\/bdi><\/dt>\s*<dd[^>]*><bdi[^>]*>85 × 55 mm<\/bdi><\/dd>/u,
+    );
+    const specListRoot = page!.match(
+      /<dl[^>]*data-slot="spec-list"[^>]*>/u,
+    )?.[0];
+    expect(specListRoot).toContain('data-native="spec-list"');
+    expect(specListRoot).toContain('aria-label="Print details"');
+    expect(specListRoot).not.toMatch(/\s(?:brand|ui)=/u);
+    expect(page).toMatch(/<bdi[^>]*dir="rtl"[^>]*>400 gsm غير مطلي<\/bdi>/u);
     const palettes = page!.split("data-color-palette");
     expect(palettes).toHaveLength(4);
     const swatchCount = (part: string) =>
