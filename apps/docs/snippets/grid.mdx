@@ -1,11 +1,12 @@
 import photo from "../assets/photography/photo-01.jpg";
 
-<Grid cols={2} colsSm={1} gap="var(--space-l)">
+<Grid cols={4} minItemWidth="8rem" gap="var(--space-l)">
   <Photo
+    data-grid-span="3"
     src={photo}
     alt="Monitor and keyboard on a white desk"
     caption="Wide composition"
-    ratio="3 / 2"
+    ratio="3 / 1"
   />
   <Photo
     src={photo}
@@ -13,4 +14,12 @@ import photo from "../assets/photography/photo-01.jpg";
     caption="Square crop"
     ratio="1 / 1"
   />
+  <section data-grid-wide aria-label="Export specifications">
+    <SpecList
+      items={[
+        { term: "Composition", value: "Wide and square" },
+        { term: "Color space", value: "sRGB" },
+      ]}
+    />
+  </section>
 </Grid>

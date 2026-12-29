@@ -1,4 +1,4 @@
-import { chromium } from "playwright-core";
+import { chromium, type Page } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
   copyFile,
@@ -108,6 +108,41 @@ import * as Brandtree from 'brandtree/components';
 
 <PhotoGrid images={[field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
+<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
+<Figure caption="First specimen in Grid" />
+<section data-grid-wide="">
+<SpecList items={[{term: "Grid export", value: "sRGB"}]} />
+</section>
+<Statement>Last specimen in Grid</Statement>
+</Grid>
+
+<Grid id="mixed" cols={4} minItemWidth="100px" gap="12px" style={{ gap: "20px" }}>
+<Figure data-grid-span="3" caption="Lead" />
+<div>Detail</div>
+<div data-grid-span="2">Pair</div>
+<div data-grid-span="999">Oversized</div>
+<div data-grid-span="1" data-grid-wide="">Full</div>
+</Grid>
+
+<Grid id="nested" cols={2} colsSm={1} gap="24px">
+<Grid data-grid-span="3" cols={5} minItemWidth="64px" style="gap: 8px">
+<div data-grid-span="9">Nested</div>
+</Grid>
+</Grid>
+
+<Grid id="relative" cols={4} minItemWidth="10em" gap="1em" style="font-size: 16px; width: 200px">
+<div data-grid-span="8" style="font-size: 6px">Relative</div>
+</Grid>
+
+<Grid id="legacy" cols={4} colsSm={2}>
+<div>First</div>
+<div>Second</div>
+</Grid>
+
+<Grid id="sparse" cols={4} minItemWidth="100px" gap="20px">
+<div>Only</div>
+</Grid>
+
 <LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
 1. Choose the finished format and divide the surface into four columns and four rows.
@@ -216,6 +251,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toMatch(
+      /First specimen in Grid[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -236,7 +274,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
-  await checkRenderedContent(project.context.distDir!, english, arabic);
+  await checkRenderedLayouts(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -252,6 +290,13 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toContain('data-grid-layout="intrinsic"');
+    expect(page).toContain('id="fixture-grid"');
+    expect(page).toContain('aria-label="Grid fixture"');
+    expect(page).toMatch(/--grid-item-min:\s*15rem/u);
+    expect(page).toMatch(
+      /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
@@ -285,7 +330,7 @@ await build({root, logLevel: 'silent'});
 }, 120000);
 
 // Use the production CSS so this catches resets that leave the HTML intact.
-async function checkRenderedContent(
+async function checkRenderedLayouts(
   dist: string,
   english: string,
   arabic: string,
@@ -313,6 +358,7 @@ async function checkRenderedContent(
       ["en", "ltr"],
       ["ar", "rtl"],
     ]) {
+      await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
@@ -369,8 +415,101 @@ async function checkRenderedContent(
         [dir, "disc", "outside"],
         [dir, "none", "outside"],
       ]);
+      await checkGrid(page, dir === "rtl");
     }
   } finally {
     await browser.close();
   }
+}
+
+// Exercise the built CSS without hydration. Hold the viewport steady while
+// resizing the container so a viewport-only implementation cannot pass.
+async function checkGrid(page: Page, rtl: boolean) {
+  const tracks = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluate(
+        (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      );
+  expect(await tracks("#relative")).toBe(1);
+  expect(await tracks("#legacy")).toBe(2);
+  expect(await tracks("#nested")).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await tracks("#legacy")).toBe(4);
+  expect(await tracks("#nested")).toBe(2);
+  const nested = page.locator("#nested > div");
+  expect(await nested.evaluate((el) => getComputedStyle(el).gridColumn)).toBe(
+    "span 2",
+  );
+  expect(await nested.evaluate((el) => getComputedStyle(el).gap)).toBe("8px");
+  expect(
+    await nested
+      .locator("div")
+      .evaluate((el) => getComputedStyle(el).gridColumn),
+  ).toBe("span 5");
+
+  const sparse = page.locator("#sparse");
+  expect(
+    await sparse.evaluate(
+      (el) => el.firstElementChild!.clientWidth === el.clientWidth,
+    ),
+  ).toBe(true);
+
+  const grid = page.locator("#mixed");
+  for (const [width, columns, leadSpan] of [
+    [460, 4, 3],
+    [459, 3, 3],
+    [340, 3, 3],
+    [220, 2, 2],
+    [80, 1, 1],
+  ] as const) {
+    const layout = await grid.evaluate((el, size) => {
+      el.style.width = size + "px";
+      const children = Array.from(el.children);
+      const rects = children.map((child) => child.getBoundingClientRect());
+      return {
+        columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        spans: children.map((child) => getComputedStyle(child).gridColumn),
+        widths: rects.map((rect) => rect.width),
+        positions: rects.map(({ x, y }) => ({ x, y })),
+        overflow: el.scrollWidth > el.clientWidth,
+      };
+    }, width);
+    expect(layout.columns).toBe(columns);
+    expect(layout.overflow).toBe(false);
+    expect(layout.spans).toEqual([
+      `span ${leadSpan}`,
+      "auto",
+      `span ${Math.min(2, columns)}`,
+      `span ${columns}`,
+      "1 / -1",
+    ]);
+    expect(layout.widths[0]).toBeCloseTo(
+      ((width + 20) / columns) * leadSpan - 20,
+      1,
+    );
+    expect(layout.widths.slice(-2)).toEqual([width, width]);
+    const [lead, detail, pair, oversized, full] = layout.positions;
+    expect(lead!.y === detail!.y).toBe(columns === 4);
+    if (columns === 4) expect(lead!.x > detail!.x).toBe(rtl);
+    expect(pair!.y).toBeGreaterThanOrEqual(detail!.y);
+    expect(oversized!.y).toBeGreaterThan(pair!.y);
+    expect(full!.y).toBeGreaterThan(oversized!.y);
+  }
+
+  // Consumer styles outside the components layer win over the built-in rule.
+  await grid.evaluate((el) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = "#mixed > figure { grid-column: 1 / -1 }";
+    el.ownerDocument.head.append(sheet);
+  });
+  expect(
+    await grid
+      .locator("figure")
+      .evaluate((el) => getComputedStyle(el).gridColumn),
+  ).toBe("1 / -1");
 }
