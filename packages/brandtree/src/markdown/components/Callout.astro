@@ -1,8 +1,17 @@
 ---
 import type { CalloutProps as Props } from "../../components";
 const { ui, title, tone = "note" } = Astro.props;
+const toneLabel = ui.content[tone];
 ---
 
 <blockquote>
-  <p><strong>{title ?? ui.content[tone]}</strong></p><slot />
+  <p><strong>{toneLabel}</strong></p>
+  {
+    title && title !== toneLabel && (
+      <p>
+        <strong>{title}</strong>
+      </p>
+    )
+  }
+  <slot />
 </blockquote>
