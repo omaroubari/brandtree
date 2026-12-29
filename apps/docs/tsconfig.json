@@ -15,6 +15,7 @@
     "blume.config.ts",
     "brandtree.config.ts",
     "components/**/*",
+    "pages/**/*",
     "examples/**/*",
     "previews/**/*",
     "components.ts"

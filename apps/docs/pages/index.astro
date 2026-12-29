@@ -1,5 +1,6 @@
 ---
-import Layout from "../layouts/layout.astro";
+import Layout from "../components/LandingLayout.astro";
+import "../landing.css";
 import inputImage from "../assets/input.svg?url";
 import processImage from "../assets/process.svg?url";
 import outputImage from "../assets/output.svg?url";
@@ -81,12 +82,16 @@ const guidelineSections = [
 ---
 
 <Layout
+  defaultTheme="light"
   title="Brandtree — Turn brand guidelines into brand websites"
   description="Brandtree turns your brand guidelines into a polished, living website your clients and teams can actually use.">
   <div
     id="top"
     class="bg-background text-muted-foreground min-h-screen min-w-80 overflow-x-clip px-6 sm:px-8 lg:px-12">
-    <main class="mx-auto w-full max-w-480">
+    <main class="relative mx-auto w-full max-w-480">
+      <a
+        class="text-muted-foreground hover:text-foreground absolute end-0 top-6 py-2 text-sm font-medium transition-colors"
+        href="/docs">Docs</a>
       <section
         class="flex min-h-[calc(100svh-5rem)] flex-col gap-[1em] py-10 sm:py-14 lg:py-16"
         aria-labelledby="hero-title">
@@ -102,12 +107,12 @@ const guidelineSections = [
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-4">
           <a
-            class="bg-primary hover:bg-primary/80 text-primary-foreground _text-sm w-fit rounded-full px-4 py-2 font-medium transition-colors"
+            class="landing-cta w-fit rounded-full px-4 py-2 font-medium transition-colors"
             href="https://cal.com/valence/30min">
             Book a meeting
           </a>
           <a
-            class="text-muted-foreground hover:text-foreground _text-sm w-fit font-medium underline underline-offset-4 transition-colors"
+            class="text-muted-foreground hover:text-foreground w-fit font-medium underline underline-offset-4 transition-colors"
             href="https://brand.byvalence.com/en"
             target="_blank"
             rel="noreferrer">
@@ -147,7 +152,7 @@ const guidelineSections = [
               class="h-auto w-full"
             />
             <div class="mt-auto">
-              <h3 class="text-foreground font-medium">Share the system</h3>
+              <h3 class="text-foreground font-medium tracking-normal">Share the system</h3>
               <p class="mt-2 max-w-80">
                 Send over the guidelines, assets, and any context behind the
                 decisions.
@@ -167,7 +172,7 @@ const guidelineSections = [
               class="h-auto w-full"
             />
             <div class="mt-auto">
-              <h3 class="text-foreground font-medium">
+              <h3 class="text-foreground font-medium tracking-normal">
                 We shape the experience
               </h3>
               <p class="mt-2 max-w-80">
@@ -189,7 +194,7 @@ const guidelineSections = [
               class="h-auto w-full"
             />
             <div class="mt-auto">
-              <h3 class="text-foreground font-medium">
+              <h3 class="text-foreground font-medium tracking-normal">
                 Hand off with confidence
               </h3>
               <p class="mt-2 max-w-80">
@@ -219,7 +224,7 @@ const guidelineSections = [
           {
             capabilities.map((capability) => (
               <li class="bg-muted flex min-h-56 flex-col rounded-2xl p-6 sm:p-8">
-                <h3 class="text-foreground font-medium">{capability.title}</h3>
+                <h3 class="text-foreground font-medium tracking-normal">{capability.title}</h3>
                 <p class="mt-auto max-w-80">{capability.description}</p>
               </li>
             ))
@@ -246,7 +251,7 @@ const guidelineSections = [
             guidelineSections.map((section, index) => (
               <li class="border-border grid gap-2 border-b py-5 sm:grid-cols-[3rem_1fr_1fr] sm:gap-6">
                 <p>{String(index + 1).padStart(2, "0")}</p>
-                <h3 class="text-foreground font-medium">{section.title}</h3>
+                <h3 class="text-foreground font-medium tracking-normal">{section.title}</h3>
                 <p>{section.description}</p>
               </li>
             ))
@@ -330,7 +335,7 @@ const guidelineSections = [
           want to use.
         </p>
         <a
-          class="bg-primary hover:bg-primary/80 text-primary-foreground mt-4 w-fit rounded-full px-4 py-2 text-sm font-medium transition-colors"
+          class="landing-cta mt-4 w-fit rounded-full px-4 py-2 text-sm font-medium transition-colors"
           href="https://cal.com/valence/30min">
           Book a meeting
         </a>

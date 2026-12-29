@@ -1,0 +1,33 @@
+---
+import data from "blume:data";
+import "blume:theme";
+import Fonts from "blume/components/layout/Fonts.astro";
+import { THEME_INIT_SCRIPT } from "blume/components/layout/head-scripts.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  defaultTheme?: "light" | "dark" | "system";
+}
+
+const {
+  title,
+  description,
+  defaultTheme = data.config.theme.mode,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth motion-reduce:scroll-auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <Fonts cssVars={data.fontCssVars} />
+    <script is:inline data-mode={defaultTheme} set:html={THEME_INIT_SCRIPT} />
+  </head>
+  <body class="bg-background text-foreground font-sans">
+    <slot />
+  </body>
+</html>

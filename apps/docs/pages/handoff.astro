@@ -1,5 +1,5 @@
 ---
-import Layout from "../layouts/layout.astro";
+import Layout from "../components/LandingLayout.astro";
 
 const configuredSample = import.meta.env.BRANDTREE_HANDOFF_SAMPLE_URL?.trim();
 const sample = configuredSample?.startsWith("https://")
@@ -322,16 +322,16 @@ const questions = [
 <style>
   .handoff {
     padding-inline: clamp(1.5rem, 4vw, 3rem);
-    color: var(--muted-foreground);
+    color: var(--blume-muted-foreground);
   }
-  main {
+  #main {
     max-width: 120rem;
     margin-inline: auto;
   }
   h1,
   h2,
   h3 {
-    color: var(--foreground);
+    color: var(--blume-foreground);
     font-weight: 500;
   }
   h1,
@@ -353,7 +353,7 @@ const questions = [
   }
   .hero-note {
     font-size: 0.875rem;
-    color: var(--muted-foreground);
+    color: var(--blume-muted-foreground);
   }
   .actions {
     display: flex;
@@ -364,8 +364,8 @@ const questions = [
   }
   .pill {
     width: fit-content;
-    background: var(--primary);
-    color: var(--primary-foreground);
+    background: var(--blume-foreground);
+    color: var(--blume-background);
     border-radius: 100vw;
     padding: 0.5rem 1rem;
     font-weight: 500;
@@ -380,11 +380,11 @@ const questions = [
   }
   .text-link:hover,
   summary:hover {
-    color: var(--foreground);
+    color: var(--blume-foreground);
   }
   a:focus-visible,
   summary:focus-visible {
-    outline: 2px solid var(--foreground);
+    outline: 2px solid var(--blume-foreground);
     outline-offset: 0.25rem;
   }
   .skip {
@@ -392,8 +392,8 @@ const questions = [
     top: 1rem;
     left: 1rem;
     transform: translateY(-200%);
-    background: var(--background);
-    color: var(--foreground);
+    background: var(--blume-background);
+    color: var(--blume-foreground);
     padding: 0.5rem;
     z-index: 1;
   }
@@ -430,7 +430,7 @@ const questions = [
     min-height: 14rem;
     aspect-ratio: 1.85;
     width: 100%;
-    background: var(--muted);
+    background: var(--blume-muted);
     display: grid;
     place-items: center;
     overflow: hidden;
@@ -439,7 +439,7 @@ const questions = [
   .plate-file {
     position: absolute;
     inset: auto 1rem 0.8rem;
-    color: var(--muted-foreground);
+    color: var(--blume-muted-foreground);
     font:
       500 clamp(0.625rem, 2.4cqw, 0.75rem)/1.35 ui-monospace,
       monospace;
@@ -609,7 +609,7 @@ const questions = [
   .step,
   .rate {
     padding: clamp(1.3rem, 2.4vw, 2rem);
-    background: var(--muted);
+    background: var(--blume-muted);
     border-radius: 1rem;
   }
   .step {
@@ -633,14 +633,14 @@ const questions = [
   }
   .rate .amount {
     font-weight: 500;
-    color: var(--foreground);
+    color: var(--blume-foreground);
     font-size: clamp(2rem, 4vw, 3.5rem);
     line-height: 1.1;
     letter-spacing: -0.065em;
     font-variant-numeric: tabular-nums;
   }
   .amount span {
-    color: var(--muted-foreground);
+    color: var(--blume-muted-foreground);
     font-size: 0.75rem;
     letter-spacing: 0;
   }
@@ -654,17 +654,17 @@ const questions = [
     gap: 1.5rem 3rem;
   }
   details {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--blume-border);
   }
   details:last-child {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--blume-border);
   }
   details p {
     padding-bottom: 1rem;
   }
   summary {
     display: list-item;
-    color: var(--foreground);
+    color: var(--blume-foreground);
     cursor: pointer;
     padding-block: 0.85rem;
   }
@@ -673,10 +673,10 @@ const questions = [
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--blume-border);
   }
   footer {
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--blume-border);
     display: flex;
     justify-content: space-between;
     gap: 1rem;

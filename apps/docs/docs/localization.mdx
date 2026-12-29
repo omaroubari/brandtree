@@ -107,7 +107,7 @@ slug: العلامة
 
 Saved as `content/ar/01-the-brand.mdx`, this page publishes at `/ar/العلامة`
 and stays paired with `content/01-the-brand.mdx`. Slugs replace only the last
-segment and must follow the rules in [Writing pages](/authoring).
+segment and must follow the rules in [Writing pages](/docs/authoring).
 
 Setting `hideDefaultLocalePrefix: false` prefixes all languages, giving routes
 such as `/en/the-brand` and `/ar/the-brand`. A site `basePath` comes first:
@@ -186,7 +186,7 @@ locale-free folder, such as `content/03-logo/meta.$.ts`. Locale-specific
 metadata overrides shared fields; unspecified fields retain their shared
 values. For directory-based sites, use shared metadata for common ordering
 instead of assuming a root-level `meta.ts` applies to every language.
-See [Folder metadata](/folder-metadata) for all supported fields.
+See [Folder metadata](/docs/folder-metadata) for all supported fields.
 
 ## Translate structured brand labels
 
@@ -233,7 +233,7 @@ present in `i18n.locales`.
 
 Typography family overrides can select script-appropriate fonts, but the font
 files or providers still need to be configured. Follow
-[Fonts](/fonts) for registration and language coverage. Font-family names alone
+[Fonts](/docs/fonts) for registration and language coverage. Font-family names alone
 do not load files.
 
 ## Interface labels and RTL
@@ -254,7 +254,7 @@ such as Arabic text, Latin URLs, numbers, and logo artwork in the browser.
 Links written in MDX are not automatically translated. Use the target locale's
 published route explicitly, including any base path and localized slug.
 Review all languages in development and build before deploying through
-[Build and deployment](/publishing). Astro's
+[Build and deployment](/docs/publishing). Astro's
 [internationalization guide](https://docs.astro.build/en/guides/internationalization/)
 explains the underlying locale concepts; Brandtree owns the route generation
 and fallback behavior described here.

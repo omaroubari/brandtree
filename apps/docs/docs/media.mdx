@@ -6,7 +6,7 @@ description: Add images, SVG icon specimens, and downloadable files to authored 
 Use imported files for responsive image specimens and `public/` for files that
 need a predictable URL. Keep media in your consumer project; `.brandtree/` is
 generated output. Register shared logo artwork and download metadata once in
-[Brand assets](/brand-assets), then use them in your content.
+[Brand assets](/docs/brand-assets), then use them in your content.
 
 ## File locations
 
@@ -101,7 +101,7 @@ text. Optional `span` controls an item's column span. Treatments are `none`,
 
 Avoid putting full-page prose into captions. Write the photographic principles
 as MDX paragraphs beside the examples, keeping the shared images reusable across
-locales. See [Pages and MDX](/authoring) for MDX structure and [components](/components)
+locales. See [Pages and MDX](/docs/authoring) for MDX structure and [components](/docs/components)
 for the complete component surface.
 
 ## Brand icon specimens
@@ -163,7 +163,7 @@ when required; for example, `/guidelines/downloads/brand-guide.pdf`.
   <Step title="Reuse a download collection">
 
 Register shared packages in `brand.downloads`, as described in
-[Brand assets](/brand-assets), then render them with:
+[Brand assets](/docs/brand-assets), then render them with:
 
 ```mdx
 <Downloads />
@@ -178,12 +178,12 @@ Check informative images have useful alternatives, captions work in each locale,
 and each file URL opens in the built site. Test images in both themes and remove
 unwanted placeholders. Config checks warn about registered missing files; they
 do not validate every page-level link or remote URL. Read
-[Validation](/validation) before publishing.
+[Validation](/docs/validation) before publishing.
 
 <Panel title="Related asset tasks">
 
-Use [Logos](/logos) for theme-specific artwork, [Fonts](/fonts) for typeface
-registration, and [Social cards and SEO](/social-cards) for generated previews.
+Use [Logos](/docs/logos) for theme-specific artwork, [Fonts](/docs/fonts) for typeface
+registration, and [Social cards and SEO](/docs/social-cards) for generated previews.
 Astro's [image guide](https://docs.astro.build/en/guides/images/) explains the
 underlying image pipeline.
 
