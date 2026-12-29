@@ -1,5 +1,15 @@
 import { defineConfig } from "brandtree";
 
+// Additional choices for the homepage demo, separate from the published swatches.
+export const demoColorPresets = {
+  Violet: "#7C3AED",
+  Rose: "#E11D48",
+  Orange: "#F97316",
+  Gold: "#FACC15",
+  Green: "#059669",
+  Ink: "#18181B",
+};
+
 // The documentation owns this example brand independently of other apps.
 export default defineConfig({
   fonts: [

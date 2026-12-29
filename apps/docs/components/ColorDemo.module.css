@@ -1,0 +1,267 @@
+.demo {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--blume-foreground);
+  font-size: 0.875rem;
+}
+.demo code {
+  font-size: 0.75rem;
+}
+.row,
+.selector,
+.field,
+.options,
+.result {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.row {
+  margin: 1.5rem 0 0.625rem;
+  color: var(--blume-muted-foreground);
+}
+.row h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--blume-foreground);
+}
+.controls {
+  background: var(--blume-muted);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  margin-top: 1.5rem;
+}
+.controls .row {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+}
+.controls button {
+  cursor: pointer;
+}
+.controls .row button:hover {
+  color: var(--blume-foreground);
+}
+.field span {
+  font-weight: 500;
+}
+.field span::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--demo-brand);
+  margin-inline-end: 0.5rem;
+}
+.field input {
+  font: 0.8125rem var(--blume-font-mono);
+  text-align: center;
+  width: 6rem;
+  padding: 0.5rem;
+  border: 1px solid var(--blume-border);
+  background: var(--blume-background);
+  border-radius: 0.5rem;
+}
+.options button,
+.options label {
+  width: 1.875rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  position: relative;
+}
+.options button[aria-pressed="true"] {
+  outline: 1.5px solid var(--blume-foreground);
+  outline-offset: 3px;
+}
+.options label {
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  border: 1px solid var(--blume-border);
+  background: var(--blume-background);
+}
+.options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.options label:focus-within,
+.options button:focus-visible {
+  outline: 2px solid var(--blume-accent);
+  outline-offset: 4px;
+}
+.palette,
+.logos,
+.checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.palette {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.palette > button,
+.logos > div,
+.result > span {
+  border-radius: 0.875rem;
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--blume-foreground) 9%, transparent);
+}
+.palette > button {
+  --swatch-padding: 1rem;
+  position: relative;
+  cursor: pointer;
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 9rem;
+  padding: var(--swatch-padding);
+  font-weight: 500;
+}
+.palette code {
+  margin-top: auto;
+}
+.palette svg {
+  position: absolute;
+  top: var(--swatch-padding);
+  right: var(--swatch-padding);
+  opacity: 0;
+}
+.palette button:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+.palette [role="status"] {
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.palette [role="status"]:not(:empty) {
+  color: var(--blume-background);
+  background: color-mix(in srgb, var(--blume-foreground) 80%, transparent);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  z-index: 1;
+}
+.logos > div {
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+  color: var(--demo-white);
+  background: var(--demo-brand);
+}
+.logos > div:last-child {
+  color: var(--demo-brand);
+  background: var(--demo-white);
+}
+.logos > div::before {
+  content: "";
+  width: min(64%, 14rem);
+  height: 5rem;
+  background: currentColor;
+  mask: var(--demo-logo) center / contain no-repeat;
+}
+.result {
+  justify-content: start;
+}
+.result > span {
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.25rem;
+  background: var(--demo-brand);
+  font-size: 2.125rem;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+.result strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.result p,
+.note {
+  color: var(--blume-muted-foreground);
+}
+.result p,
+.result small {
+  font-size: 0.8125rem;
+}
+.note {
+  border-top: 1px solid var(--blume-border);
+  padding-top: 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.8125rem;
+}
+@media (min-width: 64rem) {
+  .demo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1.5rem;
+  }
+  .configuration {
+    position: sticky;
+    top: 2rem;
+    max-width: 30rem;
+  }
+  .selector {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .options {
+    gap: 0.5rem;
+  }
+}
+@media (max-width: 42rem) {
+  .controls {
+    padding: 1rem;
+  }
+  .selector {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .options {
+    gap: 0.375rem;
+    flex-wrap: wrap;
+  }
+  .options button,
+  .options label {
+    width: clamp(1.5rem, 7vw, 1.875rem);
+  }
+  .palette {
+    grid-template-columns: 1.4fr repeat(2, minmax(5rem, 1fr));
+  }
+  .palette > button {
+    --swatch-padding: 0.625rem;
+    min-height: 6.25rem;
+  }
+  .demo code {
+    font-size: 0.6875rem;
+  }
+  .logos > div {
+    min-height: 6.25rem;
+  }
+  .logos > div::before {
+    width: 76%;
+  }
+  .result {
+    flex-direction: column;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .result > span {
+    width: 100%;
+  }
+}
