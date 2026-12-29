@@ -1,78 +1,141 @@
 ---
-interface Props {
-  items: Array<{ title: string; body: string }>;
-  /** Number each value, set as a superscript beside the name. */
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+
+interface Props extends HTMLAttributes<"ol"> {
+  items: Array<{ title: string; body: string; question?: string }>;
+  /** Show the position of each value in the authored list. */
   numbered?: boolean;
-  class?: string;
 }
 
-const { items, numbered = true, class: className } = Astro.props;
+const {
+  brand: _brand,
+  ui: _ui,
+  items,
+  numbered = true,
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
+const List = numbered ? "ol" : "ul";
 ---
 
 {
-  /* Each value is a band: the name set very large, its number riding as a
-    superscript, and the explanation small in a narrow column beside it. */
-}
-<ol class:list={["values", "escape", className]}>
-  {
-    items.map((item, i) => (
-      <li class="values__item">
-        <h3 class="values__title">
-          {item.title}
+  items.length > 0 && (
+    <List
+      role="list"
+      {...attrs}
+      data-slot="value-grid"
+      class:list={["escape", className, classList]}>
+      {items.map((item, index) => (
+        <li data-slot="value-grid-item">
           {numbered && (
-            <sup class="values__num tnum">{String(i + 1).padStart(2, "0")}</sup>
+            <bdi data-slot="value-grid-num" class="tnum" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </bdi>
           )}
-        </h3>
-        <p class="values__body">{item.body}</p>
-      </li>
-    ))
-  }
-</ol>
+          <h3 data-slot="value-grid-title">{item.title}</h3>
+          <div data-slot="value-grid-detail">
+            <p data-slot="value-grid-body">{item.body}</p>
+            {item.question?.trim() && (
+              <p data-slot="value-grid-question">{item.question}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </List>
+  )
+}
 
 <style>
-  .values {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--space-xl);
-  }
-
-  .values__item {
-    display: grid;
-    gap: var(--space-m);
-    align-items: start;
-  }
-
-  @media (min-width: 48rem) {
-    .values__item {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1rem;
+  @layer components {
+    :where(ol, ul) {
+      container: value-grid / inline-size;
+      list-style: none;
+      margin-block: 0;
+      padding: 0;
+      border-block-end: var(--rule) solid var(--border);
     }
-  }
 
-  .values__title {
-    font-family: var(--font-display);
-    font-size: var(--text-heading);
-    line-height: var(--text-heading--line-height);
-    letter-spacing: var(--text-heading--letter-spacing);
-    font-weight: var(--text-heading--font-weight);
-    margin: 0;
-    text-wrap: balance;
-  }
+    :where([data-slot="value-grid-item"]) {
+      margin: 0;
+      padding-block: clamp(1.125rem, 5cqi, 2rem);
+      border-block-start: var(--rule) solid var(--border);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs) var(--space-m);
+      align-items: baseline;
+      text-align: start;
+    }
 
-  .values__num {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: var(--text-label--font-weight);
-    letter-spacing: var(--text-label--letter-spacing);
-    vertical-align: super;
-    margin-inline-start: 0.15em;
-  }
+    :where([data-slot="value-grid-num"]) {
+      color: var(--muted-foreground);
+      font-family: var(--font-mono, monospace);
+      font-size: var(--text-mono);
+      line-height: var(--text-mono--line-height);
+      min-inline-size: 2.5ch;
+      font-variant-numeric: tabular-nums;
+    }
 
-  .values__body {
-    margin: 0;
-    text-wrap: pretty;
-    align-self: start;
+    :where([data-slot="value-grid-title"]) {
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      letter-spacing: var(--text-heading--letter-spacing);
+      font-weight: var(--text-heading--font-weight);
+      margin: 0;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="value-grid-detail"]) {
+      min-inline-size: 0;
+    }
+
+    :where([data-slot="value-grid-body"]),
+    :where([data-slot="value-grid-question"]) {
+      margin: 0;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="value-grid-question"]) {
+      margin-block-start: var(--space-s);
+      padding: var(--space-xs) var(--space-s);
+      border-inline-start: var(--rule) solid var(--primary);
+      background: var(--muted);
+      color: var(--foreground);
+    }
+
+    @container value-grid (min-width: 17rem) {
+      :where([data-slot="value-grid-item"]:has([data-slot="value-grid-num"])) {
+        grid-template-columns: minmax(1.75rem, max-content) minmax(0, 1fr);
+      }
+      :where(
+        [data-slot="value-grid-item"]:has([data-slot="value-grid-num"])
+          [data-slot="value-grid-detail"]
+      ) {
+        grid-column: 2;
+      }
+    }
+
+    @container value-grid (min-width: 25rem) {
+      :where([data-slot="value-grid-item"]) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: var(--space-m);
+      }
+      :where([data-slot="value-grid-item"]:has([data-slot="value-grid-num"])) {
+        grid-template-columns: minmax(1.75rem, max-content) minmax(
+            0,
+            1fr
+          ) minmax(0, 2fr);
+      }
+      :where(
+        [data-slot="value-grid-item"]:has([data-slot="value-grid-num"])
+          [data-slot="value-grid-detail"]
+      ) {
+        grid-column: 3;
+      }
+    }
   }
 </style>

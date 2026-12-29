@@ -201,7 +201,7 @@ hr {
 
 /* Headings written in Markdown inherit the document's heading rhythm. The
    first heading inside a block's copy is reset and promoted by Block itself. */
-.prose :where(h2, h3, h4):not([class]) {
+.prose :where(h2, h3, h4):not([class], [data-slot]) {
   font-family: var(--font-heading);
   font-weight: var(--text-heading--font-weight);
   letter-spacing: var(--text-heading--letter-spacing);
@@ -209,17 +209,17 @@ hr {
   margin-block-start: var(--space-3xl);
 }
 
-.prose :where(h2):not([class]) {
+.prose :where(h2):not([class], [data-slot]) {
   font-size: var(--text-heading);
   line-height: var(--text-heading--line-height);
 }
 
-.prose :where(h3):not([class]) {
+.prose :where(h3):not([class], [data-slot]) {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
 }
 
-.prose :where(h4):not([class]) {
+.prose :where(h4):not([class], [data-slot]) {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--muted-foreground);
@@ -264,7 +264,7 @@ hr {
   border-radius: 3px;
 }
 
-.prose :where(h2, h3, h4):not([class]) + * {
+.prose :where(h2, h3, h4):not([class], [data-slot]) + * {
   margin-block-start: var(--space-s);
 }
 

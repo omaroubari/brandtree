@@ -13,11 +13,18 @@ import example0 from "../../snippets/value-grid-unnumbered.mdx?raw";
 ## Usage
 
 Supply a title and plain-text explanation for each value. Values appear in the
-order you provide, with two-digit numbers beside their headings.
+order you provide. Add an optional plain-text `question` when an authored value
+should help readers make a decision or review a piece of work.
 
 ```mdx
 <ValueGrid
-  items={[{ title: "Clarity", body: "Make the important thing easy to find." }]}
+  items={[
+    {
+      title: "Clarity",
+      body: "Make the important thing easy to find.",
+      question: "Can a new reader find the next step without help?",
+    },
+  ]}
 />
 ```
 
@@ -25,27 +32,30 @@ order you provide, with two-digit numbers beside their headings.
 
 ### Remove the visible numbering
 
-The first preview uses `numbered={true}`. Set it to `false` to hide the superscript numbers when the values should read as a set of equal principles.
+The first preview uses `numbered={true}`. Set it to `false` to hide the index when the values should read as a set of equal principles.
 
 <ComponentPreview path="value-grid-unnumbered" code={example0} />
 
 ## Content and layout
 
-`body` accepts plain text, not nested MDX. The component always uses an ordered
-list, even with visible numbering hidden. At `48rem` and above, each heading and
-explanation sit side by side; below that width they stack.
+`body` and `question` accept plain text, not nested MDX. The optional question is
+omitted when blank and included in Markdown when provided. Numbered values use
+an ordered list; unnumbered values use an unordered list. The heading and
+explanation sit side by side only when the exhibit itself has room.
+
+Use [styling hooks](/styling/) to customize the component with low-specificity rules. Native attributes such as `id`, `class`, and `style` apply to the list.
 
 ## API reference
 
 <TypeTable
   type={{
     items: {
-      type: "Array<{ title: string; body: string }>",
+      type: "Array<{ title: string; body: string; question?: string }>",
       required: true,
     },
     numbered: {
       type: "boolean",
-      description: "Number each value, set as a superscript beside the name.",
+      description: "Show the position of each value in the authored list.",
       default: "true",
     },
     class: {
