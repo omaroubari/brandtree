@@ -1,6 +1,7 @@
 import { chromium } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -77,7 +78,15 @@ export default function Badge({ui, dir}: Pick<BrandtreeBaseComponentProps, "ui" 
     join(root, "content/_partial.mdx"),
     `---\ntitle: Partial\n---\n<Glyphs />`,
   );
+  await copyFile(
+    new URL(
+      "../../../apps/sandbox/assets/photography/field.jpg",
+      import.meta.url,
+    ),
+    join(root, "field.jpg"),
+  );
   const content = `---\ntitle: Injection\n---
+import field from '../../field.jpg';
 import Identity from '../../components/Summary.astro';
 import Unrelated from '../../components/Unrelated.astro';
 import Partial from '../_partial.mdx';
@@ -94,6 +103,10 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
+
+<PhotoGrid images={[field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
 <LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
@@ -194,6 +207,8 @@ await build({root, logLevel: 'silent'});
     fallbackMarkdown,
     devMarkdown,
   ]) {
+    expect(output).toContain("![Field at dawn]");
+    expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -221,7 +236,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
-  await checkProseLists(project.context.distDir!, english, arabic);
+  await checkRenderedContent(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -270,7 +285,11 @@ await build({root, logLevel: 'silent'});
 }, 120000);
 
 // Use the production CSS so this catches resets that leave the HTML intact.
-async function checkProseLists(dist: string, english: string, arabic: string) {
+async function checkRenderedContent(
+  dist: string,
+  english: string,
+  arabic: string,
+) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({
@@ -306,6 +325,30 @@ async function checkProseLists(dist: string, english: string, arabic: string) {
           );
         expect(visible).toEqual([colorScheme]);
       }
+
+      const photo = page.locator('figure[data-slot="photo"]');
+      const image = photo.locator(
+        '[data-slot="photo-frame"] img[data-slot="photo-image"]',
+      );
+      expect(
+        await image.evaluate((img) => img.clientWidth === img.clientHeight),
+      ).toBe(true);
+      expect(await image.getAttribute("alt")).toBe("Field at dawn");
+      expect(await image.getAttribute("srcset")).toContain("400w");
+      expect(
+        await image.evaluate((img) => getComputedStyle(img).objectPosition),
+      ).toBe("25% 75%");
+      expect(await photo.locator("figcaption").textContent()).toBe(
+        "Use soft light",
+      );
+      const gridImages = page.locator(
+        '[data-slot="photo-grid-item"] [data-slot="photo-grid-frame"] img[data-slot="photo-grid-image"]',
+      );
+      expect(
+        await gridImages.evaluateAll((images) =>
+          images.map((img) => img.getAttribute("alt")),
+        ),
+      ).toEqual(["", "Legacy caption", ""]);
 
       const markers = await page
         .locator(

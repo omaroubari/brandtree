@@ -101,6 +101,10 @@ export type PersonaCardProps = ComponentProps<
   typeof import("./content/PersonaCard.astro").default
 >;
 
+export type PhotoProps = ComponentProps<
+  typeof import("./content/Photo.astro").default
+>;
+
 export type PhotoGridProps = ComponentProps<
   typeof import("./content/PhotoGrid.astro").default
 >;

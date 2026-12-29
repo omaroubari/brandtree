@@ -1,0 +1,20 @@
+import photo from "../assets/photography/photo-01.jpg";
+
+<Grid cols={2}>
+  <Photo
+    src={photo}
+    alt="A laptop beside a desktop monitor"
+    caption="Crop toward the laptop"
+    ratio="1 / 1"
+    focalPoint={[90, 50]}
+    treatment="mono"
+  />
+  <Photo
+    src={photo}
+    alt="The full desk with monitor, keyboard, mouse, and laptop"
+    caption="Keep the entire desk in view"
+    ratio="1 / 1"
+    fit="contain"
+    treatment="duotone"
+  />
+</Grid>

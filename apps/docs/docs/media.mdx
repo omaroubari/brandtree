@@ -39,6 +39,8 @@ root-relative links when hosting below a path.
 
 | Component | Responsibility |
 | --- | --- |
+| [Photo](/components/photo) | Frame one responsive image with an optional crop, treatment, and caption. |
+| [PhotoGrid](/components/photo-grid) | Arrange photographs with a shared ratio and treatment. |
 | [Figure](/components/figure) | Group the exhibit and its optional caption in a semantic `<figure>`. |
 | [Panel](/components/panel) | Set the frame’s colors, proportions, and padding. |
 | `Image` from `astro:assets` | Generate responsive sources and render imported artwork with its alt text. |
@@ -49,36 +51,30 @@ root-relative links when hosting below a path.
 
 In `content/02-photography.mdx`, import the file from `../assets/`. From
 `content/en/02-photography.mdx`, use `../../assets/`. Brandtree supplies
-`Figure` and `Panel`. Import Astro’s `Image` explicitly.
+`Photo` in MDX and generates responsive image sources for you.
 
 ```mdx
 ---
 title: Photography
 ---
 
-import { Image } from "astro:assets";
 import team from "../assets/photography/team.jpg";
 
-<Figure caption="Studio photography">
-  <Panel ratio="3 / 2" style={{ padding: 0 }}>
-    <Image
-      src={team}
-      alt="The team reviewing printed layouts around a table"
-      widths={[480, 800, 1200]}
-      sizes="(min-width: 60rem) 40vw, 100vw"
-      style={{ width: "100%", height: "100%", objectFit: "cover" }}
-    />
-  </Panel>
-</Figure>
+<Photo
+  src={team}
+  alt="The team reviewing printed layouts around a table"
+  caption="Studio photography"
+  ratio="3 / 2"
+/>
 ```
 
 The caption identifies the exhibit. The alt text describes what the image
-conveys. Keep the guidelines themselves in the surrounding MDX. Set `sizes`
-to the image’s expected display width in your layout.
+conveys. Use `alt=""` for a decorative image.
 
-Use `cover` to crop the photo to the frame or `contain` to keep every edge
-visible. Omit `Panel` when the image should keep its natural proportions
-without a frame. For a file in `public/`, a native image works too.
+Omit `ratio` to keep the original proportions. With a fixed ratio, the image
+fills the frame by default. Use `fit="contain"` to keep every edge visible.
+
+For a file in `public/`, use a native image inside `Figure`.
 
 ```mdx
 <Figure caption="Storefront">
@@ -88,7 +84,11 @@ without a frame. For a file in `public/`, a native image works too.
 
 ### Migrate an existing exhibit
 
-Move `src` and `alt` from `Figure` to `Image`, and put `ratio` on `Panel`.
+For an imported photograph, replace the old `Figure` with `Photo` and keep
+`src`, `alt`, `caption`, `ratio`, and `fit` together.
+
+For a custom frame, move `src` and `alt` from `Figure` to Astro’s `Image` and
+put `ratio` on `Panel`.
 Replace `bg`, `fg`, and `flush` with CSS `background`, `color`, and `padding: 0`
 using `class` or `style`. Replace `fit` with `objectFit` on the image. Move any `Panel`
 caption to the surrounding `Figure`. Place labels inside the panel as children.

@@ -1,27 +1,16 @@
-import { Image } from "astro:assets";
 import photo from "../assets/photography/photo-01.jpg";
 
 <Grid cols={2} colsSm={1} gap="var(--space-l)">
-  <Figure caption="Wide composition">
-    <Panel ratio="3 / 2" style={{ padding: 0 }}>
-      <Image
-        src={photo}
-        alt="Monitor and keyboard on a white desk"
-        widths={[480, 800, 1200]}
-        sizes="(min-width: 48rem) 50vw, 100vw"
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-      />
-    </Panel>
-  </Figure>
-  <Figure caption="Square crop">
-    <Panel ratio="1 / 1" style={{ padding: 0 }}>
-      <Image
-        src={photo}
-        alt="Monitor and keyboard on a white desk"
-        widths={[480, 800, 1200]}
-        sizes="(min-width: 48rem) 50vw, 100vw"
-        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-      />
-    </Panel>
-  </Figure>
+  <Photo
+    src={photo}
+    alt="Monitor and keyboard on a white desk"
+    caption="Wide composition"
+    ratio="3 / 2"
+  />
+  <Photo
+    src={photo}
+    alt="Monitor and keyboard on a white desk"
+    caption="Square crop"
+    ratio="1 / 1"
+  />
 </Grid>
