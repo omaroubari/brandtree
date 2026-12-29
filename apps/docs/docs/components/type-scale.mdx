@@ -16,8 +16,10 @@ import TypeScaleSamplesCode from "../../snippets/type-scale-samples.mdx?raw";
 
 ## Usage
 
-Show every configured type style
-in configuration order. Define the styles in [Typography](/typography).
+Show every configured type style in configuration order. Define the styles in
+[Typography](/typography). Each row pairs the style and its intended use with
+a live specimen and the authored CSS values. Fluid values such as `clamp()`
+remain visible as authored and respond to the viewport in the specimen.
 
 ```mdx
 <TypeScale />
@@ -58,7 +60,16 @@ empty array renders no rows. Without `only`, every configured style appears.
 
 A style’s own `sample` takes precedence over the component’s `sample` prop.
 Print specifications appear only when `print` is enabled and the style has a
-`print` entry.
+`print` entry. They are reference values, separate from the screen specimen.
+The specimen uses the configured font stack and falls back as the browser
+normally would if the requested font isn’t available.
+
+## Styling
+
+Native `div` attributes such as `id`, `class`, `style` and `aria-label`
+apply to the root. Use the [styling hook reference](/styling) to target the
+exhibit's parts. Both specification strips use `data-slot="type-scale-specs"`;
+distinguish them with `data-medium="screen"` or `data-medium="print"`.
 
 ## API reference
 

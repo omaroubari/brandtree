@@ -38,7 +38,35 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   config.fonts = [];
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
-  config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
+  config.brand.typography.scale = [
+    {
+      id: "display-test",
+      name: "Display Test",
+      role: "Test role",
+      font: "display",
+      size: "clamp(2rem, 5vw, 4rem)",
+      lineHeight: "1.15",
+      tracking: "0",
+      weight: 600,
+      print: { size: "38pt", leading: "44pt", tracking: "0" },
+      sample: "Configured English specimen",
+    },
+    {
+      id: "note-test",
+      name: "Note Test",
+      size: "0.875rem",
+      lineHeight: "1.5",
+      tracking: "0",
+    },
+  ];
+  config.brand.localeOverrides = {
+    ar: {
+      meta: { tagline: "هوية عربية" },
+      typography: {
+        scale: [{ id: "display-test", sample: "مُحَمَّد · API ١٢٣" }],
+      },
+    },
+  };
   config.seo = { og: { enabled: false } };
   await writeFile(
     join(root, "brandtree.config.ts"),
@@ -116,6 +144,9 @@ import * as Brandtree from 'brandtree/components';
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
 <Glyphs />
+
+<TypeScale class="with-print" only={["note-test", "display-test"]} sample="Explicit fallback specimen" />
+<TypeScale class="without-print" only={["display-test"]} print={false} />
 
 <Partial {...props} />
 
@@ -195,6 +226,11 @@ await build({root, logLevel: 'silent'});
     devMarkdown,
   ]) {
     expect(output).toContain("## Block heading");
+    expect(output).toContain("Explicit fallback specimen");
+    expect(output).toContain("38pt");
+    expect(output.indexOf("Note Test")).toBeLessThan(
+      output.indexOf("Display Test"),
+    );
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
@@ -204,6 +240,23 @@ await build({root, logLevel: 'silent'});
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
+  expect(englishMarkdown).toContain("Configured English specimen");
+  expect(arabicMarkdown).toContain("مُحَمَّد · API ١٢٣");
+  for (const [route, specimen] of [
+    ["en/guide", "Configured English specimen"],
+    ["ar/guide", "مُحَمَّد · API ١٢٣"],
+  ]) {
+    const rendered = await html(route!);
+    const [withPrint, withoutPrint] = rendered.split("without-print");
+    expect(withPrint).toContain("with-print");
+    expect(withPrint).toContain("38pt");
+    expect(withPrint).toContain("Test role");
+    expect(withPrint).toContain("Explicit fallback specimen");
+    expect(withPrint).toContain(specimen);
+    expect(withPrint).toMatch(/font-size:\s*clamp\(2rem, 5vw, 4rem\)/);
+    expect(withoutPrint).toContain(specimen);
+    expect(withoutPrint).not.toContain("38pt");
+  }
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
   );
