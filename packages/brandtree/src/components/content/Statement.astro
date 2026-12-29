@@ -1,47 +1,64 @@
 ---
-/**
- * The one large block of copy that carries a spread — the welcome page, the
- * tone-of-voice opener. Set light, tight and big; never more than a few lines.
- *
- * Renders a `div`, not a `p`: MDX wraps slot content in its own paragraph, and
- * a `p` inside a `p` is unnested by the HTML parser, which would leave this
- * element empty and the text set at body size.
- */
-interface Props {
-  class?: string;
-}
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
 
-const { class: className } = Astro.props;
+/**
+ * Sets authored positioning or voice apart from surrounding guide prose.
+ * Keep the wrapper neutral: MDX may supply real paragraphs or inline text.
+ */
+interface Props extends HTMLAttributes<"div"> {}
+
+const {
+  brand: _brand,
+  ui: _ui,
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 ---
 
-<div class:list={["statement", className]}>
+<div {...attrs} data-slot="statement" class:list={[className, classList]}>
+  <span data-slot="statement-rule" aria-hidden="true"></span>
   <slot />
 </div>
 
 <style>
-  /**
- * The document's statement paragraph: one big block of light-weight copy filling
- * the page, as on the welcome and tone-of-voice spreads.
- */
-  .statement {
-    /* font-family: var(--font-body);
-    font-size: var(--text-body-large);
-    line-height: var(--text-body-large--line-height);
-    letter-spacing: var(--text-body-large--letter-spacing);
-    font-weight: var(--text-body-large--font-weight); */
-    text-wrap: pretty;
-    /*max-width: var(--measure-statement);*/
-  }
+  @layer components {
+    :where(div) {
+      min-inline-size: 0;
+      font-family: var(--font-body);
+      font-size: clamp(var(--text-body-large), 2.2vw, var(--text-display-3));
+      font-weight: var(--text-body-large--font-weight);
+      line-height: 1.45;
+      letter-spacing: normal;
+      text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
 
-  .statement > :global(p) {
-    margin: 0;
-    font: inherit;
-    letter-spacing: inherit;
-    max-width: none;
-  }
+    /* An opening rule, not a quotation or an extra label. */
+    :where([data-slot="statement-rule"]) {
+      display: block;
+      inline-size: var(--space-xl);
+      margin-block-end: var(--space-s);
+      border-block-start: calc(2 * var(--rule)) solid currentColor;
+    }
 
-  .statement > :global(p + p) {
-    /* A full line of space makes MDX paragraph breaks read as intentional. */
-    margin-block-start: 1em;
+    :where(div) > :global(:where(p)) {
+      margin: 0;
+      max-inline-size: 46ch;
+      font: inherit;
+      letter-spacing: inherit;
+    }
+
+    :where(div) > :global(:where(p + p)) {
+      margin-block-start: 0.8em;
+    }
+
+    :where(div) > :global(:where(a)),
+    :where(div) > :global(:where(p a)) {
+      text-decoration: underline;
+      text-decoration-thickness: from-font;
+      text-underline-offset: 0.15em;
+    }
   }
 </style>

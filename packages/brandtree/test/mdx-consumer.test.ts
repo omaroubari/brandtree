@@ -95,6 +95,13 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<Statement class="positioning" aria-label="Positioning example" style={{ "--statement-test": "1" }}>
+
+Clarity is **the promise**. See the [voice guide](/en/guide/).
+
+نكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ.
+
+</Statement>
 <LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
 1. Choose the finished format and divide the surface into four columns and four rows.
@@ -196,6 +203,9 @@ await build({root, logLevel: 'silent'});
   ]) {
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
+    expect(output).toContain(
+      "Clarity is **the promise**. See the [voice guide](https://fieldwork.example/en/guide/).\n\nنكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ.",
+    );
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
@@ -231,6 +241,16 @@ await build({root, logLevel: 'silent'});
     [dev, "ar", "ltr"],
   ]) {
     expect(page).toContain(`data-dir="${dir}"`);
+    const statement = page!.match(
+      /<div[^>]+data-slot="statement"[^>]+class="positioning"[^>]*>/,
+    )?.[0];
+    expect(statement).toContain('aria-label="Positioning example"');
+    expect(statement).toContain("--statement-test:1");
+    expect(statement).not.toMatch(/\s(?:brand|ui)=/);
+
+    expect(page).toMatch(
+      /<div[^>]+class="positioning"[^>]*>\s*<span[^>]+data-slot="statement-rule"[^>]*><\/span>\s*<p>Clarity is <strong>the promise<\/strong>\. See the <a href="\/en\/guide\/">voice guide<\/a>\.<\/p>\s*<p>نكتبُ بوضوحٍ، ثم نُراجِعُ النصَّ\.<\/p>\s*<\/div>/,
+    );
     expect(page).toContain(
       `data-ui="${resolveUIStrings(locale!, { defaultLocale: "en" }).typography.letters}"`,
     );
