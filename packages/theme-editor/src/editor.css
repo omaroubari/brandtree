@@ -50,7 +50,7 @@ header.chrome {
 header.chrome {
   justify-content: space-between;
 }
-.chrome button {
+.chrome button:where(:not([data-slot="collapsible-trigger"])) {
   justify-content: center;
   border-radius: 8px;
   min-height: 32px;
@@ -114,14 +114,17 @@ header.chrome {
 }
 aside.chrome {
   min-height: calc(100dvh - var(--editor-header));
-  --section-padding: 16px;
+  --section-padding: 8px;
   border-left: 1px solid var(--line);
 }
-.chrome .panel-settings {
-  padding: var(--section-padding);
+.chrome .panel-settings,
+.chrome .panel-content,
+.chrome [data-slot="collapsible-trigger"] {
+  padding: var(--section-padding) 12px;
 }
 .chrome .panel-content {
-  padding: 0 var(--section-padding) var(--section-padding);
+  display: grid;
+  gap: var(--section-padding);
 }
 .chrome .modes {
   width: 100%;
@@ -153,23 +156,36 @@ aside.chrome {
 }
 .chrome [data-slot="collapsible-trigger"] {
   width: 100%;
-  justify-content: flex-start;
-  padding: var(--section-padding);
-  border-radius: 0;
-  border: 0;
-  text-decoration: none;
-  transition: background-color 120ms;
-  font-size: 13px;
+  text-align: start;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: background-color 120ms;
 }
 .chrome [data-slot="collapsible-trigger"]:hover {
   background: var(--wash);
 }
-.chrome [data-slot="collapsible-trigger"] > svg {
-  margin-left: auto;
+.chrome [data-slot="collapsible-trigger"]:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: -3px;
+}
+.chrome [data-slot="collapsible-trigger"] > span {
+  margin-inline-end: auto;
+}
+.chrome [data-slot="collapsible-trigger"] small {
   color: var(--quiet);
-  width: 15px;
-  height: 15px;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.chrome [data-slot="collapsible-trigger"] > svg {
+  flex: none;
+  color: var(--quiet);
+  width: 16px;
+  height: 16px;
 }
 .chrome [data-slot="collapsible-trigger"][aria-expanded="true"] > svg {
   transform: rotate(180deg);
@@ -185,24 +201,16 @@ aside.chrome {
 .chrome.choices [data-slot="select-item"][data-highlighted] {
   background: var(--wash);
 }
-.chrome small,
-.chrome .score {
-  color: var(--quiet);
-  font-size: 12px;
-  font-weight: 400;
-}
-.chrome .score {
-  margin-bottom: 8px;
-}
 .chrome .ramp {
   display: flex;
-  gap: 2px;
-  margin: 6px 0 12px;
+  gap: 4px;
+  margin: 6px 0 4px;
 }
 .chrome .ramp button {
   flex: 1;
   min-width: 0;
   border-radius: 5px;
+  border: 0;
   padding: 0;
   box-shadow: inset 0 0 0 1px var(--line);
 }
@@ -221,7 +229,6 @@ aside.chrome {
   height: 32px;
 }
 .chrome .role {
-  min-height: 38px;
   font-size: 12px;
   text-transform: capitalize;
 }

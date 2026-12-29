@@ -47,18 +47,21 @@ function groupFor(role: string) {
 }
 function PanelSection({
   title,
+  detail,
   defaultOpen = false,
   children,
 }: {
-  title: ReactNode;
+  title: string;
+  detail?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
   return (
     <Collapsible defaultOpen={defaultOpen}>
       <h2>
-        <CollapsibleTrigger>
-          {title}
+        <CollapsibleTrigger aria-label={title} aria-description={detail}>
+          <span>{title}</span>
+          {detail && <small>{detail}</small>}
           <ChevronDown aria-hidden="true" />
         </CollapsibleTrigger>
       </h2>
@@ -233,13 +236,7 @@ export default function Editor({
             </div>
           </div>
           {family && (
-            <PanelSection
-              defaultOpen
-              title={
-                <>
-                  Palette <small>Both modes</small>
-                </>
-              }>
+            <PanelSection defaultOpen title="Palette" detail="Both modes">
               {palette.map((f, i) => (
                 <div key={f.id}>
                   <div>{f.name}</div>
@@ -295,13 +292,12 @@ export default function Editor({
             <PanelSection
               key={group}
               title={group}
-              defaultOpen={group === "Buttons"}>
-              {group === "Buttons" && (
-                <div className="score">
-                  Primary contrast · {ratio.toFixed(2)}:1 ·{" "}
-                  {contrastGrade(ratio)}
-                </div>
-              )}
+              defaultOpen={group === "Buttons"}
+              detail={
+                group === "Buttons"
+                  ? `Primary · ${ratio.toFixed(2)}:1 · ${contrastGrade(ratio)}`
+                  : undefined
+              }>
               {schemeRoles
                 .filter((role) => groupFor(role) === group)
                 .map((role) => (
