@@ -12,6 +12,8 @@ interface Props extends HTMLAttributes<"figure"> {
   /** The oversized characters. */
   glyph?: string;
   weight?: number;
+  /** Show the baseline, x-height and cap height for a Latin sample. */
+  guides?: boolean;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   font = "display",
   glyph = "Aa",
   weight = 500,
+  guides = false,
   "data-slot": dataSlot = "type-specimen",
   class: className,
   "class:list": classList,
@@ -27,6 +30,7 @@ const {
   ...attrs
 } = Astro.props;
 
+const showGuides = guides && /\p{Script=Latin}/u.test(glyph);
 const family = brand.typography.families.find((f) => f.id === font);
 const role = font === "display" ? ui.typography.display : ui.typography.text;
 const specimenStyle =
@@ -45,7 +49,22 @@ const specimenStyle =
   class:list={["escape", className, classList]}
   style={specimenStyle}>
   <div data-slot="type-specimen-plate">
-    <p data-slot="type-specimen-glyph" dir="auto">{glyph}</p>
+    <p data-slot="type-specimen-glyph" dir="auto">
+      {
+        showGuides && (
+          <span data-slot="type-specimen-guides" aria-hidden="true">
+            {(["capHeight", "xHeight", "baseline"] as const).map((metric) => (
+              <span data-slot="type-specimen-guide" data-metric={metric}>
+                <span data-slot="type-specimen-guide-label" class="label">
+                  <bdi>{ui.typography[metric]}</bdi>
+                </span>
+              </span>
+            ))}
+          </span>
+        )
+      }
+      <span data-slot="type-specimen-sample">{glyph}</span>
+    </p>
   </div>
   <div slot="caption" data-slot="type-specimen-caption">
     <div data-slot="type-specimen-identity">
@@ -98,6 +117,8 @@ const specimenStyle =
     }
 
     :where([data-slot="type-specimen-glyph"]) {
+      display: grid;
+      align-items: baseline;
       font-family: var(--specimen-family);
       font-size: clamp(2.5rem, 22vw, 13rem);
       font-size: clamp(2.5rem, 23cqi, 13rem);
@@ -108,6 +129,69 @@ const specimenStyle =
       line-height: 1.1;
       letter-spacing: normal;
       overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="type-specimen-sample"]) {
+      grid-area: 1 / 1;
+      justify-self: start;
+      position: relative;
+      min-inline-size: 0;
+    }
+
+    /* Only the sample contributes text to the grid baseline. The empty
+       anchor shares it, and each rule inherits the glyph’s cap and ex units. */
+    :where([data-slot="type-specimen-guides"]) {
+      display: none;
+      grid-area: 1 / 1;
+      position: relative;
+      block-size: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @supports (width: 1cap) {
+      :where([data-slot="type-specimen-guides"]) {
+        display: block;
+      }
+
+      :where([data-slot="type-specimen-guide"]) {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        border-block-end: var(--rule) solid var(--accent);
+      }
+
+      :where([data-metric="capHeight"]) {
+        inset-block-end: 1cap;
+      }
+
+      :where([data-metric="xHeight"]) {
+        inset-block-end: 1ex;
+      }
+
+      :where([data-slot="type-specimen-guide-label"]) {
+        display: none;
+      }
+
+      @container (min-width: 18rem) {
+        :where(
+          [data-slot="type-specimen-guides"]
+            + [data-slot="type-specimen-sample"]
+        ) {
+          margin-inline-end: 6rem;
+        }
+
+        :where([data-slot="type-specimen-guide-label"]) {
+          display: block;
+          position: absolute;
+          inset-inline-end: 0;
+          inset-block-start: 0;
+          transform: translateY(-50%);
+          padding-inline-start: var(--space-xs);
+          background: var(--background);
+          line-height: 1;
+        }
+      }
     }
 
     :where([data-slot="type-specimen-caption"]) {
