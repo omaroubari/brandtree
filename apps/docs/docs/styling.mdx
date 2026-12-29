@@ -62,6 +62,12 @@ structured setting to configuration instead of hardcoding a client value in CSS.
 
 ## Style built-in exhibits
 
+[Grid](/components/grid) exposes `data-slot="grid"` at the root and
+`data-grid-layout="intrinsic"` when it wraps against its own width. Use
+`--grid-gap` for stylesheet overrides in that mode so the column cap accounts
+for the same gap. On direct children, `data-grid-span="2"` spans two tracks
+when available. `data-grid-wide` always spans the entire row.
+
 Use `data-slot` in an imported stylesheet to target a component or one of its
 parts. For example, these rules adjust the clear-space label and only the
 captions inside logo colorways.
