@@ -1,0 +1,97 @@
+.panel-heading {
+  position: relative;
+  --tooltip-size: 24px;
+}
+.panel-heading [data-slot="collapsible-trigger"],
+.panel-content {
+  padding: var(--section-padding) var(--section-inset);
+}
+.panel-content {
+  display: grid;
+  gap: var(--section-padding);
+}
+.panel-heading:has([data-slot="tooltip-trigger"])
+  [data-slot="collapsible-trigger"]
+  > svg {
+  margin-inline-start: var(--tooltip-size);
+}
+.panel-heading [data-slot="tooltip-trigger"] {
+  position: absolute;
+  inset-inline-end: calc(var(--section-inset) + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--tooltip-size);
+  height: var(--tooltip-size);
+  min-height: 0;
+  padding: 5px;
+  border-radius: 5px;
+  color: var(--quiet);
+}
+.panel-tooltip {
+  --foreground: CanvasText;
+  --background: Canvas;
+  font-family: "DM Sans", system-ui, sans-serif;
+  max-width: min(17rem, calc(100vw - 24px));
+}
+.panel-section {
+  border-top: 1px solid var(--line);
+}
+.panel-heading [data-slot="collapsible-trigger"] {
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: background-color 120ms;
+}
+.panel-heading [data-slot="collapsible-trigger"]:hover {
+  background: var(--wash);
+}
+.panel-heading [data-slot="collapsible-trigger"]:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: -3px;
+}
+.panel-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-inline-end: auto;
+}
+.panel-heading [data-slot="collapsible-trigger"] small {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.panel-heading [data-slot="collapsible-trigger"] > svg {
+  flex: none;
+  color: var(--quiet);
+  width: 16px;
+  height: 16px;
+}
+.panel-heading [data-slot="collapsible-trigger"][aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel-section {
+    --panel-transition: 180ms ease-out;
+  }
+  .panel-heading [data-slot="collapsible-trigger"] > svg {
+    transition: transform var(--panel-transition);
+  }
+  .panel-section > [data-slot="collapsible-content"] {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height var(--panel-transition);
+  }
+  .panel-section
+    > [data-slot="collapsible-content"]:is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    height: 0;
+  }
+}

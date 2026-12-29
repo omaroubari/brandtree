@@ -5,14 +5,9 @@ import {
   ToggleGroupItem,
 } from "brandtree/components/ui/toggle-group.tsx";
 import Choice from "./Choice";
+import PanelSection from "./PanelSection";
+import { useEffect, useRef, useState } from "react";
 import {
-  Collapsible,
-  CollapsibleTrigger,
-  CollapsibleContent,
-} from "brandtree/components/ui/collapsible.tsx";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import {
-  ChevronDown,
   Sun,
   Moon,
   Undo2,
@@ -45,33 +40,6 @@ function groupFor(role: string) {
   if (/^(primary|secondary|accent)/.test(role)) return "Buttons";
   return "Canvas";
 }
-function PanelSection({
-  title,
-  detail,
-  defaultOpen = false,
-  children,
-}: {
-  title: string;
-  detail?: string;
-  defaultOpen?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <Collapsible defaultOpen={defaultOpen}>
-      <h2>
-        <CollapsibleTrigger aria-label={title} aria-description={detail}>
-          <span>{title}</span>
-          {detail && <small>{detail}</small>}
-          <ChevronDown aria-hidden="true" />
-        </CollapsibleTrigger>
-      </h2>
-      <CollapsibleContent>
-        <div className="panel-content">{children}</div>
-      </CollapsibleContent>
-    </Collapsible>
-  );
-}
-
 export default function Editor({
   initial,
   parts,
@@ -236,7 +204,11 @@ export default function Editor({
             </div>
           </div>
           {family && (
-            <PanelSection defaultOpen title="Palette" detail="Both modes">
+            <PanelSection
+              defaultOpen
+              title="Palette"
+              description="Both modes"
+              tooltip="Editing a shade updates every role that uses it, in both light and dark mode.">
               {palette.map((f, i) => (
                 <div key={f.id}>
                   <div>{f.name}</div>
@@ -293,7 +265,12 @@ export default function Editor({
               key={group}
               title={group}
               defaultOpen={group === "Buttons"}
-              detail={
+              tooltip={
+                group === "Buttons"
+                  ? "The contrast ratio compares the primary button background with its foreground. AA requires 4.5:1 for normal text and 3:1 for large text."
+                  : undefined
+              }
+              description={
                 group === "Buttons"
                   ? `Primary · ${ratio.toFixed(2)}:1 · ${contrastGrade(ratio)}`
                   : undefined
