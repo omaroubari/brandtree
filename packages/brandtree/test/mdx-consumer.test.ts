@@ -113,6 +113,14 @@ import * as Brandtree from 'brandtree/components';
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
+<PersonaCard name="Audience example" role="Small-team founders" image="/portrait.jpg" facts={[{term: "Context", value: "First launch"}]}>
+
+> I want to see how it works.
+
+</PersonaCard>
+
+<PersonaCard name="Draft persona" class="qa-persona" aria-label="Draft audience" />
+
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
 <Glyphs />
@@ -201,6 +209,11 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toContain("Audience example");
+    expect(output).toContain("Small-team founders");
+    expect(output).toContain("Context");
+    expect(output).toContain("First launch");
+    expect(output).toContain("> I want to see how it works.");
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -237,6 +250,21 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    const persona = page!.match(
+      /<article[^>]*data-slot="persona-card"[^>]*>[\s\S]*?<\/article>/gu,
+    );
+    expect(persona).toHaveLength(2);
+    expect(persona?.[1]).toContain('aria-label="Draft audience"');
+    expect(persona?.[1]).toMatch(/class="[^"]*qa-persona/u);
+    expect(persona?.[1]?.split(">")[0]).not.toMatch(/ (?:brand|ui)=/u);
+    expect(persona?.[0]).toMatch(
+      /<h3[^>]*>Audience example<\/h3>[\s\S]*Small-team founders[\s\S]*src="\/portrait.jpg" alt=""[\s\S]*<dt[^>]*>Context<\/dt>[\s\S]*<dd[^>]*>First launch<\/dd>[\s\S]*<blockquote/gu,
+    );
+    expect(persona?.[1]).toContain(
+      resolveUIStrings(locale!, { defaultLocale: "en" }).content
+        .portraitPending,
+    );
+    expect(persona?.[1]).not.toMatch(/<img|<dl|persona-card-notes/u);
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
