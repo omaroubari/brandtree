@@ -17,10 +17,11 @@ import pendingCode from "../../snippets/figure-pending.mdx?raw";
 ## Usage
 
 Wrap the content of an exhibit in `Figure`. Its default slot accepts images,
-panels, diagrams, or other content. A caption appears once, below the exhibit.
+panels, diagrams, or other content. A caption appears once, below the exhibit. Add an optional exhibit reference
+and source credit without changing the content or its panel.
 
 ```mdx
-<Figure caption="Primary logotype">
+<Figure label="01 / A" caption="Primary logotype" credit="Approved artwork">
   <Logo />
 </Figure>
 ```
@@ -68,6 +69,14 @@ Native `<figure>` attributes pass through to the root element. The named
     caption: {
       type: "string",
       description: "Optional text rendered in a figcaption after the content.",
+    },
+    label: {
+      type: "string",
+      description: "Optional exhibit reference, e.g. 01 / A.",
+    },
+    credit: {
+      type: "string",
+      description: "Optional source or production credit.",
     },
   }}
 />

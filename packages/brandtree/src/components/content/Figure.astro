@@ -4,6 +4,10 @@ import type { BrandtreeBaseComponentProps } from "../base-props";
 
 interface Props extends HTMLAttributes<"figure"> {
   caption?: string;
+  /** Optional reference for this exhibit. */
+  label?: string;
+  /** Optional source or production credit. */
+  credit?: string;
 }
 
 // The MDX runtime supplies these objects to every built-in component.
@@ -11,19 +15,44 @@ const {
   brand: _brand,
   ui: _ui,
   caption,
+  label,
+  credit,
   "data-slot": dataSlot = "figure",
   class: className,
   "class:list": classList,
   ...attrs
 } = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
+const hasCaption = Boolean(caption || Astro.slots.has("caption"));
+const hasMetadata = Boolean(label || credit);
 ---
 
 <figure data-slot={dataSlot} {...attrs} class:list={[className, classList]}>
   <slot />
   {
-    (caption || Astro.slots.has("caption")) && (
-      <figcaption data-slot="figure-caption" class="caption">
-        <slot name="caption">{caption}</slot>
+    (hasCaption || hasMetadata) && (
+      <figcaption
+        data-slot="figure-caption"
+        data-has-metadata={hasMetadata ? "" : undefined}
+        class="caption">
+        {!hasMetadata ? (
+          <slot name="caption">{caption}</slot>
+        ) : (
+          <>
+            {label && <bdi data-slot="figure-label">{label}</bdi>}
+            {(hasCaption || credit) && (
+              <div data-slot="figure-caption-note">
+                {hasCaption && (
+                  <div data-slot="figure-caption-text">
+                    <slot name="caption">
+                      <bdi>{caption}</bdi>
+                    </slot>
+                  </div>
+                )}
+                {credit && <bdi data-slot="figure-credit">{credit}</bdi>}
+              </div>
+            )}
+          </>
+        )}
       </figcaption>
     )
   }
@@ -41,6 +70,33 @@ const {
 
     :where([data-slot="figure-caption"]) {
       text-wrap: pretty;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="figure-caption"][data-has-metadata]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2xs) var(--space-s);
+      padding-block-start: var(--space-2xs);
+      border-block-start: var(--rule) solid var(--border);
+    }
+
+    :where([data-slot="figure-label"]) {
+      max-inline-size: 100%;
+      color: var(--foreground);
+      font-variant-numeric: tabular-nums;
+    }
+
+    :where([data-slot="figure-caption-note"]) {
+      display: grid;
+      flex: 1 1 9rem;
+      min-inline-size: 0;
+      gap: var(--space-2xs);
+    }
+
+    :where([data-slot="figure-caption-text"]) {
+      color: var(--foreground);
     }
   }
 </style>
