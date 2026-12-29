@@ -41,8 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -54,11 +53,32 @@ jobs:
           package-manager-cache: false
       - uses: pnpm/action-setup@v6
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action/version@v2.1.2
+      - name: Create release app token
+        id: release-app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: changesets/action/version@v2.1.2
+        id: changesets
+        with:
+          github-token: ${{ steps.release-app.outputs.token }}
           script: pnpm version-packages
           pr-title: "chore: release Brandtree"
           commit-message: "chore: version Brandtree"
+      - name: Merge the release PR after required checks pass
+        if: steps.changesets.outputs.pr-number
+        env:
+          GH_TOKEN: ${{ steps.release-app.outputs.token }}
+          PR_NUMBER: ${{ steps.changesets.outputs.pr-number }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '
+            select(.base.ref == "main" and .head.ref == "changeset-release/main"
+              and .head.repo.full_name == .base.repo.full_name) | .head.sha')
+          test -n "$head_sha"
+          gh pr merge "$PR_NUMBER" --auto --merge --match-head-commit "$head_sha"
 
   pack:
     needs: select-mode
