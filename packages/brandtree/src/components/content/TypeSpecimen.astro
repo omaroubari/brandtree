@@ -138,6 +138,27 @@ const specimenStyle =
       min-inline-size: 0;
     }
 
+    @media (hover: hover) and (forced-colors: none) {
+      @supports (-webkit-text-stroke: 1px currentColor) {
+        :where([data-slot="type-specimen-sample"]) {
+          -webkit-text-stroke: var(--rule) transparent;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          :where([data-slot="type-specimen-sample"]) {
+            transition:
+              color 150ms var(--ease),
+              -webkit-text-stroke-color 150ms var(--ease);
+          }
+        }
+
+        :where([data-slot="type-specimen-sample"]:hover) {
+          color: transparent;
+          -webkit-text-stroke-color: var(--foreground);
+        }
+      }
+    }
+
     /* Only the sample contributes text to the grid baseline. The empty
        anchor shares it, and each rule inherits the glyph’s cap and ex units. */
     :where([data-slot="type-specimen-guides"]) {
