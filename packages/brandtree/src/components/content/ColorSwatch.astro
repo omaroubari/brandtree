@@ -6,7 +6,6 @@ import {
   colorToHex,
   colorToRgb,
   contrastRatio,
-  formatColor,
   resolveColor,
 } from "../../brand/tokens";
 import type { UIStrings } from "../../core/i18n-ui";
@@ -56,55 +55,54 @@ const rows = print
 ---
 
 <article {...attrs} data-slot="color-swatch" style={rootStyle}>
-  <button
-    data-slot="color-swatch-pigment"
-    type="button"
-    data-copy-color={sourceCss}
-    aria-label={`${ui.actions.copy} ${swatch.name} ${sourceLabel} ${ui.actions.copyToClipboard}`}>
-    <span data-slot="color-swatch-pairing" aria-hidden="true">
-      <span lang="en">Aa</span><span lang="ar">أب</span>
-    </span>
-    <span data-slot="color-swatch-copy-icon" aria-hidden="true">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        stroke-linejoin="round">
-        <rect width="14" height="14" x="8" y="8" rx="2"></rect>
-        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
-        ></path>
-      </svg>
-    </span>
-  </button>
+  <div data-slot="color-swatch-pigment" class="soft-outline">
+    <button
+      data-slot="color-swatch-copy"
+      type="button"
+      data-copy-color={sourceCss}
+      aria-label={`${ui.actions.copy} ${swatch.name} ${sourceLabel} ${ui.actions.copyToClipboard}`}>
+      <span data-slot="color-swatch-copy-icon" aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect width="14" height="14" x="8" y="8" rx="2"></rect>
+          <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
+          ></path>
+        </svg>
+      </span>
+    </button>
 
-  <div data-slot="color-swatch-details">
-    <h3 class="m-0" data-slot="color-swatch-name">{swatch.name}</h3>
-    {
-      swatch.usage && (
-        <p class="caption" data-slot="color-swatch-usage">
-          {swatch.usage}
-        </p>
-      )
-    }
-    <dl class="mono" data-slot="color-swatch-specs">
-      <div data-slot="color-swatch-spec" data-source>
-        <dt>{sourceLabel}</dt>
-        <dd><bdi dir="ltr">{formatColor(source)}</bdi></dd>
-      </div>
-      {
-        rows.map(([label, value, direction]) => (
-          <div data-slot="color-swatch-spec">
-            <dt>{label}</dt>
-            <dd>
-              <bdi dir={direction}>{value}</bdi>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+    <div data-slot="color-swatch-details">
+      <h3 class="m-0" data-slot="color-swatch-name">{swatch.name}</h3>
+      <dl data-slot="color-swatch-specs">
+        <div data-slot="color-swatch-spec" data-source>
+          <dt>{sourceLabel}</dt>
+          <dd class="mono"><bdi dir="ltr">{sourceCss}</bdi></dd>
+        </div>
+        {
+          rows.map(([label, value, direction]) => (
+            <div data-slot="color-swatch-spec">
+              <dt>{label}</dt>
+              <dd class="mono">
+                <bdi dir={direction}>{value}</bdi>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </div>
+  {
+    swatch.usage && (
+      <p class="caption" data-slot="color-swatch-usage">
+        {swatch.usage}
+      </p>
+    )
+  }
 </article>
 
 <style>
@@ -113,67 +111,46 @@ const rows = print
       grid-column: span var(--span);
       grid-row: span var(--rows);
       display: grid;
-      grid-template-rows: minmax(6rem, 1fr) auto;
+      grid-template-rows: 1fr auto;
       min-width: 0;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--card-foreground);
     }
 
     :where([data-slot="color-swatch-pigment"]) {
-      appearance: none;
-      background: var(--swatch-bg);
-      color: var(--palette-ink, var(--swatch-fg));
-      border: 0;
-      border-block-end: 1px solid var(--border);
-      border-radius: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: var(--space-xs);
-      min-width: 0;
-      padding: var(--space-s);
-      text-align: start;
-      cursor: copy;
       position: relative;
+      background: var(--swatch-bg);
+      border-radius: var(--radius-lg);
+      color: var(--swatch-fg);
+      display: grid;
+      min-height: 11rem;
+      min-width: 0;
+      padding: var(--space-m);
     }
 
-    :where([data-slot="color-swatch-pigment"]:focus-visible) {
-      z-index: 1;
-    }
-
-    :where([data-slot="color-swatch-pairing"]) {
-      font-family: var(--font-display);
-      font-size: var(--text-title-3);
-      font-weight: var(--text-title-3--font-weight);
-      line-height: 1.2;
-    }
-
-    :where([data-slot="color-swatch-pairing"]) :where([lang="ar"]) {
-      display: none;
-    }
-
-    :where([data-slot="color-swatch"]:dir(rtl))
-      :where([data-slot="color-swatch-pairing"])
-      :where([lang="en"]) {
-      display: none;
-    }
-
-    :where([data-slot="color-swatch"]:dir(rtl))
-      :where([data-slot="color-swatch-pairing"])
-      :where([lang="ar"]) {
-      display: inline;
+    :where([data-slot="color-swatch-copy"]) {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      border-radius: inherit;
+      padding: 0;
+      cursor: copy;
     }
 
     :where([data-slot="color-swatch-copy-icon"]) {
-      color: var(--card-foreground);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 50%;
-      padding: 0.4rem;
-      inline-size: 1.9rem;
-      block-size: 1.9rem;
-      flex: none;
+      position: absolute;
+      inset-block-start: var(--space-m);
+      inset-inline-end: var(--space-m);
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+      transition: opacity 0.15s var(--ease);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      :where([data-slot="color-swatch-pigment"]:not(:hover, :focus-within))
+        :where([data-slot="color-swatch-copy-icon"]) {
+        opacity: 0;
+      }
     }
 
     :where([data-slot="color-swatch-copy-icon"]) :where(svg) {
@@ -182,59 +159,68 @@ const rows = print
       height: 100%;
     }
 
-    :where([data-slot="color-swatch-pigment"]:is(:hover, :focus-visible))
-      :where([data-slot="color-swatch-copy-icon"]) {
-      outline: 1px solid currentColor;
+    /* Let clicks in the gaps reach the button underneath the selectable text. */
+    :where([data-slot="color-swatch-details"]) {
+      position: relative;
+      container-type: inline-size;
+      pointer-events: none;
+      display: grid;
+      align-content: space-between;
+      gap: var(--space-m);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
-    :where([data-slot="color-swatch-details"]) {
-      display: grid;
-      align-content: start;
-      gap: var(--space-xs);
-      padding: var(--space-s);
+    :where([data-slot="color-swatch-name"], [data-slot="color-swatch-specs"]) {
+      pointer-events: auto;
+      justify-self: start;
       min-width: 0;
     }
 
     :where([data-slot="color-swatch-name"]) {
+      max-width: calc(100% - 1.5rem);
       font-family: var(--font-display);
       font-size: var(--text-title-3);
       line-height: var(--text-title-3--line-height);
+      letter-spacing: var(--text-title-3--letter-spacing);
       font-weight: var(--text-title-3--font-weight);
       overflow-wrap: anywhere;
     }
 
     :where([data-slot="color-swatch-usage"]) {
-      margin: 0;
+      margin-block-start: var(--space-xs);
       text-wrap: pretty;
       overflow-wrap: anywhere;
     }
 
     :where([data-slot="color-swatch-specs"]) {
       margin: 0;
+      display: grid;
+      gap: 0.15rem;
     }
 
     :where([data-slot="color-swatch-spec"]) {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      column-gap: var(--space-xs);
-      padding-block: 0.2rem;
-      overflow-wrap: anywhere;
-    }
-
-    :where([data-slot="color-swatch-spec"][data-source]) {
-      border-block-start: 1px solid var(--border);
-      padding-block-start: var(--space-xs);
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      column-gap: 0.35rem;
     }
 
     :where([data-slot="color-swatch-spec"]) :where(dt) {
-      font-weight: 600;
+      min-width: 3.1rem;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      opacity: 0.6;
+    }
+
+    @container (width < 10rem) {
+      :where([data-slot="color-swatch-spec"]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
 
     :where([data-slot="color-swatch-spec"]) :where(dd) {
       margin: 0;
       min-width: 0;
-      max-width: 100%;
     }
   }
 </style>
