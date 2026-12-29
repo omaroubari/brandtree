@@ -9,6 +9,8 @@ import previewCode from "../../snippets/block.mdx?raw";
 
 import simpleCode from "../../snippets/block-simple.mdx?raw";
 
+import stackCode from "../../snippets/block-stack.mdx?raw";
+
 <ComponentPreview path="block" code={previewCode} />
 
 ## Usage
@@ -28,8 +30,8 @@ content to a named region without adding an HTML wrapper.
 </Block>
 ```
 
-The preview adds a `note` slot for a supporting rule and wraps the logo in a
-[Panel](/components/panel) to give the artwork a frame.
+The preview adds a `note` for a production rule and uses a
+[Panel](/components/panel) to frame the artwork.
 
 ## Examples
 
@@ -48,8 +50,16 @@ for a direct section link and a [Panel](/components/panel) around the specimen.
 
 ## Layout and slots
 
-Below `48rem`, copy and artwork stack in document order. At `48rem` and above,
-the copy uses the configured side-column width and the content fills the rest.
+The default `layout="split"` places copy on the reading-start side when the
+**block itself** is at least `38rem` wide. In a narrower column, it stacks copy,
+note, then specimen, even on a wide screen.
+
+### Compare approved colorways
+
+Use `layout="stack"` when readers need the full width to compare specimens or
+read a detailed diagram. The same slots work in both layouts.
+
+<ComponentPreview path="block-stack" code={stackCode} />
 
 `Block` has no default slot: children without a slot name will not appear.
 Use `copy` for the heading and explanation, `content` for the specimen, and the
@@ -62,6 +72,11 @@ optional `note` for a rule beneath the copy. Normal prose can also sit outside
   type={{
     id: {
       type: "string",
+    },
+    layout: {
+      type: '"split" | "stack"',
+      default: '"split"',
+      description: "Stack reserves the full width for the specimen.",
     },
     class: {
       type: "string",

@@ -1,4 +1,7 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+
 /**
  * The document's split-layout block.
  *
@@ -16,76 +19,101 @@
  *     <Fragment slot="content"><LogoScaling /></Fragment>
  *   </Block>
  */
-interface Props {
-  id?: string;
-  class?: string;
+interface Props extends HTMLAttributes<"section"> {
+  /** Use stack when the specimen needs the whole available width. */
+  layout?: "split" | "stack";
 }
 
-const { id, class: className } = Astro.props;
+const {
+  brand: _brand,
+  ui: _ui,
+  layout = "split",
+  "data-slot": dataSlot = "block",
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
 const hasNote = Astro.slots.has("note");
 ---
 
-<section data-slot="block" class={className} id={id}>
-  <div data-slot="block-copy">
-    <slot name="copy" />
+<section
+  {...attrs}
+  data-slot={dataSlot}
+  data-layout={layout}
+  class:list={[className, classList]}>
+  <div data-slot="block-layout">
+    <div data-slot="block-copy">
+      <slot name="copy" />
 
-    {
-      hasNote && (
-        <aside data-slot="block-note">
-          <slot name="note" />
-        </aside>
-      )
-    }
-  </div>
+      {
+        hasNote && (
+          <aside data-slot="block-note">
+            <slot name="note" />
+          </aside>
+        )
+      }
+    </div>
 
-  <div data-slot="block-content">
-    <slot name="content" />
+    <div data-slot="block-content">
+      <slot name="content" />
+    </div>
   </div>
 </section>
 
 <style>
-  :where([data-slot="block"]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-xl) var(--space-4xl);
-    align-items: start;
-  }
-
-  @media (min-width: 48rem) {
-    :where([data-slot="block"]) {
-      grid-template-columns: var(--side-column) minmax(0, 1fr);
+  @layer components {
+    :where(section) {
+      container: brandtree-block / inline-size;
+      min-width: 0;
     }
-  }
 
-  :where([data-slot="block-copy"]) > :global(* + *),
-  :where([data-slot="block-content"]) > :global(* + *) {
-    margin-block-start: 1em;
-  }
+    :where([data-slot="block-layout"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl) var(--space-4xl);
+      align-items: start;
+    }
 
-  :where([data-slot="block-copy"]) > :global(h2:first-child) {
-    margin-block-start: 0;
-    font-family: var(--font-heading);
-    font-size: var(--text-title);
-    line-height: var(--text-title--line-height);
-    letter-spacing: var(--text-title--letter-spacing);
-    font-weight: var(--text-title--font-weight);
-    text-wrap: balance;
-  }
+    @container brandtree-block (min-width: 38rem) {
+      :where([data-layout="split"] > [data-slot="block-layout"]) {
+        grid-template-columns: min(var(--side-column), 40%) minmax(0, 1fr);
+      }
+    }
 
-  :where([data-slot="block-copy"]),
-  :where([data-slot="block-content"]) {
-    max-width: none;
-  }
+    :where([data-slot="block-copy"]) {
+      overflow-wrap: anywhere;
+    }
 
-  :where([data-slot="block-copy"])
-    > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)),
-  :where([data-slot="block-note"])
-    > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)) {
-    max-width: var(--measure);
-  }
+    :where([data-slot="block-copy"]) > :global(* + *),
+    :where([data-slot="block-content"]) > :global(* + *) {
+      margin-block-start: 1em;
+    }
 
-  :where([data-slot="block-note"]) > :global(* + *) {
-    margin-block-start: 1em;
+    :where([data-slot="block-copy"]) > :global(h2:first-child) {
+      margin-block-start: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-title);
+      line-height: var(--text-title--line-height);
+      letter-spacing: var(--text-title--letter-spacing);
+      font-weight: var(--text-title--font-weight);
+      text-wrap: balance;
+    }
+
+    :where([data-slot="block-copy"]),
+    :where([data-slot="block-content"]) {
+      min-width: 0;
+    }
+
+    :where([data-slot="block-copy"])
+      > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)),
+    :where([data-slot="block-note"])
+      > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)) {
+      max-width: var(--measure);
+    }
+
+    :where([data-slot="block-note"]) > :global(* + *) {
+      margin-block-start: 1em;
+    }
   }
 </style>

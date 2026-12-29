@@ -1,0 +1,20 @@
+---
+import { Block, LogoColorways } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand } from "../previews/brand";
+---
+
+<PreviewShell>
+  <Block id="approved-colorways" layout="stack">
+    <Fragment slot="copy">
+      <h2>Approved colorways</h2>
+      <p>Use only these foreground and background combinations.</p>
+    </Fragment>
+    <Fragment slot="note">
+      <p>On a photograph, place the mark on a solid field from this set.</p>
+    </Fragment>
+    <Fragment slot="content">
+      <LogoColorways brand={brand} cols={2} />
+    </Fragment>
+  </Block>
+</PreviewShell>
