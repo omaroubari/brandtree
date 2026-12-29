@@ -1,26 +1,18 @@
 ---
-import { Grid, Figure, SpecList, Panel } from "brandtree/components";
+import { Grid, Photo, SpecList, Panel } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
-import { Image } from "astro:assets";
 import { demoPhoto as desk } from "../previews/media";
 ---
 
 <PreviewShell>
   <Grid cols={3} minItemWidth="11rem">
-    <Figure data-grid-span="2" caption="Cover image">
-      <Image
-        src={desk}
-        alt="Monitor and keyboard on a white desk"
-        widths={[400, 800, 1200]}
-        sizes="auto, 100vw"
-        style={{
-          width: "100%",
-          height: "auto",
-          aspectRatio: "2 / 1",
-          objectFit: "cover",
-        }}
-      />
-    </Figure>
+    <Photo
+      data-grid-span="2"
+      caption="Cover image"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="2 / 1"
+    />
     <SpecList
       items={[
         { term: "Ratio", value: "2 ∶ 1" },

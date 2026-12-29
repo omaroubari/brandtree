@@ -19,12 +19,12 @@ import photo08 from "../../assets/photography/photo-08.jpg";
 
 يوضع النص مباشرةً على هذه الصور باللون الأسود، لذا اترك عند التصوير مساحة هادئة مخصصة له.
 
-<Grid cols={3} colsSm={2} gap="var(--space-s)">
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
   <Photo
     src={photo01}
     alt="مكتب أبيض عليه شاشة ولوحة مفاتيح ودفاتر مكدّسة"
     ratio="4 / 3"
-    style={{ gridColumn: "span 2" }}
+    data-grid-span="2"
   />
   <Photo src={photo02} alt="ساعة خشبية بجانب لوحة مفاتيح بيضاء" ratio="4 / 3" />
   <Photo src={photo03} alt="هاتف فضي على خلفية رمادية فاتحة" ratio="4 / 3" />
@@ -37,14 +37,14 @@ import photo08 from "../../assets/photography/photo-08.jpg";
 
 ينعكس النص إلى الأبيض؛ أبقِ العنصر الرئيس بعيدًا عن الزاوية التي سيشغلها النص.
 
-<Grid cols={3} colsSm={2} gap="var(--space-s)">
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
   <Photo src={photo04} alt="حاسوب محمول مضاء على خلفية داكنة" ratio="4 / 3" />
   <Photo src={photo05} alt="ساعة يد في إضاءة خافتة" ratio="4 / 3" />
   <Photo
     src={photo06}
     alt="كرسي أبيض ولوحة مفاتيح على مكتب خشبي داكن"
     ratio="4 / 3"
-    style={{ gridColumn: "span 2" }}
+    data-grid-span="2"
   />
 </Grid>
 

@@ -106,7 +106,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
-<PhotoGrid images={[field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
+<PhotoGrid images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
@@ -394,7 +394,7 @@ async function checkRenderedLayouts(
         await gridImages.evaluateAll((images) =>
           images.map((img) => img.getAttribute("alt")),
         ),
-      ).toEqual(["", "Legacy caption", ""]);
+      ).toEqual(["", "", "Legacy caption", ""]);
 
       const markers = await page
         .locator(
@@ -451,6 +451,27 @@ async function checkGrid(page: Page, rtl: boolean) {
       .locator("div")
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
+
+  const photos = page.locator('[data-slot="photo-grid-layout"]');
+  for (const [width, columns] of [
+    [320, 1],
+    [520, 2],
+    [800, 3],
+  ] as const) {
+    const layout = await photos.evaluate((grid, size) => {
+      grid.style.width = size + "px";
+      return {
+        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        span: getComputedStyle(grid.firstElementChild!).gridColumn,
+        overflow: grid.scrollWidth > grid.clientWidth,
+      };
+    }, width);
+    expect(layout).toEqual({
+      tracks: columns,
+      span: `span ${Math.min(2, columns)}`,
+      overflow: false,
+    });
+  }
 
   const sparse = page.locator("#sparse");
   expect(

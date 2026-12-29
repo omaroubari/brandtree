@@ -66,10 +66,10 @@ Images crop to the chosen `ratio`. Set `focalPoint: [x, y]` to anchor the
 crop (0–100 percent from the image’s left and top). The default is centered;
 coordinates refer to the image itself and do not flip in right-to-left pages.
 
-The grid uses one column below `28rem` of available component width, up to two
-below `44rem`, and the requested `cols` above that. Spans shrink to the number
-of available columns, so featured images do not create overflow on narrow
-screens. The source order is preserved.
+[Grid](/components/grid) fits as many columns as the available width allows,
+up to `cols`. Each column needs `14rem` plus its share of the gap. A single
+column can shrink below that minimum. A photo with `span: 2` fills the row
+when only one or two columns fit. Photos stay in source order.
 
 ## API reference
 

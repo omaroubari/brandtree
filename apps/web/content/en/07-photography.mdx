@@ -19,12 +19,12 @@ progress — anything that should feel open and unguarded.
 
 Type sits directly on these images in black, so shoot with a quiet area reserved for it.
 
-<Grid cols={3} colsSm={2} gap="var(--space-s)">
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
   <Photo
     src={photo01}
     alt="White desk with a monitor, keyboard and stacked notebooks"
     ratio="4 / 3"
-    style={{ gridColumn: "span 2" }}
+    data-grid-span="2"
   />
   <Photo
     src={photo02}
@@ -45,7 +45,7 @@ where the message needs gravity.
 
 Type reverses to white; keep the subject away from the corner the type will occupy.
 
-<Grid cols={3} colsSm={2} gap="var(--space-s)">
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
   <Photo
     src={photo04}
     alt="Illuminated laptop against a dark background"
@@ -56,7 +56,7 @@ Type reverses to white; keep the subject away from the corner the type will occu
     src={photo06}
     alt="White chair and keyboard at a dark wooden desk"
     ratio="4 / 3"
-    style={{ gridColumn: "span 2" }}
+    data-grid-span="2"
   />
 </Grid>
 
