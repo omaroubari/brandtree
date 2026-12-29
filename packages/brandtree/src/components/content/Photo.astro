@@ -56,17 +56,15 @@ const rootStyle =
   {...attrs}
   class:list={["soft-outline", className, classList]}
   style={rootStyle}>
-  <div data-slot={gridItem ? "photo-grid-frame" : "photo-frame"}>
-    <Image
-      src={src}
-      alt={alt}
-      data-slot={gridItem ? "photo-grid-image" : "photo-image"}
-      data-fit={fit}
-      style={`object-position: ${percent(x)}% ${percent(y)}%;`}
-      widths={[400, 800, 1200, 1600]}
-      sizes={sizes}
-    />
-  </div>
+  <Image
+    src={src}
+    alt={alt}
+    data-slot={gridItem ? "photo-grid-image" : "photo-image"}
+    data-fit={fit}
+    style={`object-position: ${percent(x)}% ${percent(y)}%;`}
+    widths={[400, 800, 1200, 1600]}
+    sizes={sizes}
+  />
 </Figure>
 
 <style>
@@ -78,21 +76,16 @@ const rootStyle =
       min-inline-size: 0;
       overflow: hidden;
       border-radius: var(--radius);
-      background: var(--card);
-    }
-
-    :where(div) {
-      /* Keep filtered images below the inset outline inside the isolated figure. */
-      z-index: -1;
-      aspect-ratio: var(--photo-ratio);
-      overflow: hidden;
       background: var(--muted);
     }
 
     :where(img) {
+      /* Keep filtered images below the inset outline inside the isolated figure. */
+      z-index: -1;
       display: block;
       inline-size: 100%;
-      aspect-ratio: inherit;
+      block-size: auto;
+      aspect-ratio: var(--photo-ratio);
       object-fit: cover;
     }
 
@@ -104,6 +97,7 @@ const rootStyle =
       max-inline-size: none;
       margin: 0;
       padding: var(--space-xs) var(--space-s);
+      background: var(--card);
       border-block-start: var(--rule) solid var(--border);
       overflow-wrap: anywhere;
       text-align: start;
@@ -113,8 +107,7 @@ const rootStyle =
       filter: grayscale(1) contrast(1.05);
     }
 
-    :where([data-treatment="duotone"]) :where(div) {
-      isolation: isolate;
+    :where(figure[data-treatment="duotone"]) {
       background: var(--primary);
     }
 

@@ -73,6 +73,11 @@ when only one or two columns fit. Photos stay in source order.
 
 ## API reference
 
+Native `<div>` attributes, including `class` and `style`, apply directly to the
+`photo-grid` element. Each `photo-grid-item` figure is a direct grid child
+and contains a `photo-grid-image` and an optional `figure-caption`.
+See [styling hooks](/styling) for the full list.
+
 <TypeTable
   type={{
     images: {
@@ -99,7 +104,7 @@ when only one or two columns fit. Photos stay in source order.
     },
     class: {
       type: "string",
-      description: "Additional class on the outer element.",
+      description: "Additional class on the grid itself.",
     },
   }}
 />

@@ -106,7 +106,7 @@ import * as Brandtree from 'brandtree/components';
 
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
-<PhotoGrid images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
+<PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
@@ -373,9 +373,7 @@ async function checkRenderedLayouts(
       }
 
       const photo = page.locator('figure[data-slot="photo"]');
-      const image = photo.locator(
-        '[data-slot="photo-frame"] img[data-slot="photo-image"]',
-      );
+      const image = photo.locator(':scope > img[data-slot="photo-image"]');
       expect(
         await image.evaluate((img) => img.clientWidth === img.clientHeight),
       ).toBe(true);
@@ -388,7 +386,7 @@ async function checkRenderedLayouts(
         "Use soft light",
       );
       const gridImages = page.locator(
-        '[data-slot="photo-grid-item"] [data-slot="photo-grid-frame"] img[data-slot="photo-grid-image"]',
+        '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
       );
       expect(
         await gridImages.evaluateAll((images) =>
@@ -452,7 +450,9 @@ async function checkGrid(page: Page, rtl: boolean) {
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
 
-  const photos = page.locator('[data-slot="photo-grid-layout"]');
+  const photos = page.locator('[data-slot="photo-grid"]');
+  expect(await photos.getAttribute("class")).toContain("fixture-photos");
+  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
   for (const [width, columns] of [
     [320, 1],
     [520, 2],

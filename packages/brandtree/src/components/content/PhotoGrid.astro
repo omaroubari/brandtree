@@ -33,9 +33,6 @@ const {
   ratio = "4 / 3",
   treatment = "none",
   "data-slot": dataSlot = "photo-grid",
-  class: className,
-  "class:list": classList,
-  style,
   ...attrs
 } = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
@@ -49,41 +46,36 @@ const items = images.map((item): PhotoItem =>
 );
 ---
 
-<div
+<Grid
   data-slot={dataSlot}
   data-treatment={treatment}
   {...attrs}
-  class:list={[className, classList]}
-  style={style}>
-  <Grid
-    data-slot="photo-grid-layout"
-    cols={columns}
-    minItemWidth="14rem"
-    gap="var(--space-s)">
-    {
-      items.map(({ src, caption, alt, span, focalPoint }) => {
-        const count = Math.min(positiveInteger(span ?? 1), columns);
-        // `auto` uses the laid-out width of the lazy image, including its
-        // container-dependent span. The fallback is for older browsers.
-        const wideSize = Math.ceil((count / columns) * 100);
-        const middleSize = Math.ceil(
-          (Math.min(count, 2) / Math.min(columns, 2)) * 100,
-        );
+  cols={columns}
+  minItemWidth="14rem"
+  gap="var(--space-s)">
+  {
+    items.map(({ src, caption, alt, span, focalPoint }) => {
+      const count = Math.min(positiveInteger(span ?? 1), columns);
+      // `auto` uses the laid-out width of the lazy image, including its
+      // container-dependent span. The fallback is for older browsers.
+      const wideSize = Math.ceil((count / columns) * 100);
+      const middleSize = Math.ceil(
+        (Math.min(count, 2) / Math.min(columns, 2)) * 100,
+      );
 
-        return (
-          <Photo
-            data-slot="photo-grid-item"
-            src={src}
-            alt={alt ?? caption ?? ""}
-            caption={caption}
-            ratio={ratio}
-            focalPoint={focalPoint}
-            treatment={treatment}
-            data-grid-span={count}
-            sizes={`auto, (min-width: 64rem) ${wideSize}vw, (min-width: 37rem) ${middleSize}vw, 100vw`}
-          />
-        );
-      })
-    }
-  </Grid>
-</div>
+      return (
+        <Photo
+          data-slot="photo-grid-item"
+          src={src}
+          alt={alt ?? caption ?? ""}
+          caption={caption}
+          ratio={ratio}
+          focalPoint={focalPoint}
+          treatment={treatment}
+          data-grid-span={count}
+          sizes={`auto, (min-width: 64rem) ${wideSize}vw, (min-width: 37rem) ${middleSize}vw, 100vw`}
+        />
+      );
+    })
+  }
+</Grid>
