@@ -467,10 +467,10 @@ export default defineConfig({
     downloads: [
       {
         id: "logo-pack",
-        label: "Logo pack",
+        label: "Dark logotype",
         href: "/brand/logotype-dark.svg",
         format: "SVG",
-        note: "Logotype and brandmark, all approved colourways.",
+        note: "Dark artwork for use on light backgrounds.",
       },
     ],
 
@@ -630,8 +630,8 @@ export default defineConfig({
         downloads: [
           {
             id: "logo-pack",
-            label: "حزمة الشعار",
-            note: "الشعار النصي والعلامة، بكل الألوان المعتمدة.",
+            label: "الشعار النصي الداكن",
+            note: "نسخة داكنة للاستخدام على خلفيات فاتحة.",
           },
         ],
       },

@@ -57,6 +57,12 @@ Use configured entries when selecting assets.
 
 The component renders links with the `download` attribute. It does not create
 archives or collect assets, so each configured URL must point to a real file.
+Give each entry a label and note that describe the actual variant or package
+at that URL. The list shows the final URL path segment when available, without
+the query or fragment. This is a hint, not a guaranteed saved filename:
+the server can supply a different name, and browsers may open rather than
+download a cross-origin link. Format and size are optional authored metadata,
+not inferred from the URL or verified against the file.
 
 ## API reference
 
