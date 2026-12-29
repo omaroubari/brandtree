@@ -27,16 +27,37 @@ const {
   ...attrs
 } = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
+// CSS cannot read the computed gap inside calc(). Keep the original style
+// intact and mirror its single-length gap for the intrinsic column calculation.
+function inlineGap(style: Props["style"]) {
+  if (!style) return;
+  if (typeof style !== "string") {
+    if ("gap" in style && (typeof style.gap === "string" || style.gap === 0)) {
+      return style.gap;
+    }
+    return;
+  }
+  const gaps = style.matchAll(/(?:^|;)\s*gap\s*:\s*([^;]+)/gi);
+  return Array.from(gaps).at(-1)?.[1]?.trim();
+}
+
+const trackGap = minItemWidth && inlineGap(style);
+const variables = {
+  "--cols": cols,
+  "--cols-sm": colsSm,
+  "--grid-gap": gap === "0" ? "0px" : gap,
+  "--grid-item-min": minItemWidth,
+  "--grid-track-gap": trackGap === 0 || trackGap === "0" ? "0px" : trackGap,
+};
 const gridStyle =
   typeof style === "string"
-    ? `--cols: ${cols}; --cols-sm: ${colsSm}; ${gap ? `--grid-gap: ${gap};` : ""} ${minItemWidth ? `--grid-item-min: ${minItemWidth};` : ""} ${style}`
-    : {
-        "--cols": cols,
-        "--cols-sm": colsSm,
-        "--grid-gap": gap,
-        "--grid-item-min": minItemWidth,
-        ...style,
-      };
+    ? Object.entries(variables)
+        .filter(([, value]) => value != null)
+        .map(([name, value]) => `${name}: ${value};`)
+        .join(" ") +
+      " " +
+      style
+    : { ...variables, ...style };
 ---
 
 <div
@@ -53,14 +74,15 @@ const gridStyle =
     :where(div) {
       display: grid;
       min-width: 0;
-      gap: var(--grid-gap, var(--space-m));
+      --grid-gap: var(--space-m);
+      gap: var(--grid-gap);
       grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
     }
 
     :where([data-grid-layout="intrinsic"]) {
+      --grid-track-gap: var(--grid-gap);
       --grid-column-floor: calc(
-        (100% - (var(--cols) - 1) * var(--grid-gap, var(--space-m))) /
-          var(--cols)
+        (100% - (var(--cols) - 1) * var(--grid-track-gap)) / var(--cols)
       );
       grid-template-columns: repeat(
         auto-fit,
