@@ -1,5 +1,5 @@
 import { chromium, type Page } from "playwright-core";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, expectTypeOf, it } from "vitest";
 import {
   copyFile,
   mkdir,
@@ -14,9 +14,21 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fixtureConfig from "../../../apps/sandbox/brandtree.config";
+import type { LogoMisuseProps } from "../src/components/props";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
 import { resolveUIStrings } from "../src/core/i18n-ui";
+
+it("requires exactly one artwork source per logo misuse", () => {
+  type Item = LogoMisuseProps["items"][number];
+  type Rule = { title: string; note: string };
+  expectTypeOf<Rule & { effect: "stretch" }>().toExtend<Item>();
+  expectTypeOf<Rule & { src: string }>().toExtend<Item>();
+  expectTypeOf<Rule>().not.toExtend<Item>();
+  expectTypeOf<
+    Rule & { src: string; effect: "stretch" }
+  >().not.toExtend<Item>();
+});
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -31,9 +43,13 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components"].map((path) =>
+    ["content/en", "content/ar", "components", "public"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
+  );
+  await writeFile(
+    join(root, "public/incorrect-lockup.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="40" height="40"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
@@ -163,6 +179,22 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
+<LogoMisuse
+  id="default-misuse"
+  items={[
+    {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
+  ]}
+/>
+
+<LogoMisuse
+  id="numbered-misuse"
+  numbered
+  items={[
+    {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."},
+    {src: "/incorrect-lockup.svg", title: "Keep the lockup intact", note: "Do not rearrange the symbol."},
+  ]}
+/>
+
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
@@ -261,6 +293,7 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
+    checkMisuseMarkdown(output);
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).toMatch(
@@ -363,7 +396,7 @@ async function checkRenderedLayouts(
           body: path === "/en" ? english : arabic,
         });
       }
-      if (path.endsWith(".css"))
+      if (path.endsWith(".css") || path === "/incorrect-lockup.svg")
         return route.fulfill({ path: join(dist, path) });
       return route.abort();
     });
@@ -376,6 +409,7 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      await checkLogoMisuse(page);
       const custom = page.locator("#custom-weight");
       expect(
         await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
@@ -443,6 +477,40 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+function checkMisuseMarkdown(output: string) {
+  expect(output).toMatch(
+    /^[-*+] \*\*Keep original proportions\*\*: Do not stretch the logo\.$/m,
+  );
+  expect(output).toContain(
+    "1. **Keep edges clean**: Do not add a drop shadow.",
+  );
+  expect(output).toContain(
+    "2. **Keep the lockup intact**: Do not rearrange the symbol.",
+  );
+  expect(output).not.toContain("incorrect-lockup.svg");
+}
+
+async function checkLogoMisuse(page: Page) {
+  const number = '[data-slot="logo-misuse-index"]:visible';
+  const unnumbered = page.locator("#default-misuse");
+  expect(
+    await unnumbered.getByText("Do not stretch the logo.").isVisible(),
+  ).toBe(true);
+  expect(await unnumbered.locator(number).allTextContents()).toEqual([]);
+  const numbered = page.locator("#numbered-misuse");
+  expect(await numbered.locator(number).allTextContents()).toEqual([
+    "01",
+    "02",
+  ]);
+
+  const custom = numbered
+    .locator('[data-slot="logo-misuse-item"]')
+    .filter({ hasText: "Keep the lockup intact" });
+  const image = custom.locator('img[src="/incorrect-lockup.svg"]');
+  expect(await image.isVisible()).toBe(true);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
 }
 
 async function checkCoverToggle(page: Page, dist: string) {

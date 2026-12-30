@@ -59,6 +59,22 @@ is MDX.** Keep it that way.
   update `apps/docs/docs/styling.mdx` and verify rendered hooks and overrides
   in composed layouts.
 
+## Testing principles
+
+- **Test behaviour where it lives.** Cover responsive wrapping in `Grid`.
+  In components that use it, focus on what they add. Avoid repeating Grid's
+  layout tests or inspecting its private CSS variables.
+- **Protect public contracts.** Check what authors can configure and what
+  readers receive. For example, verify that `numbered` shows or hides rule
+  numbers. Leave exact opacity and internal markup free to change unless
+  they are part of a documented contract.
+- **Use integration tests for meaningful boundaries.** Prioritise MDX prop
+  injection, asset resolution, locale fallback and Markdown export. Use a
+  focused test when the behaviour can be verified without a full site build.
+- **Name the regression each assertion would catch.** Skip assertions that
+  merely repeat the implementation. If a refactor could break a test while
+  preserving the public behaviour, reconsider what the test observes.
+
 ## Development
 
 The web app is a CLI consumer. Start it with:

@@ -8,6 +8,7 @@ import TypeScale from "./components/TypeScale.astro";
 import Callout from "./components/Callout.astro";
 import LogoClearspace from "./components/LogoClearspace.astro";
 import LogoColorways from "./components/LogoColorways.astro";
+import LogoMisuse from "./components/LogoMisuse.astro";
 import LogoScaling from "./components/LogoScaling.astro";
 import ConstructionGrid from "./components/ConstructionGrid.astro";
 import LayoutGrid from "./components/LayoutGrid.astro";
@@ -33,7 +34,7 @@ const alternatives = {
   FontWeights,
   Glyphs: builtin.Glyphs,
   IconGrid,
-  LogoMisuse: builtin.LogoMisuse,
+  LogoMisuse,
   PersonaCard: builtin.PersonaCard,
   Photo: builtin.Photo,
   PhotoGrid: builtin.PhotoGrid,
