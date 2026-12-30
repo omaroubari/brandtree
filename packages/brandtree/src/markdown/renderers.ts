@@ -36,6 +36,7 @@ const alternatives = {
   IconGrid,
   LogoMisuse,
   PersonaCard: builtin.PersonaCard,
+  Photo: builtin.Photo,
   PhotoGrid: builtin.PhotoGrid,
   TypeSpecimen,
   ValueGrid,
