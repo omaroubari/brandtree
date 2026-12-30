@@ -12,8 +12,9 @@ Only `packages/brandtree` is publishable; all apps and the monorepo root are pri
 4. Commit the generated `.changeset/*.md` file alongside your code.
 5. Merge your feature PR into `main`. GitHub Actions opens or updates
    **chore: release Brandtree**, combining all pending changesets.
-6. Review and merge that release PR when you're ready to publish. It updates the
-   version, package changelog, and lockfile, and consumes the changeset files.
+6. GitHub automatically merges the release PR once required checks pass. Review
+   the version bump and release notes in the feature PR before merging it.
+   Changes merged close together can ship in the same release.
 7. The release workflow checks and tests the merged code, packs the package,
    publishes it to npm, and creates a GitHub release and tag.
 
@@ -34,17 +35,23 @@ The repository files are ready for npm trusted publishing (OIDC). No `NPM_TOKEN`
 secret is needed. Publishing stays disabled until the repository variable
 `NPM_PUBLISH_ENABLED` is set to `true`; release PRs still work before that.
 
-### 1. Enable release pull requests
+### 1. Configure automatic release PRs
 
-In GitHub repository **Settings → Actions → General → Workflow permissions**,
-enable **Allow GitHub Actions to create and approve pull requests**. The workflow
-requests its own contents and pull-request write permissions.
+Enable **Allow auto-merge** and merge commits in the repository settings.
+Require the GitHub Actions status check `check` on `main` before enabling the
+release workflow. Without a required check, GitHub can merge immediately.
 
-The default GitHub token doesn't trigger CI on bot-created release PRs. To run CI
-before merging one, open **Actions → CI → Run workflow** and select the
-`changeset-release/main` branch. If branch protection requires automatic PR checks,
-use a GitHub App token with `changesets/action/version`'s `github-token` input.
-See the [Changesets automation guide](https://changesets.dev/guide/automating#run-github-actions-for-version-prs).
+Install a private GitHub App on this repository only. Give it read and write
+access to **Contents** and **Pull requests**. Store its client ID in the Actions
+variable `RELEASE_APP_CLIENT_ID` and its PEM private key in the Actions secret
+`RELEASE_APP_PRIVATE_KEY`. Keep the key out of the repository.
+
+The version job uses a short-lived installation token to update the release PR
+and enable auto-merge. This lets CI run without manual approval and lets the
+merge trigger the publish workflow. Only the same-repository branch
+`changeset-release/main` targeting `main` is eligible for automatic merging.
+To pause a pending release, disable auto-merge on that PR. A later update can
+enable it again. Set `NPM_PUBLISH_ENABLED` to `false` to pause publishing.
 
 ### 2. Publish the first version manually
 

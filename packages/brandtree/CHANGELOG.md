@@ -1,5 +1,25 @@
 # brandtree
 
+## 0.4.0
+
+### Minor Changes
+
+- afae934: Add Photo for responsive photographs with optional captions, cropping and color treatments. PhotoGrid shares the same styling and supports independent alt text, focal points and spans that fit the available width.
+
+## 0.3.1
+
+### Patch Changes
+
+- 99ae3f6: Keep `ColorSwatch` values selectable without triggering a copy, preserve channel order in right-to-left layouts, and choose a contrasting foreground when no `on` color is set. Swatches now accept native article attributes and expose styling hooks for their individual parts.
+
+## 0.3.0
+
+### Minor Changes
+
+- 53af857: Set `minItemWidth` on `Grid` to fit columns to the available container width, with `cols` as the maximum. Omit it to keep the existing `cols` and `colsSm` viewport breakpoints.
+
+  Use `data-grid-span="3"` on a direct child to span up to three columns, or `data-grid-wide` to fill a row. Numbered spans shrink as fewer columns fit and fall back to one column in browsers without the required CSS support.
+
 ## 0.2.0
 
 ### Minor Changes

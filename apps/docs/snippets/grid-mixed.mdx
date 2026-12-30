@@ -1,0 +1,18 @@
+import desk from "../assets/photography/photo-01.jpg";
+
+<Grid cols={3} minItemWidth="11rem">
+  <Photo
+    data-grid-span="2"
+    caption="Cover image"
+    src={desk}
+    alt="Monitor and keyboard on a white desk"
+    ratio="2 / 1"
+  />
+  <SpecList
+    items={[
+      { term: "Ratio", value: "2 ∶ 1" },
+      { term: "Format", value: "WebP" },
+    ]}
+  />
+  <Panel data-grid-wide>Keep the monitor centered when cropping.</Panel>
+</Grid>

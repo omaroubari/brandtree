@@ -1,10 +1,12 @@
 ---
+import type { ComponentProps } from "astro/types";
 import { selectSwatches } from "../../brand/selections";
 import type { BrandConfig, BrandSwatch } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
+import Grid from "./Grid.astro";
 import ColorSwatch from "./ColorSwatch.astro";
 
-interface Props {
+interface Props extends ComponentProps<typeof Grid> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Limit and order named swatches by id. Defaults to every configured swatch. */
@@ -13,45 +15,32 @@ interface Props {
   category?: BrandSwatch["category"];
   /** Show CMYK / RGB breakdowns alongside the hex. */
   print?: boolean;
-  class?: string;
 }
 
-const {
-  brand,
-  ui,
-  only,
-  category,
-  print = true,
-  class: className,
-} = Astro.props;
-
+const { brand, ui, only, category, print = true, ...gridProps } = Astro.props;
 const colors = selectSwatches(brand, only, category);
 ---
 
-<div class:list={["palette", className]} data-color-palette>
+<Grid role="list" {...gridProps} data-slot="color-palette">
   {
-    colors.map((c) => (
-      <ColorSwatch brand={brand} ui={ui} color={c} print={print} />
+    colors.map((color) => (
+      <ColorSwatch
+        role="listitem"
+        brand={brand}
+        ui={ui}
+        color={color}
+        print={print}
+      />
     ))
   }
-</div>
+</Grid>
 
 <style>
-  /* Fields butt up against each other with only a hairline between, so the
-	   palette reads as one block of colour across the page. */
-  .palette {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px;
-  }
-
-  /* Three columns, so a two-row swatch on the left leaves a 2 × 2 field beside
-	   it — the arrangement the printed colour page uses, and wide enough for a
-	   long colour name to stay on one line. */
-  @media (min-width: 48rem) {
-    .palette {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: minmax(14rem, auto);
+  @layer components {
+    @media (min-width: 48rem) {
+      :where([data-slot="color-palette"]) {
+        grid-auto-rows: minmax(14rem, auto);
+      }
     }
   }
 </style>

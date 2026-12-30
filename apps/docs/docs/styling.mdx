@@ -62,6 +62,12 @@ structured setting to configuration instead of hardcoding a client value in CSS.
 
 ## Style built-in exhibits
 
+[Grid](/components/grid) exposes `data-slot="grid"` at the root and
+`data-grid-layout="intrinsic"` when it wraps against its own width. Use
+`--grid-gap` for stylesheet overrides in that mode so the column cap accounts
+for the same gap. On direct children, `data-grid-span="2"` spans two tracks
+when available. `data-grid-wide` always spans the entire row.
+
 Use `data-slot` in an imported stylesheet to target a component or one of its
 parts. For example, these rules adjust the clear-space label and only the
 captions inside logo colorways.
@@ -76,16 +82,20 @@ captions inside logo colorways.
 }
 ```
 
-| Root hook | Part hooks |
-| --- | --- |
-| `block` | `block-copy`, `block-note`, `block-content` |
-| `figure` | `figure-caption` |
-| `grid`, `panel`, `logo` | Each hook targets the element itself. |
-| `logo-clearspace` | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
-| `logo-colorways` | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption` |
-| `logo-scaling` | `logo-scaling-list`, `logo-scaling-item`, `logo-scaling-stage`, `logo-scaling-specimen`, `logo`, `logo-scaling-label`, `logo-scaling-caption`, `logo-scaling-minimum`, `logo-scaling-minimum-item`, `logo-scaling-minimum-label`, `logo-scaling-minimum-value`, `logo-scaling-note` |
-| `logo-misuse` | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-title` |
-| `construction-grid` | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption` |
+| Root hook               | Part hooks                                                                                                                                                                                                                                                                                                                             |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block`                 | `block-copy`, `block-note`, `block-content`                                                                                                                                                                                                                                                                                            |
+| `color-palette`         | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
+| `figure`                | `figure-caption`                                                                                                                                                                                                                                                                                                                       |
+| `color-swatch`          | `color-swatch-pigment`, `color-swatch-copy`, `color-swatch-copy-icon`, `color-swatch-details`, `color-swatch-name`, `color-swatch-usage`, `color-swatch-specs`, `color-swatch-spec`                                                                                                                                                    |
+| `grid`, `panel`, `logo` | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
+| `logo-clearspace`       | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
+| `logo-colorways`        | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption`                                                                                                                                                                                                                                                                    |
+| `logo-scaling`          | `logo-scaling-list`, `logo-scaling-item`, `logo-scaling-stage`, `logo-scaling-specimen`, `logo`, `logo-scaling-label`, `logo-scaling-caption`, `logo-scaling-minimum`, `logo-scaling-minimum-item`, `logo-scaling-minimum-label`, `logo-scaling-minimum-value`, `logo-scaling-note`                                                    |
+| `logo-misuse`           | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-title`                                                                                                                                                                                                |
+| `photo`                 | `photo-image`, `figure-caption`                                                                                                                                                                                                                                                                                                        |
+| `photo-grid`            | `photo-grid-item`, `photo-grid-image`, `figure-caption`                                                                                                                                                                                                                                                                                |
+| `construction-grid`     | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                 |
 
 Use `class` or `style` on the exhibit to set its layout. For example,
 `<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />` keeps two columns
