@@ -1,8 +1,10 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
+import Figure from "./Figure.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"figure"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Which family to show. */
@@ -10,7 +12,8 @@ interface Props {
   /** The oversized characters. */
   glyph?: string;
   weight?: number;
-  class?: string;
+  /** Show the baseline, x-height and cap height for a Latin sample. */
+  guides?: boolean;
 }
 
 const {
@@ -19,76 +22,250 @@ const {
   font = "display",
   glyph = "Aa",
   weight = 500,
+  guides = false,
+  "data-slot": dataSlot = "type-specimen",
   class: className,
+  "class:list": classList,
+  style,
+  ...attrs
 } = Astro.props;
 
+const showGuides = guides && /\p{Script=Latin}/u.test(glyph);
 const family = brand.typography.families.find((f) => f.id === font);
+const role = ui.typography[font];
+const weightName = brand.typography.weights.find(
+  (entry) => entry.weight === weight && !entry.italic,
+)?.name;
+const specimenStyle =
+  typeof style === "string"
+    ? `--specimen-family: var(--font-${font}); --specimen-weight: ${weight}; ${style}`
+    : {
+        "--specimen-family": `var(--font-${font})`,
+        "--specimen-weight": weight,
+        ...style,
+      };
 ---
 
-<div class:list={["specimen", className]}>
-  <p
-    class="specimen__glyph"
-    style={`font-family: var(--font-${font}); font-weight: ${weight};`}>
-    {glyph}
-  </p>
-  <div class="specimen__meta">
-    <p class="label">
-      {font === "display" ? ui.typography.display : ui.typography.text}
+<Figure
+  data-slot={dataSlot}
+  {...attrs}
+  class:list={["escape", className, classList]}
+  style={specimenStyle}>
+  <div data-slot="type-specimen-plate">
+    <p data-slot="type-specimen-glyph" dir="auto">
+      {
+        showGuides && (
+          <span data-slot="type-specimen-guides" aria-hidden="true">
+            {(["capHeight", "xHeight", "baseline"] as const).map((metric) => (
+              <span data-slot="type-specimen-guide" data-metric={metric}>
+                <span data-slot="type-specimen-guide-label" class="label">
+                  <bdi>{ui.typography[metric]}</bdi>
+                </span>
+              </span>
+            ))}
+          </span>
+        )
+      }
+      <span data-slot="type-specimen-sample">{glyph}</span>
     </p>
-    <p class="specimen__name" style={`font-family: var(--font-${font});`}>
-      {family?.name}
+  </div>
+  <div slot="caption" data-slot="type-specimen-caption">
+    <p data-slot="type-specimen-role">{role}</p>
+    <p data-slot="type-specimen-identity">
+      {
+        (family?.name || weightName) && (
+          <span data-slot="type-specimen-title">
+            {family?.name && (
+              <bdi data-slot="type-specimen-name">{family.name}</bdi>
+            )}
+            {family?.name && weightName && " "}
+            {weightName && (
+              <bdi data-slot="type-specimen-weight-name">{weightName}</bdi>
+            )}
+          </span>
+        )
+      }
+      <span data-slot="type-specimen-weight">
+        <span class="visually-hidden">{ui.typography.weight} </span>
+        <bdi data-slot="type-specimen-weight-value">{weight}</bdi>
+      </span>
     </p>
-    {family?.foundry && <p class="caption">{family.foundry}</p>}
-    {family?.note && <p class="caption specimen__note">{family.note}</p>}
     {
-      family?.url && (
-        <p class="caption">
-          <a href={family.url} rel="noreferrer noopener" target="_blank">
-            {ui.brand.licenceAndDownloads}
-          </a>
-        </p>
+      (family?.foundry || family?.note || family?.url) && (
+        <div data-slot="type-specimen-details">
+          {family.foundry && (
+            <p>
+              <bdi>{family.foundry}</bdi>
+            </p>
+          )}
+          {family.note && (
+            <p>
+              <bdi>{family.note}</bdi>
+            </p>
+          )}
+          {family.url && (
+            <p>
+              <a href={family.url} rel="noreferrer noopener" target="_blank">
+                {ui.brand.licenceAndDownloads}
+              </a>
+            </p>
+          )}
+        </div>
       )
     }
   </div>
-</div>
+</Figure>
 
 <style>
-  .specimen {
-    display: grid;
-    gap: var(--space-l);
-    align-items: end;
-    border-block-start: var(--rule) solid var(--border);
-    padding-block-start: var(--space-m);
-  }
-
-  @media (min-width: 48rem) {
-    .specimen {
-      grid-template-columns: minmax(0, 1fr) 14rem;
+  @layer components {
+    :where([data-slot="type-specimen-plate"]) {
+      container-type: inline-size;
+      padding-block: clamp(var(--space-m), 4vw, var(--space-xl));
     }
-  }
 
-  .specimen__glyph {
-    font-size: clamp(7rem, 26vw, 20rem);
-    letter-spacing: -0.04em;
-    margin: 0;
-  }
+    :where([data-slot="type-specimen-glyph"]) {
+      display: grid;
+      align-items: baseline;
+      font-family: var(--specimen-family);
+      font-size: clamp(2.5rem, 22vw, 13rem);
+      font-size: clamp(2.5rem, 23cqi, 13rem);
+      font-weight: var(--specimen-weight);
+      min-inline-size: 0;
+      max-inline-size: none;
+      margin: 0;
+      line-height: 1.1;
+      letter-spacing: normal;
+      overflow-wrap: anywhere;
+    }
 
-  .specimen__meta {
-    display: grid;
-    gap: var(--space-2xs);
-    align-content: end;
-    padding-block-end: var(--space-s);
-  }
+    :where([data-slot="type-specimen-sample"]) {
+      grid-area: 1 / 1;
+      justify-self: start;
+      position: relative;
+      min-inline-size: 0;
+    }
 
-  .specimen__name {
-    font-size: var(--text-heading);
-    line-height: var(--text-heading--line-height);
-    letter-spacing: var(--text-heading--letter-spacing);
-    font-weight: var(--text-heading--font-weight);
-  }
+    @media (hover: hover) and (forced-colors: none) {
+      @supports (-webkit-text-stroke: 1px currentColor) {
+        :where([data-slot="type-specimen-sample"]) {
+          -webkit-text-stroke: var(--rule) transparent;
+        }
 
-  .specimen__note {
-    margin-block-start: var(--space-2xs);
-    text-wrap: pretty;
+        @media (prefers-reduced-motion: no-preference) {
+          :where([data-slot="type-specimen-sample"]) {
+            transition:
+              color 150ms var(--ease),
+              -webkit-text-stroke-color 150ms var(--ease);
+          }
+        }
+
+        :where([data-slot="type-specimen-sample"]:hover) {
+          color: transparent;
+          -webkit-text-stroke-color: var(--foreground);
+        }
+      }
+    }
+
+    /* Only the sample contributes text to the grid baseline. The empty
+       anchor shares it, and each rule inherits the glyph’s cap and ex units. */
+    :where([data-slot="type-specimen-guides"]) {
+      display: none;
+      grid-area: 1 / 1;
+      position: relative;
+      block-size: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @supports (width: 1cap) {
+      :where([data-slot="type-specimen-guides"]) {
+        display: block;
+      }
+
+      :where([data-slot="type-specimen-guide"]) {
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        border-block-end: var(--rule) solid var(--border);
+      }
+
+      @media (hover: hover) {
+        :where([data-slot="type-specimen-plate"]:hover)
+          :where([data-slot="type-specimen-guide"]) {
+          border-block-end-color: var(--accent);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          :where([data-slot="type-specimen-guide"]) {
+            transition: border-block-end-color 150ms var(--ease);
+          }
+        }
+      }
+
+      :where([data-metric="capHeight"]) {
+        inset-block-end: 1cap;
+      }
+
+      :where([data-metric="xHeight"]) {
+        inset-block-end: 1ex;
+      }
+
+      :where([data-slot="type-specimen-guide-label"]) {
+        display: none;
+      }
+
+      @container (min-width: 18rem) {
+        :where(
+          [data-slot="type-specimen-guides"]
+            + [data-slot="type-specimen-sample"]
+        ) {
+          margin-inline-end: 6rem;
+        }
+
+        :where([data-slot="type-specimen-guide-label"]) {
+          display: block;
+          position: absolute;
+          inset-inline-end: 0;
+          inset-block-start: 0;
+          transform: translateY(-50%);
+          padding-inline-start: var(--space-xs);
+          background: var(--background);
+          line-height: 1;
+        }
+      }
+    }
+
+    :where([data-slot="type-specimen-caption"]),
+    :where([data-slot="type-specimen-details"]) {
+      display: grid;
+      gap: var(--space-2xs);
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="type-specimen-identity"]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs) var(--space-xs);
+      color: var(--foreground);
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      font-weight: var(--text-heading--font-weight);
+      letter-spacing: normal;
+    }
+
+    :where([data-slot="type-specimen-weight-value"]) {
+      display: block;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-weight: var(--text-caption--font-weight);
+      padding: 0.125em var(--space-2xs);
+      border-radius: var(--radius-sm);
+      background: var(--muted);
+    }
+
+    :where([data-slot="type-specimen-details"]) {
+      margin-block-start: var(--space-xs);
+    }
   }
 </style>

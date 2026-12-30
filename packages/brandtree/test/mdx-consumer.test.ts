@@ -1,6 +1,7 @@
 import { chromium, type Page } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -36,6 +37,8 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
+  config.brand.theme.dark.accent = "neutral-950";
+  config.brand.theme.dark.accentForeground = "white";
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -77,7 +80,15 @@ export default function Badge({ui, dir}: Pick<BrandtreeBaseComponentProps, "ui" 
     join(root, "content/_partial.mdx"),
     `---\ntitle: Partial\n---\n<Glyphs />`,
   );
+  await copyFile(
+    new URL(
+      "../../../apps/sandbox/assets/photography/field.jpg",
+      import.meta.url,
+    ),
+    join(root, "field.jpg"),
+  );
   const content = `---\ntitle: Injection\n---
+import field from '../../field.jpg';
 import Identity from '../../components/Summary.astro';
 import Unrelated from '../../components/Unrelated.astro';
 import Partial from '../_partial.mdx';
@@ -94,6 +105,12 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<TypeSpecimen id="custom-weight" font="text" weight={475} />
+
+<Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
+
+<PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
@@ -174,6 +191,14 @@ import * as Brandtree from 'brandtree/components';
     join(root, "content/en/nested/plain.md"),
     "---\ntitle: Plain Markdown\nsidebar:\n  hidden: true\n---\n## Details\n\nPlain **content**.\n",
   );
+  await writeFile(
+    join(root, "content/en/light.mdx"),
+    "---\ntitle: Light\ncover:\n  background: white\n  foreground: neutral-950\n---\n## First\n\n## Second\n",
+  );
+  await writeFile(
+    join(root, "content/en/dark.mdx"),
+    "---\ntitle: Dark\ncover:\n  background: neutral-950\n---\n",
+  );
   const project = await scanProject(root, { mode: "build" });
   await generateRuntime(project);
   // One process owns each Astro lifecycle. Captured dev HTML exercises the same
@@ -229,6 +254,8 @@ await build({root, logLevel: 'silent'});
     fallbackMarkdown,
     devMarkdown,
   ]) {
+    expect(output).toContain("![Field at dawn]");
+    expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -286,13 +313,15 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
-    const palettes = page!.split("data-color-palette");
-    expect(palettes).toHaveLength(4);
+    const palettes = page!
+      .split(/<div\b[^>]*data-slot="color-palette"[^>]*>/u)
+      .slice(1);
+    expect(palettes).toHaveLength(2);
     const swatchCount = (part: string) =>
-      (part.match(/data-copy-color=/g) ?? []).length;
+      (part.match(/<article\b[^>]*data-slot="color-swatch"/g) ?? []).length;
     // Both default-all and category-filtered palettes render without author plumbing.
-    expect(swatchCount(palettes[1]!)).toBe(config.brand.colors.swatches.length);
-    expect(swatchCount(palettes[2]!)).toBe(
+    expect(swatchCount(palettes[0]!)).toBe(config.brand.colors.swatches.length);
+    expect(swatchCount(palettes[1]!)).toBe(
       config.brand.colors.swatches.filter(
         (color) => color.category === "primary",
       ).length,
@@ -339,12 +368,23 @@ async function checkRenderedLayouts(
       return route.abort();
     });
 
+    await checkCoverToggle(page, dist);
+
     for (const [locale, dir] of [
       ["en", "ltr"],
       ["ar", "rtl"],
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const custom = page.locator("#custom-weight");
+      expect(
+        await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
+      ).toBe(0);
+      expect(
+        await custom
+          .locator('[data-slot="type-specimen-weight-value"]')
+          .innerText(),
+      ).toBe("475");
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -356,6 +396,28 @@ async function checkRenderedLayouts(
           );
         expect(visible).toEqual([colorScheme]);
       }
+
+      const photo = page.locator('figure[data-slot="photo"]');
+      const image = photo.locator(':scope > img[data-slot="photo-image"]');
+      expect(
+        await image.evaluate((img) => img.clientWidth === img.clientHeight),
+      ).toBe(true);
+      expect(await image.getAttribute("alt")).toBe("Field at dawn");
+      expect(await image.getAttribute("srcset")).toContain("400w");
+      expect(
+        await image.evaluate((img) => getComputedStyle(img).objectPosition),
+      ).toBe("25% 75%");
+      expect(await photo.locator("figcaption").textContent()).toBe(
+        "Use soft light",
+      );
+      const gridImages = page.locator(
+        '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
+      );
+      expect(
+        await gridImages.evaluateAll((images) =>
+          images.map((img) => img.getAttribute("alt")),
+        ),
+      ).toEqual(["", "", "Legacy caption", ""]);
 
       const markers = await page
         .locator(
@@ -380,6 +442,76 @@ async function checkRenderedLayouts(
     }
   } finally {
     await browser.close();
+  }
+}
+
+async function checkCoverToggle(page: Page, dist: string) {
+  const trigger = page.locator('[data-slot="sidebar-trigger"]');
+  for (const slug of ["nested/plain", "light", "dark"]) {
+    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const theme of [
+        "system",
+        colorScheme === "dark" ? "light" : "dark",
+      ]) {
+        const url = "http://localhost/cover";
+        await page.route(
+          url,
+          (route) =>
+            route.fulfill({
+              contentType: "text/html",
+              body: html.replace(
+                'data-theme="system"',
+                `data-theme="${theme}"`,
+              ),
+            }),
+          { times: 1 },
+        );
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(url);
+        expect(await page.locator("html").getAttribute("data-theme")).toBe(
+          theme,
+        );
+        await trigger.evaluate((el) => {
+          el.style.transition = "none";
+        });
+        const [ink, background] = await page
+          .locator(".opener")
+          .evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.backgroundColor] as const;
+          });
+        const colors = () =>
+          trigger.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.borderTopColor, style.backgroundColor];
+          });
+        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
+        await page.keyboard.press("Tab");
+        await trigger.focus();
+        expect(
+          await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
+        ).toContain(ink);
+        await trigger.hover();
+        expect(await colors()).toEqual([background, ink, ink]);
+
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 375, height: 800 });
+        if (slug === "light") {
+          const bar = await page
+            .locator("[data-toc-mobile] nav")
+            .evaluate((el) => {
+              const style = getComputedStyle(el);
+              return [style.color, style.borderBottomColor];
+            });
+          expect((await colors()).slice(0, 2)).toEqual(bar);
+        } else {
+          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
+        }
+      }
+    }
   }
 }
 
@@ -412,6 +544,29 @@ async function checkGrid(page: Page, rtl: boolean) {
       .locator("div")
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
+
+  const photos = page.locator('[data-slot="photo-grid"]');
+  expect(await photos.getAttribute("class")).toContain("fixture-photos");
+  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
+  for (const [width, columns] of [
+    [320, 1],
+    [520, 2],
+    [800, 3],
+  ] as const) {
+    const layout = await photos.evaluate((grid, size) => {
+      grid.style.width = size + "px";
+      return {
+        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        span: getComputedStyle(grid.firstElementChild!).gridColumn,
+        overflow: grid.scrollWidth > grid.clientWidth,
+      };
+    }, width);
+    expect(layout).toEqual({
+      tracks: columns,
+      span: `span ${Math.min(2, columns)}`,
+      overflow: false,
+    });
+  }
 
   const sparse = page.locator("#sparse");
   expect(
