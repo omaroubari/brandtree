@@ -4,6 +4,6 @@ import PreviewShell from "../previews/PreviewShell.astro";
 import { demoBrand as brand, demoUI as ui } from "../previews/brand";
 ---
 
-<PreviewShell colorInteractions>
-  <ColorPalette brand={brand} ui={ui} category="primary" />
+<PreviewShell copyColor>
+  <ColorPalette brand={brand} ui={ui} category="primary" cols={2} colsSm={2} />
 </PreviewShell>

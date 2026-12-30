@@ -28,7 +28,9 @@ Define their names, categories, and color values in [Colors](/colors).
 
 ### Show primary colors
 
-Use `category` to show one configured group of swatches.
+Use `category` to show one group. Set both `cols` and `colsSm` to `2` to keep
+two colors side by side at every viewport width. The sample brand has three
+primary colors, so the third starts a new row.
 
 <ComponentPreview path="color-palette-primary" code={example0} />
 
@@ -42,7 +44,8 @@ The primary and secondary examples filter the same configured palette.
 
 ### Select and order swatches
 
-Pass swatch IDs to `only` in the order you want them displayed. This example takes the first two configured swatches and reverses their order.
+Pass swatch IDs to `only` in display order. This example reverses the first
+two swatches and uses a smaller gap between them.
 
 <ComponentPreview path="color-palette-selected" code={example1} />
 
@@ -71,10 +74,26 @@ Without a selector, the palette shows every entry in `brand.colors.swatches`.
 `only` takes precedence over `category`, even when both are provided. An unknown
 ID in `only` throws an error; a category with no matching swatches renders no swatches.
 
+Select a color field to copy its original CSS value, or tab to it and press Enter.
+
 These selectors use named swatch IDs. For shade families from
 `brand.colors.palette`, use [ColorScale](/components/color-scale).
 
+## Responsive layout
+
+ColorPalette uses [Grid](/components/grid). Below `48rem` it defaults to one
+column. At `48rem` and above it defaults to three columns with a minimum row
+height of `14rem`. Filtering leaves the column count unchanged. Set `cols={1}`
+for a single full-width swatch on desktop.
+
+Each [ColorSwatch](/components/color-swatch) is a direct grid child. Choose
+column counts that accommodate any configured swatch spans.
+
 ## API reference
+
+Native `<div>` attributes pass through to the grid root. Target
+`[data-slot="color-palette"]` to style the grid and
+`[data-slot="color-swatch"]` to style individual swatches.
 
 <TypeTable
   type={{
@@ -104,6 +123,25 @@ These selectors use named swatch IDs. For shade families from
       type: "boolean",
       description: "Show CMYK / RGB breakdowns alongside the hex.",
       default: "true",
+    },
+    cols: {
+      type: "number",
+      default: "3",
+      description: "Columns at viewport widths of 48rem and above.",
+    },
+    colsSm: {
+      type: "number",
+      default: "1",
+      description: "Columns below 48rem.",
+    },
+    gap: {
+      type: "string",
+      default: "var(--space-m)",
+      description: "Space between swatches as a CSS length or spacing token.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline grid styles. An inline gap overrides the gap prop.",
     },
     class: {
       type: "string",

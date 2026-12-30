@@ -13,6 +13,9 @@ import example1 from "../../snippets/photo-grid-duotone.mdx?raw";
 
 ## Usage
 
+For a single image, use [Photo](/components/photo). It shares the grid’s
+frame and treatments and keeps the image’s natural proportions by default.
+
 Import image files so Astro can optimize them and generate responsive sources.
 The path below assumes a page at the content root; use your own asset and adjust
 the path for nested or localized content.
@@ -20,16 +23,26 @@ the path for nested or localized content.
 ```mdx
 import photo from "../assets/photography/photo-01.jpg";
 
-<PhotoGrid images={[{ src: photo, caption: "The studio in morning light" }]} />
+<PhotoGrid
+  images={[
+    {
+      src: photo,
+      alt: "A desktop monitor and laptop on a white desk",
+      caption: "Quiet background; leave negative space for a headline.",
+      focalPoint: [30, 50],
+    },
+  ]}
+/>
 ```
 
-Use a bare imported image when it is decorative. Add a caption when the image
-needs a visible description and alt text.
+Use `alt` to describe what is visible and `caption` to explain why the example
+follows the guidelines. Use a bare imported image when it is decorative.
 
 ## Examples
 
-The first preview uses the default `treatment="none"`, with one captioned image
-object and one bare decorative image. Compare it with the treatments below.
+The first preview compares two crops of the same image with the default
+`treatment="none"`. The supporting crop has a visible note but no duplicate
+image announcement. Compare it with the treatments below.
 
 ### Apply a monochrome treatment
 
@@ -45,27 +58,37 @@ Use `span: 2` to give the first image a full row in a two-column grid. The `duot
 
 ## Images and responsive spans
 
-Each caption also supplies the image’s alt text. Without a caption, the image is
-treated as decorative. The component accepts imported image metadata, not plain
-URL strings. Images crop to the chosen `ratio`.
+Caption-only examples still use the caption as alternative text. To keep a
+visible note but mark its image decorative, pass `alt: ""`. The component
+accepts imported image metadata, not plain URL strings.
 
-Below `48rem`, the grid uses two columns regardless of `cols`. Keep spans at `1`
-or `2`, and no greater than your desktop column count, so an item does not create
-extra grid columns. A span changes the tile’s width; `ratio` still determines
-that tile’s width-to-height proportion.
+Images crop to the chosen `ratio`. Set `focalPoint: [x, y]` to anchor the
+crop (0–100 percent from the image’s left and top). The default is centered;
+coordinates refer to the image itself and do not flip in right-to-left pages.
+
+[Grid](/components/grid) fits as many columns as the available width allows,
+up to `cols`. Each column needs `14rem` plus its share of the gap. A single
+column can shrink below that minimum. A photo with `span: 2` fills the row
+when only one or two columns fit. Photos stay in source order.
 
 ## API reference
+
+Native `<div>` attributes, including `class` and `style`, apply directly to the
+`photo-grid` element. Each `photo-grid-item` figure is a direct grid child
+and contains a `photo-grid-image` and an optional `figure-caption`.
+See [styling hooks](/styling) for the full list.
 
 <TypeTable
   type={{
     images: {
-      type: "Array< ImageMetadata | { src: ImageMetadata; caption?: string; span?: number } >",
+      type: "Array< ImageMetadata | { src: ImageMetadata; caption?: string; alt?: string; span?: number; focalPoint?: readonly [number, number] } >",
       required: true,
       description:
-        "Imported Astro images, optionally wrapped with a caption and column span (default 1).",
+        "Imported Astro images, optionally wrapped with a caption, alternative text, column span, and crop anchor.",
     },
     cols: {
       type: "number",
+      description: "Maximum number of columns.",
       default: "3",
     },
     ratio: {
@@ -81,7 +104,7 @@ that tile’s width-to-height proportion.
     },
     class: {
       type: "string",
-      description: "Additional class on the outer element.",
+      description: "Additional class on the grid itself.",
     },
   }}
 />

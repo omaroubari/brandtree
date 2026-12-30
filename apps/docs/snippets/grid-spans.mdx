@@ -1,0 +1,35 @@
+import desk from "../assets/photography/photo-01.jpg";
+import portrait from "../assets/photography/persona-portrait.jpg";
+
+<Grid cols={4} minItemWidth="8rem">
+  <Photo
+    data-grid-span="3"
+    caption="Workspace"
+    src={desk}
+    alt="Monitor and keyboard on a white desk"
+    ratio="3 / 1"
+  />
+  <Photo
+    caption="Portrait"
+    src={portrait}
+    alt="Woman working on a laptop"
+    ratio="1 / 1"
+    focalPoint={[50, 35]}
+  />
+  <Photo
+    data-grid-span="2"
+    caption="Landscape crop"
+    src={portrait}
+    alt="Woman working on a laptop"
+    ratio="3 / 2"
+    focalPoint={[50, 40]}
+  />
+  <Photo
+    data-grid-span="2"
+    caption="Desk detail"
+    src={desk}
+    alt="Monitor and keyboard on a white desk"
+    ratio="3 / 2"
+    focalPoint={[50, 100]}
+  />
+</Grid>

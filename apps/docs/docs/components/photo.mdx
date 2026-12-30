@@ -1,0 +1,90 @@
+---
+title: Photo
+description: Display a responsive photograph in a branded frame with an optional caption.
+---
+
+import previewCode from "../../snippets/photo.mdx?raw";
+import fitCode from "../../snippets/photo-fit.mdx?raw";
+
+<ComponentPreview path="photo" code={previewCode} />
+
+## Usage
+
+Import the photograph relative to your MDX file. This example assumes a page
+directly inside `content/`. For a page inside `content/en/`, use `../../assets/`.
+
+```mdx
+import photo from "../assets/photography/photo-01.jpg";
+
+<Photo src={photo} alt="A desktop monitor and laptop on a white desk" />
+```
+
+`Photo` keeps the original proportions and generates responsive image sources.
+It includes its own [Figure](/components/figure). Use `alt` to describe the
+image and `caption` for a visible note about the composition. For a decorative
+image, pass `alt=""`.
+
+## Examples
+
+### Compare a crop with the full photograph
+
+The monochrome example fills a square and anchors the crop near the laptop.
+The duotone example uses the brand’s primary color and keeps every edge of
+the photograph visible inside the same square.
+
+<ComponentPreview path="photo-fit" code={fitCode} />
+
+Use [Grid](/components/grid) when each photo needs its own settings.
+Use [Photo Grid](/components/photo-grid) for a shared ratio and treatment
+with optional column spans.
+
+## API reference
+
+Native `<figure>` attributes, including `class` and `style`, pass through to the
+outer figure. The image and optional caption are direct children. Use the
+[styling hooks](/styling) to style the figure (`photo`), image (`photo-image`),
+or caption (`figure-caption`).
+
+<TypeTable
+  type={{
+    src: {
+      type: "ImageMetadata",
+      required: true,
+      description: "An imported Astro image.",
+    },
+    alt: {
+      type: "string",
+      required: true,
+      description: "Alternative text. Use an empty string for decorative images.",
+    },
+    caption: {
+      type: "string",
+      description: "Visible text below the photograph.",
+    },
+    ratio: {
+      type: "string",
+      default: "Image proportions",
+      description: "Frame width divided by height, such as 3 / 2.",
+    },
+    fit: {
+      type: '"cover" | "contain"',
+      default: '"cover"',
+      description: "Fill the frame by cropping or show the entire photograph.",
+    },
+    focalPoint: {
+      type: "readonly [number, number]",
+      default: "[50, 50]",
+      description: "Horizontal and vertical position in percentages from the left and top, including on right-to-left pages.",
+    },
+    treatment: {
+      type: '"none" | "mono" | "duotone"',
+      default: '"none"',
+      description: "Keep the original colors, use grayscale, or tint with the brand’s primary color.",
+    },
+    sizes: {
+      type: "string",
+      default: '"auto, 100vw"',
+      description: "Help browsers select a responsive source using the image’s expected display width.",
+    },
+  }}
+/>
