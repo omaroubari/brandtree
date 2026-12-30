@@ -27,8 +27,6 @@ export default defineConfig({
     },
   },
   navigation: {
-    tabs: [{ label: "Docs", path: "/docs" }],
-    // Group by author workflow while keeping published page URLs stable.
     sidebar: [
       {
         label: "Getting started",
@@ -131,6 +129,7 @@ export default defineConfig({
               },
             ],
           },
+          "/docs/assets",
           "/docs/media",
           "/docs/customization",
           "/docs/styling",
