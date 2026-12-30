@@ -1,0 +1,39 @@
+name: Brandtree issue agent
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions: {}
+
+concurrency:
+  group: issue-agent-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  handle:
+    if: >-
+      github.repository == 'omaroubari/brandtree' &&
+      (github.event.action == 'opened' || github.event.label.name == 'codex-approved')
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - name: Run approved issue in Promigence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
+          CODEX_AUTH_B64: ${{ secrets.CODEX_AUTH_B64 }}
+        run: node .github/issue-agent/dispatch.mjs
