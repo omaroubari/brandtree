@@ -42,10 +42,13 @@ Set `mark="brandmark"` to apply the same approved combinations to the standalone
 Replace `brand.logo.colorways` in `brandtree.config.ts` to change the rendered
 pairs. This fragment uses the universal `black` and `white` references. Add
 palette tokens from your own configuration for other approved combinations.
-Each card identifies the artwork and background separately, with their
-palette names and source CSS color values. A label is optional; the pair
-still identifies the example. The plate always shows the authored colors,
-independent of the surrounding light or dark theme.
+
+Each example shows two swatches beside an optional label. The first represents
+the artwork and the second represents the background. Activate either swatch to
+copy its CSS value. The popover shows the palette name and value. Press Escape
+or tap outside to dismiss it.
+Browsers that support `interestfor` also show the details on hover or keyboard
+focus. The artwork keeps its authored colors in both light and dark themes.
 
 ```ts
 colorways: [

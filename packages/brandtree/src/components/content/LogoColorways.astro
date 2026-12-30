@@ -58,30 +58,50 @@ const colorways = brand.logo.colorways.map((way) => ({
           />
         </Panel>
         <Fragment slot="caption">
-          {label && <bdi data-slot="logo-colorway-label">{label}</bdi>}
-          <dl data-slot="logo-colorway-pair">
-            {(
-              [
-                [ui.color.artwork, foreground],
-                [ui.color.background, background],
-              ] as const
-            ).map(([role, color]) => (
-              <div data-slot="logo-colorway-color">
-                <dt data-slot="logo-colorway-role">{role}</dt>
-                <dd data-slot="logo-colorway-spec">
-                  <span
-                    data-slot="logo-colorway-chip"
-                    style={{ "--colorway-chip": color.css }}
-                    aria-hidden="true"
-                  />
-                  <bdi data-slot="logo-colorway-name">{color.name}</bdi>
-                  <code data-slot="logo-colorway-value" dir="ltr">
-                    {color.value}
-                  </code>
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <div data-slot="logo-colorway-caption">
+            {label && <bdi data-slot="logo-colorway-label">{label}</bdi>}
+            <div data-slot="logo-colorway-pair">
+              {(
+                [
+                  [ui.color.artwork, foreground],
+                  [ui.color.background, background],
+                ] as const
+              ).map(([role, color]) => {
+                const specId = `colorway-${crypto.randomUUID()}`;
+                // Astro's button types don't include interestfor yet.
+                const targets = { popovertarget: specId, interestfor: specId };
+                return (
+                  <div data-slot="logo-colorway-color">
+                    <button
+                      type="button"
+                      data-slot="logo-colorway-chip"
+                      data-copy-color={color.value}
+                      style={{ "--colorway-chip": color.css }}
+                      {...targets}>
+                      <span
+                        class="soft-outline"
+                        data-slot="logo-colorway-pigment"
+                        aria-hidden="true"
+                      />
+                      <span class="sr-only" data-slot="logo-colorway-role">
+                        {ui.actions.copy} {role} <bdi>{color.name}</bdi>{" "}
+                        <bdi dir="ltr">{color.value}</bdi>
+                      </span>
+                    </button>
+                    <div
+                      id={specId}
+                      popover="auto"
+                      data-slot="logo-colorway-spec">
+                      <bdi data-slot="logo-colorway-name">{color.name}</bdi>
+                      <code data-slot="logo-colorway-value" dir="ltr">
+                        {color.value}
+                      </code>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </Fragment>
       </Figure>
     ))
@@ -110,73 +130,72 @@ const colorways = brand.logo.colorways.map((way) => ({
       inline-size: min(42%, 5rem);
     }
 
-    :where([data-slot="figure-caption"]) {
-      min-inline-size: 0;
-      border-block-start: var(--rule) solid var(--border);
+    :where([data-slot="logo-colorway-caption"]) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
     }
 
     :where([data-slot="logo-colorway-label"]) {
-      display: block;
-      padding: var(--space-xs) var(--space-s);
-      border-block-end: var(--rule) solid var(--border);
       color: var(--foreground);
       font-weight: 600;
       overflow-wrap: anywhere;
     }
 
     :where([data-slot="logo-colorway-pair"]) {
-      margin: 0;
-    }
-
-    :where([data-slot="logo-colorway-color"]) {
-      display: grid;
-      grid-template-columns: minmax(4.25rem, 0.65fr) minmax(0, 1fr);
-      gap: var(--space-xs);
-      align-items: start;
-      padding: var(--space-xs) var(--space-s);
-      color: var(--foreground);
-      font-size: var(--text-label);
-      line-height: var(--text-label--line-height);
-      overflow-wrap: anywhere;
-    }
-
-    :where(
-      [data-slot="logo-colorway-color"] + [data-slot="logo-colorway-color"]
-    ) {
-      border-block-start: var(--rule) solid var(--border);
-    }
-
-    :where([data-slot="logo-colorway-role"], [data-slot="logo-colorway-spec"]) {
-      min-inline-size: 0;
-    }
-
-    :where([data-slot="logo-colorway-spec"]) {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 0 var(--space-xs);
-      align-items: center;
-      margin: 0;
+      display: flex;
+      margin-inline-start: auto;
     }
 
     :where([data-slot="logo-colorway-chip"]) {
-      inline-size: 0.8em;
-      block-size: 0.8em;
-      border: var(--rule) solid var(--border);
-      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      /* Keep the focus ring concentric with the smaller pigment. */
+      border-radius: calc(var(--radius-sm) + 0.25rem);
+      cursor: pointer;
+      interest-delay: 0.15s;
+    }
+
+    :where([data-slot="logo-colorway-chip"]:focus-visible) {
+      outline-offset: -1px;
+    }
+
+    :where([data-slot="logo-colorway-pigment"]) {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: var(--radius-sm);
       background: var(--colorway-chip);
     }
 
-    :where([data-slot="logo-colorway-name"]) {
-      font-weight: 600;
+    :where([data-slot="logo-colorway-spec"]) {
+      max-inline-size: min(18rem, 90vw);
+      padding: var(--space-xs) var(--space-s);
+      border: var(--rule) solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      overflow-wrap: anywhere;
     }
 
-    :where([data-slot="logo-colorway-value"]) {
-      grid-column: 2;
-      justify-self: start;
-      max-inline-size: 100%;
-      color: var(--muted-foreground);
-      font-size: 0.9em;
-      text-align: start;
+    @supports (position-area: block-start span-inline-start) {
+      :where([data-slot="logo-colorway-spec"]) {
+        inset: auto;
+        margin: 0;
+        position-area: block-start span-inline-start;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
+      }
+    }
+
+    :where([data-slot="logo-colorway-spec"]:popover-open) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
     }
   }
 </style>
