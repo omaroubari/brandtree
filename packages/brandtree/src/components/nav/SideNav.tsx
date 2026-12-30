@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import {
   Sidebar,
@@ -41,6 +41,7 @@ interface Props {
   dir: "ltr" | "rtl";
   localeSwitch: LocaleSwitchOption[];
   navigationRoot: string;
+  triggerColors: { background: string; color: string };
   children: ReactNode;
   content?: ReactNode;
 }
@@ -86,6 +87,7 @@ export default function SideNav({
   dir,
   localeSwitch,
   navigationRoot,
+  triggerColors,
   children,
   content,
 }: Props) {
@@ -150,10 +152,18 @@ export default function SideNav({
         </SidebarFooter>
       </Sidebar>
 
-      <div className="relative min-w-0 flex-1" data-page-shell>
+      <div
+        className="relative min-w-0 flex-1"
+        data-page-shell
+        style={
+          {
+            "--trigger-background": triggerColors.background,
+            "--trigger-foreground": triggerColors.color,
+          } as CSSProperties
+        }>
         <SidebarTrigger
           label={ui.nav.toggleSidebar}
-          className="text-primary-foreground hover:bg-primary-foreground hover:text-primary border-primary-foreground absolute inset-s-(--page-gutter) top-(--space-m) z-30 rounded-full"
+          className="absolute inset-s-(--page-gutter) top-(--space-m) z-30 rounded-full border-(--trigger-foreground) text-(color:--trigger-foreground) hover:bg-(--trigger-foreground) hover:text-(color:--trigger-background) focus-visible:border-(--trigger-foreground) focus-visible:ring-(color:--trigger-foreground)"
           variant="outline"
           size="icon"
         />

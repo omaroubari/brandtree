@@ -37,6 +37,8 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
+  config.brand.theme.dark.accent = "neutral-950";
+  config.brand.theme.dark.accentForeground = "white";
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -103,6 +105,8 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<TypeSpecimen id="custom-weight" font="text" weight={475} />
 
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
@@ -186,6 +190,14 @@ import * as Brandtree from 'brandtree/components';
   await writeFile(
     join(root, "content/en/nested/plain.md"),
     "---\ntitle: Plain Markdown\nsidebar:\n  hidden: true\n---\n## Details\n\nPlain **content**.\n",
+  );
+  await writeFile(
+    join(root, "content/en/light.mdx"),
+    "---\ntitle: Light\ncover:\n  background: white\n  foreground: neutral-950\n---\n## First\n\n## Second\n",
+  );
+  await writeFile(
+    join(root, "content/en/dark.mdx"),
+    "---\ntitle: Dark\ncover:\n  background: neutral-950\n---\n",
   );
   const project = await scanProject(root, { mode: "build" });
   await generateRuntime(project);
@@ -356,12 +368,23 @@ async function checkRenderedLayouts(
       return route.abort();
     });
 
+    await checkCoverToggle(page, dist);
+
     for (const [locale, dir] of [
       ["en", "ltr"],
       ["ar", "rtl"],
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const custom = page.locator("#custom-weight");
+      expect(
+        await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
+      ).toBe(0);
+      expect(
+        await custom
+          .locator('[data-slot="type-specimen-weight-value"]')
+          .innerText(),
+      ).toBe("475");
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -419,6 +442,76 @@ async function checkRenderedLayouts(
     }
   } finally {
     await browser.close();
+  }
+}
+
+async function checkCoverToggle(page: Page, dist: string) {
+  const trigger = page.locator('[data-slot="sidebar-trigger"]');
+  for (const slug of ["nested/plain", "light", "dark"]) {
+    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const theme of [
+        "system",
+        colorScheme === "dark" ? "light" : "dark",
+      ]) {
+        const url = "http://localhost/cover";
+        await page.route(
+          url,
+          (route) =>
+            route.fulfill({
+              contentType: "text/html",
+              body: html.replace(
+                'data-theme="system"',
+                `data-theme="${theme}"`,
+              ),
+            }),
+          { times: 1 },
+        );
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(url);
+        expect(await page.locator("html").getAttribute("data-theme")).toBe(
+          theme,
+        );
+        await trigger.evaluate((el) => {
+          el.style.transition = "none";
+        });
+        const [ink, background] = await page
+          .locator(".opener")
+          .evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.backgroundColor] as const;
+          });
+        const colors = () =>
+          trigger.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.borderTopColor, style.backgroundColor];
+          });
+        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
+        await page.keyboard.press("Tab");
+        await trigger.focus();
+        expect(
+          await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
+        ).toContain(ink);
+        await trigger.hover();
+        expect(await colors()).toEqual([background, ink, ink]);
+
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 375, height: 800 });
+        if (slug === "light") {
+          const bar = await page
+            .locator("[data-toc-mobile] nav")
+            .evaluate((el) => {
+              const style = getComputedStyle(el);
+              return [style.color, style.borderBottomColor];
+            });
+          expect((await colors()).slice(0, 2)).toEqual(bar);
+        } else {
+          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
+        }
+      }
+    }
   }
 }
 

@@ -31,6 +31,8 @@ export const ar = {
     cmyk: "CMYK",
   },
   content: {
+    icon: "أيقونة",
+    icons: "أيقونات",
     note: "ملاحظة",
     do: "افعل",
     dont: "لا تفعل",
@@ -68,6 +70,9 @@ export const ar = {
     leading: "التباعد الرأسي",
     tracking: "التقارب",
     weight: "السماكة",
+    capHeight: "ارتفاع الحروف الكبيرة",
+    xHeight: "ارتفاع حرف x",
+    baseline: "خط الأساس",
     print: "الطباعة",
     display: "عرض",
     text: "نص",

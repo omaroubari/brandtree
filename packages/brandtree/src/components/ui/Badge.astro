@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"bdi">;
+
+const { "data-slot": dataSlot = "badge", ...attrs } = Astro.props;
+---
+
+<bdi {...attrs} data-slot={dataSlot}><slot /></bdi>
+
+<style>
+  @layer components {
+    :where(bdi) {
+      display: inline-block;
+      padding: 0.125em var(--space-2xs);
+      border-radius: var(--radius-sm);
+      background: var(--muted);
+      color: var(--foreground);
+      font-family: var(--font-body);
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-weight: var(--text-caption--font-weight);
+      letter-spacing: var(--text-caption--letter-spacing);
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

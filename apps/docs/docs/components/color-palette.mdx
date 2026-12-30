@@ -18,7 +18,7 @@ import brandOverrideCode from "../../snippets/color-palette-brand-override.mdx?r
 ## Usage
 
 Display every configured swatch using the current page’s brand.
-Define their names, categories, and color values in [Colors](/colors).
+Define their names, categories, and color values in [Colors](/docs/colors).
 
 ```mdx
 <ColorPalette />
@@ -77,16 +77,16 @@ ID in `only` throws an error; a category with no matching swatches renders no sw
 Select a color field to copy its original CSS value, or tab to it and press Enter.
 
 These selectors use named swatch IDs. For shade families from
-`brand.colors.palette`, use [ColorScale](/components/color-scale).
+`brand.colors.palette`, use [ColorScale](/docs/components/color-scale).
 
 ## Responsive layout
 
-ColorPalette uses [Grid](/components/grid). Below `48rem` it defaults to one
+ColorPalette uses [Grid](/docs/components/grid). Below `48rem` it defaults to one
 column. At `48rem` and above it defaults to three columns with a minimum row
 height of `14rem`. Filtering leaves the column count unchanged. Set `cols={1}`
 for a single full-width swatch on desktop.
 
-Each [ColorSwatch](/components/color-swatch) is a direct grid child. Choose
+Each [ColorSwatch](/docs/components/color-swatch) is a direct grid child. Choose
 column counts that accommodate any configured swatch spans.
 
 ## API reference
