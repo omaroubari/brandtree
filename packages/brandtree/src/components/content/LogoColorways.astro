@@ -32,11 +32,17 @@ const colorways = brand.logo.colorways.map((way) => ({
 }));
 ---
 
-<Grid {...attrs} data-slot="logo-colorways" cols={columns} data-mark={mark}>
+<Grid
+  {...attrs}
+  data-slot="logo-colorways"
+  cols={columns}
+  minItemWidth="13rem"
+  data-mark={mark}>
   {
     colorways.map(({ id, label, foreground, background }) => (
       <Figure data-slot="logo-colorway" data-colorway={id}>
         <Panel
+          ratio="3 / 2"
           style={{
             "--colorway-background": background.css,
             "--colorway-foreground": foreground.css,
@@ -84,32 +90,8 @@ const colorways = brand.logo.colorways.map((way) => ({
 
 <style>
   @layer components {
-    :where([data-slot="logo-colorways"]) {
-      --colorway-gap: var(--space-m);
-      min-inline-size: 0;
-      gap: var(--colorway-gap);
-      grid-template-columns: repeat(
-        auto-fill,
-        minmax(
-          max(
-            min(100%, 13rem),
-            calc((100% - (var(--cols) - 1) * var(--colorway-gap)) / var(--cols))
-          ),
-          1fr
-        )
-      );
-    }
-
-    :where([data-slot="logo-colorway"]) {
-      gap: 0;
-      grid-template-rows: auto 1fr;
-      border: var(--rule) solid var(--border);
-      background: var(--background);
-    }
-
     :where([data-slot="panel"]) {
-      aspect-ratio: 3 / 2;
-      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+      border-radius: var(--radius);
       background: var(--colorway-background);
       color: var(--colorway-foreground);
       padding: 0;
