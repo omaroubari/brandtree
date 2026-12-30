@@ -11,12 +11,51 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  handle:
+  research:
+    outputs:
+      ready: ${{ steps.agent.outputs.ready }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
     if: >-
       github.repository == 'omaroubari/brandtree' &&
       (github.event.action == 'opened' || github.event.label.name == 'codex-approved')
     runs-on: ubuntu-latest
     timeout-minutes: 65
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+      - name: Run approved issue in Promigence
+        id: agent
+        env:
+          AGENT_READ_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
+          CODEX_AUTH_B64: ${{ secrets.CODEX_AUTH_B64 }}
+        run: node .github/issue-agent/dispatch.mjs research
+      - uses: actions/upload-artifact@v4
+        id: upload
+        if: steps.agent.outputs.ready == 'true'
+        with:
+          name: issue-result-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/issue-result.json
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: research
+    if: needs.research.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       issues: write
@@ -29,11 +68,13 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - uses: pnpm/action-setup@v6
-      - name: Run approved issue in Promigence
+      - uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.research.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}
+      - name: Recheck issue and publish
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          PROMIGENCE_API_KEY: ${{ secrets.PROMIGENCE_API_KEY }}
-          CODEX_AUTH_B64: ${{ secrets.CODEX_AUTH_B64 }}
-        run: node .github/issue-agent/dispatch.mjs
+        run: node .github/issue-agent/dispatch.mjs publish

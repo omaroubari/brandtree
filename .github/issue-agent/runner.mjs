@@ -20,9 +20,12 @@ export async function decide({ number, title, body }, runner) {
       Buffer.from(process.env.CODEX_AUTH_B64, "base64"),
       { mode: 0o600 },
     );
-    for (const name of ["sandbox-tools.mjs", "result.json"])
+    await writeFile(join(dir, "github-read"), process.env.AGENT_READ_TOKEN, {
+      mode: 0o600,
+    });
+    for (const name of ["sandbox-tools.mjs", "lookup.mjs", "result.json"])
       await runner.upload(join(import.meta.dirname, name), name);
-    for (const name of ["issue", "credential"])
+    for (const name of ["issue", "credential", "github-read"])
       await runner.upload(join(dir, name), name);
   } finally {
     await rm(dir, { recursive: true, force: true });

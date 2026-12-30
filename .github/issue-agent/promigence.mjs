@@ -93,6 +93,8 @@ export async function create({ number, repo, base }, call = cli) {
     await remote(
       id,
       `set -eu
+if ! command -v gh >/dev/null; then apt-get update -qq && apt-get install -y -qq gh; fi
+gh --version
 useradd -m -s /bin/bash worker
 chown worker:worker ${root}
 mkdir -m 700 /root/agent

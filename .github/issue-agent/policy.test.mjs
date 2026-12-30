@@ -129,7 +129,13 @@ test("remote output preserves patch bytes and rejects failed or truncated result
 
 import { decide } from "./runner.mjs";
 import { readFile } from "node:fs/promises";
-test("the remote client gets the issue as data and never receives GitHub credentials", async (t) => {
+test("the remote client gets only the read token in a separate file", async (t) => {
+  const oldRead = process.env.AGENT_READ_TOKEN;
+  process.env.AGENT_READ_TOKEN = "read-only-fixture";
+  t.after(() => {
+    if (oldRead === undefined) delete process.env.AGENT_READ_TOKEN;
+    else process.env.AGENT_READ_TOKEN = oldRead;
+  });
   const previous = process.env.CODEX_AUTH_B64;
   t.after(() => {
     if (previous === undefined) delete process.env.CODEX_AUTH_B64;
@@ -145,15 +151,60 @@ test("the remote client gets the issue as data and never receives GitHub credent
     },
     async agent(script) {
       assert.match(script, /codex exec/);
-      assert.doesNotMatch(script, /untrusted|test-session|GH_TOKEN/);
+      assert.doesNotMatch(
+        script,
+        /untrusted|test-session|GH_TOKEN|read-only-fixture/,
+      );
       return JSON.stringify(answer);
     },
   });
   assert.deepEqual(result, answer);
   assert.deepEqual(
     [...files.keys()],
-    ["sandbox-tools.mjs", "result.json", "issue", "credential"],
+    [
+      "sandbox-tools.mjs",
+      "lookup.mjs",
+      "result.json",
+      "issue",
+      "credential",
+      "github-read",
+    ],
   );
   assert.ok(files.get("issue").endsWith(JSON.stringify(issue)));
   assert.equal(files.get("credential"), "test-session");
+  assert.equal(files.get("github-read"), "read-only-fixture");
+});
+
+import { ghArgs } from "./lookup.mjs";
+test("GitHub lookups restrict reads to the repository and keep queries as data", () => {
+  for (const operation of ["issues", "prs", "issue", "pr", "diff"]) {
+    const args = ghArgs({
+      operation,
+      query: "--repo other/project",
+      number: 127,
+    });
+    assert.equal(args[args.indexOf("--repo") + 1], "omaroubari/brandtree");
+    assert.ok(["list", "view", "diff"].includes(args[1]));
+    if (args[1] === "list")
+      assert.ok(args.includes("--search=--repo other/project"));
+  }
+  for (const operation of ["api", "close", "merge", "edit", "comment", "auth"])
+    assert.throws(() => ghArgs({ operation, number: 1 }));
+  assert.throws(() => ghArgs({ operation: "pr", number: "--help" }));
+});
+
+test("only the publisher has GitHub write permissions", async () => {
+  const workflow = await readFile(
+    new URL("../workflows/issue-agent.yml", import.meta.url),
+    "utf8",
+  );
+  const [research, publisher] = workflow.split("\n  publish:");
+  assert.doesNotMatch(research, /: write/);
+  assert.match(research, /issues: read/);
+  assert.match(research, /pull-requests: read/);
+  assert.match(publisher, /pull-requests: write/);
+  assert.doesNotMatch(
+    publisher,
+    /AGENT_READ_TOKEN|PROMIGENCE_API_KEY|CODEX_AUTH_B64/,
+  );
 });

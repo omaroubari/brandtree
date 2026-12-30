@@ -30,7 +30,7 @@ To renew, use an isolated Codex profile on a trusted machine with gh authenticat
 
 The workflow starts on the default branch after merge. Issues opened by users with
 write permission qualify immediately. Review an outside issue and apply the
-`codex-approved` label as a maintainer. Reapply after edits. Comments are excluded.
+`codex-approved` label as a maintainer. Reapply after edits. The agent can look up comments as untrusted context. Comments do not grant approval.
 Existing issues can be opted in with the label. A previously generated PR or
 bot reply suppresses duplicate publication. Rerun a failed job in Actions after
 checking for a partially pushed branch.
@@ -42,9 +42,14 @@ limited to one hour and USD 1 per issue. Set a project budget separately for an
 aggregate cap. Cleanup runs even after errors. If GitHub cancels the job before
 cleanup, check the issue label in Promigence and the sandbox expiration.
 
-GitHub credentials stay in Actions. Codex runs inside the sandbox with its
-built-in shell disabled. A single MCP tool runs commands as an unprivileged
-worker without access to the root-only login directory. The publisher applies
+The research job has read-only contents, issue and pull request permissions.
+Its temporary GitHub token goes into a root-only file in Promigence. The
+`github_read` tool runs fixed `gh` commands for Brandtree searches, issue
+and PR details, comments, reviews and diffs. The sandbox shell runs as an
+unprivileged worker without access to either credential.
+
+A separate job receives the issue snapshot, response and patch via a one-day
+workflow artifact. Only this job has GitHub write permissions. The publisher applies
 the returned patch to a temporary Git index, checks paths and revalidates the
 issue before pushing. The agent never merges. Review CI and any required
 workflow approvals on generated PRs.

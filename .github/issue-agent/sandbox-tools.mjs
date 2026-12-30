@@ -2,6 +2,8 @@ import { createInterface } from "node:readline";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
+import { lookup, lookupTool } from "./lookup.mjs";
+
 const execute = promisify(execFile);
 const tool = {
   name: "sandbox_exec",
@@ -27,8 +29,26 @@ for await (const line of createInterface({ input: process.stdin })) {
         serverInfo: { name: "brandtree", version: "1" },
       },
     });
-  else if (method === "tools/list") send({ result: { tools: [tool] } });
-  else if (method === "ping") send({ result: {} });
+  else if (method === "tools/list")
+    send({ result: { tools: [tool, lookupTool] } });
+  else if (method === "tools/call" && params.name === lookupTool.name) {
+    try {
+      const text = await lookup(params.arguments);
+      send({ result: { content: [{ type: "text", text }] } });
+    } catch {
+      send({
+        result: {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "GitHub lookup failed. Check operation and arguments.",
+            },
+          ],
+        },
+      });
+    }
+  } else if (method === "ping") send({ result: {} });
   else if (
     method === "tools/call" &&
     params.name === tool.name &&
