@@ -2,13 +2,8 @@ import { describe, expect, it } from "vitest";
 import { constructionField } from "../src/components/construction-grid";
 
 describe("construction fields", () => {
-  it("uses ten divisions by default and preserves across × down order", () => {
+  it("defaults to a ten-by-ten field", () => {
     expect(constructionField().label).toBe("10 × 10");
-    expect(constructionField(12, 4)).toEqual({
-      across: 12,
-      down: 4,
-      label: "12 × 4",
-    });
   });
 
   it.each([0, -2, 2.5, Number.NaN, Number.POSITIVE_INFINITY])(

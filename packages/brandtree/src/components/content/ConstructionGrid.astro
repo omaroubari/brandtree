@@ -27,29 +27,25 @@ const {
   ...attrs
 } = Astro.props;
 const { across, down, label } = constructionField(cols, rows);
-const artwork = brand.logo[mark];
-// Leave an optical margin on each axis, then fit the whole configured
-// artwork box. Neither the margin nor the grid measures the logo geometry.
-const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
 ---
 
 <Figure {...attrs} data-slot="construction-grid">
   <div
     data-slot="construction-grid-plate"
-    style={`--cols: ${across}; --rows: ${down}; --art-width: ${fit * 100}%;`}>
+    style={{ "--cols": across, "--rows": down }}>
     <div data-slot="construction-grid-stage">
       <div data-slot="construction-grid-lines" aria-hidden="true"></div>
       <div data-slot="construction-grid-artwork">
-        <ThemedLogo brand={brand} mark={mark} width="var(--art-width)" />
+        <ThemedLogo brand={brand} mark={mark} width="100%" />
       </div>
     </div>
   </div>
-  <figcaption data-slot="construction-grid-footer">
+  <span slot="caption" data-slot="construction-grid-footer">
     <bdi data-slot="construction-grid-dimensions" dir="ltr">{label}</bdi>
-    <span class="caption" data-slot="construction-grid-caption"
+    <span data-slot="construction-grid-caption"
       >{caption ?? constructionCaption}</span
     >
-  </figcaption>
+  </span>
 </Figure>
 
 <style>
@@ -65,7 +61,6 @@ const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
         var(--foreground) 42%,
         transparent
       );
-      display: grid;
       inline-size: min(100%, 38rem);
     }
 
@@ -120,9 +115,13 @@ const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
 
     :where([data-slot="construction-grid-artwork"]) {
       position: absolute;
-      inset: 0;
-      display: grid;
-      place-items: center;
+      inset: 10%;
+    }
+
+    :where([data-slot="construction-grid-artwork"])
+      :global(:where([data-slot="logo"])) {
+      height: 100%;
+      object-fit: contain;
     }
 
     :where([data-slot="construction-grid-footer"]) {
@@ -137,7 +136,6 @@ const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
     :where([data-slot="construction-grid-dimensions"]) {
       color: var(--foreground);
       font-family: var(--font-mono);
-      font-size: var(--text-caption);
       font-variant-numeric: tabular-nums;
     }
 
@@ -146,7 +144,6 @@ const fit = Math.min(0.8, (0.8 * artwork.aspect * down) / across);
       min-inline-size: 0;
       max-inline-size: var(--measure);
       overflow-wrap: anywhere;
-      text-wrap: pretty;
     }
   }
 </style>

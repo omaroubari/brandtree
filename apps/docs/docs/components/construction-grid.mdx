@@ -54,9 +54,11 @@ caption for any construction rule that is documented in your approved source art
 ## Grid behavior
 
 `cols` and `rows` control both the division count and the field’s aspect ratio.
-The caption strip lists divisions across × down. The artwork is fitted proportionally
-inside the field using its configured aspect ratio; the inset is for display, not
-a clear-space rule. The component does not inspect SVG paths or verify alignment.
+The caption lists divisions across × down. Style the whole caption with
+`figure-caption` or just the explanatory text with `construction-grid-caption`.
+
+The artwork keeps its original proportions inside the field. The inset is for
+display only. The component does not inspect SVG paths or verify alignment.
 Use positive whole numbers; invalid counts fall back to ten on that axis.
 
 ## API reference

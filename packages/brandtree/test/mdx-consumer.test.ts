@@ -143,6 +143,8 @@ import * as Brandtree from 'brandtree/components';
 <div>Only</div>
 </Grid>
 
+<ConstructionGrid mark="logotype" cols={12} rows={4} caption="Keep the original proportions." />
+
 <LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
 1. Choose the finished format and divide the surface into four columns and four rows.
@@ -244,6 +246,8 @@ await build({root, logLevel: 'silent'});
   ]) {
     expect(output).toContain("![Field at dawn]");
     expect(output.match(/Use soft light/g)).toHaveLength(1);
+    expect(output).toContain("12 × 4");
+    expect(output).toContain("Keep the original proportions.");
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -348,7 +352,10 @@ async function checkRenderedLayouts(
       if (path === "/en" || path === "/ar") {
         return route.fulfill({
           contentType: "text/html",
-          body: path === "/en" ? english : arabic,
+          body: (path === "/en" ? english : arabic).replace(
+            "</head>",
+            '<style>[data-slot="construction-grid"] [data-slot="figure-caption"] { font-size: 17px; }</style></head>',
+          ),
         });
       }
       if (path.endsWith(".css"))
@@ -362,6 +369,7 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const construction = page.locator('[data-slot="construction-grid"]');
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -372,7 +380,30 @@ async function checkRenderedLayouts(
               .map((image) => image.getAttribute("data-on")),
           );
         expect(visible).toEqual([colorScheme]);
+        const logotype = fixtureConfig.brand.logo.logotype;
+        expect(await construction.getByRole("img").getAttribute("src")).toBe(
+          colorScheme === "light" ? logotype.onLight : logotype.onDark,
+        );
       }
+
+      const caption = construction.locator('[data-slot="figure-caption"]');
+      expect(await caption.innerText()).toContain(
+        "Keep the original proportions.",
+      );
+      const dimensions = caption.locator(
+        '[data-slot="construction-grid-dimensions"]',
+      );
+      expect(await dimensions.innerText()).toBe("12 × 4");
+      // Width must still read first in an RTL guide.
+      expect(
+        await dimensions.evaluate((el) => getComputedStyle(el).direction),
+      ).toBe("ltr");
+      // The Figure caption override must reach the explanatory text.
+      expect(
+        await construction
+          .locator('[data-slot="construction-grid-caption"]')
+          .evaluate((el) => getComputedStyle(el).fontSize),
+      ).toBe("17px");
 
       const photo = page.locator('figure[data-slot="photo"]');
       const image = photo.locator(':scope > img[data-slot="photo-image"]');
