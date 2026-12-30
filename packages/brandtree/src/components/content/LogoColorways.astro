@@ -1,6 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import { EN_UI, type UIStrings } from "../../core/i18n-ui";
+import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import { colorCss, colorName, resolveColor } from "../../brand/tokens";
 import Figure from "./Figure.astro";
@@ -8,20 +8,14 @@ import Grid from "./Grid.astro";
 import Panel from "./Panel.astro";
 
 interface Props extends HTMLAttributes<"div"> {
-  ui?: UIStrings;
+  ui: UIStrings;
   brand: BrandConfig;
   mark?: "logotype" | "brandmark";
   /** Maximum columns, when there is enough space. */
   cols?: number;
 }
 
-const {
-  brand,
-  mark = "logotype",
-  cols = 3,
-  ui = EN_UI,
-  ...attrs
-} = Astro.props;
+const { brand, mark = "logotype", cols = 3, ui, ...attrs } = Astro.props;
 const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 const artwork = brand.logo[mark];
 const alt = artwork.altText ?? `${brand.meta.name} ${mark}`;

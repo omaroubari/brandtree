@@ -74,6 +74,12 @@ pass through to the root. Use the [styling hooks](/styling) to target inner part
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
+    ui: {
+      type: "UIStrings",
+      default: "props.ui",
+      description:
+        "Required in Astro. Brandtree MDX supplies the active locale’s interface strings automatically.",
+    },
     mark: {
       type: '"logotype" | "brandmark"',
       default: '"logotype"',
