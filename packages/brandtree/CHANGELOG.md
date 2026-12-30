@@ -1,5 +1,11 @@
 # brandtree
 
+## 0.4.1
+
+### Patch Changes
+
+- c8aab51: Match the sidebar toggle to the chapter cover, including hover and keyboard focus, while keeping the mobile table of contents bar themed separately.
+
 ## 0.4.0
 
 ### Minor Changes
