@@ -1,6 +1,7 @@
 ---
 import data from "blume:data";
 import "blume:theme";
+import Logo from "blume/components/layout/Logo.astro";
 import Fonts from "blume/components/layout/Fonts.astro";
 import { THEME_INIT_SCRIPT } from "blume/components/layout/head-scripts.ts";
 
@@ -27,7 +28,51 @@ const {
     <Fonts cssVars={data.fontCssVars} />
     <script is:inline data-mode={defaultTheme} set:html={THEME_INIT_SCRIPT} />
   </head>
-  <body class="bg-background text-foreground font-sans">
+  <body
+    id="top"
+    class="bg-background text-foreground min-w-80 px-4 font-sans md:px-6">
+    <a class="skip" href="#main">Skip to content</a>
+    <header
+      class="text-muted-foreground flex h-16 items-center justify-between gap-2 sm:gap-3">
+      <Logo site={{ title: data.config.title }} logo={data.config.logo} />
+      <nav
+        aria-label="Main"
+        class="flex items-center gap-4 text-sm font-medium sm:gap-6">
+        <a class="hover:text-foreground py-1.5" href="/docs">Docs</a>
+        <a
+          class="hover:text-foreground py-1.5"
+          href="/handoff"
+          aria-current={Astro.url.pathname.replace(/\/$/, "") === "/handoff"
+            ? "page"
+            : undefined}>Done for you</a
+        >
+      </nav>
+    </header>
     <slot />
+    <footer
+      class="text-muted-foreground flex min-h-24 items-center justify-between text-sm">
+      <slot name="footer" />
+      <a
+        class="text-muted-foreground hover:text-foreground ms-auto font-medium transition-colors"
+        href="#top">
+        Back to top <span aria-hidden="true">↑</span>
+      </a>
+    </footer>
   </body>
 </html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    transform: translateY(-200%);
+    background: var(--blume-background);
+    color: var(--blume-foreground);
+    padding: 0.5rem;
+    z-index: 1;
+  }
+  .skip:focus {
+    transform: none;
+  }
+</style>

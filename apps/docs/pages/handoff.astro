@@ -65,8 +65,7 @@ const questions = [
 <Layout
   title="Done-for-you brand websites for studios — Brandtree"
   description="A fixed-scope pilot for branding studios: turn an approved brand PDF or an existing public brand presence into a white-label guidelines website.">
-  <div id="top" class="handoff">
-    <a class="skip" href="#main">Skip to content</a>
+  <div class="handoff">
     <main id="main">
       <section class="hero" aria-labelledby="hero-title">
         <h1 id="hero-title">
@@ -294,22 +293,13 @@ const questions = [
           <a class="pill" href={bookingUrl}>Book a project call</a>
         </div>
       </section>
-      <footer>
-        <a class="text-link" href="/">Build it yourself with Brandtree</a>
-        <a class="text-link" href="#top">Back to top ↑</a>
-      </footer>
     </main>
   </div>
 </Layout>
 
 <style>
   .handoff {
-    padding-inline: clamp(1.5rem, 4vw, 3rem);
     color: var(--blume-muted-foreground);
-  }
-  #main {
-    max-width: 120rem;
-    margin-inline: auto;
   }
   h1,
   h2,
@@ -330,7 +320,7 @@ const questions = [
     flex-direction: column;
     align-items: flex-start;
     gap: 1em;
-    padding-top: clamp(6.25rem, 10vw, 8rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
     padding-bottom: 4rem;
     min-height: min(74svh, 46rem);
   }
@@ -369,19 +359,6 @@ const questions = [
   summary:focus-visible {
     outline: 2px solid var(--blume-foreground);
     outline-offset: 0.25rem;
-  }
-  .skip {
-    position: fixed;
-    top: 1rem;
-    left: 1rem;
-    transform: translateY(-200%);
-    background: var(--blume-background);
-    color: var(--blume-foreground);
-    padding: 0.5rem;
-    z-index: 1;
-  }
-  .skip:focus {
-    transform: none;
   }
   .section {
     padding-block: clamp(3.75rem, 8vw, 8rem);
@@ -658,14 +635,6 @@ const questions = [
     gap: 1rem;
     border-top: 1px solid var(--blume-border);
   }
-  footer {
-    border-top: 1px solid var(--blume-border);
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.15rem;
-    font-size: 0.875rem;
-  }
   @media (max-width: 47.99rem) {
     .hero {
       min-height: 60svh;
@@ -689,9 +658,6 @@ const questions = [
     }
   }
   @media (max-width: 24rem) {
-    .hero {
-      padding-top: 4.5rem;
-    }
     .plate {
       min-height: 11rem;
     }

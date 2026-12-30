@@ -92,22 +92,14 @@ const capabilities = [
   defaultTheme="light"
   title="Brandtree — Build a brand guidelines website"
   description="Build a polished brand guidelines website with Brandtree, an Astro framework for designers and developers. Start with your own assets, Markdown and ready-made components.">
-  <div
-    id="top"
-    class="bg-background text-muted-foreground min-h-screen min-w-80 overflow-x-clip px-6 sm:px-8 lg:px-12">
-    <main class="relative mx-auto w-full max-w-480">
-      <nav
-        aria-label="Main"
-        class="absolute end-0 top-6 flex gap-6 text-sm font-medium">
-        <a class="hover:text-foreground py-2" href="/docs">Docs</a>
-        <a class="hover:text-foreground py-2" href="/handoff">Done for you</a>
-      </nav>
+  <div class="bg-background text-muted-foreground min-h-screen overflow-x-clip">
+    <main id="main">
       <section
-        class="flex min-h-[calc(100svh-5rem)] flex-col gap-[1em] py-10 sm:py-14 lg:py-16"
+        class="flex min-h-[calc(100svh-9rem)] flex-col gap-[1em] py-10 sm:py-14 lg:py-16"
         aria-labelledby="hero-title">
         <h1
           id="hero-title"
-          class="text-foreground pt-16 text-lg font-medium tracking-tight">
+          class="text-foreground text-lg font-medium tracking-tight">
           Build a polished brand website with Brandtree.
         </h1>
         <p class="text-muted-foreground max-w-120">
@@ -245,18 +237,10 @@ const capabilities = [
         </a>
       </section>
     </main>
-
-    <footer
-      class="mx-auto flex min-h-24 w-full max-w-480 items-center justify-between text-sm">
-      <a
-        class="hover:text-foreground underline underline-offset-4"
-        href="/handoff">Have us build your site</a
-      >
-      <a
-        class="text-muted-foreground hover:text-foreground ms-auto font-medium transition-colors"
-        href="#top">
-        Back to top <span aria-hidden="true">↑</span>
-      </a>
-    </footer>
   </div>
+  <a
+    slot="footer"
+    class="hover:text-foreground underline underline-offset-4"
+    href="/handoff">Have us build your site</a
+  >
 </Layout>
