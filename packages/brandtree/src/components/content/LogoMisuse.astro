@@ -78,7 +78,7 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
             </svg>
           </span>
         </Panel>
-        <figcaption data-slot="logo-misuse-caption" class="caption">
+        <div slot="caption" data-slot="logo-misuse-caption">
           {numbered && (
             <span data-slot="logo-misuse-index" aria-hidden="true">
               {String(i + 1).padStart(2, "0")}
@@ -88,7 +88,7 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
             <strong data-slot="logo-misuse-title">{item.title}</strong>
             <span data-slot="logo-misuse-note">{item.note}</span>
           </div>
-        </figcaption>
+        </div>
       </Figure>
     ))
   }
