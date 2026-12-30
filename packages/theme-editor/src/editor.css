@@ -131,7 +131,6 @@ header.chrome {
 .chrome.choices [data-slot="select-item"][data-highlighted] {
   background: var(--wash);
 }
-.chrome .swatch,
 .chrome.choices i,
 .chrome [data-slot="select-value"] i {
   width: 15px;
@@ -258,11 +257,56 @@ aside.chrome {
   position: absolute;
   right: 7px;
 }
-.panel-scroll > .panel-content,
-.results {
-  border-top: 1px solid var(--line);
+.config-tabs:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.tab-strip {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 0 var(--section-inset) 4px;
+  border-bottom: 1px solid var(--line);
+}
+.chrome .tab-strip button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+  color: var(--quiet);
+}
+.chrome .tab-strip button:is(:hover, [aria-selected="true"]) {
+  color: CanvasText;
+}
+.tab-strip button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 2px;
+  background: currentColor;
+}
+.tab-strip .modified {
+  position: absolute;
+  inset-inline-end: 1px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: CanvasText;
+}
+.config-tabs .panel-scroll {
+  flex: 1;
+}
+.config-tabs .panel-scroll > .panel-section:first-child {
+  border-top: 0;
+}
+.config-tabs .panel-scroll[data-ending-style] {
+  display: none;
 }
 .results {
+  border-top: 1px solid var(--line);
   padding: 15px var(--section-inset);
   display: grid;
   gap: 16px;
@@ -273,6 +317,17 @@ aside.chrome {
 .results .field > span {
   font: 12px var(--mono);
 }
+.settings-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-padding);
+  min-width: 0;
+  margin-block: var(--section-padding);
+}
+.settings-group legend {
+  font-weight: 600;
+  margin-bottom: var(--section-padding);
+}
 .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
@@ -282,6 +337,13 @@ aside.chrome {
 }
 .field > :nth-child(2) {
   justify-self: end;
+}
+.field:has(> [data-slot="switch"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* Keep the enlarged switch hit area inside the scrollable panel. */
+.panel-scroll [data-slot="switch"]::after {
+  inset-inline-end: 0;
 }
 .field .modified {
   display: inline-block;
@@ -304,110 +366,6 @@ aside.chrome {
 .field textarea {
   min-height: 4.5em;
   line-height: 1.45;
-}
-.family .field {
-  display: block;
-}
-.family .field > span {
-  display: none;
-}
-.ramp {
-  display: flex;
-  gap: 4px;
-  margin-top: var(--section-padding);
-}
-.chrome .ramp button {
-  display: grid;
-  flex: 1;
-  justify-items: center;
-  grid-template-columns: minmax(0, 1fr);
-  min-width: 0;
-  height: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  gap: 5px;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  color: var(--quiet);
-}
-.ramp i {
-  height: 33px;
-  width: 100%;
-  box-shadow: inset 0 0 0 1px var(--line);
-  border-radius: 5px;
-}
-.chrome .ramp button:is(:hover, [aria-pressed="true"]) {
-  color: CanvasText;
-  background: none;
-}
-.ramp button:hover i {
-  outline: 1px solid var(--quiet);
-  outline-offset: 1px;
-}
-.ramp button[aria-pressed="true"] i {
-  outline: 2px solid CanvasText;
-  outline-offset: 1px;
-}
-.chrome .picker {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--wash);
-  overflow-wrap: anywhere;
-}
-.chrome .picker strong {
-  font-size: 13px;
-  letter-spacing: 0;
-}
-.chrome .picker small {
-  font-variant-numeric: tabular-nums;
-}
-.shade-input {
-  display: flex;
-  align-items: center;
-  background: Canvas;
-  border: 1px solid var(--line);
-  padding-inline: 5px;
-  border-radius: 8px;
-}
-.shade-input input[type="color"] {
-  width: 23px;
-  height: 23px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  padding: 0;
-}
-.shade-input input[type="color"]::-webkit-color-swatch-wrapper {
-  padding: 0;
-}
-.shade-input input[type="color"]::-webkit-color-swatch {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-}
-.chrome .shade-input [data-slot="input"] {
-  width: 76px;
-  font: 12px var(--mono);
-  background: transparent;
-  padding: 0 0 0 8px;
-  border: 0;
-}
-.scheme {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-}
-.scheme small {
-  font-variant-numeric: tabular-nums;
-}
-.roles {
-  display: grid;
-  gap: 7px;
-}
-.roles code {
-  overflow-wrap: anywhere;
-}
-.roles button {
-  flex-shrink: 0;
 }
 @media (max-width: 850px) {
   .studio {

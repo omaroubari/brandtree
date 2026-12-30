@@ -1,89 +1,310 @@
-import { useState } from "react";
+import { useRef, useState, type Ref } from "react";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/ArrowCounterClockwise";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ArrowUpRight";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { PencilSimpleIcon } from "@phosphor-icons/react/PencilSimple";
 import { Button } from "brandtree/components/ui/button.tsx";
+import { Input } from "brandtree/components/ui/input.tsx";
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "brandtree/components/ui/toggle-group.tsx";
 import {
   colorCss,
+  colorToHex,
   contrastGrade,
   contrastRatio,
   resolveColor,
-  schemeRoles,
   shadeSteps,
+  type BrandColorValue,
+  type BrandConfig,
 } from "brandtree/brand";
 import type { Controls, Mode } from "./Editor";
-import { FieldControl, FieldGroup, ShadeInput, TokenChoice } from "./Fields";
-import Choice from "./Choice";
+import { hasChanges, pathLabel } from "./config";
+import { colorUsage } from "./color-usage";
+import { FieldGroup, ShadeInput, TokenChoice } from "./Fields";
+import PanelSection from "./PanelSection";
+import "./colors.css";
 
 type Props = { controls: Controls; mode: Mode };
 
-function Palette({ controls, mode }: Props) {
+function inkFor(brand: BrandConfig, value: BrandColorValue) {
+  const black = resolveColor(brand, "black").value;
+  const white = resolveColor(brand, "white").value;
+  return contrastRatio(value, black) > contrastRatio(value, white)
+    ? black
+    : white;
+}
+
+function FamilyName({
+  controls,
+  index,
+}: {
+  controls: Controls;
+  index: number;
+}) {
+  const { name, id } = controls.config.brand.colors.palette[index];
+  const path = ["brand", "colors", "palette", index, "name"];
+  const [editing, setEditing] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  if (!editing)
+    return (
+      <Button
+        ref={button}
+        variant="ghost"
+        className="family-name"
+        aria-label={`Rename ${name || id}`}
+        onClick={() => setEditing(true)}>
+        <bdi>{name || id}</bdi>
+        <PencilSimpleIcon />
+      </Button>
+    );
+  return (
+    <Input
+      autoFocus
+      aria-label={pathLabel(path)}
+      defaultValue={name}
+      dir="auto"
+      onFocus={(e) => e.currentTarget.select()}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing || !["Enter", "Escape"].includes(e.key))
+          return;
+        if (e.key === "Escape") e.currentTarget.value = name;
+        e.currentTarget.blur();
+        requestAnimationFrame(() => button.current?.focus());
+      }}
+      onBlur={(e) => {
+        const value = e.currentTarget.value.trim();
+        if (value && value !== name) controls.edit({ path, value });
+        setEditing(false);
+      }}
+    />
+  );
+}
+
+function Ramp({
+  controls,
+  index,
+  token,
+  select,
+}: {
+  controls: Controls;
+  index: number;
+  token: string;
+  select: (id: string) => void;
+}) {
+  const { brand } = controls.config;
+  const family = brand.colors.palette[index];
+  const [hint, setHint] = useState<(typeof shadeSteps)[number] | null>(null);
+  return (
+    <div className="family">
+      <div className="row">
+        <FamilyName controls={controls} index={index} />
+        {hint && (
+          <code>
+            {hint} · {colorToHex(family.shades[hint])}
+          </code>
+        )}
+      </div>
+      <ToggleGroup
+        className="ramp"
+        aria-label={`${family.name} shades`}
+        value={[token]}
+        onValueChange={([next]) => {
+          if (next) select(next);
+        }}>
+        {shadeSteps.map((step) => {
+          const id = `${family.id}-${step}`;
+          const value = family.shades[step];
+          return (
+            <ToggleGroupItem
+              key={id}
+              value={id}
+              aria-label={id}
+              onMouseEnter={() => setHint(step)}
+              onMouseLeave={() => setHint(null)}
+              onFocus={() => setHint(step)}
+              onBlur={() => setHint(null)}>
+              <i style={{ background: colorCss(value) }}>
+                {token === id && (
+                  <CheckIcon
+                    weight="bold"
+                    color={colorCss(inkFor(brand, value))}
+                  />
+                )}
+              </i>
+              {step}
+            </ToggleGroupItem>
+          );
+        })}
+      </ToggleGroup>
+    </div>
+  );
+}
+
+function Usage({ brand, token }: { brand: BrandConfig; token: string }) {
+  const groups = Object.entries(colorUsage(brand, token)).filter(
+    ([, items]) => items.length,
+  );
+  const total = groups.reduce((sum, [, items]) => sum + items.length, 0);
+  if (!total) return <small>No references to this shade</small>;
+  return (
+    <PanelSection
+      title="Used by"
+      description={`${total} ${total === 1 ? "reference" : "references"}`}>
+      <dl className="shade-usage">
+        {groups.map(([title, items]) => (
+          <div key={title}>
+            <dt>{title}</dt>
+            <dd>{items.join(", ")}</dd>
+          </div>
+        ))}
+      </dl>
+    </PanelSection>
+  );
+}
+
+type Selection = {
+  controls: Controls;
+  token: string;
+  select: (token: string) => void;
+  picker: Ref<HTMLInputElement>;
+};
+
+function Palette({ controls, token, select, picker }: Selection) {
   const { brand } = controls.config;
   const { palette } = brand.colors;
-  const [selected, select] = useState(brand.theme[mode].primary);
-  const { family = palette[0], shade = 500 } = resolveColor(brand, selected);
-  if (!family) return <small>No palette families configured</small>;
+  if (!palette.length) return <small>No palette families configured</small>;
+  const { family, shade } = resolveColor(brand, token);
+  if (!family || !shade) return null;
   const index = palette.indexOf(family);
-  const token = `${family.id}-${shade}`;
-  const uses = (["light", "dark"] as const).flatMap((scheme) =>
-    schemeRoles
-      .filter((role) => brand.theme[scheme][role] === token)
-      .map((role) => `${scheme}.${role}`),
-  );
+  const path = ["brand", "colors", "palette", index, "shades", String(shade)];
   const value = family.shades[shade];
+  const original = controls.initial.brand.colors.palette[index].shades[shade];
   return (
     <>
       {palette.map((f, i) => (
-        <div className="family" key={f.id}>
-          <FieldControl
-            controls={controls}
-            path={["brand", "colors", "palette", i, "name"]}
-            value={f.name}
-          />
-          <div className="ramp">
-            {shadeSteps.map((step) => {
-              const id = `${f.id}-${step}`;
-              return (
-                <Button
-                  key={id}
-                  variant="ghost"
-                  aria-label={id}
-                  aria-pressed={id === token}
-                  title={id}
-                  onClick={() => select(id)}>
-                  <i style={{ background: colorCss(f.shades[step]) }} />
-                  {step}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
+        <Ramp
+          key={f.id}
+          controls={controls}
+          index={i}
+          token={token}
+          select={select}
+        />
       ))}
       <div className="picker row">
-        <div>
-          <strong>{token}</strong>
-          <small title={uses.join(", ")}>
-            {uses.length} theme {uses.length === 1 ? "role" : "roles"}
-          </small>
-        </div>
+        <code>{token}</code>
         <ShadeInput
+          ref={picker}
           key={token}
           controls={controls}
-          path={["brand", "colors", "palette", index, "shades", String(shade)]}
+          path={path}
           value={value}
         />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`Reset ${token}`}
+          title={`Restore ${token} to ${colorCss(original)}`}
+          disabled={!hasChanges(controls.changes, path)}
+          onClick={() => controls.edit({ path, value: original })}>
+          <ArrowCounterClockwiseIcon />
+        </Button>
       </div>
       {value.space === "oklch" && (
         <small>Editing converts this OKLCH shade to opaque hex.</small>
       )}
+      <Usage brand={brand} token={token} />
     </>
   );
 }
 
+function Swatches({
+  controls,
+  editShade,
+}: {
+  controls: Controls;
+  editShade: (token: string) => void;
+}) {
+  const { brand } = controls.config;
+  const { swatches } = brand.colors;
+  if (!swatches.length) return <small>No swatches configured</small>;
+  return swatches.map(({ color, cmyk, ...details }, index) => {
+    const path = ["brand", "colors", "swatches", index];
+    const { family, value } = resolveColor(brand, color);
+    const text = details.on
+      ? resolveColor(brand, details.on).value
+      : inkFor(brand, value);
+    // A translucent swatch depends on the surface behind it.
+    const translucent = [value, text].some(
+      (color) => color.space === "oklch" && (color.alpha ?? 1) < 1,
+    );
+    const ratio = translucent ? null : contrastRatio(value, text);
+    return (
+      <PanelSection
+        key={details.id}
+        title={details.name || details.id}
+        modified={hasChanges(controls.changes, path)}
+        action={
+          <TokenChoice
+            controls={controls}
+            path={[...path, "color"]}
+            value={color}
+          />
+        }>
+        <div className="row swatch-preview">
+          <span style={{ background: colorCss(value), color: colorCss(text) }}>
+            Aa
+          </span>
+          <div>
+            <code>{colorToHex(value)}</code>
+            {ratio !== null && (
+              <small>
+                {ratio.toFixed(2)}:1 · {contrastGrade(ratio)}
+              </small>
+            )}
+          </div>
+          {family ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-label={`Edit shade ${color}`}
+              onClick={() => editShade(color)}>
+              Edit shade <ArrowUpRightIcon />
+            </Button>
+          ) : (
+            <small>Built-in color</small>
+          )}
+        </div>
+        <FieldGroup controls={controls} path={path} value={details} />
+        {cmyk && (
+          <fieldset className="cmyk">
+            <legend>CMYK</legend>
+            <FieldGroup
+              controls={controls}
+              path={[...path, "cmyk"]}
+              value={cmyk}
+            />
+          </fieldset>
+        )}
+      </PanelSection>
+    );
+  });
+}
+
 export function Colors({ controls, mode }: Props) {
-  const [tab, setTab] = useState("palette");
-  const colors = controls.config.brand.colors;
+  const { brand } = controls.config;
+  const colors = brand.colors;
+  const [tab, setTab] = useState(
+    colors.palette.length ? "palette" : "swatches",
+  );
+  const [token, select] = useState(() => {
+    const primary = brand.theme[mode].primary;
+    if (!colors.palette.length || resolveColor(brand, primary).family)
+      return primary;
+    return `${colors.palette[0].id}-500`;
+  });
+  const picker = useRef<HTMLInputElement>(null);
   return (
     <>
       <ToggleGroup
@@ -100,56 +321,23 @@ export function Colors({ controls, mode }: Props) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      {tab === "palette" ? (
-        <Palette controls={controls} mode={mode} />
-      ) : (
-        <FieldGroup
+      <div className="color-view" hidden={tab !== "palette"}>
+        <Palette
           controls={controls}
-          path={["brand", "colors", "swatches"]}
-          value={colors.swatches}
-        />
-      )}
-    </>
-  );
-}
-
-export function Theme({ controls, mode }: Props) {
-  const { brand } = controls.config;
-  const scheme = brand.theme[mode];
-  const ratio = contrastRatio(
-    resolveColor(brand, scheme.primary).value,
-    resolveColor(brand, scheme.primaryForeground).value,
-  );
-  return (
-    <>
-      <div className="row">
-        Site default
-        <Choice
-          label="Site default"
-          options={["system", "light", "dark"] as const}
-          value={brand.theme.default}
-          onChange={(value) =>
-            controls.edit({ path: ["brand", "theme", "default"], value })
-          }
+          token={token}
+          select={select}
+          picker={picker}
         />
       </div>
-      <div className="scheme row">
-        <code>brand.theme.{mode}</code>
-        <small>
-          Primary · {ratio.toFixed(2)}:1 · {contrastGrade(ratio)}
-        </small>
-      </div>
-      <div className="roles">
-        {schemeRoles.map((role) => (
-          <div className="row" key={role}>
-            <code>{role}</code>
-            <TokenChoice
-              controls={controls}
-              path={["brand", "theme", mode, role]}
-              value={scheme[role]}
-            />
-          </div>
-        ))}
+      <div className="color-view" hidden={tab !== "swatches"}>
+        <Swatches
+          controls={controls}
+          editShade={(shade) => {
+            select(shade);
+            setTab("palette");
+            requestAnimationFrame(() => picker.current?.focus());
+          }}
+        />
       </div>
     </>
   );

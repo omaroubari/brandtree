@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  IconContext,
-  BracketsCurlyIcon,
-  MoonIcon,
-  ArrowBendUpRightIcon,
-  SunIcon,
-  ArrowBendUpLeftIcon,
-} from "@phosphor-icons/react";
+import { IconContext } from "@phosphor-icons/react/dist/lib/context";
+import { BracketsCurlyIcon } from "@phosphor-icons/react/BracketsCurly";
+import { MoonIcon } from "@phosphor-icons/react/Moon";
+import { ArrowBendUpRightIcon } from "@phosphor-icons/react/ArrowBendUpRight";
+import { SunIcon } from "@phosphor-icons/react/Sun";
+import { ArrowBendUpLeftIcon } from "@phosphor-icons/react/ArrowBendUpLeft";
 import { Button } from "brandtree/components/ui/button.tsx";
 import {
   ToggleGroup,
@@ -31,6 +29,8 @@ import Export from "./Export";
 
 export type Mode = "light" | "dark";
 export type Controls = {
+  artwork: Record<string, string>;
+  initial: Config;
   config: Config;
   changes: Field[];
   edit: (field: Field, input?: HTMLElement) => string | undefined;
@@ -39,9 +39,11 @@ export type Controls = {
 export default function Editor({
   initial,
   parts,
+  artwork,
 }: {
   initial: Config;
   parts: Parts;
+  artwork: Record<string, string>;
 }) {
   const [history, setHistory] = useState([initial]);
   const [position, seek] = useState(0);
@@ -83,6 +85,15 @@ export default function Editor({
   }
 
   function edit(field: Field, input?: HTMLElement) {
+    // These values are interpolated into the live stylesheet, including
+    // stacks entered through search or a locale override.
+    if (
+      field.path.at(-2) === "typography" &&
+      typeof field.value === "string" &&
+      field.value.trim() &&
+      !CSS.supports("font-family", field.value)
+    )
+      return "Enter a font family or CSS font stack.";
     const next = replaceField(config, field);
     const result = brandtreeConfigSchema.safeParse(next);
     if (!result.success) return result.error.issues[0].message;
@@ -147,7 +158,7 @@ export default function Editor({
         }}>
         <Exhibits name={preview.meta.name} />
         <ControlPanel
-          controls={{ config, changes, edit }}
+          controls={{ initial, config, changes, edit, artwork }}
           filename={parts.filename}
           mode={mode}
           reset={() => update(initial)}

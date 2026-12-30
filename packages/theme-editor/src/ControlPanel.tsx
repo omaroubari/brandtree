@@ -1,23 +1,19 @@
-import { useRef, useState } from "react";
-import {
-  AddressBookIcon,
-  ArrowsInLineVerticalIcon,
-  ArrowsOutLineVerticalIcon,
-  CircleHalfIcon,
-  FilesIcon,
-  FileCodeIcon,
-  GlobeIcon,
-  TranslateIcon,
-  TextAaIcon,
-  PaletteIcon,
-  PenNibIcon,
-  ArrowCounterClockwiseIcon,
-  MagnifyingGlassIcon,
-  SlidersHorizontalIcon,
-  TextTIcon,
-  XIcon,
-  type Icon,
-} from "@phosphor-icons/react";
+import { useRef, useState, type ComponentType } from "react";
+import { Tabs } from "@base-ui/react/tabs";
+import { AddressBookIcon } from "@phosphor-icons/react/AddressBook";
+import { ArrowsInLineVerticalIcon } from "@phosphor-icons/react/ArrowsInLineVertical";
+import { ArrowsOutLineVerticalIcon } from "@phosphor-icons/react/ArrowsOutLineVertical";
+import { CircleHalfIcon } from "@phosphor-icons/react/CircleHalf";
+import { FilesIcon } from "@phosphor-icons/react/Files";
+import { FileCodeIcon } from "@phosphor-icons/react/FileCode";
+import { TranslateIcon } from "@phosphor-icons/react/Translate";
+import { PaletteIcon } from "@phosphor-icons/react/Palette";
+import { PenNibIcon } from "@phosphor-icons/react/PenNib";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/ArrowCounterClockwise";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/MagnifyingGlass";
+import { TextTIcon } from "@phosphor-icons/react/TextT";
+import { XIcon } from "@phosphor-icons/react/X";
+import type { Icon } from "@phosphor-icons/react";
 import { Button } from "brandtree/components/ui/button.tsx";
 import { Input } from "brandtree/components/ui/input.tsx";
 import type { Controls, Mode } from "./Editor";
@@ -26,32 +22,88 @@ import {
   matchingPaths,
   hasChanges,
   pathLabel,
-  sectionPaths,
+  configKeys,
+  configTabs,
+  tabHasChanges,
+  tabPath,
   type Config,
+  type ConfigTab,
   type Value,
 } from "./config";
-import { FieldControl, FieldGroup } from "./Fields";
-import { Colors, Theme } from "./Colors";
+import { FieldControl } from "./Fields";
+import { Colors } from "./Colors";
+import { Theme } from "./Theme";
+import { themeSearchLabel } from "./theme-labels";
+import { Typography, Fonts } from "./Typography";
+import { Logo } from "./Logo";
+import { Contact, Downloads } from "./Resources";
+import { LocaleOverrides, Locales } from "./Locales";
+import { SiteSettings } from "./SiteSettings";
 import PanelSection from "./PanelSection";
 
-const sections = {
-  colors: ["Colors", PaletteIcon],
-  theme: ["Theme", CircleHalfIcon],
-  typography: ["Typography", TextTIcon],
-  logo: ["Logo", PenNibIcon],
-  contact: ["Contact", AddressBookIcon],
-  downloads: ["Downloads", FilesIcon],
-  localeOverrides: ["Locale overrides", TranslateIcon],
+const tabLabels = {
+  brand: "Brand",
+  meta: "Meta",
+  fonts: "Fonts",
+  navigation: "Nav",
+  i18n: "i18n",
+  seo: "SEO",
+  basePath: "Path",
+} satisfies Record<ConfigTab, string>;
 
-  fonts: ["Fonts", TextAaIcon],
-  basePath: ["Base path", GlobeIcon],
-  navigation: ["Navigation", SlidersHorizontalIcon],
-  i18n: ["Languages", TranslateIcon],
-  seo: ["SEO", MagnifyingGlassIcon],
-} satisfies Record<
-  Exclude<keyof Config["brand"], "meta"> | Exclude<keyof Config, "brand">,
-  [string, Icon]
->;
+type SectionBody = ComponentType<{ controls: Controls; mode: Mode }>;
+type BrandSectionKey = Exclude<keyof Config["brand"], "meta">;
+
+const sections = {
+  colors: ["Colors", PaletteIcon, Colors],
+  theme: ["Theme", CircleHalfIcon, Theme],
+  typography: ["Typography", TextTIcon, Typography],
+  logo: ["Logo", PenNibIcon, Logo],
+  contact: ["Contact", AddressBookIcon, Contact],
+  downloads: ["Downloads", FilesIcon, Downloads],
+  localeOverrides: ["Locale overrides", TranslateIcon, LocaleOverrides],
+} satisfies Record<BrandSectionKey, [string, Icon, SectionBody]>;
+
+const tips: Partial<Record<BrandSectionKey, string>> = {
+  colors:
+    "Palette edits update every linked swatch, theme role and logo colorway. To change just one swatch, choose a different shade on its row.",
+  theme:
+    "Light and Dark select the mode to edit. Default theme sets what visitors see first. Each contrast score compares a background with its foreground.",
+  typography:
+    "Preview the type scale and its families. Manage the underlying files and CSS variables in Fonts.",
+  logo: "Previews use local artwork loaded with the project. Aspect is the width divided by the height.",
+  localeOverrides:
+    "Compare translations with the current base values. Edit the default language and routing in i18n.",
+};
+
+function BrandSection({
+  section,
+  controls,
+  mode,
+  open,
+  onOpenChange,
+}: {
+  section: BrandSectionKey;
+  controls: Controls;
+  mode: Mode;
+  open: boolean;
+  onOpenChange: (expanded: boolean) => void;
+}) {
+  const [title, icon, Body] = sections[section];
+  const path = ["brand", section];
+  return (
+    <PanelSection
+      title={title}
+      icon={icon}
+      description={pathLabel(path)}
+      open={open}
+      onOpenChange={onOpenChange}
+      modified={hasChanges(controls.changes, path)}
+      tooltip={tips[section]}>
+      <Body controls={controls} mode={mode} />
+    </PanelSection>
+  );
+}
 
 function SearchResults({
   query,
@@ -76,7 +128,7 @@ function SearchResults({
           key={pathLabel(path)}
           path={path}
           value={atPath(controls.config, path) as Value}
-          label={pathLabel(path)}
+          label={themeSearchLabel(path) ?? pathLabel(path)}
           controls={controls}
         />
       ))}
@@ -102,20 +154,16 @@ export default function ControlPanel({
 }) {
   const { config, changes } = controls;
   const [query, search] = useState("");
-  const [open, setOpen] = useState(["brand.colors", "brand.theme"]);
+  const [active, setActive] = useState<ConfigTab>("brand");
+  const tabs = configTabs(config);
+  const [open, setOpen] = useState<BrandSectionKey[]>(["colors", "theme"]);
   const input = useRef<HTMLInputElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const groups = sectionPaths(config).filter(
-    (path) => pathLabel(path) !== "brand.meta",
-  );
+  const brandPanel = useRef<HTMLDivElement>(null);
+  const groups = configKeys(config.brand).filter((key) => key !== "meta");
   const toggleLabel = open.length
     ? "Collapse all sections"
     : "Expand all sections";
   const filtering = Boolean(query.trim());
-  function find(value: string) {
-    search(value);
-    list.current?.scrollTo(0, 0);
-  }
   return (
     <aside className="chrome" aria-label="Config settings">
       <div className="panel-toolbar">
@@ -135,11 +183,11 @@ export default function ControlPanel({
             <Input
               ref={input}
               aria-label="Search settings"
-              placeholder="Search settings or values"
+              placeholder="Search all settings"
               value={query}
-              onChange={(e) => find(e.target.value)}
+              onChange={(e) => search(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Escape") find("");
+                if (e.key === "Escape") search("");
               }}
             />
             {query && (
@@ -147,58 +195,76 @@ export default function ControlPanel({
                 variant="ghost"
                 aria-label="Clear search"
                 onClick={() => {
-                  find("");
+                  search("");
                   input.current?.focus();
                 }}>
                 <XIcon />
               </Button>
             )}
           </div>
-          <Button
-            variant="ghost"
-            title={toggleLabel}
-            aria-label={toggleLabel}
-            disabled={filtering}
-            onClick={() => {
-              setOpen(open.length ? [] : groups.map(pathLabel));
-              list.current?.scrollTo(0, 0);
-            }}>
-            {open.length ? (
-              <ArrowsInLineVerticalIcon />
-            ) : (
-              <ArrowsOutLineVerticalIcon />
-            )}
-          </Button>
+          {active === "brand" && (
+            <Button
+              variant="ghost"
+              title={toggleLabel}
+              aria-label={toggleLabel}
+              disabled={filtering}
+              onClick={() => {
+                setOpen(open.length ? [] : groups);
+                brandPanel.current?.scrollTo(0, 0);
+              }}>
+              {open.length ? (
+                <ArrowsInLineVerticalIcon />
+              ) : (
+                <ArrowsOutLineVerticalIcon />
+              )}
+            </Button>
+          )}
         </div>
       </div>
-      <div ref={list} className="panel-scroll no-scrollbar">
-        {filtering ? (
-          <SearchResults key={query} controls={controls} query={query.trim()} />
-        ) : (
-          <>
-            <div
-              className="panel-content"
-              role="group"
-              aria-label="Brand metadata">
-              <FieldGroup
-                controls={controls}
-                path={["brand", "meta"]}
-                value={config.brand.meta}
-              />
-            </div>
-            {groups.map((path) => {
-              const [title, icon] =
-                sections[path.at(-1) as keyof typeof sections];
-              const key = pathLabel(path);
-              const value = atPath(config, path);
-              return (
-                <PanelSection
+      {filtering && (
+        <div className="panel-scroll no-scrollbar" key={query}>
+          <SearchResults controls={controls} query={query.trim()} />
+        </div>
+      )}
+      <Tabs.Root
+        className="config-tabs"
+        hidden={filtering}
+        value={active}
+        onValueChange={setActive}>
+        <Tabs.List
+          className="tab-strip"
+          aria-label="Config sections"
+          activateOnFocus>
+          {tabs.map((tab) => {
+            const modified = tabHasChanges(changes, tab);
+            return (
+              <Tabs.Tab
+                key={tab}
+                value={tab}
+                title={pathLabel(tabPath(tab))}
+                aria-description={modified ? "Modified" : undefined}
+                render={<Button variant="ghost" size="sm" />}>
+                {tabLabels[tab]}
+                {modified && <i className="modified" aria-hidden="true" />}
+              </Tabs.Tab>
+            );
+          })}
+        </Tabs.List>
+        {tabs.map((tab) => (
+          <Tabs.Panel
+            key={tab}
+            value={tab}
+            keepMounted
+            ref={tab === "brand" ? brandPanel : undefined}
+            className="panel-scroll no-scrollbar">
+            {tab === "brand" ? (
+              groups.map((key) => (
+                <BrandSection
                   key={key}
-                  title={title}
-                  icon={icon}
-                  description={key}
+                  section={key}
+                  controls={controls}
+                  mode={mode}
                   open={open.includes(key)}
-                  modified={hasChanges(changes, path)}
                   onOpenChange={(expanded) =>
                     setOpen((current) =>
                       expanded
@@ -206,26 +272,22 @@ export default function ControlPanel({
                         : current.filter((item) => item !== key),
                     )
                   }
-                  tooltip={
-                    key === "brand.colors"
-                      ? "A palette shade is shared by both modes. Swatches and theme roles point to these shades by name."
-                      : key === "brand.theme"
-                        ? "Edit the scheme selected in the preview. Default sets the starting mode for visitors. Contrast compares primary with primaryForeground."
-                        : undefined
-                  }>
-                  {key === "brand.colors" ? (
-                    <Colors controls={controls} mode={mode} />
-                  ) : key === "brand.theme" ? (
-                    <Theme controls={controls} mode={mode} />
-                  ) : (
-                    <FieldGroup controls={controls} path={path} value={value} />
-                  )}
-                </PanelSection>
-              );
-            })}
-          </>
-        )}
-      </div>
+                />
+              ))
+            ) : (
+              <div className="panel-content">
+                {tab === "fonts" ? (
+                  <Fonts controls={controls} />
+                ) : tab === "i18n" ? (
+                  <Locales controls={controls} />
+                ) : (
+                  <SiteSettings tab={tab} controls={controls} />
+                )}
+              </div>
+            )}
+          </Tabs.Panel>
+        ))}
+      </Tabs.Root>
     </aside>
   );
 }

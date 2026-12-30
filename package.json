@@ -11,7 +11,7 @@
     "dev": "pnpm --filter brandtree build && pnpm --filter web dev",
     "editor": "pnpm --filter @brandtree/theme-editor dev",
     "build": "pnpm --filter brandtree build && pnpm --filter web build",
-    "test": "pnpm --filter brandtree test",
+    "test": "pnpm --filter brandtree --filter @brandtree/theme-editor test",
     "preview": "pnpm --filter web preview",
     "check": "pnpm --filter brandtree build && pnpm -r --filter=!brandtree-sandbox --if-present check",
     "format": "prettier --write .",

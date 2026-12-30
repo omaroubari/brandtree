@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent, type ReactNode, type Ref } from "react";
 import { Input } from "brandtree/components/ui/input.tsx";
 import { Textarea } from "brandtree/components/ui/textarea.tsx";
 import { Switch } from "brandtree/components/ui/switch.tsx";
@@ -18,14 +18,16 @@ import {
   type Value,
 } from "./config";
 import type { Controls } from "./Editor";
-import PanelSection from "./PanelSection";
+import { themeSearchLabel } from "./theme-labels";
 import Choice from "./Choice";
 
 type Props<T = unknown> = { controls: Controls; path: Path; value: T };
-function title(key: string | number, parent?: string | number) {
+export function title(key: string | number, parent?: string | number) {
   if (typeof key === "number" && parent === "cmyk")
     return ["Cyan", "Magenta", "Yellow", "Black"][key];
   if (typeof key === "number") return `Item ${key + 1}`;
+  if (key === "on") return "Foreground";
+  if (key === "cssVariable") return "CSS variable";
   if (["cmyk", "url", "id", "og"].includes(key)) return key.toUpperCase();
   return key
     .replace(/^[a-z]/, (c) => c.toUpperCase())
@@ -39,7 +41,6 @@ export function FieldGroup({ controls, path, value }: Props) {
     );
 
   const entries = children(value, path);
-  const swatches = path[2] === "swatches";
   if (!entries.length) return <small>No entries in {pathLabel(path)}</small>;
   return (
     <>
@@ -55,47 +56,11 @@ export function FieldGroup({ controls, path, value }: Props) {
               value={item as Value}
             />
           );
-        const record = item as Record<string, unknown>;
-        const locale =
-          path.at(-1) === "localeOverrides"
-            ? controls.config.i18n?.locales.find(
-                (locale) => locale.code === key,
-              )
-            : undefined;
-        const heading =
-          typeof key === "number"
-            ? String(
-                record.name ||
-                  record.label ||
-                  record.id ||
-                  record.code ||
-                  title(key),
-              )
-            : locale?.label || title(key);
-        const description =
-          typeof key === "number"
-            ? String(
-                record.color ??
-                  record.id ??
-                  record.weight ??
-                  record.code ??
-                  `[${key}]`,
-              )
-            : Array.isArray(item)
-              ? String(item.length)
-              : locale?.code;
         return (
-          <PanelSection
-            key={id}
-            title={heading}
-            description={description !== heading ? description : undefined}
-            swatch={
-              swatches && typeof record.color === "string"
-                ? colorReference(controls, record.color)
-                : undefined
-            }>
+          <fieldset key={id} className="settings-group">
+            <legend>{title(key)}</legend>
             <FieldGroup controls={controls} path={child} value={item} />
-          </PanelSection>
+          </fieldset>
         );
       })}
     </>
@@ -133,11 +98,12 @@ function optionsFor(path: Path, controls: Controls) {
   if (path.at(-2) === "formats") return ["woff2", "woff", "ttf", "otf", "eot"];
 }
 
-function colorReference(controls: Controls, reference: string) {
-  return colorCss(resolveColor(controls.config.brand, reference).value);
-}
-
-export function TokenChoice({ controls, path, value }: Props<string>) {
+export function TokenChoice({
+  controls,
+  path,
+  value,
+  label,
+}: Props<string> & { label?: string }) {
   const options = [
     "black",
     "white",
@@ -147,24 +113,37 @@ export function TokenChoice({ controls, path, value }: Props<string>) {
   ];
   return (
     <Choice
-      label={pathLabel(path)}
+      label={label ?? themeSearchLabel(path) ?? pathLabel(path)}
       options={options}
       value={value}
-      swatch={(token) => colorReference(controls, token)}
+      swatch={(token) =>
+        colorCss(resolveColor(controls.config.brand, token).value)
+      }
       onChange={(next) => controls.edit({ path, value: next })}
     />
   );
 }
 
-export function ShadeInput({ controls, path, value }: Props<BrandColorValue>) {
+export function ShadeInput({
+  controls,
+  path,
+  value,
+  ref,
+}: Props<BrandColorValue> & { ref?: Ref<HTMLInputElement> }) {
   const [draft, setDraft] = useState<string | null>(null);
   const hex = colorToHex(value);
   function change(e: ChangeEvent<HTMLInputElement>) {
-    const text = e.currentTarget.value;
+    const text = e.currentTarget.value.trim();
     if (!/^#?[a-f0-9]{6}$/i.test(text)) return setDraft(text);
     setDraft(null);
+    const next = "#" + text.replace("#", "");
+    if (
+      value.space === "hex" &&
+      value.value.toLowerCase() === next.toLowerCase()
+    )
+      return;
     controls.edit(
-      { path, value: { space: "hex", value: "#" + text.replace("#", "") } },
+      { path, value: { space: "hex", value: next } },
       e.currentTarget,
     );
   }
@@ -177,10 +156,22 @@ export function ShadeInput({ controls, path, value }: Props<BrandColorValue>) {
         onChange={change}
       />
       <Input
+        ref={ref}
         aria-label={`Hex value for ${pathLabel(path)}`}
+        aria-invalid={draft !== null}
+        title="Enter six hex digits"
+        pattern="#?[a-fA-F0-9]{6}"
+        required
         spellCheck={false}
         value={draft ?? hex}
         onChange={change}
+        onKeyDown={(e) => {
+          if (
+            e.key === "Escape" ||
+            (e.key === "Enter" && e.currentTarget.reportValidity())
+          )
+            e.currentTarget.blur();
+        }}
         onFocus={(e) => e.target.select()}
         onBlur={() => setDraft(null)}
       />
@@ -193,7 +184,8 @@ export function FieldControl({
   path,
   value,
   label,
-}: Props<Value> & { label?: string }) {
+  stacked,
+}: Props<Value> & { label?: ReactNode; stacked?: boolean }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [savedText, remember] = useState("");
@@ -292,7 +284,7 @@ export function FieldControl({
     if (options)
       return (
         <Choice
-          label={name}
+          label={themeSearchLabel(path) ?? name}
           options={options}
           value={String(value)}
           onChange={(next) => controls.edit({ path, value: next })}
@@ -308,7 +300,9 @@ export function FieldControl({
     );
   }
   return (
-    <div className={long || label ? "field stacked" : "field"} title={name}>
+    <div
+      className={(stacked ?? (long || label)) ? "field stacked" : "field"}
+      title={name}>
       <span>
         {label ?? title(key, path.at(-2))}
         {path[1] === "meta" && hasChanges(controls.changes, path) && (

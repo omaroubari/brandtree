@@ -2,13 +2,14 @@
 import { resolve } from "node:path";
 import { brandStyleSheet } from "brandtree/brand";
 import { loadEditor } from "../source";
+import { previewAssets } from "../preview-assets";
 import Editor from "../Editor";
 import "brandtree/styles.css";
 import "../editor.css";
 
-const { initial, brand, parts } = await loadEditor(
-  resolve(process.env.BRANDTREE_PROJECT ?? "../../apps/web"),
-);
+const root = resolve(process.env.BRANDTREE_PROJECT ?? "../../apps/web");
+const { initial, brand, parts } = await loadEditor(root);
+const { artwork, fontStyles } = previewAssets(root, initial);
 ---
 
 <html lang="en">
@@ -16,7 +17,20 @@ const { initial, brand, parts } = await loadEditor(
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{brand.meta.name} · Brandtree Editor</title>
+    {
+      brand.logo.favicon && artwork[brand.logo.favicon] && (
+        <link rel="icon" href={artwork[brand.logo.favicon]} />
+      )
+    }
+    <style is:inline set:html={fontStyles}></style>
     <style is:inline set:html={brandStyleSheet(brand)}></style>
   </head>
-  <body><Editor client:load initial={initial} parts={parts} /></body>
+  <body
+    ><Editor
+      client:load
+      initial={initial}
+      parts={parts}
+      artwork={artwork}
+    /></body
+  >
 </html>

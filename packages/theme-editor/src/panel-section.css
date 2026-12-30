@@ -2,18 +2,28 @@
   position: relative;
   --tooltip-size: 24px;
 }
+.panel-heading:has(> [data-slot="select-trigger"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+}
 .panel-heading [data-slot="collapsible-trigger"],
 .panel-content {
   padding: var(--section-padding) var(--section-inset);
 }
 .panel-content {
+  /* Anchor absolute descendants, including screen-reader labels, inside the panel. */
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--section-padding);
 }
-.panel-heading:has([data-slot="tooltip-trigger"])
-  [data-slot="collapsible-trigger"]
-  > .disclosure {
+.panel-scroll
+  > .panel-section
+  > .panel-heading:has([data-slot="tooltip-trigger"])
+  .disclosure {
   margin-inline-start: var(--tooltip-size);
 }
 .panel-heading [data-slot="tooltip-trigger"] {
@@ -27,6 +37,9 @@
   padding: 5px;
   border-radius: 5px;
   color: var(--quiet);
+}
+.panel-content .panel-heading [data-slot="tooltip-trigger"] {
+  inset-inline-end: 0;
 }
 .panel-tooltip {
   --foreground: CanvasText;
@@ -81,12 +94,12 @@
 }
 
 /* Nested groups read as an outline. The guide starts under the caret. */
-.panel-content > .panel-section {
+.panel-content .panel-section {
   --closed-angle: -90deg;
   --open-angle: 0deg;
   border: 0;
 }
-.panel-content > .panel-section + .panel-section {
+.panel-content .panel-section + .panel-section {
   margin-block-start: calc(-1 * var(--section-padding));
 }
 .panel-content .panel-heading [data-slot="collapsible-trigger"] {
@@ -96,6 +109,11 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: normal;
+}
+.panel-content
+  .panel-heading:has([data-slot="tooltip-trigger"])
+  [data-slot="collapsible-trigger"] {
+  padding-inline-end: calc(var(--tooltip-size) + 4px);
 }
 .panel-content .panel-heading [data-slot="collapsible-trigger"] > .disclosure {
   order: -1;
@@ -109,6 +127,7 @@
 }
 .panel-content .panel-label {
   flex: 1;
+  margin-inline-end: 0;
 }
 .panel-content .panel-label small {
   margin-inline-start: auto;
@@ -148,6 +167,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.panel-label > span:has(~ small) {
+  flex: none;
+  max-width: 60%;
 }
 .panel-heading .section-icon {
   flex: none;

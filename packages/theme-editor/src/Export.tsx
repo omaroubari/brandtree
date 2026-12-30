@@ -8,13 +8,11 @@ import {
   DialogTrigger,
 } from "brandtree/components/ui/dialog.tsx";
 import { useRef, useState } from "react";
-import {
-  CheckIcon,
-  CopyIcon,
-  DownloadSimpleIcon,
-  FileCodeIcon,
-  XIcon,
-} from "@phosphor-icons/react";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { CopyIcon } from "@phosphor-icons/react/Copy";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/DownloadSimple";
+import { FileCodeIcon } from "@phosphor-icons/react/FileCode";
+import { XIcon } from "@phosphor-icons/react/X";
 import {
   atPath,
   editedSource,

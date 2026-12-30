@@ -1,6 +1,8 @@
 import type { BrandColorValue, BrandtreeConfigInput } from "brandtree";
+import { themeSearchLabel } from "./theme-labels";
 
 export type Config = BrandtreeConfigInput;
+export type ConfigTab = keyof Config | "meta";
 export type Path = (string | number)[];
 export type Value = string | number | boolean | null | BrandColorValue;
 export type Field = { path: Path; value: Value };
@@ -13,16 +15,40 @@ export function pathLabel(path: Path) {
     .join("");
 }
 
-// Flatten just the brand wrapper. Keep the project's property order in
-// both the inspector and the export menu, including optional sections.
+// Use the authored keys for tabs and export, excluding optional settings
+// that the project left undefined.
+export function configKeys<T extends object>(config: T) {
+  return (Object.keys(config) as (keyof T & string)[]).filter(
+    (key) => config[key] !== undefined,
+  );
+}
+
+export function configTabs(config: Config): ConfigTab[] {
+  return [
+    "brand",
+    "meta",
+    ...configKeys(config).filter((key) => key !== "brand"),
+  ];
+}
+
+export function tabPath(tab: ConfigTab): Path {
+  return tab === "meta" ? ["brand", "meta"] : [tab];
+}
+
+export function tabHasChanges(changes: Field[], tab: ConfigTab) {
+  if (tab === "brand")
+    return changes.some(
+      ({ path }) => path[0] === "brand" && path[1] !== "meta",
+    );
+  return hasChanges(changes, tabPath(tab));
+}
+
 export function sectionPaths(config: Config): Path[] {
-  return Object.keys(config)
-    .flatMap((key) =>
-      key === "brand"
-        ? Object.keys(config.brand).map((section) => ["brand", section])
-        : [[key]],
-    )
-    .filter((path) => atPath(config, path) !== undefined);
+  return configKeys(config).flatMap((key) =>
+    key === "brand"
+      ? configKeys(config.brand).map((section) => ["brand", section])
+      : [[key]],
+  );
 }
 
 export function hasChanges(changes: Field[], path: Path) {
@@ -44,8 +70,12 @@ export function replaceField(config: Config, { path, value }: Field): Config {
   function replace(node: unknown, depth: number): unknown {
     if (depth === path.length) return value;
     const key = path[depth];
-    if (Array.isArray(node))
-      return node.with(Number(key), replace(node[Number(key)], depth + 1));
+    if (Array.isArray(node)) {
+      const items = node.slice();
+      const index = Number(key);
+      items[index] = replace(items[index], depth + 1);
+      return items;
+    }
     const object = node as Record<string, unknown>;
     return { ...object, [key]: replace(object[key], depth + 1) };
   }
@@ -87,7 +117,9 @@ export function matchingPaths(config: Config, query: string) {
       ? config.brand.colors.palette[Number(path[3])].id + "-" + path[5]
       : "";
     if (
-      [pathLabel(path), token].some((text) => normalize(text).includes(needle))
+      [pathLabel(path), themeSearchLabel(path) ?? "", token].some((text) =>
+        normalize(text).includes(needle),
+      )
     )
       keys.push(path);
     else if (normalize(JSON.stringify(value)).includes(needle))

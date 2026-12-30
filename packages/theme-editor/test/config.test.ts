@@ -3,20 +3,56 @@ import { describe, expect, it } from "vitest";
 import { brandtreeConfigSchema } from "brandtree/core/schema";
 import {
   changedFields,
+  configTabs,
   editedSource,
   fields,
   matchingPaths,
   pathLabel,
   replaceField,
   sectionPaths,
+  tabHasChanges,
+  tabPath,
   type Field,
 } from "../src/config";
 import { configParts, loadEditor } from "../src/source";
+import { colorUsage } from "../src/color-usage";
 
 const project = (app: string) =>
   fileURLToPath(new URL(`../../../apps/${app}/`, import.meta.url));
 
 describe("config editor", () => {
+  it("puts Brand and Meta first, then the configured keys in file order", async () => {
+    const {
+      initial: { brand },
+    } = await loadEditor(project("web"));
+    expect(configTabs({ brand })).toEqual(["brand", "meta"]);
+    expect(
+      configTabs({
+        fonts: [],
+        brand,
+        basePath: "",
+        i18n: undefined,
+        navigation: { numbering: false },
+        seo: {},
+      }),
+    ).toEqual(["brand", "meta", "fonts", "basePath", "navigation", "seo"]);
+  });
+
+  it("marks metadata changes separately from Brand and locale overrides", () => {
+    expect(tabPath("meta")).toEqual(["brand", "meta"]);
+    const meta = [{ path: ["brand", "meta", "name"], value: "Updated" }];
+    expect(tabHasChanges(meta, "meta")).toBe(true);
+    expect(tabHasChanges(meta, "brand")).toBe(false);
+    const translated = [
+      {
+        path: ["brand", "localeOverrides", "ar", "meta", "name"],
+        value: "تحديث",
+      },
+    ];
+    expect(tabHasChanges(translated, "brand")).toBe(true);
+    expect(tabHasChanges(translated, "meta")).toBe(false);
+  });
+
   it.each(["web", "docs", "sandbox"])(
     "maps every authored leaf in %s without exporting defaults",
     async (app) => {
@@ -112,10 +148,46 @@ describe("config editor", () => {
     const { initial } = await loadEditor(project("web"));
     const token = initial.brand.theme.light.primary;
     const results = matchingPaths(initial, token).map(pathLabel);
+    expect(matchingPaths(initial, "page foreground").map(pathLabel)).toContain(
+      "brand.theme.light.foreground",
+    );
     expect(results[0]).toMatch(/^brand\.colors\.palette\[\d+\]\.shades\./);
     expect(results).toContain("brand.theme.light.primary");
     expect(
       matchingPaths(initial, "primary foreground").map(pathLabel),
     ).toContain("brand.theme.dark.primaryForeground");
+  });
+
+  it("lists exact shade references, including swatch foregrounds and both logo colors", async () => {
+    const { initial } = await loadEditor(project("web"));
+    const { brand } = initial;
+    const token = brand.theme.light.primary;
+    brand.colors.swatches = [
+      { id: "accent", name: "Accent", color: token },
+      { id: "paper", name: "Paper", color: "white", on: token },
+      { id: "ink", name: "Ink", color: "black", usage: token },
+    ];
+    brand.logo.colorways = [
+      { id: "mark", fg: token, bg: "white" },
+      { id: "reverse", label: "Reverse", fg: "white", bg: token },
+    ];
+    const usage = colorUsage(brand, token);
+    expect(usage.Light).toContain("Primary background");
+    expect(usage.Dark).toContain("Primary background");
+    expect(usage.Swatches).toEqual(["Accent", "Paper (foreground)"]);
+    expect(usage.Logo).toEqual(["mark (foreground)", "Reverse (background)"]);
+    const next = replaceField(initial, {
+      path: ["brand", "colors", "swatches", 0, "color"],
+      value: "black",
+    });
+    expect(colorUsage(next.brand, token).Swatches).toEqual([
+      "Paper (foreground)",
+    ]);
+    expect(colorUsage(next.brand, "unused-500")).toEqual({
+      Light: [],
+      Dark: [],
+      Swatches: [],
+      Logo: [],
+    });
   });
 });

@@ -2,19 +2,17 @@ import Choice from "./Choice";
 import { Switch } from "brandtree/components/ui/switch.tsx";
 import { Button } from "brandtree/components/ui/button.tsx";
 import { Input } from "brandtree/components/ui/input.tsx";
-import {
-  ArrowUpRightIcon,
-  UsersIcon,
-  ChartLineUpIcon,
-  DownloadSimpleIcon,
-  StackIcon,
-  CheckIcon,
-  EnvelopeSimpleOpenIcon,
-  BellIcon,
-  ArchiveIcon,
-  ArrowBendUpLeftIcon,
-  PlusIcon,
-} from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react/ArrowUpRight";
+import { UsersIcon } from "@phosphor-icons/react/Users";
+import { ChartLineUpIcon } from "@phosphor-icons/react/ChartLineUp";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/DownloadSimple";
+import { StackIcon } from "@phosphor-icons/react/Stack";
+import { CheckIcon } from "@phosphor-icons/react/Check";
+import { EnvelopeSimpleOpenIcon } from "@phosphor-icons/react/EnvelopeSimpleOpen";
+import { BellIcon } from "@phosphor-icons/react/Bell";
+import { ArchiveIcon } from "@phosphor-icons/react/Archive";
+import { ArrowBendUpLeftIcon } from "@phosphor-icons/react/ArrowBendUpLeft";
+import { PlusIcon } from "@phosphor-icons/react/Plus";
 import { useState } from "react";
 import "./exhibits.css";
 

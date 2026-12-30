@@ -1,5 +1,7 @@
 import { type ReactNode, useId } from "react";
-import { CaretDownIcon, InfoIcon, type Icon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react/CaretDown";
+import { InfoIcon } from "@phosphor-icons/react/Info";
+import type { Icon } from "@phosphor-icons/react";
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -14,31 +16,36 @@ import "./panel-section.css";
 
 type PanelSectionProps = {
   title: string;
-  description?: string;
+  description?: ReactNode;
+  preview?: ReactNode;
   tooltip?: string;
   icon?: Icon;
+  defaultOpen?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   modified?: boolean;
-  swatch?: string;
+  action?: ReactNode;
   children: ReactNode;
 };
 
 export default function PanelSection({
   title,
   description,
+  preview,
   tooltip,
   icon: SectionIcon,
+  defaultOpen,
   open,
   onOpenChange,
   modified,
-  swatch,
+  action,
   children,
 }: PanelSectionProps) {
   const descriptionId = useId();
   return (
     <Collapsible
       className="panel-section"
+      defaultOpen={defaultOpen}
       open={open}
       onOpenChange={onOpenChange}>
       <div className="panel-heading">
@@ -53,15 +60,16 @@ export default function PanelSection({
                 aria-hidden="true"
               />
             )}
-            {swatch && <i className="swatch" style={{ background: swatch }} />}
             <span className="panel-label">
               <span>{title}</span>
               {modified && <i className="modified" aria-label="Modified" />}
               {description && <small id={descriptionId}>{description}</small>}
             </span>
             <CaretDownIcon className="disclosure" aria-hidden="true" />
+            {preview}
           </CollapsibleTrigger>
         </h2>
+        {action}
         {tooltip && (
           <Tooltip>
             <TooltipTrigger
