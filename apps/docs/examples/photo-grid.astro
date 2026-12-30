@@ -6,6 +6,21 @@ import { demoPhoto as photo } from "../previews/media";
 
 <PreviewShell>
   <PhotoGrid
-    images={[{ src: photo, caption: "The original composition" }, photo]}
+    images={[
+      {
+        src: photo,
+        alt: "A desktop monitor and laptop on a white desk",
+        caption: "Wide composition: keep the background quiet for type.",
+        focalPoint: [12, 55],
+      },
+      {
+        src: photo,
+        alt: "",
+        caption: "Detail crop: shift the focus to the laptop.",
+        focalPoint: [90, 55],
+      },
+    ]}
+    cols={2}
+    ratio="1 / 1"
   />
 </PreviewShell>

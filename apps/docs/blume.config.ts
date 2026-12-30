@@ -111,6 +111,7 @@ export default defineConfig({
                 collapsed: true,
                 items: [
                   "/components/icon-grid",
+                  "/components/photo",
                   "/components/photo-grid",
                   "/components/downloads",
                   "/components/layout-grid",

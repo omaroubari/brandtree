@@ -1,70 +1,40 @@
 ---
-import { Grid, Figure } from "brandtree/components";
+import { Grid, Photo } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
-import { Image } from "astro:assets";
 import { demoPhoto as desk, demoPortrait as portrait } from "../previews/media";
 ---
 
 <PreviewShell>
   <Grid cols={4} minItemWidth="8rem">
-    <Figure data-grid-span="3" caption="Workspace">
-      <Image
-        src={desk}
-        alt="Monitor and keyboard on a white desk"
-        widths={[400, 800, 1200]}
-        sizes="auto, 100vw"
-        style={{
-          width: "100%",
-          height: "auto",
-          aspectRatio: "3 / 1",
-          objectFit: "cover",
-        }}
-      />
-    </Figure>
-    <Figure caption="Portrait">
-      <Image
-        src={portrait}
-        alt="Woman working on a laptop"
-        widths={[400, 800, 1200]}
-        sizes="auto, 100vw"
-        style={{
-          width: "100%",
-          height: "auto",
-          aspectRatio: "1 / 1",
-          objectFit: "cover",
-          objectPosition: "center 35%",
-        }}
-      />
-    </Figure>
-    <Figure data-grid-span="2" caption="Landscape crop">
-      <Image
-        src={portrait}
-        alt="Woman working on a laptop"
-        widths={[400, 800, 1200]}
-        sizes="auto, 100vw"
-        style={{
-          width: "100%",
-          height: "auto",
-          aspectRatio: "3 / 2",
-          objectFit: "cover",
-          objectPosition: "center 40%",
-        }}
-      />
-    </Figure>
-    <Figure data-grid-span="2" caption="Desk detail">
-      <Image
-        src={desk}
-        alt="Monitor and keyboard on a white desk"
-        widths={[400, 800, 1200]}
-        sizes="auto, 100vw"
-        style={{
-          width: "100%",
-          height: "auto",
-          aspectRatio: "3 / 2",
-          objectFit: "cover",
-          objectPosition: "center bottom",
-        }}
-      />
-    </Figure>
+    <Photo
+      data-grid-span="3"
+      caption="Workspace"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="3 / 1"
+    />
+    <Photo
+      caption="Portrait"
+      src={portrait}
+      alt="Woman working on a laptop"
+      ratio="1 / 1"
+      focalPoint={[50, 35]}
+    />
+    <Photo
+      data-grid-span="2"
+      caption="Landscape crop"
+      src={portrait}
+      alt="Woman working on a laptop"
+      ratio="3 / 2"
+      focalPoint={[50, 40]}
+    />
+    <Photo
+      data-grid-span="2"
+      caption="Desk detail"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="3 / 2"
+      focalPoint={[50, 100]}
+    />
   </Grid>
 </PreviewShell>
