@@ -5,6 +5,13 @@ import inputImage from "../assets/input.svg?url";
 import processImage from "../assets/process.svg?url";
 import outputImage from "../assets/output.svg?url";
 
+import logoUsageImage from "../assets/capabilities/logo-usage.svg?url";
+import typographyImage from "../assets/capabilities/typography.svg?url";
+import contrastImage from "../assets/capabilities/color-contrast.svg?url";
+import downloadsImage from "../assets/capabilities/asset-downloads.svg?url";
+import themesImage from "../assets/capabilities/themes.svg?url";
+import languagesImage from "../assets/capabilities/languages.svg?url";
+
 import { colorToHex, resolveColor, swatch } from "brandtree/brand/tokens";
 import { demoColorPresets } from "../brandtree.config";
 import { demoBrand } from "../previews/brand";
@@ -39,35 +46,41 @@ const steps = [
 const capabilities = [
   {
     title: "Logo usage",
+    image: logoUsageImage,
     description:
       "Show how much space to leave around a mark and how it scales down.",
     href: "/docs/components/logo-clearspace",
   },
   {
     title: "Typography",
+    image: typographyImage,
     description:
       "Set a type scale and see headings and body text in your brand’s own fonts.",
     href: "/docs/components/type-scale",
   },
   {
     title: "Color contrast",
+    image: contrastImage,
     description:
       "Check which combinations of text and background colors meet accessibility targets.",
     href: "/docs/components/contrast-matrix",
   },
   {
     title: "Asset downloads",
+    image: downloadsImage,
     description: "Put approved files next to the instructions for using them.",
     href: "/docs/components/downloads",
   },
   {
     title: "Light and dark themes",
+    image: themesImage,
     description:
       "Choose the right colors and logo artwork for each background.",
     href: "/docs/themes",
   },
   {
     title: "Multiple languages",
+    image: languagesImage,
     description:
       "Translate the guide and its navigation, including right-to-left layouts.",
     href: "/docs/localization",
@@ -192,10 +205,19 @@ const capabilities = [
               <li class="bg-muted rounded-2xl">
                 <a
                   href={capability.href}
-                  class="flex h-full min-h-56 flex-col rounded-2xl p-6 underline-offset-4 hover:underline sm:p-8">
+                  class="hover:bg-foreground/5 flex h-full flex-col gap-6 rounded-2xl p-6 motion-safe:transition-colors sm:p-8">
                   <h3 class="text-foreground font-medium tracking-normal">
-                    {capability.title} <span aria-hidden="true">↗</span>
+                    {capability.title}
                   </h3>
+                  <img
+                    src={capability.image}
+                    alt=""
+                    width="500"
+                    height="282"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto w-full"
+                  />
                   <p class="mt-auto max-w-80">{capability.description}</p>
                 </a>
               </li>
@@ -210,7 +232,7 @@ const capabilities = [
         <h2
           id="closing-title"
           class="text-foreground max-w-160 text-lg font-medium tracking-tight">
-          Build your first brand guide.
+          Build your first brand website.
         </h2>
         <p class="text-muted-foreground max-w-120">
           Follow the quickstart to set up your project, add a page and preview
