@@ -160,6 +160,7 @@ import * as Brandtree from 'brandtree/components';
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
 <LogoMisuse
+  numbered={props.dir === "rtl" ? true : undefined}
   minItemWidth={props.dir === "rtl" ? "16rem" : undefined}
   items={[
     {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
@@ -244,12 +245,12 @@ await build({root, logLevel: 'silent'});
     join(project.context.outDir, "dev.md"),
     "utf8",
   );
-  for (const output of [
-    englishMarkdown,
-    arabicMarkdown,
-    fallbackMarkdown,
-    devMarkdown,
-  ]) {
+  for (const [output, numbered] of [
+    [englishMarkdown, false],
+    [arabicMarkdown, true],
+    [fallbackMarkdown, false],
+    [devMarkdown, false],
+  ] as const) {
     expect(output).toContain("![Field at dawn]");
     expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
@@ -257,11 +258,16 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
-    expect(output).toContain(
-      "1. **Keep original proportions**: Do not stretch the logo.",
+    const rules = output.split("\n").filter((line) => line.includes("**Keep "));
+    expect(rules).toEqual([
+      expect.stringMatching(numbered ? /^1\. / : /^[-*+] /),
+      expect.stringMatching(numbered ? /^2\. / : /^[-*+] /),
+    ]);
+    expect(rules[0]).toContain(
+      "**Keep original proportions**: Do not stretch the logo.",
     );
-    expect(output).toContain(
-      "2. **Keep edges clean**: Do not add a drop shadow.",
+    expect(rules[1]).toContain(
+      "**Keep edges clean**: Do not add a drop shadow.",
     );
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
@@ -386,6 +392,15 @@ async function checkRenderedLayouts(
         ),
       ).toBe(dir === "rtl" ? "16rem" : "14rem");
       expect(await misuse.locator("img").count()).toBe(2);
+      const indices = misuse.locator('[data-slot="logo-misuse-index"]');
+      expect(await indices.allTextContents()).toEqual(
+        dir === "rtl" ? ["01", "02"] : [],
+      );
+      if (dir === "rtl") {
+        expect(
+          await indices.first().evaluate((el) => getComputedStyle(el).opacity),
+        ).toBe("0.6");
+      }
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page

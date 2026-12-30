@@ -1,17 +1,18 @@
 ---
 import type { LogoMisuseProps as Props } from "../../components";
 
-const { items } = Astro.props;
+const { items, numbered = false } = Astro.props;
+const List = numbered ? "ol" : "ul";
 ---
 
 {
   items.length > 0 && (
-    <ol>
+    <List>
       {items.map(({ title, note }) => (
         <li>
           <strong>{title}</strong>: {note}
         </li>
       ))}
-    </ol>
+    </List>
   )
 }
