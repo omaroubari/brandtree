@@ -163,6 +163,18 @@ import * as Brandtree from 'brandtree/components';
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
+<Figure caption="Fallback attribution">
+<Panel ratio="4 / 3" class="photo-panel" aria-label="Proof frame" style={{ background: "var(--color-black)", color: "var(--color-white)", "--panel-padding": "0" }}>
+<span slot="label">Plate 02</span>
+<span>Artwork proof</span>
+</Panel>
+<Fragment slot="caption"><a href="https://example.com/photo-credit">Photo credit</a></Fragment>
+</Figure>
+
+<Figure caption="Plain attribution"><Panel><span>Supporting artwork</span></Panel></Figure>
+
+<Figure><Panel><span>Artwork with slot only</span></Panel><Fragment slot="caption"><strong>Slot-only attribution</strong></Fragment></Figure>
+
 <Glyphs />
 
 <Partial {...props} />
@@ -256,6 +268,16 @@ await build({root, logLevel: 'silent'});
     );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  for (const output of [englishMarkdown, arabicMarkdown, devMarkdown]) {
+    expect(output).toContain("Plate 02");
+    expect(output).toContain("Artwork proof");
+    expect(output).toContain(
+      "[Photo credit](https://example.com/photo-credit)",
+    );
+    expect(output).toContain("Plain attribution");
+    expect(output).toContain("**Slot-only attribution**");
+    expect(output).not.toContain("Fallback attribution");
+  }
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
@@ -313,6 +335,13 @@ await build({root, logLevel: 'silent'});
       ).length,
     );
   }
+  expect(english).toMatch(
+    /<div[^>]*data-slot="panel"[^>]*aria-label="Proof frame"[^>]*data-panel-labeled[^>]*>.*?data-slot="panel-label"[^>]*>.*?Plate 02.*?data-slot="panel-artwork"[^>]*>.*?Artwork proof/s,
+  );
+  expect(english).not.toMatch(/<div[^>]*data-slot="panel"[^>]* (?:brand|ui)=/);
+  expect(english).toMatch(
+    /<figcaption[^>]*><strong>Slot-only attribution<\/strong><\/figcaption>/,
+  );
   expect(arabic).toContain('data-tagline="هوية عربية"');
   expect(fallback).toContain('data-tagline="هوية عربية"');
   expect(english).toContain(`data-tagline="${config.brand.meta.tagline}"`);

@@ -189,3 +189,7 @@ Check narrow viewports, both themes with JavaScript disabled, and any supported
 RTL locale. Confirm wide content scrolls within its own frame. Read Astro's
 [styling guide](https://docs.astro.build/en/guides/styling/) for scoped styles and
 CSS imports, or return to [Custom components](/customization).
+
+### Labeled panel plates
+
+A `Panel` with a named `label` slot adds `data-slot="panel-label"` and `data-slot="panel-artwork"` inside the frame. The optional `--panel-padding` controls the artwork inset, and `data-panel-labeled` identifies the labeled variant without changing the root slot. A surrounding `Figure` owns its separate `figure-caption` hook.

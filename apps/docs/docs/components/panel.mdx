@@ -50,9 +50,9 @@ Set `style={{ padding: 0 }}` to remove padding. The image here keeps its natural
 
 <ComponentPreview path="panel-flush" code={flushCode} />
 
-### Caption a framed logo
+### Label and caption a framed logo
 
-The named `caption` slot belongs to `Figure`. It accepts emphasis and links.
+The optional named `label` slot belongs to `Panel`. It places a short label in its own row above the artwork, so it does not overlap the exhibit. The named `caption` slot belongs to `Figure` and accepts emphasis and links. For a labeled plate, set `--panel-padding: 0` to let artwork reach the frame edges.
 
 <ComponentPreview path="panel-caption" code={captionCode} />
 
