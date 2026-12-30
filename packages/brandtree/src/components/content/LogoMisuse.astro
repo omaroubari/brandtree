@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { resolveIcon } from "../../core/icons";
 import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import Figure from "./Figure.astro";
@@ -43,6 +44,7 @@ const {
   ui: _ui,
   ...attrs
 } = Astro.props;
+const cross = resolveIcon("ph:x");
 const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 ---
 
@@ -66,16 +68,15 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
             />
           </span>
           <span data-slot="logo-misuse-cross">
-            <svg
-              viewBox="0 0 20 20"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linecap="round">
-              <path d="m6 6 8 8m0-8-8 8" />
-            </svg>
+            {cross && (
+              <svg
+                width="16"
+                height="16"
+                viewBox={cross.viewBox}
+                focusable="false"
+                set:html={cross.body}
+              />
+            )}
           </span>
         </Panel>
         <div slot="caption" data-slot="logo-misuse-caption">
