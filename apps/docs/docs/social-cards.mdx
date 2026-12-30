@@ -11,7 +11,7 @@ logo, registered fonts, and localized metadata.
 
 Set `brand.meta.url` in `brandtree.config.ts` to the production origin, such as
 `https://brand.example.com`. It supplies canonical URLs, alternate-language
-links, and absolute image URLs. See [Navigation](/navigation) if the site also
+links, and absolute image URLs. See [Navigation](/docs/navigation) if the site also
 needs a `basePath`.
 
 ## Configure generated cards
@@ -85,7 +85,7 @@ default mark as fallback.
 <Callout type="info">
   Fonts are registered in top-level `config.fonts` and selected through
   `brand.typography`. Card rendering uses those resolved files with fallback if
-  a face cannot load. Follow [Fonts](/fonts) and check script coverage for every
+  a face cannot load. Follow [Fonts](/docs/fonts) and check script coverage for every
   locale; a successful fallback does not guarantee Arabic glyphs are available.
 </Callout>
 
@@ -120,6 +120,6 @@ by default; `noindex: true` or `seo.noindex: true` emits crawler metadata.
   confidential guidelines that require restricted access.
 </Panel>
 
-See [Frontmatter](/frontmatter) for all page fields. Before release, inspect
+See [Frontmatter](/docs/frontmatter) for all page fields. Before release, inspect
 `dist/og/`, final metadata, and actual image URLs using the
-[Validation](/validation) workflow.
+[Validation](/docs/validation) workflow.

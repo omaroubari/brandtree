@@ -12,7 +12,7 @@ through without editing CSS.
 Use the variables derived from configuration, such as `--ink`, `--surface`,
 `--accent`, the semantic roles, and `--type-*` properties. Do not paste client
 hex values or type sizes into reusable components. The
-[configuration reference](/configuration) explains the token families.
+[configuration reference](/docs/configuration) explains the token families.
 
 Prefer logical CSS properties such as `padding-inline-start` and
 `border-inline-start`; they follow LTR/RTL direction. Put `max-inline-size:
@@ -62,7 +62,7 @@ structured setting to configuration instead of hardcoding a client value in CSS.
 
 ## Style built-in exhibits
 
-[Grid](/components/grid) exposes `data-slot="grid"` at the root and
+[Grid](/docs/components/grid) exposes `data-slot="grid"` at the root and
 `data-grid-layout="intrinsic"` when it wraps against its own width. Use
 `--grid-gap` for stylesheet overrides in that mode so the column cap accounts
 for the same gap. On direct children, `data-grid-span="2"` spans two tracks
@@ -110,7 +110,7 @@ For example, the panel that draws the clear-space diagram uses
 misuse field by `data-effect`. Theme-switched logo images expose
 `data-on="light"` and `data-on="dark"`.
 
-On [Logo Clearspace](/components/logo-clearspace), set
+On [Logo Clearspace](/docs/components/logo-clearspace), set
 `style={{ "--reference-color": "var(--foreground)", "--reference-opacity": 0.25 }}`
 to customize the symbols on one diagram. Use `[data-slot="logo-clearspace-corner"][data-highlighted]`
 to target just the tinted corners.
@@ -149,7 +149,7 @@ Unlayered styles take precedence over both layers for normal declarations.
 The surrounding React sidebar still uses utilities, so use unlayered CSS for
 parts such as `sidebar-header`.
 
-Use the [sidebar hook reference](/navigation#sidebar-hook-reference) to find
+Use the [sidebar hook reference](/docs/navigation#sidebar-hook-reference) to find
 the public slot names, variants and states. The root list is `sidebar-menu`
 at `data-nav-depth="0"`. Nested lists increment the depth. Target
 `[data-active]` for the current link and `:focus-visible` for keyboard focus.
@@ -198,4 +198,4 @@ keeps the default layout and the slots on the internal parts.
 Check narrow viewports, both themes with JavaScript disabled, and any supported
 RTL locale. Confirm wide content scrolls within its own frame. Read Astro's
 [styling guide](https://docs.astro.build/en/guides/styling/) for scoped styles and
-CSS imports, or return to [Custom components](/customization).
+CSS imports, or return to [Custom components](/docs/customization).

@@ -7,13 +7,13 @@ description: The fields, defaults, and constraints accepted by brandtree.config.
 settings. Use `defineConfig` from `brandtree` for editor completion; the CLI
 validates values when it loads the project. Unknown fields are rejected.
 
-For a guided setup, start with [Brand configuration](/brand-configuration).
+For a guided setup, start with [Brand configuration](/docs/brand-configuration).
 This page follows the config object's structure so you can find a field quickly.
 
 ## Define and validate your config
 
 This is the shape of a config file, **not a complete runnable configuration**.
-Keep the required brand sections from the [Quickstart](/quickstart) starter.
+Keep the required brand sections from the [Quickstart](/docs/quickstart) starter.
 
 ```ts title="brandtree.config.ts — structure only"
 import { defineConfig } from "brandtree";
@@ -70,8 +70,8 @@ provide a complete brand automatically.
 
 <Callout type="note" title="Use Brandtree's config surface">
   There is no top-level `title`, `content`, `deployment`, or arbitrary Astro
-  configuration block. See [Navigation](/navigation),
-  [Localization](/localization), and [Build and deployment](/publishing) for the
+  configuration block. See [Navigation](/docs/navigation),
+  [Localization](/docs/localization), and [Build and deployment](/docs/publishing) for the
   supported site workflows.
 </Callout>
 
@@ -157,7 +157,7 @@ All paths below are relative to `brand.meta`.
   }}
 />
 
-See [Brand identity](/brand-identity) for an example and the distinction between
+See [Brand identity](/docs/brand-identity) for an example and the distinction between
 structured identity and editorial brand stories.
 
 ## Color families and swatches
@@ -206,7 +206,7 @@ Other color fields take references such as `slate-700`, `black`, or `white`.
   }}
 />
 
-The table describes an entry in `brand.colors.swatches`. See [Colors](/colors)
+The table describes an entry in `brand.colors.swatches`. See [Colors](/docs/colors)
 for a complete palette example.
 
 ## Light and dark themes
@@ -227,7 +227,7 @@ for a complete palette example.
 | Charts              | `chart1`, `chart2`, `chart3`, `chart4`, `chart5`                                                                                                         |
 | Sidebar             | `sidebar`, `sidebarForeground`, `sidebarPrimary`, `sidebarPrimaryForeground`, `sidebarAccent`, `sidebarAccentForeground`, `sidebarBorder`, `sidebarRing` |
 
-See [Themes](/themes) for how roles map to CSS variables and how to review both
+See [Themes](/docs/themes) for how roles map to CSS variables and how to review both
 schemes without relying on JavaScript.
 
 ## Typography specifications
@@ -284,7 +284,7 @@ schemes without relying on JavaScript.
   }}
 />
 
-See [Typography](/typography) for a complete example.
+See [Typography](/docs/typography) for a complete example.
 
 ## Load fonts
 
@@ -360,14 +360,14 @@ italic styles, and system fallbacks. Supplying an array replaces that default.
 />
 
 Local variants accept optional `weight` and `style`, plus `display`, `stretch`,
-`featureSettings`, `variationSettings`, and `unicodeRange`. See [Fonts](/fonts)
+`featureSettings`, `variationSettings`, and `unicodeRange`. See [Fonts](/docs/fonts)
 for hosted and local examples and warning behavior.
 
 ## Logo specifications
 
 `brand.logo` requires `logotype`, `brandmark`, `minSize`, and
 `colorways`. Optional fields are `favicon` and `pronunciation`. Set measurements
-on [Logo Clearspace](/components/logo-clearspace) in MDX.
+on [Logo Clearspace](/docs/components/logo-clearspace) in MDX.
 
 | Object                  | Required fields                                                     | Optional fields |
 | ----------------------- | ------------------------------------------------------------------- | --------------- |
@@ -376,18 +376,18 @@ on [Logo Clearspace](/components/logo-clearspace) in MDX.
 | Each `colorways` entry  | Unique `id`, `fg`, `bg` (color references)                          | `label`         |
 
 The generated site otherwise references `/favicon.svg`. Keep the preferred
-colorway first. See [Logos](/logos) for an example with artwork paths.
+colorway first. See [Logos](/docs/logos) for an example with artwork paths.
 
 ## Contact and downloads
 
 `brand.contact` is required, but `{}` is allowed. Its optional fields are
 `email`, `website`, `phone`, `address` (string array), and `socials`.
 Each social entry requires a unique `id` plus `label`, `handle`, and `url`.
-See [Contact and social profiles](/contact).
+See [Contact and social profiles](/docs/contact).
 
 `brand.downloads` is optional. Entries require unique `id`, `label`, and `href`;
 `format`, `size`, and `note` are optional display strings. Brandtree does not
-create archives or calculate file sizes. See [Brand assets](/brand-assets).
+create archives or calculate file sizes. See [Brand assets](/docs/brand-assets).
 
 ## Localized brand copy
 
@@ -399,7 +399,7 @@ usage, typography stacks and labels, logo text, address lines, social labels,
 and download labels and notes. Array entries match canonical `id` values;
 weight entries match their numeric `weight`. Unknown and duplicate identifiers
 are invalid. Artwork paths, colors, URLs, measurements, and theme roles stay
-canonical. See [Localization](/localization) for the complete workflow.
+canonical. See [Localization](/docs/localization) for the complete workflow.
 
 ## Social preview settings
 
@@ -442,11 +442,11 @@ canonical. See [Localization](/localization) for the complete workflow.
   }}
 />
 
-See [Social cards and SEO](/social-cards) for generation and page-level overrides.
+See [Social cards and SEO](/docs/social-cards) for generation and page-level overrides.
 
 ## Check your changes
 
 Config validation checks unknown fields, duplicate IDs and weights, complete
 schemes, color references, font variables, and locale references. It also reports
-local asset warnings. See [Validation](/validation) for the checking workflow.
+local asset warnings. See [Validation](/docs/validation) for the checking workflow.
 Visual review still matters for contrast, artwork, and typography.

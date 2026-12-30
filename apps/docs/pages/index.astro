@@ -1,0 +1,246 @@
+---
+import Layout from "../components/LandingLayout.astro";
+import "../landing.css";
+import inputImage from "../assets/input.svg?url";
+import processImage from "../assets/process.svg?url";
+import outputImage from "../assets/output.svg?url";
+
+import logoUsageImage from "../assets/capabilities/logo-usage.svg?url";
+import typographyImage from "../assets/capabilities/typography.svg?url";
+import contrastImage from "../assets/capabilities/color-contrast.svg?url";
+import downloadsImage from "../assets/capabilities/asset-downloads.svg?url";
+import themesImage from "../assets/capabilities/themes.svg?url";
+import languagesImage from "../assets/capabilities/languages.svg?url";
+
+import { colorToHex, resolveColor, swatch } from "brandtree/brand/tokens";
+import { demoColorPresets } from "../brandtree.config";
+import { demoBrand } from "../previews/brand";
+import ColorDemo from "../components/ColorDemo.tsx";
+
+function swatchHex(id: string) {
+  const { color } = swatch(demoBrand, id);
+  return colorToHex(resolveColor(demoBrand, color).value).toUpperCase();
+}
+
+const steps = [
+  {
+    image: inputImage,
+    title: "Start with your identity",
+    description:
+      "Add your logo files, colors and typefaces to the starter project. Define them once in brandtree.config.ts.",
+  },
+  {
+    image: processImage,
+    title: "Write the guidelines",
+    description:
+      "Write usage notes in Markdown. Add MDX components to show the logo, type samples and color swatches alongside them.",
+  },
+  {
+    image: outputImage,
+    title: "Publish your site",
+    description:
+      "Preview your guide locally, then build a static site and publish it on your own hosting.",
+  },
+];
+
+const capabilities = [
+  {
+    title: "Logo usage",
+    image: logoUsageImage,
+    description:
+      "Show how much space to leave around a mark and how it scales down.",
+    href: "/docs/components/logo-clearspace",
+  },
+  {
+    title: "Typography",
+    image: typographyImage,
+    description:
+      "Set a type scale and see headings and body text in your brand’s own fonts.",
+    href: "/docs/components/type-scale",
+  },
+  {
+    title: "Color contrast",
+    image: contrastImage,
+    description:
+      "Check which combinations of text and background colors meet accessibility targets.",
+    href: "/docs/components/contrast-matrix",
+  },
+  {
+    title: "Asset downloads",
+    image: downloadsImage,
+    description: "Put approved files next to the instructions for using them.",
+    href: "/docs/components/downloads",
+  },
+  {
+    title: "Light and dark themes",
+    image: themesImage,
+    description:
+      "Choose the right colors and logo artwork for each background.",
+    href: "/docs/themes",
+  },
+  {
+    title: "Multiple languages",
+    image: languagesImage,
+    description:
+      "Translate the guide and its navigation, including right-to-left layouts.",
+    href: "/docs/localization",
+  },
+];
+---
+
+<Layout
+  defaultTheme="light"
+  title="Brandtree — Build a brand guidelines website"
+  description="Build a polished brand guidelines website with Brandtree, an Astro framework for designers and developers. Start with your own assets, Markdown and ready-made components.">
+  <div class="bg-background text-muted-foreground min-h-screen overflow-x-clip">
+    <main id="main">
+      <section
+        class="flex min-h-[calc(100svh-9rem)] flex-col gap-[1em] py-10 sm:py-14 lg:py-16"
+        aria-labelledby="hero-title">
+        <h1
+          id="hero-title"
+          class="text-foreground text-lg font-medium tracking-tight">
+          Build a polished brand website with Brandtree.
+        </h1>
+        <p class="text-muted-foreground max-w-120">
+          Brandtree helps designers and developers turn brand guidelines into a
+          website. Add your colors, fonts and logos once. Use ready-made
+          components to show how they work together, with navigation and
+          responsive layouts built in.
+        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-4">
+          <a
+            class="landing-cta w-fit rounded-full px-4 py-2 font-medium transition-colors"
+            href="/docs/quickstart">
+            Get started
+          </a>
+          <a
+            class="text-muted-foreground hover:text-foreground w-fit font-medium underline underline-offset-4 transition-colors"
+            href="https://brand.byvalence.com/en"
+            target="_blank"
+            rel="noreferrer">
+            View sample site
+          </a>
+        </div>
+      </section>
+
+      <section
+        id="process"
+        class="py-24 sm:py-32"
+        aria-labelledby="process-title">
+        <div class="grid gap-6 md:grid-cols-2">
+          <h2
+            id="process-title"
+            class="text-foreground max-w-120 text-lg font-medium tracking-tight">
+            From a starter project to a published guide.
+          </h2>
+          <p class="max-w-120 md:justify-self-end">
+            Run <code>npx brandtree init</code> to start with an Astro site and three
+            example pages. Replace the sample identity with your own and keep the
+            parts you need.
+          </p>
+        </div>
+
+        <ol class="mt-16 grid gap-4 md:grid-cols-3">
+          {
+            steps.map(({ image, title, description }, index) => (
+              <li class="bg-muted flex min-h-72 flex-col rounded-2xl p-6 sm:min-h-80 sm:p-8">
+                <p>{String(index + 1).padStart(2, "0")}</p>
+                <img
+                  src={image}
+                  alt=""
+                  width="1342"
+                  height="755"
+                  loading="lazy"
+                  decoding="async"
+                  class="h-auto w-full"
+                />
+                <div class="mt-auto">
+                  <h3 class="text-foreground font-medium tracking-normal">
+                    {title}
+                  </h3>
+                  <p class="mt-2 max-w-80">{description}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <section class="py-24 sm:py-32" aria-labelledby="example-title">
+        <ColorDemo
+          client:visible
+          presets={{ Blue: swatchHex("blue"), ...demoColorPresets }}
+          black={swatchHex("black")}
+          white={swatchHex("white")}
+          logo={demoBrand.logo.logotype.onLight}
+          logoAlt={demoBrand.logo.logotype.altText ?? "Wordmark"}
+        />
+      </section>
+
+      <section class="py-24 sm:py-32" aria-labelledby="capabilities-title">
+        <div class="grid gap-6 md:grid-cols-2">
+          <h2
+            id="capabilities-title"
+            class="text-foreground max-w-120 text-lg font-medium tracking-tight">
+            Give each brand rule a working example.
+          </h2>
+          <p class="max-w-120 md:justify-self-end">
+            Start with the pieces your team uses most. Each guide below shows
+            how to set up a feature in your own project.
+          </p>
+        </div>
+
+        <ul class="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {
+            capabilities.map((capability) => (
+              <li class="bg-muted rounded-2xl">
+                <a
+                  href={capability.href}
+                  class="hover:bg-foreground/5 flex h-full flex-col gap-6 rounded-2xl p-6 motion-safe:transition-colors sm:p-8">
+                  <h3 class="text-foreground font-medium tracking-normal">
+                    {capability.title}
+                  </h3>
+                  <img
+                    src={capability.image}
+                    alt=""
+                    width="500"
+                    height="282"
+                    loading="lazy"
+                    decoding="async"
+                    class="h-auto w-full"
+                  />
+                  <p class="mt-auto max-w-80">{capability.description}</p>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section
+        class="bg-muted mb-12 flex min-h-112 flex-col items-center justify-center gap-[1em] rounded-3xl px-6 py-20 text-center text-balance sm:px-10"
+        aria-labelledby="closing-title">
+        <h2
+          id="closing-title"
+          class="text-foreground max-w-160 text-lg font-medium tracking-tight">
+          Build your first brand website.
+        </h2>
+        <p class="text-muted-foreground max-w-120">
+          Follow the quickstart to set up your project, add a page and preview
+          it on your machine.
+        </p>
+        <a
+          class="landing-cta mt-4 w-fit rounded-full px-4 py-2 font-medium transition-colors"
+          href="/docs/quickstart">
+          Open the quickstart
+        </a>
+      </section>
+    </main>
+  </div>
+  <a
+    slot="footer"
+    class="hover:text-foreground underline underline-offset-4"
+    href="/handoff">Have us build your site</a
+  >
+</Layout>

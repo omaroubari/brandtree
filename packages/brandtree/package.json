@@ -63,6 +63,7 @@
     },
     "./astro/*": "./src/astro/*.ts",
     "./brand": "./src/brand/index.ts",
+    "./brand/tokens": "./src/brand/tokens.ts",
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*",
     "./core/*": "./src/core/*.ts",
