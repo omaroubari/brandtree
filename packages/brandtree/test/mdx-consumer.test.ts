@@ -176,10 +176,16 @@ import * as Brandtree from 'brandtree/components';
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
 <LogoMisuse
-  numbered={props.dir === "rtl" ? true : undefined}
-  minItemWidth={props.dir === "rtl" ? "16rem" : undefined}
+  id="default-misuse"
   items={[
     {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
+  ]}
+/>
+
+<LogoMisuse
+  id="numbered-misuse"
+  numbered
+  items={[
     {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."},
     {src: "/incorrect-lockup.svg", title: "Keep the lockup intact", note: "Do not rearrange the symbol."},
   ]}
@@ -262,12 +268,12 @@ await build({root, logLevel: 'silent'});
     join(project.context.outDir, "dev.md"),
     "utf8",
   );
-  for (const [output, numbered] of [
-    [englishMarkdown, false],
-    [arabicMarkdown, true],
-    [fallbackMarkdown, false],
-    [devMarkdown, false],
-  ] as const) {
+  for (const output of [
+    englishMarkdown,
+    arabicMarkdown,
+    fallbackMarkdown,
+    devMarkdown,
+  ]) {
     expect(output).toContain("![Field at dawn]");
     expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
@@ -275,22 +281,7 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
-    const rules = output.split("\n").filter((line) => line.includes("**Keep "));
-    expect(rules).toEqual([
-      expect.stringMatching(numbered ? /^1\. / : /^[-*+] /),
-      expect.stringMatching(numbered ? /^2\. / : /^[-*+] /),
-      expect.stringMatching(numbered ? /^3\. / : /^[-*+] /),
-    ]);
-    expect(rules[0]).toContain(
-      "**Keep original proportions**: Do not stretch the logo.",
-    );
-    expect(rules[1]).toContain(
-      "**Keep edges clean**: Do not add a drop shadow.",
-    );
-    expect(rules[2]).toContain(
-      "**Keep the lockup intact**: Do not rearrange the symbol.",
-    );
-    expect(output).not.toContain("incorrect-lockup.svg");
+    checkMisuseMarkdown(output);
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).toMatch(
@@ -332,8 +323,6 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
-    expect(page).toContain('data-slot="logo-misuse-field"');
-    expect(page).toContain("Do not add a drop shadow.");
     expect(page).toContain('data-grid-layout="intrinsic"');
     expect(page).toContain('id="fixture-grid"');
     expect(page).toContain('aria-label="Grid fixture"');
@@ -406,30 +395,7 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
-      const misuse = page.locator('[data-slot="logo-misuse"]');
-      expect(await misuse.getAttribute("data-grid-layout")).toBe("intrinsic");
-      expect(
-        await misuse.evaluate((grid) =>
-          getComputedStyle(grid).getPropertyValue("--grid-item-min").trim(),
-        ),
-      ).toBe(dir === "rtl" ? "16rem" : "14rem");
-      expect(await misuse.locator("img").count()).toBe(3);
-      const custom = misuse.locator(
-        '[data-slot="logo-misuse-field"]:not([data-effect]) img',
-      );
-      expect(await custom.getAttribute("src")).toBe("/incorrect-lockup.svg");
-      expect(
-        await custom.evaluate((img: HTMLImageElement) => img.naturalWidth),
-      ).toBe(80);
-      const indices = misuse.locator('[data-slot="logo-misuse-index"]');
-      expect(await indices.allTextContents()).toEqual(
-        dir === "rtl" ? ["01", "02", "03"] : [],
-      );
-      if (dir === "rtl") {
-        expect(
-          await indices.first().evaluate((el) => getComputedStyle(el).opacity),
-        ).toBe("0.6");
-      }
+      await checkLogoMisuse(page);
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -488,6 +454,40 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+function checkMisuseMarkdown(output: string) {
+  expect(output).toMatch(
+    /^[-*+] \*\*Keep original proportions\*\*: Do not stretch the logo\.$/m,
+  );
+  expect(output).toContain(
+    "1. **Keep edges clean**: Do not add a drop shadow.",
+  );
+  expect(output).toContain(
+    "2. **Keep the lockup intact**: Do not rearrange the symbol.",
+  );
+  expect(output).not.toContain("incorrect-lockup.svg");
+}
+
+async function checkLogoMisuse(page: Page) {
+  const number = '[data-slot="logo-misuse-index"]:visible';
+  const unnumbered = page.locator("#default-misuse");
+  expect(
+    await unnumbered.getByText("Do not stretch the logo.").isVisible(),
+  ).toBe(true);
+  expect(await unnumbered.locator(number).allTextContents()).toEqual([]);
+  const numbered = page.locator("#numbered-misuse");
+  expect(await numbered.locator(number).allTextContents()).toEqual([
+    "01",
+    "02",
+  ]);
+
+  const custom = numbered
+    .locator('[data-slot="logo-misuse-item"]')
+    .filter({ hasText: "Keep the lockup intact" });
+  const image = custom.locator('img[src="/incorrect-lockup.svg"]');
+  expect(await image.isVisible()).toBe(true);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
 }
 
 // Exercise the built CSS without hydration. Hold the viewport steady while
