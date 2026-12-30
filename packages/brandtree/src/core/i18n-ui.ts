@@ -42,6 +42,8 @@ const colorSchema = z
 
 const contentSchema = z
   .object({
+    icon: z.string().default("icon"),
+    icons: z.string().default("icons"),
     note: z.string().default("Note"),
     do: z.string().default("Do"),
     dont: z.string().default("Don't"),

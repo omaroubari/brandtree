@@ -1,6 +1,6 @@
 ---
 title: Icon Grid
-description: Show a named SVG icon set with its exact identifiers, versions, and a labeled construction grid.
+description: Display SVG icons with their source names and a shared gallery footer.
 sidebar:
   order: 25
 ---
@@ -33,22 +33,24 @@ nested or localized content. The component does not discover SVG files.
 
 ### Select and order icons
 
-Pass icon names to `only` in display order. This example takes the first two supplied icons and reverses them, uses two columns, and sets the version label to `v2.0`. The construction overlay remains a 24-unit grid to match the supplied SVG view boxes.
+Pass icon names to `only` in display order. This example takes the first two supplied icons and reverses them, uses two columns, and hides the footer with `footer={false}`.
 
 <ComponentPreview path="icon-grid-selected" code={example0} />
 
-## Selection and construction grid
+## Selection and layout
 
 Without `only`, icons sort alphabetically by name. An unknown selected name throws
-an error; an empty selection renders no tiles. The first displayed tile gets the
-construction grid and a dimension label; `unit` changes the overlay divisions,
-not the SVG’s view box. Each tile shows the exact icon name below its readable
-title, so readers can reuse the identifier in code or match it to a source asset.
+an error. An empty selection hides the gallery and its footer.
 
-The number of columns never exceeds `cols`. It steps down to three, two, then
-one as the exhibit gets narrower, including inside a constrained container.
-SVG strings render as HTML, so supply trusted project assets. The visual SVG
-is decorative to assistive technology; the icon name in the caption labels it.
+Each caption shows the exact source name. The footer shows the selected count
+and version once for the set. Pass `unit` to include the drawing dimensions
+when they are useful. MDX supplies the localized count
+label automatically. When using the Astro component directly, pass `ui` to
+include the count.
+
+The gallery fits up to `cols` columns within its container. Long names wrap.
+SVG strings render as HTML, so supply trusted project assets. The caption
+identifies each icon for assistive technology.
 
 ## API reference
 
@@ -63,15 +65,19 @@ is decorative to assistive technology; the icon name in the caption labels it.
       type: "string[]",
       description: "Restrict and order by names in the supplied icon set.",
     },
+    footer: {
+      type: "boolean",
+      description:
+        "Show the gallery footer and include its metadata in Markdown.",
+      default: "true",
+    },
     unit: {
       type: "number",
-      description:
-        "Grid the icons are drawn on, shown as an overlay on the first tile.",
-      default: "24",
+      description: "Optional drawing grid size shown in the gallery footer.",
     },
     version: {
       type: "string",
-      description: "Version label printed under each icon.",
+      description: "Version label printed once below the gallery.",
       default: '"v1.0"',
     },
     cols: {

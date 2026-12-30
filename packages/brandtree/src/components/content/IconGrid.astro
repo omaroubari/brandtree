@@ -1,26 +1,31 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 import type { BrandtreeBaseComponentProps } from "../base-props";
+import Badge from "../ui/Badge.astro";
 
 interface Props extends HTMLAttributes<"div"> {
+  ui?: BrandtreeBaseComponentProps["ui"];
   /** Explicit named SVG data supplied by the author. */
   icons: Array<{ name: string; svg: string }>;
   /** Restrict and order by names in the supplied icon set. */
   only?: string[];
-  /** Grid the icons are drawn on, shown as an overlay on the first tile. */
+  /** Grid the icons are drawn on, shown in the gallery footer. */
   unit?: number;
-  /** Version label printed under each icon. */
+  /** Version label printed once below the gallery. */
   version?: string;
+  /** Show the shared metadata below the gallery. */
+  footer?: boolean;
   cols?: number;
 }
 
 const {
   brand: _brand,
-  ui: _ui,
+  ui,
   icons: suppliedIcons,
   only,
-  unit = 24,
+  unit,
   version = "v1.0",
+  footer = true,
   cols = 4,
   class: className,
   "class:list": classList,
@@ -41,21 +46,12 @@ const icons = only
     })
   : all;
 
-const label = (name: string) =>
-  name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
-
-// Keep custom data out of the inline declarations, and prevent an invalid
-// count from invalidating the entire CSS grid.
 const columns = Number.isInteger(cols) && cols > 0 ? cols : 4;
-const divisions = Number.isInteger(unit) && unit > 0 ? unit : 24;
+const showUnit = unit !== undefined && Number.isInteger(unit) && unit > 0;
 const gridStyle =
   typeof style === "string"
-    ? `--icon-grid-cols: ${columns}; --icon-grid-divisions: ${divisions}; ${style}`
-    : {
-        "--icon-grid-cols": columns,
-        "--icon-grid-divisions": divisions,
-        ...style,
-      };
+    ? `--icon-grid-cols: ${columns}; ${style}`
+    : { "--icon-grid-cols": columns, ...style };
 ---
 
 <div
@@ -63,39 +59,44 @@ const gridStyle =
   data-slot="icon-grid"
   class:list={[className, classList]}
   style={gridStyle}>
-  <div data-slot="icon-grid-tiles">
-    {
-      icons.map((icon, i) => (
-        <figure data-slot="icon-grid-item">
-          <div data-slot="icon-grid-field">
-            <div
-              data-slot="icon-grid-board"
-              data-gridded={i === 0 ? "" : undefined}>
+  {
+    icons.length > 0 && (
+      <>
+        <div data-slot="icon-grid-tiles">
+          {icons.map((icon) => (
+            <figure data-slot="icon-grid-item">
               <span
                 data-slot="icon-grid-art"
                 aria-hidden="true"
                 set:html={icon.svg}
               />
-            </div>
-            {i === 0 && (
-              <bdi data-slot="icon-grid-unit" class="mono">
-                {divisions} × {divisions}
-              </bdi>
+              <figcaption data-slot="icon-grid-caption" class="caption">
+                <bdi data-slot="icon-grid-key">{icon.name}</bdi>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        {footer && (ui || showUnit || version) && (
+          <div data-slot="icon-grid-details" class="caption">
+            {ui && (
+              <span data-slot="icon-grid-count">
+                {icons.length}{" "}
+                {icons.length === 1 ? ui.content.icon : ui.content.icons}
+              </span>
             )}
+            {showUnit && (
+              <span data-slot="icon-grid-unit">
+                <bdi>
+                  {unit} × {unit}
+                </bdi>
+              </span>
+            )}
+            {version && <Badge data-slot="icon-grid-version">{version}</Badge>}
           </div>
-          <figcaption data-slot="icon-grid-caption">
-            <span data-slot="icon-grid-name">
-              <bdi>{label(icon.name)}</bdi>
-            </span>
-            <div data-slot="icon-grid-details" class="mono">
-              <bdi data-slot="icon-grid-key">{icon.name}</bdi>
-              <bdi data-slot="icon-grid-version">{version}</bdi>
-            </div>
-          </figcaption>
-        </figure>
-      ))
-    }
-  </div>
+        )}
+      </>
+    )
+  }
 </div>
 
 <style>
@@ -106,123 +107,51 @@ const gridStyle =
 
     :where([data-slot="icon-grid-tiles"]) {
       display: grid;
-      grid-template-columns: repeat(var(--icon-grid-cols), minmax(0, 1fr));
-      gap: var(--space-m) var(--space-xs);
-    }
-
-    @container (max-width: 47.999rem) {
-      :where([data-slot="icon-grid-tiles"]) {
-        grid-template-columns: repeat(
-          min(3, var(--icon-grid-cols)),
-          minmax(0, 1fr)
-        );
-      }
-    }
-
-    @container (max-width: 29.999rem) {
-      :where([data-slot="icon-grid-tiles"]) {
-        grid-template-columns: repeat(
-          min(2, var(--icon-grid-cols)),
-          minmax(0, 1fr)
-        );
-      }
-    }
-
-    @container (max-width: 15.999rem) {
-      :where([data-slot="icon-grid-tiles"]) {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(5rem, 100% / var(--icon-grid-cols))), 1fr)
+      );
+      row-gap: var(--space-l);
+      padding-block: var(--space-l);
     }
 
     :where([data-slot="icon-grid-item"]) {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: var(--space-s);
       min-width: 0;
       margin: 0;
-      border: var(--rule) solid var(--border);
-      background: var(--background);
-    }
-
-    :where([data-slot="icon-grid-field"]) {
-      display: grid;
-      position: relative;
-      place-items: center;
-      block-size: clamp(6.75rem, 14cqi, 11rem);
-      min-width: 0;
-      padding: var(--space-s) var(--space-xs);
-      background: color-mix(in srgb, var(--muted) 60%, var(--background));
-      border-block-end: var(--rule) solid var(--border);
-    }
-
-    :where([data-slot="icon-grid-board"]) {
-      display: grid;
-      place-items: center;
-      position: relative;
-      width: min(70%, 4.25rem);
-      aspect-ratio: 1;
-    }
-
-    /* Only the first board exposes construction geometry. Its grid sits
-     behind the SVG's view box and does not change the artwork or its scale. */
-    :where([data-slot="icon-grid-board"][data-gridded]) {
-      background-image:
-        linear-gradient(to right, var(--border) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-      background-size: calc(100% / var(--icon-grid-divisions))
-        calc(100% / var(--icon-grid-divisions));
-      outline: var(--rule) solid var(--border);
     }
 
     :where([data-slot="icon-grid-art"]) {
       display: grid;
       place-items: center;
-      width: 100%;
+      width: min(100%, clamp(2.125rem, 6cqi, 2.75rem));
+      aspect-ratio: 1;
+      color: var(--foreground);
     }
 
     :where([data-slot="icon-grid-art"]) :global(svg) {
       display: block;
       width: 100%;
-      height: auto;
-      max-height: 4.25rem;
-      color: var(--foreground);
-    }
-
-    :where([data-slot="icon-grid-unit"]) {
-      position: absolute;
-      inset-inline-end: var(--space-xs);
-      inset-block-end: calc(var(--space-xs) / 2);
-      color: var(--muted-foreground);
-      line-height: 1;
+      height: 100%;
     }
 
     :where([data-slot="icon-grid-caption"]) {
-      display: grid;
-      gap: calc(var(--space-xs) / 2);
-      padding: var(--space-xs);
-      min-width: 0;
-      color: var(--foreground);
-    }
-
-    :where([data-slot="icon-grid-name"]) {
-      font-weight: var(--text-label--font-weight);
-      line-height: 1.25;
+      color: var(--muted-foreground);
+      text-align: center;
       overflow-wrap: anywhere;
+      padding-inline: calc(var(--space-xs) / 2);
     }
 
     :where([data-slot="icon-grid-details"]) {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: calc(var(--space-xs) / 2) var(--space-xs);
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
       color: var(--muted-foreground);
-    }
-
-    :where([data-slot="icon-grid-key"]) {
-      overflow-wrap: anywhere;
-    }
-
-    :where([data-slot="icon-grid-version"]) {
       overflow-wrap: anywhere;
     }
   }

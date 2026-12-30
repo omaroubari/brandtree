@@ -27,6 +27,8 @@ export const ar = {
     cmyk: "CMYK",
   },
   content: {
+    icon: "أيقونة",
+    icons: "أيقونات",
     note: "ملاحظة",
     do: "افعل",
     dont: "لا تفعل",

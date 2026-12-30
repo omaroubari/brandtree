@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
 import Figure from "./Figure.astro";
+import Badge from "../ui/Badge.astro";
 
 interface Props extends HTMLAttributes<"figure"> {
   brand: BrandConfig;
@@ -87,7 +88,7 @@ const specimenStyle =
       }
       <span data-slot="type-specimen-weight">
         <span class="visually-hidden">{ui.typography.weight} </span>
-        <bdi data-slot="type-specimen-weight-value">{weight}</bdi>
+        <Badge data-slot="type-specimen-weight-value">{weight}</Badge>
       </span>
     </p>
     {
@@ -254,14 +255,9 @@ const specimenStyle =
       letter-spacing: normal;
     }
 
-    :where([data-slot="type-specimen-weight-value"]) {
-      display: block;
-      font-size: var(--text-caption);
-      line-height: var(--text-caption--line-height);
-      font-weight: var(--text-caption--font-weight);
-      padding: 0.125em var(--space-2xs);
-      border-radius: var(--radius-sm);
-      background: var(--muted);
+    :where([data-slot="type-specimen-weight"]) {
+      display: flex;
+      align-items: center;
     }
 
     :where([data-slot="type-specimen-details"]) {
