@@ -31,6 +31,10 @@ const colorSchema = z
   .object({
     copied: z.string().default("Color copied"),
     textOn: z.string().default("Text on"),
+    artwork: z.string().default("Artwork"),
+    background: z.string().default("Background"),
+    black: z.string().default("Black"),
+    white: z.string().default("White"),
     sameColorNoContrast: z.string().default("Same color, no contrast"),
     shade: z.string().default("Shade"),
     hex: z.string().default("HEX"),
