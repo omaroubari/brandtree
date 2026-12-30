@@ -1,0 +1,24 @@
+---
+import { Grid, Photo, SpecList, Panel } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoPhoto as desk } from "../previews/media";
+---
+
+<PreviewShell>
+  <Grid cols={3} minItemWidth="11rem">
+    <Photo
+      data-grid-span="2"
+      caption="Cover image"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="2 / 1"
+    />
+    <SpecList
+      items={[
+        { term: "Ratio", value: "2 ∶ 1" },
+        { term: "Format", value: "WebP" },
+      ]}
+    />
+    <Panel data-grid-wide>Keep the monitor centered when cropping.</Panel>
+  </Grid>
+</PreviewShell>
