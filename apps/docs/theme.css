@@ -1,3 +1,8 @@
+/* Keep the wordmark at the same inset as the homepage when the drawer appears. */
+[data-blume-header] [data-blume-nav-toggle] {
+  order: 1;
+}
+
 .prose {
   font-size: 1rem;
 }

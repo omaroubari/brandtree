@@ -199,6 +199,15 @@ const navigationRoot = navigation.root ?? "/";
         }}
         dir={dir}
         localeSwitch={localeSwitch}
+        triggerColors={contentProps
+          ? (contentProps.page.coverColors ?? {
+              background: "var(--accent)",
+              color: "var(--accent-foreground)",
+            })
+          : {
+              background: "var(--primary)",
+              color: "var(--primary-foreground)",
+            }}
         navigationRoot={navigationRoot}
         client:load>
         <NavTree

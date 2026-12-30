@@ -20,7 +20,7 @@ import photo from "../assets/photography/photo-01.jpg";
 ```
 
 `Photo` keeps the original proportions and generates responsive image sources.
-It includes its own [Figure](/components/figure). Use `alt` to describe the
+It includes its own [Figure](/docs/components/figure). Use `alt` to describe the
 image and `caption` for a visible note about the composition. For a decorative
 image, pass `alt=""`.
 
@@ -34,15 +34,15 @@ the photograph visible inside the same square.
 
 <ComponentPreview path="photo-fit" code={fitCode} />
 
-Use [Grid](/components/grid) when each photo needs its own settings.
-Use [Photo Grid](/components/photo-grid) for a shared ratio and treatment
+Use [Grid](/docs/components/grid) when each photo needs its own settings.
+Use [Photo Grid](/docs/components/photo-grid) for a shared ratio and treatment
 with optional column spans.
 
 ## API reference
 
 Native `<figure>` attributes, including `class` and `style`, pass through to the
 outer figure. The image and optional caption are direct children. Use the
-[styling hooks](/styling) to style the figure (`photo`), image (`photo-image`),
+[styling hooks](/docs/styling) to style the figure (`photo`), image (`photo-image`),
 or caption (`figure-caption`).
 
 <TypeTable

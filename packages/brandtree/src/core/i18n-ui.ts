@@ -42,6 +42,8 @@ const colorSchema = z
 
 const contentSchema = z
   .object({
+    icon: z.string().default("icon"),
+    icons: z.string().default("icons"),
     note: z.string().default("Note"),
     do: z.string().default("Do"),
     dont: z.string().default("Don't"),
@@ -102,6 +104,9 @@ const typographySchema = z
     leading: z.string().default("Leading"),
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
+    capHeight: z.string().default("Cap height"),
+    xHeight: z.string().default("x-height"),
+    baseline: z.string().default("Baseline"),
     print: z.string().default("Print"),
     display: z.string().default("Display"),
     text: z.string().default("Text"),

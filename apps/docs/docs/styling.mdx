@@ -12,7 +12,7 @@ through without editing CSS.
 Use the variables derived from configuration, such as `--ink`, `--surface`,
 `--accent`, the semantic roles, and `--type-*` properties. Do not paste client
 hex values or type sizes into reusable components. The
-[configuration reference](/configuration) explains the token families.
+[configuration reference](/docs/configuration) explains the token families.
 
 Prefer logical CSS properties such as `padding-inline-start` and
 `border-inline-start`; they follow LTR/RTL direction. Put `max-inline-size:
@@ -62,7 +62,7 @@ structured setting to configuration instead of hardcoding a client value in CSS.
 
 ## Style built-in exhibits
 
-[Grid](/components/grid) exposes `data-slot="grid"` at the root and
+[Grid](/docs/components/grid) exposes `data-slot="grid"` at the root and
 `data-grid-layout="intrinsic"` when it wraps against its own width. Use
 `--grid-gap` for stylesheet overrides in that mode so the column cap accounts
 for the same gap. On direct children, `data-grid-span="2"` spans two tracks
@@ -82,20 +82,21 @@ captions inside logo colorways.
 }
 ```
 
-| Root hook               | Part hooks                                                                                                                                                                                                                                                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `block`                 | `block-copy`, `block-note`, `block-content`                                                                                                                                                                                                                                                                                            |
-| `color-palette`         | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
-| `figure`                | `figure-caption`                                                                                                                                                                                                                                                                                                                       |
-| `color-swatch`          | `color-swatch-pigment`, `color-swatch-copy`, `color-swatch-copy-icon`, `color-swatch-details`, `color-swatch-name`, `color-swatch-usage`, `color-swatch-specs`, `color-swatch-spec`                                                                                                                                                    |
-| `grid`, `panel`, `logo` | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                  |
-| `logo-clearspace`       | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary` |
-| `logo-colorways`        | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption`                                                                                                                                                                                                                                                                    |
-| `logo-scaling`          | `logo-scaling-list`, `logo-scaling-item`, `logo`, `logo-scaling-label`, `logo-scaling-minimum`                                                                                                                                                                                                                                         |
-| `logo-misuse`           | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-index`, `logo-misuse-rule`, `logo-misuse-title`, `logo-misuse-note`                                                                                                                                   |
-| `photo`                 | `photo-image`, `figure-caption`                                                                                                                                                                                                                                                                                                        |
-| `photo-grid`            | `photo-grid-item`, `photo-grid-image`, `figure-caption`                                                                                                                                                                                                                                                                                |
-| `construction-grid`     | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                 |
+| Root hook               | Part hooks                                                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block`                 | `block-copy`, `block-note`, `block-content`                                                                                                                                                                                                                                                                                                                                                          |
+| `color-palette`         | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                                                                                |
+| `figure`                | `figure-caption`                                                                                                                                                                                                                                                                                                                                                                                     |
+| `color-swatch`          | `color-swatch-pigment`, `color-swatch-copy`, `color-swatch-copy-icon`, `color-swatch-details`, `color-swatch-name`, `color-swatch-usage`, `color-swatch-specs`, `color-swatch-spec`                                                                                                                                                                                                                  |
+| `grid`, `panel`, `logo` | Each hook targets the element itself.                                                                                                                                                                                                                                                                                                                                                                |
+| `logo-clearspace`       | `logo-clearspace-stage`, `logo-clearspace-artwork`, `logo`, `logo-clearspace-band`, `logo-clearspace-corner`, `logo-clearspace-boundaries`, `logo-clearspace-measurement`, `logo-clearspace-symbol`, `logo-clearspace-legend`, `logo-clearspace-unit`, `logo-clearspace-label`, `logo-clearspace-dimension`, `logo-clearspace-summary`                                                               |
+| `logo-colorways`        | `logo-colorway`, `panel`, `logo-colorway-artwork`, `figure-caption`                                                                                                                                                                                                                                                                                                                                  |
+| `logo-scaling`          | `logo-scaling-list`, `logo-scaling-item`, `logo`, `logo-scaling-label`, `logo-scaling-minimum`                                                                                                                                                                                                                                                                                                       |
+| `logo-misuse`           | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `logo-misuse-caption`, `logo-misuse-index`, `logo-misuse-rule`, `logo-misuse-title`, `logo-misuse-note`                                                                                                                                                                                                 |
+| `photo`                 | `photo-image`, `figure-caption`                                                                                                                                                                                                                                                                                                                                                                      |
+| `photo-grid`            | `photo-grid-item`, `photo-grid-image`, `figure-caption`                                                                                                                                                                                                                                                                                                                                              |
+| `construction-grid`     | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                                                                               |
+| `type-specimen`         | `type-specimen-plate`, `type-specimen-glyph`, `type-specimen-sample`, `type-specimen-guides`, `type-specimen-guide`, `type-specimen-guide-label`, `figure-caption`, `type-specimen-caption`, `type-specimen-role`, `type-specimen-identity`, `type-specimen-title`, `type-specimen-name`, `type-specimen-weight-name`, `type-specimen-weight`, `type-specimen-weight-value`, `type-specimen-details` |
 
 Use `class` or `style` on the exhibit to set its layout. For example,
 `<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />` keeps two columns
@@ -109,10 +110,18 @@ For example, the panel that draws the clear-space diagram uses
 misuse field by `data-effect`. Theme-switched logo images expose
 `data-on="light"` and `data-on="dark"`.
 
-On [Logo Clearspace](/components/logo-clearspace), set
+On [Logo Clearspace](/docs/components/logo-clearspace), set
 `style={{ "--reference-color": "var(--foreground)", "--reference-opacity": 0.25 }}`
 to customize the symbols on one diagram. Use `[data-slot="logo-clearspace-corner"][data-highlighted]`
 to target just the tinted corners.
+
+### Icon grid
+
+Target `icon-grid` for the root and `icon-grid-tiles` for the responsive gallery.
+Each `icon-grid-item` exposes `icon-grid-art` and an `icon-grid-caption`
+containing the `icon-grid-key` source name. The shared `icon-grid-details`
+footer exposes `icon-grid-count`, `icon-grid-unit` and `icon-grid-version`.
+Native div attributes, including `class` and `style`, are forwarded to the root.
 
 ## Style the navigation tree
 
@@ -140,7 +149,7 @@ Unlayered styles take precedence over both layers for normal declarations.
 The surrounding React sidebar still uses utilities, so use unlayered CSS for
 parts such as `sidebar-header`.
 
-Use the [sidebar hook reference](/navigation#sidebar-hook-reference) to find
+Use the [sidebar hook reference](/docs/navigation#sidebar-hook-reference) to find
 the public slot names, variants and states. The root list is `sidebar-menu`
 at `data-nav-depth="0"`. Nested lists increment the depth. Target
 `[data-active]` for the current link and `:focus-visible` for keyboard focus.
@@ -189,4 +198,4 @@ keeps the default layout and the slots on the internal parts.
 Check narrow viewports, both themes with JavaScript disabled, and any supported
 RTL locale. Confirm wide content scrolls within its own frame. Read Astro's
 [styling guide](https://docs.astro.build/en/guides/styling/) for scoped styles and
-CSS imports, or return to [Custom components](/customization).
+CSS imports, or return to [Custom components](/docs/customization).

@@ -10,8 +10,8 @@ as colors, fonts, artwork paths, and download URLs, in `brandtree.config.ts`.
 Put explanations and examples in Markdown or MDX. A component reads the brand
 data supplied by the runtime, so updating the config updates every specimen that uses it.
 
-Start with [Quickstart](/quickstart), then keep the
-[configuration reference](/configuration) nearby as you write.
+Start with [Quickstart](/docs/quickstart), then keep the
+[configuration reference](/docs/configuration) nearby as you write.
 
 ## Where pages live
 
@@ -47,7 +47,7 @@ for a Brandtree consumer.
 
 Brandtree generates the root brand cover itself. An `index.mdx` at the content
 root does not replace its body; use named pages for your authored introduction.
-Nested index pages work as folder overviews. See [Navigation](/navigation).
+Nested index pages work as folder overviews. See [Navigation](/docs/navigation).
 
 ## Write your first page
 
@@ -92,13 +92,13 @@ literal code inside backticks or fenced code blocks.
 </Tooltip>
 sets the page title, description, visibility, and SEO. Start with `title` and
 `description`, as in the example above. The [Frontmatter
-reference](/frontmatter) lists every supported field, default, and validation
+reference](/docs/frontmatter) lists every supported field, default, and validation
 rule.
 
 <Callout type="note" title="Page titles come from metadata">
 
 The layout renders your page title. Start body headings at `##`, and use numeric
-filenames or [folder metadata](/folder-metadata) to control navigation order.
+filenames or [folder metadata](/docs/folder-metadata) to control navigation order.
 Brandtree page frontmatter does not support `sidebar.order`.
 
 </Callout>
@@ -123,7 +123,7 @@ contains interface labels such as “Copy” and “Do”. `props.dir` is the di
 of the rendered content, either `ltr` or `rtl`.
 
 These values remain available for expressions and explicit component overrides.
-Read [Components](/components) for the full catalog and override examples. Import custom components explicitly, using a path relative to your MDX
+Read [Components](/docs/components) for the full catalog and override examples. Import custom components explicitly, using a path relative to your MDX
 file. Keep their reusable data in config and pass it through props.
 
 ## Link to pages and assets
@@ -146,15 +146,15 @@ The generated runtime uses Astro's ordinary Markdown/MDX processing. It does
 not provide a source-file link resolver, automatic locale rewriting, or an
 include directive. Write locale-prefixed links yourself for translated pages,
 and include `basePath` in root-relative links when mounting a site below a path.
-See [Localization](/localization) and [Media](/media).
+See [Localization](/docs/localization) and [Media](/docs/media).
 
 ## Review before publishing
 
 Run the development server, visit the page, and test its sidebar entry, headings,
 links, specimens, and downloads. Review both themes and, if enabled, both text
 directions. Then run the project checks and a production build from
-[CLI](/cli). A build catches rendering failures and confirms that draft content
-is excluded before you deploy the output using [Build and deployment](/publishing).
+[CLI](/docs/cli). A build catches rendering failures and confirms that draft content
+is excluded before you deploy the output using [Build and deployment](/docs/publishing).
 
 For underlying Markdown collection behavior, see Astro's
 [content collections guide](https://docs.astro.build/en/guides/content-collections/).
