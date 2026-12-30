@@ -1,3 +1,4 @@
+import { CaretDownIcon, CaretUpIcon, CheckIcon } from "@phosphor-icons/react";
 import {
   Select,
   SelectTrigger,
@@ -27,15 +28,20 @@ export default function Choice<T extends string>({
       onValueChange={(next) => {
         if (next !== null) onChange(next);
       }}>
-      <SelectTrigger size="sm" aria-label={label}>
-        <SelectValue>{value}</SelectValue>
+      <SelectTrigger size="sm" aria-label={label} icon={CaretDownIcon}>
+        <SelectValue>
+          {swatch && <i style={{ background: swatch(value) }} />}
+          <span>{value}</span>
+        </SelectValue>
       </SelectTrigger>
       <SelectContent
+        scrollUpIcon={<CaretUpIcon />}
+        scrollDownIcon={<CaretDownIcon />}
         align="end"
         alignItemWithTrigger={false}
         className={editor ? "chrome choices" : undefined}>
         {options.map((option) => (
-          <SelectItem key={option} value={option}>
+          <SelectItem key={option} value={option} indicator={<CheckIcon />}>
             {swatch && <i style={{ background: swatch(option) }} />}
             {option}
           </SelectItem>

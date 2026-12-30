@@ -51,10 +51,6 @@
   & button:disabled {
     cursor: default;
   }
-  & :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
   & .line {
     justify-content: space-between;
     flex-wrap: wrap;
@@ -75,6 +71,7 @@
     padding: 0;
   }
   & nav {
+    --ring: var(--sidebar-ring);
     background: var(--sidebar);
     color: var(--sidebar-foreground);
     border-right: 1px solid var(--sidebar-border);
@@ -103,9 +100,6 @@
     & button:is(:hover, [aria-pressed="true"]) {
       color: var(--sidebar-accent-foreground);
       background: var(--sidebar-accent);
-    }
-    & button:focus-visible {
-      outline-color: var(--sidebar-ring);
     }
   }
   & .report {

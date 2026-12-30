@@ -41,9 +41,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeIcon = <XIcon />,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  closeIcon?: React.ReactNode;
 }) {
   return (
     <DialogPortal>
@@ -66,7 +68,7 @@ function DialogContent({
                 size="icon-sm"
               />
             }>
-            <XIcon />
+            {closeIcon}
             <span className="sr-only">Close</span>
           </DialogPrimitive.Close>
         )}

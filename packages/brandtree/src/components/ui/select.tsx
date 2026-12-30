@@ -29,10 +29,12 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
 function SelectTrigger({
   className,
   size = "default",
+  icon: Icon = ChevronDownIcon,
   children,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default";
+  icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -46,7 +48,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="text-muted-foreground pointer-events-none size-4" />
+          <Icon className="text-muted-foreground pointer-events-none size-4" />
         }
       />
     </SelectPrimitive.Trigger>
@@ -56,14 +58,18 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
+  scrollUpIcon,
+  scrollDownIcon,
   side = "bottom",
   sideOffset = 4,
   align = "center",
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
+}: SelectPrimitive.Popup.Props & {
+  scrollUpIcon?: React.ReactNode;
+  scrollDownIcon?: React.ReactNode;
+} & Pick<
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
@@ -84,9 +90,9 @@ function SelectContent({
             className,
           )}
           {...props}>
-          <SelectScrollUpButton />
+          <SelectScrollUpButton>{scrollUpIcon}</SelectScrollUpButton>
           <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <SelectScrollDownButton />
+          <SelectScrollDownButton>{scrollDownIcon}</SelectScrollDownButton>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
@@ -109,8 +115,9 @@ function SelectLabel({
 function SelectItem({
   className,
   children,
+  indicator = <CheckIcon className="pointer-events-none" />,
   ...props
-}: SelectPrimitive.Item.Props) {
+}: SelectPrimitive.Item.Props & { indicator?: React.ReactNode }) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -126,7 +133,7 @@ function SelectItem({
         render={
           <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
         }>
-        <CheckIcon className="pointer-events-none" />
+        {indicator}
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
@@ -147,6 +154,7 @@ function SelectSeparator({
 
 function SelectScrollUpButton({
   className,
+  children = <ChevronUpIcon />,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
   return (
@@ -157,13 +165,14 @@ function SelectScrollUpButton({
         className,
       )}
       {...props}>
-      <ChevronUpIcon />
+      {children}
     </SelectPrimitive.ScrollUpArrow>
   );
 }
 
 function SelectScrollDownButton({
   className,
+  children = <ChevronDownIcon />,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
   return (
@@ -174,7 +183,7 @@ function SelectScrollDownButton({
         className,
       )}
       {...props}>
-      <ChevronDownIcon />
+      {children}
     </SelectPrimitive.ScrollDownArrow>
   );
 }

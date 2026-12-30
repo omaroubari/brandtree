@@ -3,13 +3,10 @@
   overflow: auto;
   gap: 10px;
 }
-.export-dialog .export-line,
-.export-dialog .export-options {
+.export-dialog .export-line {
   display: flex;
   align-items: center;
   gap: 0.25rem;
-}
-.export-dialog .export-line {
   justify-content: space-between;
   flex-wrap: wrap;
 }
@@ -21,6 +18,7 @@
 .export-dialog p {
   margin: 0;
   opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 .export-dialog .export-download {
   width: 100%;
@@ -33,12 +31,10 @@
 .export-dialog .export-download svg:last-child {
   margin-left: auto;
 }
-.export-dialog .export-options button {
-  text-transform: capitalize;
+.export-dialog [data-slot="select-trigger"] {
+  width: min(100%, 230px);
 }
-.export-dialog .export-options button[aria-pressed="true"] {
-  background: color-mix(in srgb, currentColor 9%, transparent);
-}
+
 .export-dialog textarea {
   display: block;
   width: 100%;
@@ -46,7 +42,6 @@
   resize: vertical;
   padding: 0.85rem;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
   background: color-mix(in srgb, currentColor 4%, transparent);
   color: inherit;
   font:

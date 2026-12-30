@@ -3,37 +3,37 @@ import { Switch } from "brandtree/components/ui/switch.tsx";
 import { Button } from "brandtree/components/ui/button.tsx";
 import { Input } from "brandtree/components/ui/input.tsx";
 import {
-  ArrowUpRight,
-  UsersRound,
-  ChartNoAxesCombined,
-  Download,
-  Layers,
-  Check,
-  MailPlus,
-  Bell,
-  Archive,
-  Undo2,
-  Plus,
-} from "lucide-react";
+  ArrowUpRightIcon,
+  UsersIcon,
+  ChartLineUpIcon,
+  DownloadSimpleIcon,
+  StackIcon,
+  CheckIcon,
+  EnvelopeSimpleOpenIcon,
+  BellIcon,
+  ArchiveIcon,
+  ArrowBendUpLeftIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import "./exhibits.css";
 
 const reports = [
   {
     label: "Page views",
-    Icon: ChartNoAxesCombined,
+    Icon: ChartLineUpIcon,
     totals: ["2,486", "9,641", "31,820"],
     growth: [18.2, 14.6, 22.7],
   },
   {
     label: "Visitors",
-    Icon: UsersRound,
+    Icon: UsersIcon,
     totals: ["1,042", "4,891", "12,972"],
     growth: [9.6, 12.4, 8.1],
   },
   {
     label: "Downloads",
-    Icon: Download,
+    Icon: DownloadSimpleIcon,
     totals: ["326", "1,246", "3,950"],
     growth: [7.2, 10.1, 16.4],
   },
@@ -54,7 +54,7 @@ function Workspace({ name }: { name: string }) {
       <nav aria-label="Reports">
         <strong>
           <span>
-            <Layers size={17} />
+            <StackIcon size={17} />
           </span>
           {name}
         </strong>
@@ -83,7 +83,7 @@ function Workspace({ name }: { name: string }) {
         <div className="metric" aria-live="polite">
           {report.totals[period]}
           <small>
-            <ArrowUpRight size={15} />
+            <ArrowUpRightIcon size={15} />
             {report.growth[period]}%
           </small>
         </div>
@@ -137,7 +137,7 @@ function Invite({ name }: { name: string }) {
   return (
     <section className="sample">
       <h2>
-        <MailPlus size={18} />
+        <EnvelopeSimpleOpenIcon size={18} />
         Invite a teammate
       </h2>
       <p>Give someone access to {name}.</p>
@@ -160,12 +160,12 @@ function Invite({ name }: { name: string }) {
           <Button type="submit" disabled={saved}>
             {saved ? (
               <>
-                <Check />
+                <CheckIcon />
                 Added
               </>
             ) : (
               <>
-                <Plus />
+                <PlusIcon />
                 Add member
               </>
             )}
@@ -190,7 +190,7 @@ export default function Exhibits({ name }: { name: string }) {
         <Invite name={name} />
         <section className="sample">
           <h2>
-            <Bell size={18} />
+            <BellIcon size={18} />
             Notifications
           </h2>
           <p>Choose what lands in your inbox.</p>
@@ -207,12 +207,12 @@ export default function Exhibits({ name }: { name: string }) {
         <h2 aria-live="polite">
           {archived ? (
             <>
-              <Check size={17} />
+              <CheckIcon size={17} />
               Project archived
             </>
           ) : (
             <>
-              <Archive size={17} />
+              <ArchiveIcon size={17} />
               Archive project?
             </>
           )}
@@ -220,7 +220,7 @@ export default function Exhibits({ name }: { name: string }) {
         <Button variant="ghost" onClick={() => setArchived(!archived)}>
           {archived ? (
             <>
-              <Undo2 size={15} />
+              <ArrowBendUpLeftIcon size={15} />
               Undo
             </>
           ) : (

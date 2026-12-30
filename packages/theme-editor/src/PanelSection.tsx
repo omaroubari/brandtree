@@ -1,5 +1,5 @@
 import { type ReactNode, useId } from "react";
-import { ChevronDown, Info } from "lucide-react";
+import { CaretDownIcon, InfoIcon, type Icon } from "@phosphor-icons/react";
 import {
   Collapsible,
   CollapsibleTrigger,
@@ -16,7 +16,11 @@ type PanelSectionProps = {
   title: string;
   description?: string;
   tooltip?: string;
-  defaultOpen?: boolean;
+  icon?: Icon;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  modified?: boolean;
+  swatch?: string;
   children: ReactNode;
 };
 
@@ -24,22 +28,38 @@ export default function PanelSection({
   title,
   description,
   tooltip,
-  defaultOpen = false,
+  icon: SectionIcon,
+  open,
+  onOpenChange,
+  modified,
+  swatch,
   children,
 }: PanelSectionProps) {
   const descriptionId = useId();
   return (
-    <Collapsible className="panel-section" defaultOpen={defaultOpen}>
+    <Collapsible
+      className="panel-section"
+      open={open}
+      onOpenChange={onOpenChange}>
       <div className="panel-heading">
         <h2>
           <CollapsibleTrigger
             aria-label={title}
             aria-describedby={description ? descriptionId : undefined}>
+            {SectionIcon && (
+              <SectionIcon
+                className="section-icon"
+                size={16}
+                aria-hidden="true"
+              />
+            )}
+            {swatch && <i className="swatch" style={{ background: swatch }} />}
             <span className="panel-label">
-              {title}
+              <span>{title}</span>
+              {modified && <i className="modified" aria-label="Modified" />}
               {description && <small id={descriptionId}>{description}</small>}
             </span>
-            <ChevronDown aria-hidden="true" />
+            <CaretDownIcon className="disclosure" aria-hidden="true" />
           </CollapsibleTrigger>
         </h2>
         {tooltip && (
@@ -48,7 +68,7 @@ export default function PanelSection({
               aria-label={`About ${title}`}
               aria-description={tooltip}
               delay={300}>
-              <Info size={14} aria-hidden="true" />
+              <InfoIcon size={14} aria-hidden="true" />
             </TooltipTrigger>
             <TooltipContent
               role="tooltip"

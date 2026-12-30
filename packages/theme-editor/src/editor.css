@@ -9,6 +9,9 @@
 .chrome {
   color-scheme: light;
   --foreground: CanvasText;
+  --primary: CanvasText;
+  --primary-foreground: Canvas;
+  --mono: ui-monospace, "SFMono-Regular", monospace;
   --background: Canvas;
   --muted-foreground: var(--quiet);
   --muted: var(--wash);
@@ -37,10 +40,13 @@
     color-scheme: dark;
   }
 }
-.chrome :is(button, input) {
+.chrome button,
+.chrome input[type="color"] {
   cursor: pointer;
 }
-.chrome :is(.actions, .row, strong, button),
+.chrome .row,
+.chrome .actions,
+.chrome strong,
 header.chrome {
   display: flex;
   align-items: center;
@@ -50,18 +56,31 @@ header.chrome {
 header.chrome {
   justify-content: space-between;
 }
-.chrome button:where(:not([data-slot="collapsible-trigger"])) {
+.chrome strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.chrome
+  button:where(:not([data-slot="collapsible-trigger"], [data-slot="switch"])) {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 7px;
   border-radius: 8px;
   min-height: 32px;
   padding: 5px 9px;
+  font: inherit;
   font-weight: 500;
 }
 .chrome button:disabled {
-  opacity: 0.4;
+  opacity: 0.38;
   cursor: default;
 }
-.chrome button:enabled:hover:where(:not([data-slot="collapsible-trigger"])),
+.chrome
+  button:enabled:hover:where(
+    :not([data-slot="collapsible-trigger"], [data-slot="switch"])
+  ),
 .chrome button[aria-pressed="true"] {
   background: var(--wash);
 }
@@ -73,80 +92,35 @@ header.chrome {
 .chrome button.solid:hover {
   background: var(--quiet);
 }
-:root {
-  --editor-header: 60px;
+.chrome small {
+  font-size: 12px;
+  color: var(--quiet);
 }
-header.chrome {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  padding: 0 24px;
-  height: var(--editor-header);
-  border-bottom: 1px solid var(--line);
+.chrome code {
+  font: 12px/1.4 var(--mono);
 }
-.chrome strong {
-  font-size: 15px;
-  letter-spacing: -0.025em;
-  font-weight: 600;
-}
-.studio {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
-}
-.studio main {
+.chrome :is(input, textarea) {
   min-width: 0;
-  padding: clamp(20px, 4vw, 64px);
-  width: 100%;
-  max-width: 1150px;
-  margin-inline: auto;
-}
-@media (width > 800px) {
-  .studio {
-    min-height: calc(100dvh - var(--editor-header));
-    align-items: start;
-    background: var(--background);
-  }
-  .studio > * {
-    /* Scroll tall columns until their last row is visible, then pin them. */
-    position: sticky;
-    top: min(var(--editor-header), calc(100dvh - var(--column-height, 0px)));
-  }
-}
-aside.chrome {
-  min-height: calc(100dvh - var(--editor-header));
-  --section-padding: 8px;
-  --section-inset: 12px;
-  border-left: 1px solid var(--line);
-}
-.chrome .panel-settings {
-  padding: var(--section-padding) var(--section-inset);
-}
-.chrome .modes {
-  width: 100%;
-  display: flex;
-  gap: 3px;
-  background: var(--wash);
-  padding: 3px;
-  border-radius: 10px;
-  margin: 14px 0;
-}
-.chrome .modes button {
-  flex: 1;
-  text-transform: capitalize;
-}
-.chrome .modes button[aria-pressed="true"] {
-  background: Canvas;
-  box-shadow: 0 1px 4px var(--line);
+  font-size: 13px;
 }
 .chrome [data-slot="select-trigger"] {
+  min-width: 0;
+  width: 145px;
   font-size: 12px;
-  background: var(--wash);
-  border-radius: 7px;
   padding: 6px 8px;
-  width: 120px;
-  margin-left: auto;
+}
+.chrome [data-slot="select-value"],
+.chrome [data-slot="select-value"] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chrome [data-slot="select-value"] {
+  gap: 8px;
 }
 .chrome.choices {
+  width: max-content;
+  min-width: var(--anchor-width);
+  max-width: calc(100vw - 24px);
   max-height: min(18rem, var(--available-height));
   padding: 4px;
 }
@@ -157,61 +131,288 @@ aside.chrome {
 .chrome.choices [data-slot="select-item"][data-highlighted] {
   background: var(--wash);
 }
-.chrome .ramp {
-  display: flex;
-  gap: 4px;
-  margin: 6px 0 4px;
-}
-.chrome .ramp button {
-  flex: 1;
-  min-width: 0;
-  border-radius: 5px;
-  border: 0;
-  padding: 0;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.chrome .ramp button:is(:hover, [aria-pressed="true"]) {
-  outline: 2px solid CanvasText;
-  outline-offset: 1px;
-  z-index: 1;
-}
-.chrome code {
-  margin-left: auto;
-  font-size: 12px;
-  color: var(--quiet);
-}
-.chrome .picker input {
-  width: 36px;
-  height: 32px;
-}
-.chrome .role {
-  font-size: 12px;
-  text-transform: capitalize;
-}
-.chrome .role [data-slot="select-trigger"] {
-  text-transform: none;
-  flex-shrink: 0;
-}
+.chrome .swatch,
 .chrome.choices i,
-.chrome .role i {
-  align-self: center;
-  width: 14px;
-  height: 14px;
+.chrome [data-slot="select-value"] i {
+  width: 15px;
+  height: 15px;
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--line);
   flex-shrink: 0;
 }
-@media (max-width: 800px) {
-  .studio {
-    height: calc(100dvh - var(--editor-header));
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 48% 52%;
+:root {
+  --editor-header: 58px;
+}
+header.chrome {
+  height: var(--editor-header);
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+}
+header.chrome strong {
+  min-width: 0;
+  gap: 10px;
+}
+header.chrome strong svg {
+  flex: none;
+}
+header.chrome strong span {
+  color: var(--quiet);
+  font-weight: 400;
+}
+header.chrome bdi {
+  color: var(--quiet);
+  font-weight: 500;
+  max-width: 20vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chrome .segments {
+  display: flex;
+  gap: 3px;
+  background: var(--wash);
+  padding: 3px;
+  width: 100%;
+  border-radius: 10px;
+}
+.chrome .segments button {
+  flex: 1;
+  text-transform: capitalize;
+  min-height: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--quiet);
+}
+.chrome .segments button[aria-pressed="true"] {
+  background: Canvas;
+  color: CanvasText;
+}
+.chrome .segments button:hover {
+  color: CanvasText;
+}
+.chrome .preview-mode {
+  width: auto;
+}
+.chrome .preview-mode button {
+  padding-inline: 14px;
+}
+@media (min-width: 950px) {
+  .chrome .preview-mode {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
   }
-  .studio main,
-  aside.chrome {
-    min-height: 0;
-    overflow: auto;
-    overscroll-behavior: contain;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  height: calc(100dvh - var(--editor-header));
+  grid-template-rows: minmax(0, 1fr);
+}
+.studio main,
+.panel-scroll {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.studio main {
+  padding: clamp(20px, 3.5vw, 64px);
+  width: 100%;
+  max-width: 1150px;
+  margin-inline: auto;
+}
+aside.chrome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --section-padding: 8px;
+  --section-inset: 12px;
+  border-left: 1px solid var(--line);
+}
+.panel-toolbar {
+  padding: var(--section-padding) var(--section-inset);
+  display: grid;
+  gap: var(--section-padding);
+}
+.chrome .panel-toolbar button {
+  margin-inline-end: -7px;
+  color: var(--quiet);
+}
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.search > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--quiet);
+}
+.chrome .search input {
+  background: var(--wash);
+  padding-inline: 32px;
+}
+.chrome .search button {
+  position: absolute;
+  right: 7px;
+}
+.panel-scroll > .panel-content,
+.results {
+  border-top: 1px solid var(--line);
+}
+.results {
+  padding: 15px var(--section-inset);
+  display: grid;
+  gap: 16px;
+}
+.results p {
+  color: var(--quiet);
+}
+.results .field > span {
+  font: 12px var(--mono);
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.field > :nth-child(2) {
+  justify-self: end;
+}
+.field .modified {
+  display: inline-block;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+}
+.field > code {
+  color: var(--quiet);
+}
+.field small,
+.field.stacked > * {
+  grid-column: 1 / -1;
+}
+.field [data-slot="select-trigger"] {
+  width: 100%;
+}
+.field .optional-text {
+  min-width: 0;
+}
+.field textarea {
+  min-height: 4.5em;
+  line-height: 1.45;
+}
+.family .field {
+  display: block;
+}
+.family .field > span {
+  display: none;
+}
+.ramp {
+  display: flex;
+  gap: 4px;
+  margin-top: var(--section-padding);
+}
+.chrome .ramp button {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  height: auto;
+  background: none;
+  border: 0;
+  padding: 0;
+  gap: 5px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+.ramp i {
+  height: 33px;
+  width: 100%;
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 5px;
+}
+.chrome .ramp button:is(:hover, [aria-pressed="true"]) {
+  color: CanvasText;
+  background: none;
+}
+.ramp button:hover i {
+  outline: 1px solid var(--quiet);
+  outline-offset: 1px;
+}
+.ramp button[aria-pressed="true"] i {
+  outline: 2px solid CanvasText;
+  outline-offset: 1px;
+}
+.chrome .picker {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  overflow-wrap: anywhere;
+}
+.chrome .picker strong {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.chrome .picker small {
+  font-variant-numeric: tabular-nums;
+}
+.shade-input {
+  display: flex;
+  align-items: center;
+  background: Canvas;
+  border: 1px solid var(--line);
+  padding-inline: 5px;
+  border-radius: 8px;
+}
+.shade-input input[type="color"] {
+  width: 23px;
+  height: 23px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  padding: 0;
+}
+.shade-input input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.shade-input input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.chrome .shade-input [data-slot="input"] {
+  width: 76px;
+  font: 12px var(--mono);
+  background: transparent;
+  padding: 0 0 0 8px;
+  border: 0;
+}
+.scheme {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.scheme small {
+  font-variant-numeric: tabular-nums;
+}
+.roles {
+  display: grid;
+  gap: 7px;
+}
+.roles code {
+  overflow-wrap: anywhere;
+}
+.roles button {
+  flex-shrink: 0;
+}
+@media (max-width: 850px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 40% 60%;
   }
   aside.chrome {
     border: 0;
@@ -223,32 +424,47 @@ aside.chrome {
   header.chrome .actions {
     gap: 0;
   }
-  header.chrome strong {
-    font-size: 13px;
-  }
-  header.chrome strong svg {
-    display: none;
-  }
   header.chrome button {
     padding: 4px 6px;
     font-size: 12px;
   }
   header.chrome .solid {
-    padding-inline: 7px;
+    padding-inline: 8px;
+  }
+  header.chrome strong span,
+  header.chrome bdi {
+    display: none;
+  }
+  .panel-toolbar {
+    padding-block: 7px;
+    gap: 5px;
   }
 }
-.chrome .picker input[type="text"] {
-  margin-left: auto;
-  width: 86px;
-  cursor: text;
-  font:
-    12px ui-monospace,
-    monospace;
-  background: var(--wash);
-  border-radius: 7px;
-  padding: 0 10px;
+@media (max-width: 550px) {
+  header.chrome strong {
+    font-size: 0;
+    gap: 0;
+  }
+  .chrome .preview-mode span {
+    display: none;
+  }
+  .chrome .preview-mode button {
+    padding: 5px 9px;
+  }
 }
-.chrome .picker input[type="color"]::-webkit-color-swatch {
-  border: 1px solid var(--line);
-  border-radius: 6px;
+@media (max-width: 360px) {
+  header.chrome strong {
+    display: none;
+  }
+  .chrome .preview-mode button {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 560px) {
+  .panel-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel-toolbar strong {
+    display: none;
+  }
 }

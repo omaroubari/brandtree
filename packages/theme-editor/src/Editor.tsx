@@ -1,110 +1,64 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  IconContext,
+  BracketsCurlyIcon,
+  MoonIcon,
+  ArrowBendUpRightIcon,
+  SunIcon,
+  ArrowBendUpLeftIcon,
+} from "@phosphor-icons/react";
 import { Button } from "brandtree/components/ui/button.tsx";
-import { Input } from "brandtree/components/ui/input.tsx";
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "brandtree/components/ui/toggle-group.tsx";
-import Choice from "./Choice";
-import PanelSection from "./PanelSection";
-import { useEffect, useRef, useState } from "react";
-import {
-  Sun,
-  Moon,
-  Undo2,
-  Redo2,
-  RotateCcw,
-  SlidersHorizontal,
-} from "lucide-react";
 import {
   brandStyleSheet,
-  shadeSteps,
-  schemeRoles,
-  colorToHex,
-  resolveColor,
-  contrastRatio,
-  contrastGrade,
-  type BrandConfig,
-  type BrandTheme,
+  defaultFont,
+  resolveTypographyFonts,
 } from "brandtree/brand";
-import type { configParts } from "./source";
+import { brandtreeConfigSchema } from "brandtree/core/schema";
+import {
+  changedFields,
+  replaceField,
+  type Config,
+  type Field,
+  type Parts,
+} from "./config";
+import ControlPanel from "./ControlPanel";
 import Exhibits from "./Exhibits";
 import Export from "./Export";
 
-type Mode = Exclude<BrandTheme["default"], "system">;
-const groups = ["Canvas", "Buttons", "Surfaces", "Status", "Charts", "Sidebar"];
-function groupFor(role: string) {
-  if (role.startsWith("sidebar")) return "Sidebar";
-  if (role.startsWith("chart")) return "Charts";
-  if (role.startsWith("destructive")) return "Status";
-  if (/^(card|popover|muted)/.test(role)) return "Surfaces";
-  if (/^(primary|secondary|accent)/.test(role)) return "Buttons";
-  return "Canvas";
-}
+export type Mode = "light" | "dark";
+export type Controls = {
+  config: Config;
+  changes: Field[];
+  edit: (field: Field, input?: HTMLElement) => string | undefined;
+};
+
 export default function Editor({
   initial,
   parts,
 }: {
-  initial: BrandConfig;
-  parts: ReturnType<typeof configParts>;
+  initial: Config;
+  parts: Parts;
 }) {
-  const studio = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const columns = studio.current;
-    if (!columns) return;
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const column = entry.target;
-        if (column instanceof HTMLElement) {
-          column.style.setProperty(
-            "--column-height",
-            entry.borderBoxSize[0].blockSize + "px",
-          );
-        }
-      }
-    });
-    for (const column of columns.children)
-      observer.observe(column, { box: "border-box" });
-    return () => observer.disconnect();
-  }, []);
   const [history, setHistory] = useState([initial]);
   const [position, seek] = useState(0);
-  const brand = history[position];
-  const [mode, setMode] = useState<Mode>(
-    initial.theme.default === "dark" ? "dark" : "light",
-  );
   const [original, compare] = useState(false);
-  const {
-    theme,
-    colors: { palette },
-  } = brand;
-  const scheme = theme[mode];
-  const options = [
-    "black",
-    "white",
-    ...palette.flatMap((f) => shadeSteps.map((step) => f.id + "-" + step)),
-  ];
-  const [selected, select] = useState(() =>
-    Math.max(0, options.indexOf(scheme.primary) - 2),
+  const typing = useRef<HTMLElement | null>(null);
+  const config = history[position];
+  const changes = changedFields(initial, config);
+  const displayed = original ? initial : config;
+  const preview = resolveTypographyFonts(
+    displayed.brand,
+    displayed.fonts ?? [defaultFont],
   );
-  const [draft, setDraft] = useState<string | null>(null);
-  const family = palette[Math.floor(selected / shadeSteps.length)];
-  const step = shadeSteps[selected % shadeSteps.length];
-  const ratio = contrastRatio(
-    resolveColor(brand, scheme.primary).value,
-    resolveColor(brand, scheme.primaryForeground).value,
+  const [mode, setMode] = useState<Mode>(
+    initial.brand.theme.default === "dark" ? "dark" : "light",
   );
-  function move(index: number) {
-    setDraft(null);
-    compare(false);
-    seek(index);
-  }
-  function update(next: BrandConfig) {
-    const states = [...history.slice(0, position + 1), next].slice(-100);
-    setHistory(states);
-    move(states.length - 1);
-  }
   useEffect(() => {
-    if (initial.theme.default === "system")
+    if (initial.brand.theme.default === "system")
       setMode(
         matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
       );
@@ -112,30 +66,53 @@ export default function Editor({
   useEffect(() => {
     document.documentElement.dataset.theme = mode;
   }, [mode]);
-  function changeShade(value: string) {
-    update({
-      ...brand,
-      colors: {
-        ...brand.colors,
-        palette: palette.map((item) =>
-          item === family
-            ? {
-                ...item,
-                shades: { ...item.shades, [step]: { space: "hex", value } },
-              }
-            : item,
-        ),
-      },
-    });
+
+  function move(index: number) {
+    typing.current = null;
+    compare(false);
+    seek(index);
   }
+
+  function update(next: Config, input?: HTMLElement) {
+    // One continuous text edit or color drag takes one undo step.
+    const end = input && typing.current === input ? position : position + 1;
+    const states = [...history.slice(0, end), next].slice(-100);
+    setHistory(states);
+    move(states.length - 1);
+    typing.current = input ?? null;
+  }
+
+  function edit(field: Field, input?: HTMLElement) {
+    const next = replaceField(config, field);
+    const result = brandtreeConfigSchema.safeParse(next);
+    if (!result.success) return result.error.issues[0].message;
+    update(next, input);
+  }
+
   return (
-    <>
-      <style>{brandStyleSheet(original ? initial : brand)}</style>
-      <header className="chrome row">
+    <IconContext.Provider value={{ size: 16, "aria-hidden": true }}>
+      <style>{brandStyleSheet(preview)}</style>
+      <header className="chrome">
         <strong>
-          <SlidersHorizontal size={17} />
-          Theme editor
+          <BracketsCurlyIcon size={19} />
+          Brandtree
+          <span>/</span>
+          <bdi>{preview.meta.name}</bdi>
         </strong>
+        <ToggleGroup
+          aria-label="Preview mode"
+          className="segments preview-mode"
+          value={[mode]}
+          onValueChange={([next]) => {
+            if (next === "light" || next === "dark") setMode(next);
+          }}>
+          {(["light", "dark"] as const).map((m) => (
+            <ToggleGroupItem key={m} value={m} aria-label={m}>
+              {m === "dark" ? <MoonIcon /> : <SunIcon />}
+              <span>{m}</span>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
         <div className="actions">
           <Button
             variant="ghost"
@@ -143,7 +120,7 @@ export default function Editor({
             aria-label="Undo"
             disabled={!position}
             onClick={() => move(position - 1)}>
-            <Undo2 size={16} />
+            <ArrowBendUpLeftIcon />
           </Button>
           <Button
             variant="ghost"
@@ -151,161 +128,31 @@ export default function Editor({
             aria-label="Redo"
             disabled={position === history.length - 1}
             onClick={() => move(position + 1)}>
-            <Redo2 size={16} />
+            <ArrowBendUpRightIcon />
           </Button>
           <Button
             variant="ghost"
             aria-pressed={original}
-            disabled={brand === initial}
+            disabled={!changes.length}
             onClick={() => compare(!original)}>
             {original ? "Show edits" : "Original"}
           </Button>
-          <Export brand={brand} parts={parts} />
+          <Export config={config} changes={changes} parts={parts} />
         </div>
       </header>
-      <div className="studio" ref={studio}>
-        <Exhibits name={initial.meta.name} />
-        <aside className="chrome">
-          <div className="panel-settings">
-            <div className="row">
-              <strong>{initial.meta.name}</strong>
-              <Button
-                variant="ghost"
-                disabled={brand === initial}
-                onClick={() => update(initial)}>
-                <RotateCcw size={14} />
-                Reset
-              </Button>
-            </div>
-            <ToggleGroup
-              aria-label="Preview mode"
-              className="modes"
-              value={[mode]}
-              onValueChange={([next]) => {
-                if (next === "light" || next === "dark") setMode(next);
-              }}>
-              {(["light", "dark"] as const).map((m) => (
-                <ToggleGroupItem key={m} value={m}>
-                  {m === "dark" ? <Moon size={15} /> : <Sun size={15} />}
-                  {m}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
-            <div className="row">
-              Site default
-              <Choice
-                label="Site default"
-                options={["system", "light", "dark"] as const}
-                value={theme.default}
-                onChange={(value) =>
-                  update({ ...brand, theme: { ...theme, default: value } })
-                }
-              />
-            </div>
-          </div>
-          {family && (
-            <PanelSection
-              defaultOpen
-              title="Palette"
-              description="Both modes"
-              tooltip="Editing a shade updates every role that uses it, in both light and dark mode.">
-              {palette.map((f, i) => (
-                <div key={f.id}>
-                  <div>{f.name}</div>
-                  <div className="ramp">
-                    {shadeSteps.map((s, j) => {
-                      const id = f.id + "-" + s;
-                      return (
-                        <Button
-                          variant="ghost"
-                          key={s}
-                          title={id}
-                          aria-label={id}
-                          aria-pressed={family === f && s === step}
-                          style={{
-                            background: resolveColor(brand, id).css,
-                          }}
-                          onClick={() => {
-                            setDraft(null);
-                            select(i * shadeSteps.length + j);
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-              <div className="row picker">
-                {family.id}-{step}
-                <Input
-                  type="text"
-                  aria-label="Hex value"
-                  spellCheck={false}
-                  value={draft ?? colorToHex(family.shades[step])}
-                  onChange={(e) => {
-                    const value = e.target.value;
-                    if (/^#?[a-f0-9]{6}$/i.test(value))
-                      changeShade("#" + value.replace("#", ""));
-                    else setDraft(value);
-                  }}
-                  onFocus={(e) => e.target.select()}
-                  onBlur={() => setDraft(null)}
-                />
-                <input
-                  type="color"
-                  aria-label="Edit shade"
-                  value={colorToHex(family.shades[step])}
-                  onChange={(e) => changeShade(e.target.value)}
-                />
-              </div>
-            </PanelSection>
-          )}
-          {groups.map((group) => (
-            <PanelSection
-              key={group}
-              title={group}
-              defaultOpen={group === "Buttons"}
-              tooltip={
-                group === "Buttons"
-                  ? "The contrast ratio compares the primary button background with its foreground. AA requires 4.5:1 for normal text and 3:1 for large text."
-                  : undefined
-              }
-              description={
-                group === "Buttons"
-                  ? `Primary · ${ratio.toFixed(2)}:1 · ${contrastGrade(ratio)}`
-                  : undefined
-              }>
-              {schemeRoles
-                .filter((role) => groupFor(role) === group)
-                .map((role) => (
-                  <div key={role} className="row role">
-                    <i
-                      style={{
-                        background: resolveColor(brand, scheme[role]).css,
-                      }}
-                    />
-                    {role.replace(/[A-Z]/g, (c) => " " + c.toLowerCase())}
-                    <Choice
-                      label={role}
-                      options={options}
-                      value={scheme[role]}
-                      swatch={(id) => resolveColor(brand, id).css}
-                      onChange={(value) =>
-                        update({
-                          ...brand,
-                          theme: {
-                            ...theme,
-                            [mode]: { ...scheme, [role]: value },
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                ))}
-            </PanelSection>
-          ))}
-        </aside>
+      <div
+        className="studio"
+        onBlur={() => {
+          typing.current = null;
+        }}>
+        <Exhibits name={preview.meta.name} />
+        <ControlPanel
+          controls={{ config, changes, edit }}
+          filename={parts.filename}
+          mode={mode}
+          reset={() => update(initial)}
+        />
       </div>
-    </>
+    </IconContext.Provider>
   );
 }

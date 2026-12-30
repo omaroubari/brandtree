@@ -1,18 +1,52 @@
 import ts from "typescript";
-import { schemeRoles, shadeSteps, type BrandConfig } from "brandtree/brand";
+import { basename } from "node:path";
+import { readFileSync } from "node:fs";
+import { brandtreeConfigSchema } from "brandtree/core/schema";
+import { createModuleLoader } from "brandtree/core/load-module";
+import { findConfigFile } from "brandtree/core/project";
+import { fields, isShade, type Config, type Parts } from "./config";
 
-type Segment = string | number;
+// Keep the authored input for editing. The schema adds defaults and expands
+// font fallbacks, which belong in the preview but not in copied snippets.
+export async function loadEditor(root: string) {
+  const file = findConfigFile(root);
+  if (!file) throw new Error(`No Brandtree config found in ${root}`);
+  const initial = (await createModuleLoader()(file)) as Config;
+  const { brand } = brandtreeConfigSchema.parse(initial);
+  const parts = configParts(
+    readFileSync(file, "utf8"),
+    initial,
+    basename(file),
+  );
+  return { initial, brand, parts };
+}
 
 // Keep the TypeScript parser on the server. The browser only needs source
-// offsets and each editable field's original value to produce a minimal diff.
-export function configParts(source: string, brand: BrandConfig) {
+// offsets to produce a minimal diff.
+export function configParts(
+  source: string,
+  config: Config,
+  filename = "brandtree.config.ts",
+): Parts {
   const file = ts.createSourceFile(
-    "brandtree.config.ts",
+    filename,
     source,
     ts.ScriptTarget.Latest,
     true,
   );
-  const expression = file.statements.find(ts.isExportAssignment)?.expression;
+  function unwrap(node?: ts.Expression): ts.Expression | undefined {
+    while (
+      node &&
+      (ts.isAsExpression(node) ||
+        ts.isSatisfiesExpression(node) ||
+        ts.isParenthesizedExpression(node))
+    )
+      node = node.expression;
+    return node;
+  }
+  const expression = unwrap(
+    file.statements.find(ts.isExportAssignment)?.expression,
+  );
   const root =
     expression &&
     ts.isCallExpression(expression) &&
@@ -23,8 +57,9 @@ export function configParts(source: string, brand: BrandConfig) {
 
   function at(
     node: ts.Expression | undefined,
-    key: Segment,
+    key: string | number,
   ): ts.Expression | undefined {
+    node = unwrap(node);
     if (!node) return;
     if (ts.isArrayLiteralExpression(node)) {
       if (typeof key !== "number" || node.elements.some(ts.isSpreadElement))
@@ -46,35 +81,26 @@ export function configParts(source: string, brand: BrandConfig) {
     }
   }
 
-  const fields: { path: Segment[]; value: unknown }[] = [
-    { path: ["theme", "default"], value: brand.theme.default },
-  ];
-  for (const mode of ["light", "dark"] as const) {
-    for (const role of schemeRoles)
-      fields.push({
-        path: ["theme", mode, role],
-        value: brand.theme[mode][role],
-      });
+  const ranges: Parts["ranges"] = {};
+  for (const { path, value } of fields(config)) {
+    const node = path.reduce<ts.Expression | undefined>(at, root);
+    if (!node) continue;
+    ranges[JSON.stringify(path)] = [node.getStart(file), node.end];
+    // Preserve comments and formatting inside a hex shade. An OKLCH to
+    // hex conversion still needs to replace the complete object.
+    if (
+      isShade(path) &&
+      value &&
+      typeof value === "object" &&
+      value.space === "hex"
+    ) {
+      const hex = at(node, "value");
+      if (hex)
+        ranges[JSON.stringify([...path, "value"])] = [
+          hex.getStart(file),
+          hex.end,
+        ];
+    }
   }
-  brand.colors.palette.forEach((family, index) => {
-    for (const step of shadeSteps)
-      fields.push({
-        path: ["colors", "palette", index, "shades", String(step)],
-        value: family.shades[step],
-      });
-  });
-
-  const edits = [];
-  const brandNode = at(root, "brand");
-  for (const { path, value } of fields) {
-    const node = path.reduce<ts.Expression | undefined>(at, brandNode);
-    if (!node) return null;
-    edits.push({
-      path,
-      original: JSON.stringify(value),
-      start: node.getStart(file),
-      end: node.end,
-    });
-  }
-  return { source, edits: edits.sort((a, b) => b.start - a.start) };
+  return { source, filename, ranges };
 }
