@@ -3,7 +3,7 @@ import * as React from "react";
 import { Toaster, toast } from "../ui/toast";
 import type { UIStrings } from "../../core/i18n-ui";
 
-export interface ColorCopyLabels {
+export interface CopyColorLabels {
   close: UIStrings["nav"]["close"];
   copied: UIStrings["actions"]["copied"];
   copyFailed: UIStrings["actions"]["copyFailed"];
@@ -35,7 +35,7 @@ async function copyToClipboard(value: string): Promise<boolean> {
   }
 }
 
-export default function ColorCopy({ labels }: { labels: ColorCopyLabels }) {
+export default function CopyColor({ labels }: { labels: CopyColorLabels }) {
   const { close, copied, copyFailed, colorCopied } = labels;
 
   React.useEffect(() => {

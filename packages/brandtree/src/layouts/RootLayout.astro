@@ -6,7 +6,7 @@ import type { RootLayoutProps } from "../lib/root-layout";
 import { LOCALE_COOKIE_NAME } from "../core/i18n";
 import SideNav from "../components/nav/SideNav";
 import NavTree from "../components/nav/NavTree.astro";
-import ColorCopy from "../components/content/ColorCopy.tsx";
+import CopyColor from "../components/content/CopyColor.tsx";
 import ThemeScript from "../components/theme-script.astro";
 import { withBase } from "../components/islands/base-paths.ts";
 import ContentLayout from "./ContentLayout.astro";
@@ -219,7 +219,7 @@ const navigationRoot = navigation.root ?? "/";
         </main>
       </SideNav>
     </div>
-    <ColorCopy
+    <CopyColor
       labels={{
         close: ui.nav.close,
         copied: ui.actions.copied,
