@@ -151,8 +151,8 @@ import { icons } from "../assets/icons/index.ts";
 ```
 
 Without `only`, icons are sorted by name. `only` selects and orders items; an
-unknown requested name throws an error. `unit` describes the drawing grid shown
-on the first tile. Include a suitable SVG `viewBox`; use `currentColor` for strokes
+unknown requested name throws an error. Pass `unit` to include the drawing grid size
+in the gallery footer. Include a suitable SVG `viewBox`; use `currentColor` for strokes
 or fills that should follow the page foreground.
 
 Raw SVG is inserted into the document as markup, so use artwork you maintain or
