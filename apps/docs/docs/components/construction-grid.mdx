@@ -60,6 +60,9 @@ Use positive division counts.
 
 ## API reference
 
+Native `<figure>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
+
 <TypeTable
   type={{
     brand: {
@@ -86,6 +89,10 @@ Use positive division counts.
       type: "string",
       description:
         "Figure caption. Defaults to a generic construction explanation using cols and rows.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",

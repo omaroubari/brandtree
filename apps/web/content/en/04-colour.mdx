@@ -8,7 +8,8 @@ description: Two colour families, one signal colour, and the ratios that hold th
 Black and white are the foundation. They carry the logotype, typography, surfaces and
 the high-contrast moments of the identity.
 
-<ColorPalette category="primary" />
+<ColorPalette category="primary" cols={2} colsSm={2} />
+<ColorSwatch color={props.brand.colors.swatches[0]} />
 
 ## Secondary colours
 
@@ -35,26 +36,32 @@ If a layout needs more accent to feel finished, the layout is the problem.
 
 <Grid cols={3}>
 
-<Panel
-  bg="white"
-  ratio="4 / 3"
-  caption="White — the default surface for documents and product.">
-  <span class="heading-2">Aa</span>
-</Panel>
+<Figure caption="White — the default surface for documents and product.">
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-white)", color: "var(--color-black)" }}>
+    <span class="heading-2">Aa</span>
+  </Panel>
+</Figure>
 
-<Panel
-  bg="black"
-  ratio="4 / 3"
-  caption="Black — campaign, packaging, anything that should feel like a statement.">
-  <span class="heading-2">Aa</span>
-</Panel>
+<Figure caption="Black — campaign, packaging, anything that should feel like a statement.">
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-black)", color: "var(--color-white)" }}>
+    <span class="heading-2">Aa</span>
+  </Panel>
+</Figure>
 
-<Panel
-  bg="orange-500"
-  ratio="4 / 3"
-  caption="Accent — short bursts only. Never a page of running text.">
-  <span class="heading-2">Aa</span>
-</Panel>
+<Figure caption="Accent — short bursts only. Never a page of running text.">
+  <Panel
+    ratio="4 / 3"
+    style={{
+      background: "var(--color-orange-500)",
+      color: "var(--color-black)",
+    }}>
+    <span class="heading-2">Aa</span>
+  </Panel>
+</Figure>
 
 </Grid>
 

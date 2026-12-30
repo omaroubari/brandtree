@@ -7,54 +7,156 @@ sidebar:
 
 import previewCode from "../../snippets/logo-clearspace.mdx?raw";
 import variantCode from "../../snippets/logo-clearspace-logotype.mdx?raw";
+import symbolCode from "../../snippets/logo-clearspace-symbol.mdx?raw";
+import bothCode from "../../snippets/logo-clearspace-both.mdx?raw";
+import styledCode from "../../snippets/logo-clearspace-styled.mdx?raw";
+import guidesCode from "../../snippets/logo-clearspace-guides.mdx?raw";
 
 <ComponentPreview path="logo-clearspace" code={previewCode} />
 
 ## Usage
 
-Display the configured logotype’s clearspace.
-Configure the artwork and `logo.clearspace` in [Logos](/docs/logos).
+Brandtree treats the [configured logo](/docs/logos) as **100 units wide** before
+adding clear space. One unit equals 1% of the logo’s width, including for
+the top and bottom gaps. The original SVG stays unchanged.
 
 ```mdx
-<LogoClearspace />
+<LogoClearspace units={{ X: 10 }} />
 ```
+
+At 200 px wide, this logo gets 20 px on each side. At 400 px wide, it gets
+40 px. The original SVG export size makes no difference.
+
+### Label a numeric unit
+
+Use the optional `label` to explain what X represents in the caption.
+The opening example uses this form. `X: 10` and `X: { size: 10 }` give
+the same spacing without a description.
+
+```mdx
+<LogoClearspace units={{ X: { size: 10, label: "Minimum clearance" } }} />
+```
+
+### Convert existing measurements
+
+For a length measured in the original SVG, divide by the
+logo’s original `viewBox` width and multiply by 100. For example, 12 SVG
+units on a 195-unit-wide logo become about 6.15 normalized units.
+
+```mdx
+<LogoClearspace viewBox={[0, 0, 195, 32]} units={{ X: 6.15 }} />
+```
+
+<Callout type="tip" title="Give readers a reference they can measure">
+  With `measurements: "symbol"`, name the feature shown in the bands.
+  **X = height of the lowercase “e”** tells designers which part of the
+  logo to measure. That description can stand on its own.
+
+  By default, Brandtree shows the width percentage beside the label. For
+  example, a letter 60 SVG units tall in a logo 551.13 SVG units wide
+  measures **10.89% of the logo’s width**.
+
+  Use `guides={{ measurements: "symbol", dimensions: false }}` to keep the
+  symbols and caption while hiding the percentage. If you prefer a height
+  percentage, write it into the label and update it when the proportions change.
+</Callout>
 
 ## Examples
 
-### Show the brandmark
+### Use artwork as the unit
 
-The opening preview uses `mark="brandmark"`. Both marks share the same
-configured clearspace rule; choose the artwork needed for the current section.
+Set `src` to `"brandmark"`, `"logotype"`, or the public path to an SVG.
+Brandtree reads the height of its `viewBox` by default. Set `axis: "width"`
+to measure horizontally. Both SVGs must use the same coordinate scale.
+For example, a letter extracted from the original logo can define X directly.
 
 ```mdx
-<LogoClearspace mark="brandmark" />
+<LogoClearspace
+  units={{ X: { src: "/brand/letter-e.svg", label: "height of the lowercase e" } }}
+  guides={{ measurements: "symbol" }}
+/>
 ```
 
-### Show the logotype
+This example assumes you saved the letter in `public/brand/letter-e.svg`.
+Crop the SVG viewBox to the letter because padding counts toward the measurement.
+Brandtree converts the measured length using the main logo’s scale. If the
+reference was exported at a different scale, set `size` directly in normalized
+units. Here, half the brandmark’s height is 16 SVG units. On a 195-unit-wide
+logo, that gives `size: 8.205` after rounding.
 
-The opening preview uses the brandmark. Omit `mark` to show the wider logotype
-with the same configured clearspace rule.
+<ComponentPreview path="logo-clearspace-symbol" code={symbolCode} />
+
+### Show the multiplier beside the symbol
+
+Use `"both"` to show one reference symbol and the spacing value in each band.
+A multiplier changes the gap while the symbol represents one unit. The symbol
+shrinks to fit smaller bands. Use a transparent SVG for the tinted silhouette.
+
+<ComponentPreview path="logo-clearspace-both" code={bothCode} />
+
+### Style reference artwork
+
+Both `"symbol"` and `"both"` use the artwork’s transparency to draw a
+silhouette in the accent color. The default opacity is 30% in light mode
+and 45% in dark mode. Set `--reference-color` and `--reference-opacity`
+directly on one diagram with `style`. The logo and bands keep their colors.
+
+<ComponentPreview path="logo-clearspace-styled" code={styledCode} />
+
+To apply the same treatment to every diagram, use your stylesheet.
+
+```css
+[data-slot="logo-clearspace"] {
+  --reference-color: var(--foreground);
+  --reference-opacity: 0.25;
+}
+```
+
+To style one diagram, pass a `class` to `LogoClearspace` and use that
+class as the selector.
+
+### Measure two features of a brandmark
+
+Copy `from` and `to` from the original SVG. Brandtree converts the distance
+between them to the 100-unit scale. Here the left and right gaps are twice the stem
+width. The bottom gap is half the ascender height.
 
 <ComponentPreview path="logo-clearspace-logotype" code={variantCode} />
 
-### Configure the protected space
+### Show only the corners
 
-Set this property inside `brand.logo` in `brandtree.config.ts` to update both
-mark diagrams. The ratio controls the diagram padding; the unit provides the
-human-readable measurement in its caption. Keep both aligned with your rule.
+Set individual guides to `false` to simplify the diagram. The measurement
+descriptions remain available to screen readers and in Markdown exports.
 
-```ts
-clearspace: { ratio: 0.5, unit: "the height of the lowercase b" },
-```
+<ComponentPreview path="logo-clearspace-guides" code={guidesCode} />
 
-## Clearspace behavior
+## Measurements and guides
 
-The diagram uses `brand.logo.clearspace.ratio` for its padding and
-`brand.logo.clearspace.unit` in the localized caption. There is no per-instance
-spacing override. Measurement ticks are hidden at viewport widths up to `34rem`;
-the protected zone and caption remain visible.
+In narrow containers, the legend repeats the side measurements below the diagram
+when labels or dimensions are enabled. It stays readable even when the labels
+inside the diagram have to shrink.
+
+Use case-sensitive names made of letters. Write a nonnegative multiplier
+followed by a name, such as `0X`, `0.5X`, or `2Y`. A name alone means one
+unit. Supply all four physical sides when using an object. Left and right
+stay fixed in right-to-left layouts.
+
+| Guide | Default | Shows |
+| --- | --- | --- |
+| `boundaries` | `true` | Dashed inner guides and an outer edge, with a stronger tint where the bands meet |
+| `dimensions` | `true` | Each reference length as a percentage of the logo’s width |
+| `measurements` | `"text"` | Choose `"text"`, `"symbol"`, `"both"`, or `false`. Units without artwork fall back to text. |
+| `labels` | `true` | Descriptions beside unit symbols |
+| `corners` | `false` | Corner labels when all sides match. Keeps the corner tint even when boundaries are hidden. |
+
+Every diagram requires `units`. Automatic measurement requires local public
+SVGs. For other assets, provide the logo’s `viewBox` and the reference’s `size`.
+Unknown units, invalid lengths and missing measurements fail at build time.
 
 ## API reference
+
+Native `<div>` attributes pass through to the root, including `id`, `aria-*`,
+and `data-*`. See [Styling](/docs/styling) for the part selectors.
 
 <TypeTable
   type={{
@@ -74,9 +176,30 @@ the protected zone and caption remain visible.
       type: '"logotype" | "brandmark"',
       default: '"logotype"',
     },
+    viewBox: {
+      type: "[number, number, number, number]",
+      description: "Original SVG origin x, origin y, width and height. Inferred for local SVGs.",
+    },
+    units: {
+      required: true,
+      type: "Record<string, number | { size: number, label?: string } | { from: [number, number], to: [number, number], label?: string } | { src: string, axis?: 'width' | 'height', size?: number, label?: string }>",
+      description: "Numbers and size overrides use the 100-unit scale. Point pairs and SVG references use the original artwork coordinates.",
+    },
+    space: {
+      type: "string | { top: string, right: string, bottom: string, left: string }",
+      default: '"1X"',
+    },
+    guides: {
+      type: "{ boundaries?: boolean, dimensions?: boolean, measurements?: boolean | 'text' | 'symbol' | 'both', labels?: boolean, corners?: boolean }",
+      description: "Override individual guide defaults.",
+    },
     class: {
       type: "string",
       description: "Additional class on the outer element.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the root. Set --reference-color and --reference-opacity to customize the reference artwork.",
     },
   }}
 />

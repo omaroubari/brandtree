@@ -128,7 +128,8 @@ The `04-` prefix controls order; `handoff` supplies its URL segment.
   </Step>
   <Step title="Check and build">
 
-Stop the server with Ctrl+C, then run from your project root:
+Leave the dev server running and open a second terminal in your project root.
+Run the check and build scripts in order.
 
 <CodeGroup>
 
@@ -149,10 +150,10 @@ bun run build
 
 </CodeGroup>
 
-The generated `check` script runs `brandtree check`. Before a release, use strict
-checking to reject content errors during preparation; see [Validation](/docs/validation).
-Your built site is in `my-brand/dist/`. Follow [Validation](/docs/validation) for
-release checks and [Build and deployment](/docs/publishing) to publish.
+The starter runs `brandtree check` with strict checking off. Before publishing,
+run `brandtree check --strict` through your package manager to catch pages
+that might otherwise be skipped. See [Validation](/docs/validation) for the full
+release workflow and [Build and deployment](/docs/publishing) to publish `my-brand/dist/`.
 
   </Step>
 </Steps>

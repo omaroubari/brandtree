@@ -1,6 +1,6 @@
 ---
 title: Type Specimen
-description: Introduce a type family with oversized characters, foundry details, and a licence link.
+description: Show a type family at a known weight, with a large sample and optional foundry and licence details.
 sidebar:
   order: 18
 ---
@@ -26,13 +26,40 @@ see [Typography](/docs/typography) for configuration.
 
 The first preview uses the display family with `glyph="Aa"` at weight `500`. Switch to the text family and use `glyph="Ag"` at weight `400` to compare its letterforms. Both family entries in the sample brand use DM Sans; their labels and metadata identify their different roles.
 
+Add `guides` to show the cap height, x-height and baseline on the first line.
+Labels appear at the end of the rules when the specimen is at least 18rem wide.
+The top rule marks the height of a flat capital like H. The middle rule marks
+the height of a lowercase x. The tail of the g extends below the baseline.
+The browser derives these heights from the font and may approximate them.
+Guides stay hidden for samples without Latin letters and in browsers that
+lack support for the `cap` unit.
+
 <ComponentPreview path="type-specimen-text" code={example0} />
 
 ## Family metadata
 
+The caption shows the family role above the family name and numeric weight.
+When `brand.typography.weights` contains an upright style with that exact weight,
+its name appears beside the family name. For example, a request for `475` with
+no matching entry shows the number alone in the badge.
+
 `font` selects both the CSS family token and the matching family metadata. Foundry,
 note, and licence/download link appear only when configured. The component uses
 the fonts already loaded by the site; it does not download fonts from the family link.
+
+## Samples in different scripts
+
+Set `glyph` to characters that show the features you want readers to inspect.
+For an Arabic page, for example, use a short connected sample:
+
+```mdx
+<TypeSpecimen glyph="أَبْجَد" weight={500} />
+```
+
+The specimen takes its direction from the first strong character of the sample,
+so a Latin sample on an Arabic page stays left-to-right. Samples use normal
+letter spacing and can wrap at narrow widths. The weight printed beside the
+family is the CSS weight requested by the example; choose one your font supplies.
 
 ## API reference
 
@@ -63,6 +90,11 @@ the fonts already loaded by the site; it does not download fonts from the family
     weight: {
       type: "number",
       default: "500",
+    },
+    guides: {
+      type: "boolean",
+      default: "false",
+      description: "Show first-line guides for a Latin sample.",
     },
     class: {
       type: "string",

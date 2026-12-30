@@ -203,11 +203,12 @@ localeOverrides: {
     },
     logo: {
       logotype: { altText: "شعار العلامة" },
-      clearspace: { unit: "ارتفاع العلامة" },
     },
   },
 },
 ```
+
+Write [Logo Clearspace](/docs/components/logo-clearspace) labels in each locale’s MDX.
 
 The full override surface is:
 
@@ -220,7 +221,7 @@ The full override surface is:
 | `typography.families[]` | Match `id` (`display`, `text`, `mono`); override `name`, `note`.             |
 | `typography.scale[]`    | Match `id`; override `name`, `role`, `sample`.                               |
 | `typography.weights[]`  | Match numeric `weight`; override `name`.                                     |
-| `logo`                  | `logotype.altText`, `brandmark.altText`, `pronunciation`, `clearspace.unit`. |
+| `logo`                  | `logotype.altText`, `brandmark.altText`, `pronunciation`.                    |
 | `logo.colorways[]`      | Match `id`; override `label`.                                                |
 | `contact`               | `address` (an array of lines).                                               |
 | `contact.socials[]`     | Match `id`; override `label`.                                                |

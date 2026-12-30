@@ -17,9 +17,7 @@ const { brand, ui, only, class: className } = Astro.props;
 const colors = selectColorFamilies(brand, only);
 ---
 
-<div
-  class:list={["colour-scale", "bleed", "escape", className]}
-  data-color-palette>
+<div class:list={["colour-scale", "bleed", className]}>
   <div class="colour-scale__grid">
     <div class="colour-scale__corner" aria-hidden="true"></div>
     <div class="colour-scale__steps colour-scale__markers">

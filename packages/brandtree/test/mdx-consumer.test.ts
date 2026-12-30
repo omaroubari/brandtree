@@ -1,5 +1,7 @@
+import { chromium, type Page } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -35,6 +37,8 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
+  config.brand.theme.dark.accent = "neutral-950";
+  config.brand.theme.dark.accentForeground = "white";
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -76,7 +80,15 @@ export default function Badge({ui, dir}: Pick<BrandtreeBaseComponentProps, "ui" 
     join(root, "content/_partial.mdx"),
     `---\ntitle: Partial\n---\n<Glyphs />`,
   );
+  await copyFile(
+    new URL(
+      "../../../apps/sandbox/assets/photography/field.jpg",
+      import.meta.url,
+    ),
+    join(root, "field.jpg"),
+  );
   const content = `---\ntitle: Injection\n---
+import field from '../../field.jpg';
 import Identity from '../../components/Summary.astro';
 import Unrelated from '../../components/Unrelated.astro';
 import Partial from '../_partial.mdx';
@@ -93,6 +105,55 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<TypeSpecimen id="custom-weight" font="text" weight={475} />
+
+<Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
+
+<PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
+
+<Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
+<Figure caption="First specimen in Grid" />
+<section data-grid-wide="">
+<SpecList items={[{term: "Grid export", value: "sRGB"}]} />
+</section>
+<Statement>Last specimen in Grid</Statement>
+</Grid>
+
+<Grid id="mixed" cols={4} minItemWidth="100px" gap="12px" style={{ gap: "20px" }}>
+<Figure data-grid-span="3" caption="Lead" />
+<div>Detail</div>
+<div data-grid-span="2">Pair</div>
+<div data-grid-span="999">Oversized</div>
+<div data-grid-span="1" data-grid-wide="">Full</div>
+</Grid>
+
+<Grid id="nested" cols={2} colsSm={1} gap="24px">
+<Grid data-grid-span="3" cols={5} minItemWidth="64px" style="gap: 8px">
+<div data-grid-span="9">Nested</div>
+</Grid>
+</Grid>
+
+<Grid id="relative" cols={4} minItemWidth="10em" gap="1em" style="font-size: 16px; width: 200px">
+<div data-grid-span="8" style="font-size: 6px">Relative</div>
+</Grid>
+
+<Grid id="legacy" cols={4} colsSm={2}>
+<div>First</div>
+<div>Second</div>
+</Grid>
+
+<Grid id="sparse" cols={4} minItemWidth="100px" gap="20px">
+<div>Only</div>
+</Grid>
+
+<LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
+
+1. Choose the finished format and divide the surface into four columns and four rows.
+   - Portrait
+   - Landscape
+
+<ValueGrid items={[{title: "Clarity", body: "Keep it simple."}]} />
 
 <ColorPalette />
 
@@ -129,6 +190,14 @@ import * as Brandtree from 'brandtree/components';
   await writeFile(
     join(root, "content/en/nested/plain.md"),
     "---\ntitle: Plain Markdown\nsidebar:\n  hidden: true\n---\n## Details\n\nPlain **content**.\n",
+  );
+  await writeFile(
+    join(root, "content/en/light.mdx"),
+    "---\ntitle: Light\ncover:\n  background: white\n  foreground: neutral-950\n---\n## First\n\n## Second\n",
+  );
+  await writeFile(
+    join(root, "content/en/dark.mdx"),
+    "---\ntitle: Dark\ncover:\n  background: neutral-950\n---\n",
   );
   const project = await scanProject(root, { mode: "build" });
   await generateRuntime(project);
@@ -185,6 +254,8 @@ await build({root, logLevel: 'silent'});
     fallbackMarkdown,
     devMarkdown,
   ]) {
+    expect(output).toContain("![Field at dawn]");
+    expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -192,6 +263,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
+    expect(output).toMatch(
+      /First specimen in Grid[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
   expect(englishMarkdown).toContain("# Injection");
@@ -212,6 +286,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
+  await checkRenderedLayouts(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
   for (const [page, locale, dir] of [
@@ -227,17 +302,26 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
+    expect(page).toContain('data-grid-layout="intrinsic"');
+    expect(page).toContain('id="fixture-grid"');
+    expect(page).toContain('aria-label="Grid fixture"');
+    expect(page).toMatch(/--grid-item-min:\s*15rem/u);
+    expect(page).toMatch(
+      /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
+    );
     expect(page!.match(/data-unrelated(?:="[^"]*")?/u)?.[0]).toMatch(
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
-    const palettes = page!.split("data-color-palette");
-    expect(palettes).toHaveLength(4);
+    const palettes = page!
+      .split(/<div\b[^>]*data-slot="color-palette"[^>]*>/u)
+      .slice(1);
+    expect(palettes).toHaveLength(2);
     const swatchCount = (part: string) =>
-      (part.match(/data-copy-color=/g) ?? []).length;
+      (part.match(/<article\b[^>]*data-slot="color-swatch"/g) ?? []).length;
     // Both default-all and category-filtered palettes render without author plumbing.
-    expect(swatchCount(palettes[1]!)).toBe(config.brand.colors.swatches.length);
-    expect(swatchCount(palettes[2]!)).toBe(
+    expect(swatchCount(palettes[0]!)).toBe(config.brand.colors.swatches.length);
+    expect(swatchCount(palettes[1]!)).toBe(
       config.brand.colors.swatches.filter(
         (color) => color.category === "primary",
       ).length,
@@ -258,3 +342,290 @@ await build({root, logLevel: 'silent'});
     }
   }
 }, 120000);
+
+// Use the production CSS so this catches resets that leave the HTML intact.
+async function checkRenderedLayouts(
+  dist: string,
+  english: string,
+  arabic: string,
+) {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 640 },
+    });
+    await page.route("**/*", (route) => {
+      const path = new URL(route.request().url()).pathname;
+      if (path === "/en" || path === "/ar") {
+        return route.fulfill({
+          contentType: "text/html",
+          body: path === "/en" ? english : arabic,
+        });
+      }
+      if (path.endsWith(".css"))
+        return route.fulfill({ path: join(dist, path) });
+      return route.abort();
+    });
+
+    await checkCoverToggle(page, dist);
+
+    for (const [locale, dir] of [
+      ["en", "ltr"],
+      ["ar", "rtl"],
+    ]) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(`http://localhost/${locale}`);
+      const custom = page.locator("#custom-weight");
+      expect(
+        await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
+      ).toBe(0);
+      expect(
+        await custom
+          .locator('[data-slot="type-specimen-weight-value"]')
+          .innerText(),
+      ).toBe("475");
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        const visible = await page
+          .locator('[data-slot="logo-clearspace-artwork"] img')
+          .evaluateAll((images) =>
+            images
+              .filter((image) => getComputedStyle(image).display !== "none")
+              .map((image) => image.getAttribute("data-on")),
+          );
+        expect(visible).toEqual([colorScheme]);
+      }
+
+      const photo = page.locator('figure[data-slot="photo"]');
+      const image = photo.locator(':scope > img[data-slot="photo-image"]');
+      expect(
+        await image.evaluate((img) => img.clientWidth === img.clientHeight),
+      ).toBe(true);
+      expect(await image.getAttribute("alt")).toBe("Field at dawn");
+      expect(await image.getAttribute("srcset")).toContain("400w");
+      expect(
+        await image.evaluate((img) => getComputedStyle(img).objectPosition),
+      ).toBe("25% 75%");
+      expect(await photo.locator("figcaption").textContent()).toBe(
+        "Use soft light",
+      );
+      const gridImages = page.locator(
+        '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
+      );
+      expect(
+        await gridImages.evaluateAll((images) =>
+          images.map((img) => img.getAttribute("alt")),
+        ),
+      ).toEqual(["", "", "Legacy caption", ""]);
+
+      const markers = await page
+        .locator(
+          ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
+        )
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const style = getComputedStyle(item);
+            return [
+              style.direction,
+              style.listStyleType,
+              style.listStylePosition,
+            ];
+          }),
+        );
+      expect(markers).toEqual([
+        [dir, "decimal", "outside"],
+        [dir, "disc", "outside"],
+        [dir, "none", "outside"],
+      ]);
+      await checkGrid(page, dir === "rtl");
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function checkCoverToggle(page: Page, dist: string) {
+  const trigger = page.locator('[data-slot="sidebar-trigger"]');
+  for (const slug of ["nested/plain", "light", "dark"]) {
+    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const theme of [
+        "system",
+        colorScheme === "dark" ? "light" : "dark",
+      ]) {
+        const url = "http://localhost/cover";
+        await page.route(
+          url,
+          (route) =>
+            route.fulfill({
+              contentType: "text/html",
+              body: html.replace(
+                'data-theme="system"',
+                `data-theme="${theme}"`,
+              ),
+            }),
+          { times: 1 },
+        );
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(url);
+        expect(await page.locator("html").getAttribute("data-theme")).toBe(
+          theme,
+        );
+        await trigger.evaluate((el) => {
+          el.style.transition = "none";
+        });
+        const [ink, background] = await page
+          .locator(".opener")
+          .evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.backgroundColor] as const;
+          });
+        const colors = () =>
+          trigger.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.borderTopColor, style.backgroundColor];
+          });
+        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
+        await page.keyboard.press("Tab");
+        await trigger.focus();
+        expect(
+          await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
+        ).toContain(ink);
+        await trigger.hover();
+        expect(await colors()).toEqual([background, ink, ink]);
+
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 375, height: 800 });
+        if (slug === "light") {
+          const bar = await page
+            .locator("[data-toc-mobile] nav")
+            .evaluate((el) => {
+              const style = getComputedStyle(el);
+              return [style.color, style.borderBottomColor];
+            });
+          expect((await colors()).slice(0, 2)).toEqual(bar);
+        } else {
+          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
+        }
+      }
+    }
+  }
+}
+
+// Exercise the built CSS without hydration. Hold the viewport steady while
+// resizing the container so a viewport-only implementation cannot pass.
+async function checkGrid(page: Page, rtl: boolean) {
+  const tracks = (selector: string) =>
+    page
+      .locator(selector)
+      .evaluate(
+        (grid) => getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+      );
+  expect(await tracks("#relative")).toBe(1);
+  expect(await tracks("#legacy")).toBe(2);
+  expect(await tracks("#nested")).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  expect(await tracks("#legacy")).toBe(4);
+  expect(await tracks("#nested")).toBe(2);
+  const nested = page.locator("#nested > div");
+  expect(await nested.evaluate((el) => getComputedStyle(el).gridColumn)).toBe(
+    "span 2",
+  );
+  expect(await nested.evaluate((el) => getComputedStyle(el).gap)).toBe("8px");
+  expect(
+    await nested
+      .locator("div")
+      .evaluate((el) => getComputedStyle(el).gridColumn),
+  ).toBe("span 5");
+
+  const photos = page.locator('[data-slot="photo-grid"]');
+  expect(await photos.getAttribute("class")).toContain("fixture-photos");
+  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
+  for (const [width, columns] of [
+    [320, 1],
+    [520, 2],
+    [800, 3],
+  ] as const) {
+    const layout = await photos.evaluate((grid, size) => {
+      grid.style.width = size + "px";
+      return {
+        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        span: getComputedStyle(grid.firstElementChild!).gridColumn,
+        overflow: grid.scrollWidth > grid.clientWidth,
+      };
+    }, width);
+    expect(layout).toEqual({
+      tracks: columns,
+      span: `span ${Math.min(2, columns)}`,
+      overflow: false,
+    });
+  }
+
+  const sparse = page.locator("#sparse");
+  expect(
+    await sparse.evaluate(
+      (el) => el.firstElementChild!.clientWidth === el.clientWidth,
+    ),
+  ).toBe(true);
+
+  const grid = page.locator("#mixed");
+  for (const [width, columns, leadSpan] of [
+    [460, 4, 3],
+    [459, 3, 3],
+    [340, 3, 3],
+    [220, 2, 2],
+    [80, 1, 1],
+  ] as const) {
+    const layout = await grid.evaluate((el, size) => {
+      el.style.width = size + "px";
+      const children = Array.from(el.children);
+      const rects = children.map((child) => child.getBoundingClientRect());
+      return {
+        columns: getComputedStyle(el).gridTemplateColumns.split(" ").length,
+        spans: children.map((child) => getComputedStyle(child).gridColumn),
+        widths: rects.map((rect) => rect.width),
+        positions: rects.map(({ x, y }) => ({ x, y })),
+        overflow: el.scrollWidth > el.clientWidth,
+      };
+    }, width);
+    expect(layout.columns).toBe(columns);
+    expect(layout.overflow).toBe(false);
+    expect(layout.spans).toEqual([
+      `span ${leadSpan}`,
+      "auto",
+      `span ${Math.min(2, columns)}`,
+      `span ${columns}`,
+      "1 / -1",
+    ]);
+    expect(layout.widths[0]).toBeCloseTo(
+      ((width + 20) / columns) * leadSpan - 20,
+      1,
+    );
+    expect(layout.widths.slice(-2)).toEqual([width, width]);
+    const [lead, detail, pair, oversized, full] = layout.positions;
+    expect(lead!.y === detail!.y).toBe(columns === 4);
+    if (columns === 4) expect(lead!.x > detail!.x).toBe(rtl);
+    expect(pair!.y).toBeGreaterThanOrEqual(detail!.y);
+    expect(oversized!.y).toBeGreaterThan(pair!.y);
+    expect(full!.y).toBeGreaterThan(oversized!.y);
+  }
+
+  // Consumer styles outside the components layer win over the built-in rule.
+  await grid.evaluate((el) => {
+    const sheet = document.createElement("style");
+    sheet.textContent = "#mixed > figure { grid-column: 1 / -1 }";
+    el.ownerDocument.head.append(sheet);
+  });
+  expect(
+    await grid
+      .locator("figure")
+      .evaluate((el) => getComputedStyle(el).gridColumn),
+  ).toBe("1 / -1");
+}

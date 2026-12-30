@@ -27,6 +27,8 @@ export const ar = {
     cmyk: "CMYK",
   },
   content: {
+    icon: "أيقونة",
+    icons: "أيقونات",
     note: "ملاحظة",
     do: "افعل",
     dont: "لا تفعل",
@@ -36,8 +38,9 @@ export const ar = {
   languageSwitcher: { label: "اللغة" },
   logo: {
     minimumSize: "الحد الأدنى للحجم",
-    clearspaceInstruction:
-      "{unit} = x. اترك مساحة فارغة لا تقل عن x حول {mark} من جميع الجهات. لا يجوز أن يدخل أي نص أو صورة أو عنصر رسومي إلى هذه المنطقة.",
+    clearspaceSides: "أعلى {top}، يمين {right}، أسفل {bottom}، يسار {left}",
+    clearspaceDimension: "{size}٪ من عرض الشعار",
+    clearspaceInstruction: "{symbol} = {unit}",
   },
   nav: {
     contents: "المحتويات",
@@ -63,6 +66,9 @@ export const ar = {
     leading: "التباعد الرأسي",
     tracking: "التقارب",
     weight: "السماكة",
+    capHeight: "ارتفاع الحروف الكبيرة",
+    xHeight: "ارتفاع حرف x",
+    baseline: "خط الأساس",
     print: "الطباعة",
     display: "عرض",
     text: "نص",

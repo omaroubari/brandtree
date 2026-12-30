@@ -42,6 +42,8 @@ const colorSchema = z
 
 const contentSchema = z
   .object({
+    icon: z.string().default("icon"),
+    icons: z.string().default("icons"),
     note: z.string().default("Note"),
     do: z.string().default("Do"),
     dont: z.string().default("Don't"),
@@ -56,12 +58,12 @@ const languageSwitcherSchema = z
 
 const logoSchema = z
   .object({
-    minimumSize: z.string().default("Minimum size"),
-    clearspaceInstruction: z
+    clearspaceSides: z
       .string()
-      .default(
-        "{unit} = x. Keep at least x of clear space on every side of the {mark}. No type, image or graphic element may enter this zone.",
-      ),
+      .default("Top {top}, right {right}, bottom {bottom}, left {left}"),
+    clearspaceDimension: z.string().default("{size}% of the logo’s width"),
+    minimumSize: z.string().default("Minimum size"),
+    clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })
   .strict();
 
@@ -102,6 +104,9 @@ const typographySchema = z
     leading: z.string().default("Leading"),
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
+    capHeight: z.string().default("Cap height"),
+    xHeight: z.string().default("x-height"),
+    baseline: z.string().default("Baseline"),
     print: z.string().default("Print"),
     display: z.string().default("Display"),
     text: z.string().default("Text"),

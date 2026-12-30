@@ -12,40 +12,38 @@ import variantCode from "../../snippets/color-swatch-print.mdx?raw";
 
 ## Usage
 
-Pass a configured swatch object, not its ID. This example needs at least one
-entry in `brand.colors.swatches`; define those entries in [Colors](/docs/colors).
-The wrapper scopes the built-in copy interaction to this swatch.
+Pass a swatch object from [`brand.colors.swatches`](/docs/colors). The copy button
+works on standalone swatches and inside [ColorPalette](/docs/components/color-palette).
 
 ```mdx
-<div data-color-palette>
-  <ColorSwatch color={props.brand.colors.swatches[0]} />
-</div>
+<ColorSwatch color={props.brand.colors.swatches[0]} />
 ```
+
+### Copy or select a value
+
+Click the copy icon or the empty area of the color field to copy the source CSS
+value. With a keyboard, tab to the button and press Enter or Space. The icon
+appears on hover or focus and stays visible on touchscreens without hover.
+
+To copy a different value, select its text directly. Selecting text never
+triggers the button. The name and values remain selectable without JavaScript.
 
 ## Examples
 
 ### Show the source color only
 
-The opening preview selects the configured Blue swatch and sets `print={false}`
-for a compact display. The source value and usage note remain visible.
+The opening preview uses `print={false}` to show only the source value alongside
+the name. The usage note stays below the color field when configured.
 
 ```mdx
-<div data-color-palette>
-  <ColorSwatch
-    color={
-      props.brand.colors.swatches.find((swatch) => swatch.id === "blue") ??
-      props.brand.colors.swatches[0]
-    }
-    print={false}
-  />
-</div>
+<ColorSwatch color={props.brand.colors.swatches[0]} print={false} />
 ```
 
 ### Include print specifications
 
-The opening preview hides supplementary values with `print={false}`. Omit that
-prop to show RGB, any configured CMYK and Pantone values, and a hex conversion
-when the source color uses a different color space.
+Omit `print` to show RGB, any configured CMYK and Pantone values, and a hex
+conversion for non-hex sources. RGB and CMYK channels keep their original
+order on right-to-left pages.
 
 <ComponentPreview path="color-swatch-print" code={variantCode} />
 
@@ -63,16 +61,32 @@ pantone: "Your approved Pantone reference",
 
 `usage`, `name`, and `on` also come from that swatch entry. Color values may use
 any supported source color space; see [Colors](/docs/colors) for the complete schema.
+The text on the color field uses the configured `on` color. If you omit `on`,
+the swatch uses whichever of black and white has higher contrast against the
+source color. Check translucent colors on their intended surface.
 
 ## Swatch resolution
 
 The component looks up `color.id` in the current brand’s swatches and uses the
 matching localized entry when available. If the ID is absent, it uses the
-supplied object. The source value and configured usage note remain visible when
-`print={false}`.
+supplied object. Use [Color Palette](/docs/components/color-palette) to select and
+order multiple swatches.
 
-There is no `class` prop; place layout classes on a wrapper. For a group of
-swatches with selection and ordering, use [Color Palette](/docs/components/color-palette).
+## Styling
+
+Native attributes such as `class`, `style` and `id` pass through to the root
+`<article>`. Labels use the default font at caption size and 60% opacity.
+Values use the brand’s monospace style at full opacity. When the details area
+is narrower than `10rem`, each label stacks above its value.
+
+Use the [swatch slots](/docs/styling#style-built-in-exhibits) to customize individual
+parts. For example, this rule increases label opacity without affecting values:
+
+```css
+[data-slot="color-swatch-spec"] dt {
+  opacity: 0.8;
+}
+```
 
 ## API reference
 
@@ -93,10 +107,13 @@ swatches with selection and ordering, use [Color Palette](/docs/components/color
     color: {
       type: "BrandSwatch",
       required: true,
+      description:
+        "A swatch object. Its ID selects the localized entry when available.",
     },
     print: {
       type: "boolean",
       default: "true",
+      description: "Show supplementary color values below the source value.",
     },
   }}
 />

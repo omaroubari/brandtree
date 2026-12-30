@@ -251,30 +251,8 @@ export function brandStyleSheet(brand: BrandConfig): string {
     ),
   ].join("\n\t\t");
 
-  const darkScheme = `:root[data-theme='dark'] {
-\t\t${schemeVars(brand.theme.dark)}
-
-\t\tcolor-scheme: dark;
-\t}`;
-
-  const defaultScheme =
-    brand.theme.default === "dark"
-      ? `
-\t:root:not([data-theme='light']):not([data-theme='dark']) {
-\t\t${schemeVars(brand.theme.dark)}
-
-\t\tcolor-scheme: dark;
-\t}`
-      : brand.theme.default === "system"
-        ? `
-\t@media (prefers-color-scheme: dark) {
-\t\t:root:not([data-theme='light']) {
-\t\t\t${schemeVars(brand.theme.dark)}
-
-\t\t\tcolor-scheme: dark;
-\t\t}
-\t}`
-        : "";
+  const darkScheme = `${schemeVars(brand.theme.dark)}
+\t\tcolor-scheme: dark;`;
 
   const localeTypography = Object.entries(brand.localeOverrides ?? {})
     .map(([locale, override]) => {
@@ -310,6 +288,13 @@ export function brandStyleSheet(brand: BrandConfig): string {
 
 \t${localeTypography}
 
-\t${darkScheme}
-${defaultScheme}`;
+\t:root[data-theme='dark'] {
+\t\t${darkScheme}
+\t}
+
+\t@media (prefers-color-scheme: dark) {
+\t\t:root:not([data-theme='light']) {
+\t\t\t${darkScheme}
+\t\t}
+\t}`;
 }

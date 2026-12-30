@@ -6,10 +6,11 @@ import { ZodError } from "zod";
 import { BrandtreeError, diagnosticsFromZod } from "./diagnostics.ts";
 
 import { normalizeEntry, type SourceEntry } from "./entries.ts";
+import { resolveCover } from "../brand/cover.ts";
 import { loadConfig } from "./config.ts";
 import { prepareConfigAssets } from "./config-assets.ts";
 
-import { discoverFolderMeta } from "./meta.ts";
+import { discoverFolderMeta, pageCover } from "./meta.ts";
 import { normalizeBasePath } from "./paths.ts";
 import type { FolderMeta, ResolvedConfig } from "./schema.ts";
 import { buildContentTree } from "./tree.ts";
@@ -19,7 +20,7 @@ import type {
   PageRecord,
   ProjectContext,
 } from "./types.ts";
-import { resolveProjectContext } from "./project.ts";
+import { resolveProjectContext, type ProjectMode } from "./project.ts";
 import { glob } from "tinyglobby";
 
 const IGNORED_DIRECTORIES = [
@@ -32,9 +33,6 @@ const IGNORED_DIRECTORIES = [
   "node_modules",
 ];
 
-/** Build mode: drafts are kept in `dev` and dropped in `build`. */
-export type BuildMode = "dev" | "build";
-
 /** Everything Brandtree derives from a project after reading its config and files. */
 export interface BrandtreeProject {
   context: ProjectContext;
@@ -42,7 +40,7 @@ export interface BrandtreeProject {
   diagnostics: Diagnostic[];
   /** Entries excluded from the graph because their frontmatter failed validation. */
   droppedPages: number;
-  mode: BuildMode;
+  mode: ProjectMode;
   /** The instantiated content sources, for lazy entry reads (search/AI/raw). */
   sources: { name: string }[];
   tree: ContentTree;
@@ -161,19 +159,18 @@ export const scanProject = async (
   root = process.cwd(),
   options: {
     devServerUrl?: string;
-    mode?: BuildMode;
-    preview?: boolean;
+    mode?: ProjectMode;
     refresh?: boolean;
-    /** Relocate the generated runtime (e.g. `.brandtree-verify` for isolation). */
+    /** Relocate the runtime and keep its output self-contained. */
     runtimeDir?: string;
   } = {},
 ): Promise<BrandtreeProject> => {
   const mode = options.mode ?? "dev";
-  const preview = options.preview ?? false;
   const configResult = await loadConfig(root);
 
   const context = resolveProjectContext(root, {
     config: configResult.config,
+    mode,
     runtimeDir: options.runtimeDir,
   });
 
@@ -256,11 +253,9 @@ export const scanProject = async (
     contentDiagnostics.push(...normalized.diagnostics);
   }
 
-  // Drafts render in dev and in preview, but are excluded from production builds.
+  // Dev and check use the full authoring graph. Only published routes omit drafts.
   const pages =
-    mode === "build" && !preview
-      ? allPages.filter((page) => !page.meta.draft)
-      : allPages;
+    mode === "build" ? allPages.filter((page) => !page.meta.draft) : allPages;
 
   const tree = buildContentTree(pages, {
     basePath,
@@ -269,6 +264,15 @@ export const scanProject = async (
     navigation: config.navigation,
     sharedFolderMeta,
   });
+
+  // Fallback translations can have their own locale-specific folder defaults.
+  for (const page of tree.pages) {
+    const localeDir = config.i18n?.parser === "dir" ? page.locale : "";
+    const cover = pageCover(page, folderMeta.meta, sharedFolderMeta, localeDir);
+    const { colors, diagnostics } = resolveCover(config.brand, page, cover);
+    if (cover) page.coverColors = colors;
+    contentDiagnostics.push(...diagnostics);
+  }
 
   return {
     mode,
