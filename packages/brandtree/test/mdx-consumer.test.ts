@@ -1,6 +1,7 @@
 import { chromium, type Page } from "playwright-core";
 import { afterEach, expect, it } from "vitest";
 import {
+  copyFile,
   mkdir,
   mkdtemp,
   readFile,
@@ -77,7 +78,15 @@ export default function Badge({ui, dir}: Pick<BrandtreeBaseComponentProps, "ui" 
     join(root, "content/_partial.mdx"),
     `---\ntitle: Partial\n---\n<Glyphs />`,
   );
+  await copyFile(
+    new URL(
+      "../../../apps/sandbox/assets/photography/field.jpg",
+      import.meta.url,
+    ),
+    join(root, "field.jpg"),
+  );
   const content = `---\ntitle: Injection\n---
+import field from '../../field.jpg';
 import Identity from '../../components/Summary.astro';
 import Unrelated from '../../components/Unrelated.astro';
 import Partial from '../_partial.mdx';
@@ -94,6 +103,10 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="content"><Statement>Block content survives Markdown export.</Statement></Fragment>
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
+
+<Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
+
+<PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
 
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
@@ -229,6 +242,8 @@ await build({root, logLevel: 'silent'});
     fallbackMarkdown,
     devMarkdown,
   ]) {
+    expect(output).toContain("![Field at dawn]");
+    expect(output.match(/Use soft light/g)).toHaveLength(1);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -357,6 +372,28 @@ async function checkRenderedLayouts(
         expect(visible).toEqual([colorScheme]);
       }
 
+      const photo = page.locator('figure[data-slot="photo"]');
+      const image = photo.locator(':scope > img[data-slot="photo-image"]');
+      expect(
+        await image.evaluate((img) => img.clientWidth === img.clientHeight),
+      ).toBe(true);
+      expect(await image.getAttribute("alt")).toBe("Field at dawn");
+      expect(await image.getAttribute("srcset")).toContain("400w");
+      expect(
+        await image.evaluate((img) => getComputedStyle(img).objectPosition),
+      ).toBe("25% 75%");
+      expect(await photo.locator("figcaption").textContent()).toBe(
+        "Use soft light",
+      );
+      const gridImages = page.locator(
+        '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
+      );
+      expect(
+        await gridImages.evaluateAll((images) =>
+          images.map((img) => img.getAttribute("alt")),
+        ),
+      ).toEqual(["", "", "Legacy caption", ""]);
+
       const markers = await page
         .locator(
           ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
@@ -412,6 +449,29 @@ async function checkGrid(page: Page, rtl: boolean) {
       .locator("div")
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
+
+  const photos = page.locator('[data-slot="photo-grid"]');
+  expect(await photos.getAttribute("class")).toContain("fixture-photos");
+  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
+  for (const [width, columns] of [
+    [320, 1],
+    [520, 2],
+    [800, 3],
+  ] as const) {
+    const layout = await photos.evaluate((grid, size) => {
+      grid.style.width = size + "px";
+      return {
+        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+        span: getComputedStyle(grid.firstElementChild!).gridColumn,
+        overflow: grid.scrollWidth > grid.clientWidth,
+      };
+    }, width);
+    expect(layout).toEqual({
+      tracks: columns,
+      span: `span ${Math.min(2, columns)}`,
+      overflow: false,
+    });
+  }
 
   const sparse = page.locator("#sparse");
   expect(

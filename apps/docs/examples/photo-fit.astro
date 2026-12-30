@@ -1,0 +1,26 @@
+---
+import { Grid, Photo } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoPhoto as photo } from "../previews/media";
+---
+
+<PreviewShell>
+  <Grid cols={2}>
+    <Photo
+      src={photo}
+      alt="A laptop beside a desktop monitor"
+      caption="Crop toward the laptop"
+      ratio="1 / 1"
+      focalPoint={[90, 50]}
+      treatment="mono"
+    />
+    <Photo
+      src={photo}
+      alt="The full desk with monitor, keyboard, mouse, and laptop"
+      caption="Keep the entire desk in view"
+      ratio="1 / 1"
+      fit="contain"
+      treatment="duotone"
+    />
+  </Grid>
+</PreviewShell>

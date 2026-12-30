@@ -24,6 +24,7 @@ import LogoColorways from "./content/LogoColorways.astro";
 import LogoMisuse from "./content/LogoMisuse.astro";
 import LogoScaling from "./content/LogoScaling.astro";
 import PersonaCard from "./content/PersonaCard.astro";
+import Photo from "./content/Photo.astro";
 import PhotoGrid from "./content/PhotoGrid.astro";
 import ToneSliders from "./content/ToneSliders.astro";
 import TypeScale from "./content/TypeScale.astro";
@@ -54,6 +55,7 @@ registerMdxComponent(LogoColorways);
 registerMdxComponent(LogoMisuse);
 registerMdxComponent(LogoScaling);
 registerMdxComponent(PersonaCard);
+registerMdxComponent(Photo);
 registerMdxComponent(PhotoGrid);
 registerMdxComponent(ToneSliders);
 registerMdxComponent(TypeScale);
@@ -84,6 +86,7 @@ export {
   LogoMisuse,
   LogoScaling,
   PersonaCard,
+  Photo,
   PhotoGrid,
   ToneSliders,
   TypeScale,

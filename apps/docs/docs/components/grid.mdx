@@ -27,9 +27,10 @@ the current page’s brand, interface strings, and direction automatically.
 </Grid>
 ```
 
-Wrap each captioned item in [Figure](/components/figure) so its caption
-travels with it when the columns stack. The preview’s Code tab shows how
-to import and size the image in each cell.
+[Photo](/components/photo) includes its own caption. For other content, wrap
+each item in [Figure](/components/figure) to keep its caption with it when
+the columns stack. The preview imports a photo relative to a page directly
+inside `content/`.
 
 ## Examples
 
@@ -66,7 +67,7 @@ row when three columns fit.
 
 ### Mix artwork, specifications, and notes
 
-Put the span on `Figure` to keep its caption with the image. A `SpecList`
+Put the span on `Photo` to keep its caption with the image. A `SpecList`
 uses the remaining column and a `Panel` carries a note across the whole row.
 
 <ComponentPreview path="grid-mixed" code={mixedCode} />
@@ -119,7 +120,7 @@ rather than making the whole composition scroll.
 ### Direct child attributes
 
 Use these attributes on an HTML element or a component that forwards them to
-its root, such as `Figure` or `Panel`.
+its root, such as `Photo`, `Figure`, or `Panel`.
 
 | Attribute        | Value            | Behavior                                                                                             |
 | ---------------- | ---------------- | ---------------------------------------------------------------------------------------------------- |
