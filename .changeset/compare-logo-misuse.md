@@ -1,5 +1,5 @@
 ---
-"brandtree": patch
+"brandtree": minor
 ---
 
-Compare each logo misuse example against the original artwork side by side. Keep the same authoring props and export the written rules as a numbered Markdown list.
+Show each logo misuse once in a responsive grid. Set `minItemWidth` to control when examples wrap. Export the written rules as a numbered Markdown list.

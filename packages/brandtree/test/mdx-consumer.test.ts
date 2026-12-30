@@ -159,7 +159,13 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
-<LogoMisuse items={[{effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."}, {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."}]} />
+<LogoMisuse
+  minItemWidth={props.dir === "rtl" ? "16rem" : undefined}
+  items={[
+    {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
+    {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."},
+  ]}
+/>
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
@@ -298,7 +304,7 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
-    expect(page).toContain("misuse__comparison");
+    expect(page).toContain('data-slot="logo-misuse-field"');
     expect(page).toContain("Do not add a drop shadow.");
     expect(page).toContain('data-grid-layout="intrinsic"');
     expect(page).toContain('id="fixture-grid"');
@@ -372,6 +378,14 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const misuse = page.locator('[data-slot="logo-misuse"]');
+      expect(await misuse.getAttribute("data-grid-layout")).toBe("intrinsic");
+      expect(
+        await misuse.evaluate((grid) =>
+          getComputedStyle(grid).getPropertyValue("--grid-item-min").trim(),
+        ),
+      ).toBe(dir === "rtl" ? "16rem" : "14rem");
+      expect(await misuse.locator("img").count()).toBe(2);
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page

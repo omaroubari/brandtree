@@ -25,6 +25,7 @@ interface Props extends HTMLAttributes<"div"> {
   items: Array<{ effect: MisuseEffect; title: string; note: string }>;
   mark?: "logotype" | "brandmark";
   cols?: number;
+  minItemWidth?: string;
 }
 
 const {
@@ -32,61 +33,45 @@ const {
   items,
   mark = "logotype",
   cols = 3,
+  minItemWidth = "14rem",
   ui: _ui,
   ...attrs
 } = Astro.props;
 const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 ---
 
-<Grid {...attrs} data-slot="logo-misuse" cols={columns}>
+<Grid
+  {...attrs}
+  data-slot="logo-misuse"
+  cols={columns}
+  minItemWidth={minItemWidth}>
   {
     items.map((item, i) => (
       <Figure data-slot="logo-misuse-item">
-        <div data-slot="logo-misuse-comparison" aria-hidden="true">
-          <div data-slot="logo-misuse-specimen">
-            <Panel data-slot="logo-misuse-original">
-              <span data-slot="logo-misuse-artwork">
-                <Logo brand={brand} src={mark} on="light" />
-              </span>
-            </Panel>
-            <span data-slot="logo-misuse-check">
-              <svg
-                viewBox="0 0 20 20"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round">
-                <path d="m5 10 3 3 7-7" />
-              </svg>
-            </span>
-          </div>
-          <div data-slot="logo-misuse-specimen" data-state="incorrect">
-            <Panel data-slot="logo-misuse-field" data-effect={item.effect}>
-              <span data-slot="logo-misuse-artwork">
-                <Logo
-                  brand={brand}
-                  src={mark}
-                  on={item.effect === "low-contrast" ? "dark" : "light"}
-                />
-              </span>
-            </Panel>
-            <span data-slot="logo-misuse-cross">
-              <svg
-                viewBox="0 0 20 20"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round">
-                <path d="m6 6 8 8m0-8-8 8" />
-              </svg>
-            </span>
-          </div>
-        </div>
+        <Panel
+          data-slot="logo-misuse-field"
+          data-effect={item.effect}
+          aria-hidden="true">
+          <span data-slot="logo-misuse-artwork">
+            <Logo
+              brand={brand}
+              src={mark}
+              on={item.effect === "low-contrast" ? "dark" : "light"}
+            />
+          </span>
+          <span data-slot="logo-misuse-cross">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round">
+              <path d="m6 6 8 8m0-8-8 8" />
+            </svg>
+          </span>
+        </Panel>
         <figcaption data-slot="logo-misuse-caption" class="caption">
           <span data-slot="logo-misuse-index" aria-hidden="true">
             {String(i + 1).padStart(2, "0")}
@@ -103,52 +88,16 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 
 <style>
   @layer components {
-    :where([data-slot="logo-misuse"]) {
-      --misuse-gap: var(--space-m);
-      gap: var(--misuse-gap);
-      grid-template-columns: repeat(
-        auto-fit,
-        minmax(
-          min(
-            100%,
-            max(
-              14rem,
-              calc(
-                (100% + var(--misuse-gap)) / var(--cols, 3) - var(--misuse-gap)
-              )
-            )
-          ),
-          1fr
-        )
-      );
-    }
-
-    :where([data-slot="logo-misuse-item"]) {
-      gap: 0;
-      border: var(--rule) solid var(--border);
-    }
-
-    :where([data-slot="logo-misuse-comparison"]) {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-block-end: var(--rule) solid var(--border);
-    }
-
-    :where([data-slot="logo-misuse-specimen"][data-state="incorrect"]) {
-      border-inline-start: var(--rule) solid var(--border);
-    }
-
     :where([data-slot="logo-misuse-caption"]) {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      display: flex;
       align-items: baseline;
       gap: var(--space-xs);
-      padding: var(--space-s);
       overflow-wrap: anywhere;
     }
 
     :where([data-slot="logo-misuse-index"]) {
       font-variant-numeric: tabular-nums;
+      flex: none;
       color: var(--muted-foreground);
     }
 
@@ -163,14 +112,12 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
       object-fit: contain;
     }
 
-    :where(
-      [data-slot="logo-misuse-field"],
-      [data-slot="logo-misuse-original"]
-    ) {
-      aspect-ratio: 4 / 3;
+    :where([data-slot="logo-misuse-field"]) {
+      aspect-ratio: 2 / 1;
+      border-radius: var(--radius);
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       outline: none;
-      padding: var(--space-2xs);
+      padding: var(--space-m);
       background: var(--color-white);
     }
 
@@ -182,12 +129,13 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
       place-items: center;
     }
 
-    :where([data-slot="logo-misuse-check"], [data-slot="logo-misuse-cross"]) {
-      display: grid;
-      place-items: center;
-      color: var(--foreground);
-      padding-block: var(--space-2xs);
-      border-block-start: var(--rule) solid var(--border);
+    :where([data-slot="logo-misuse-cross"]) {
+      position: absolute;
+      inset-block-start: var(--space-xs);
+      inset-inline-end: var(--space-xs);
+      color: var(--color-white);
+      mix-blend-mode: difference;
+      z-index: 2;
     }
 
     /* ── The mistakes ─────────────────────────────────────────────────────── */
@@ -225,9 +173,9 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
       position: absolute;
       inset-block-start: 18%;
       inset-inline-start: 12%;
-      width: 38%;
+      width: 28%;
       aspect-ratio: 1;
-      background: var(--foreground);
+      background: var(--color-black);
       z-index: 1;
     }
 
