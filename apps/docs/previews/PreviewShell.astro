@@ -1,16 +1,16 @@
 ---
 import { brandStyleSheet } from "brandtree";
-import ColorInteractions from "./ColorInteractions";
+import CopyColor from "./CopyColor";
 import { demoBrand, demoConfig, demoUI } from "./brand";
 import sansUrl from "../assets/fonts/DMSans-Variable.woff2?url";
 import monoRegularUrl from "../assets/fonts/DMMono-Regular.woff2?url";
 import monoMediumUrl from "../assets/fonts/DMMono-Medium.woff2?url";
 
 interface Props {
-  colorInteractions?: boolean;
+  copyColor?: boolean;
 }
 
-const { colorInteractions = false } = Astro.props;
+const { copyColor = false } = Astro.props;
 
 // Examples are Astro templates, so they still pass required fixture props.
 // Author-facing MDX snippets rely on Brandtree’s automatic shared props.
@@ -55,8 +55,8 @@ const fontCss = demoConfig.fonts
   <slot />
 </div>
 {
-  colorInteractions && (
-    <ColorInteractions
+  copyColor && (
+    <CopyColor
       labels={{
         close: demoUI.nav.close,
         copied: demoUI.actions.copied,

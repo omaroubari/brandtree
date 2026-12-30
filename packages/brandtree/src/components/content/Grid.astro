@@ -3,12 +3,14 @@ import type { HTMLAttributes } from "astro/types";
 import type { BrandtreeBaseComponentProps } from "../base-props";
 
 interface Props extends HTMLAttributes<"div"> {
-  /** Columns from the medium breakpoint up. */
+  /** Columns from 48rem up, or the cap when minItemWidth is set. */
   cols?: number;
-  /** Columns on small screens. */
+  /** Columns below 48rem in viewport mode. */
   colsSm?: number;
   /** Any CSS length, or a `--space-*` value. */
   gap?: string;
+  /** Switch from viewport breakpoints to wrapping at the available grid width. */
+  minItemWidth?: string;
 }
 
 const {
@@ -17,6 +19,7 @@ const {
   cols = 3,
   colsSm = 1,
   gap,
+  minItemWidth,
   "data-slot": dataSlot = "grid",
   class: className,
   "class:list": classList,
@@ -24,32 +27,148 @@ const {
   ...attrs
 } = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
+// CSS cannot read the computed gap inside calc(). Keep the original style
+// intact and mirror its single-length gap for the intrinsic column calculation.
+function inlineGap(style: Props["style"]) {
+  if (!style) return;
+  if (typeof style !== "string") {
+    if ("gap" in style && (typeof style.gap === "string" || style.gap === 0)) {
+      return style.gap;
+    }
+    return;
+  }
+  const gaps = style.matchAll(/(?:^|;)\s*gap\s*:\s*([^;]+)/gi);
+  return Array.from(gaps).at(-1)?.[1]?.trim();
+}
+
+const trackGap = minItemWidth && inlineGap(style);
+const variables = {
+  "--cols": cols,
+  "--cols-sm": colsSm,
+  "--grid-gap": gap === "0" ? "0px" : gap,
+  "--grid-item-min": minItemWidth,
+  "--grid-track-gap": trackGap === 0 || trackGap === "0" ? "0px" : trackGap,
+};
 const gridStyle =
   typeof style === "string"
-    ? `--cols: ${cols}; --cols-sm: ${colsSm}; ${gap ? `gap: ${gap};` : ""} ${style}`
-    : { "--cols": cols, "--cols-sm": colsSm, gap, ...style };
+    ? Object.entries(variables)
+        .filter(([, value]) => value != null)
+        .map(([name, value]) => `${name}: ${value};`)
+        .join(" ") +
+      " " +
+      style
+    : { ...variables, ...style };
 ---
 
 <div
   data-slot={dataSlot}
   {...attrs}
+  data-grid-layout={minItemWidth ? "intrinsic" : undefined}
   class:list={[className, classList]}
   style={gridStyle}>
   <slot />
 </div>
 
 <style>
+  /* Resolve em and other relative lengths on the grid, before a child
+     with a different font size uses them in its span calculation. */
+  @property --brandtree-grid-min {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
+  @property --brandtree-grid-gap {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
   @layer components {
     :where(div) {
       display: grid;
       min-width: 0;
-      gap: var(--space-m);
-      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+      --grid-gap: var(--space-m);
+      gap: var(--grid-gap);
+      --grid-columns: var(--cols, 3);
+      grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    }
+
+    :where([data-grid-layout="intrinsic"]) {
+      --grid-repeat: auto-fit;
+      --grid-track-gap: var(--grid-gap);
+      --grid-column-floor: calc(
+        (100% - (var(--cols) - 1) * var(--grid-track-gap)) / var(--cols)
+      );
+      grid-template-columns: repeat(
+        var(--grid-repeat),
+        minmax(
+          min(100%, max(var(--grid-item-min), var(--grid-column-floor))),
+          1fr
+        )
+      );
+      overflow-wrap: anywhere;
+    }
+
+    /* Resolve the grid's variables here. The child evaluates 100cqi against
+       this grid when it uses the inherited expression in grid-column. */
+    :where(div:has(> [data-grid-span])) {
+      --grid-fit: var(--grid-columns);
+      --grid-level: a;
+      --grid-limit-a: var(--grid-fit);
+    }
+
+    :where([data-grid-layout="intrinsic"]:has(> [data-grid-span])) {
+      container-type: inline-size;
+      --grid-repeat: auto-fill;
+      --brandtree-grid-min: var(--grid-item-min);
+      --brandtree-grid-gap: var(--grid-track-gap);
+      /* Round off floating-point noise at exact track boundaries. */
+      --grid-fit: min(
+        var(--grid-columns),
+        round(
+          down,
+          (round(100cqi, 0.01px) + var(--brandtree-grid-gap)) /
+            (var(--brandtree-grid-min) + var(--brandtree-grid-gap)),
+          1
+        )
+      );
+    }
+
+    :where(div) > :global(:where([data-grid-span]:not([data-grid-wide]))) {
+      min-inline-size: 0;
+      --grid-span-limit: var(--grid-limit-a);
+      grid-column: span
+        clamp(
+          1,
+          attr(data-grid-span type(<integer>), 1),
+          var(--grid-span-limit)
+        );
+    }
+
+    /* A spanning Grid needs its parent's limit for placement and its own
+       for its children. Alternate the inherited variables at each level. */
+    @container style(--grid-level: a) {
+      :where(div:has(> [data-grid-span])) {
+        --grid-level: b;
+        --grid-limit-a: inherit;
+        --grid-limit-b: var(--grid-fit);
+      }
+    }
+
+    @container style(--grid-level: b) {
+      :where(div) > :global(:where([data-grid-span])) {
+        --grid-span-limit: var(--grid-limit-b);
+      }
+    }
+
+    :where(div) > :global(:where([data-grid-wide])) {
+      grid-column: 1 / -1;
     }
 
     @media (max-width: 47.999rem) {
-      :where(div) {
-        grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
+      :where(div:not([data-grid-layout="intrinsic"])) {
+        --grid-columns: var(--cols-sm, 1);
       }
     }
   }

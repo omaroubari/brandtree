@@ -1,0 +1,13 @@
+---
+import { Photo } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoPhoto as photo } from "../previews/media";
+---
+
+<PreviewShell>
+  <Photo
+    src={photo}
+    alt="A desktop monitor and laptop on a white desk"
+    caption="Leave room for a headline on the white wall."
+  />
+</PreviewShell>
