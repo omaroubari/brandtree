@@ -1,5 +1,23 @@
 # brandtree
 
+## 0.4.1
+
+### Patch Changes
+
+- c8aab51: Match the sidebar toggle to the chapter cover, including hover and keyboard focus, while keeping the mobile table of contents bar themed separately.
+
+## 0.4.0
+
+### Minor Changes
+
+- afae934: Add Photo for responsive photographs with optional captions, cropping and color treatments. PhotoGrid shares the same styling and supports independent alt text, focal points and spans that fit the available width.
+
+## 0.3.1
+
+### Patch Changes
+
+- 99ae3f6: Keep `ColorSwatch` values selectable without triggering a copy, preserve channel order in right-to-left layouts, and choose a contrasting foreground when no `on` color is set. Swatches now accept native article attributes and expose styling hooks for their individual parts.
+
 ## 0.3.0
 
 ### Minor Changes
