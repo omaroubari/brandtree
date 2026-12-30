@@ -13,9 +13,10 @@ import treatmentsCode from "../../snippets/logo-misuse-treatments.mdx?raw";
 
 ## Usage
 
-Pass at least one misuse rule. Each entry applies the selected effect to
-artwork from [Logos](/logos). Write the title and note so readers can
-understand the mistake and its fix without seeing the image.
+Give each rule a title, a note, and exactly one of `effect` or `src`.
+Use `effect` to apply a preset to artwork from [Logos](/logos). Use `src`
+to show your own example. Write the title and note so readers can understand
+the mistake and its fix without seeing the image.
 
 ```mdx
 <LogoMisuse
@@ -51,6 +52,29 @@ preview pairs stretching and rotation in a two-column grid.
       effect: "rotate",
       title: "Do not rotate",
       note: "Keep the artwork upright.",
+    },
+  ]}
+/>
+```
+
+### Mix presets and custom artwork
+
+Place your example at `public/images/misuse/incorrect-lockup.svg` and use
+its public URL in `src`. The image appears as supplied. The `mark` prop
+only affects presets.
+
+```mdx
+<LogoMisuse
+  items={[
+    {
+      effect: "stretch",
+      title: "Do not stretch",
+      note: "Keep the original proportions.",
+    },
+    {
+      src: "/images/misuse/incorrect-lockup.svg",
+      title: "Keep the lockup intact",
+      note: "Do not rearrange the symbol and wordmark.",
     },
   ]}
 />
@@ -102,7 +126,8 @@ pass through to the root. Use the [styling hooks](/styling) to target inner part
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
     items: {
-      type: "Array<{ effect: MisuseEffect; title: string; note: string }>",
+      type: "Array<{ title: string; note: string } & ({ effect: MisuseEffect } | { src: string })>",
+      description: "Provide exactly one preset effect or image URL per item.",
       required: true,
     },
     mark: {

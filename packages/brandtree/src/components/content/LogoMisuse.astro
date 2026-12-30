@@ -19,10 +19,14 @@ export type MisuseEffect =
   | "shadow"
   | "pattern";
 
+type MisuseItem = { title: string; note: string } & (
+  { effect: MisuseEffect; src?: never } | { src: string; effect?: never }
+);
+
 interface Props extends HTMLAttributes<"div"> {
   ui?: UIStrings;
   brand: BrandConfig;
-  items: Array<{ effect: MisuseEffect; title: string; note: string }>;
+  items: MisuseItem[];
   mark?: "logotype" | "brandmark";
   cols?: number;
   minItemWidth?: string;
@@ -57,7 +61,7 @@ const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
           <span data-slot="logo-misuse-artwork">
             <Logo
               brand={brand}
-              src={mark}
+              src={item.src ?? mark}
               on={item.effect === "low-contrast" ? "dark" : "light"}
             />
           </span>

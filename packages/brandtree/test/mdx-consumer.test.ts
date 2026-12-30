@@ -1,5 +1,5 @@
 import { chromium, type Page } from "playwright-core";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, expectTypeOf, it } from "vitest";
 import {
   copyFile,
   mkdir,
@@ -14,9 +14,21 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fixtureConfig from "../../../apps/sandbox/brandtree.config";
+import type { LogoMisuseProps } from "../src/components/props";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
 import { resolveUIStrings } from "../src/core/i18n-ui";
+
+it("requires exactly one artwork source per logo misuse", () => {
+  type Item = LogoMisuseProps["items"][number];
+  type Rule = { title: string; note: string };
+  expectTypeOf<Rule & { effect: "stretch" }>().toExtend<Item>();
+  expectTypeOf<Rule & { src: string }>().toExtend<Item>();
+  expectTypeOf<Rule>().not.toExtend<Item>();
+  expectTypeOf<
+    Rule & { src: string; effect: "stretch" }
+  >().not.toExtend<Item>();
+});
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -31,9 +43,13 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components"].map((path) =>
+    ["content/en", "content/ar", "components", "public"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
+  );
+  await writeFile(
+    join(root, "public/incorrect-lockup.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="40" height="40"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
@@ -165,6 +181,7 @@ import * as Brandtree from 'brandtree/components';
   items={[
     {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
     {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."},
+    {src: "/incorrect-lockup.svg", title: "Keep the lockup intact", note: "Do not rearrange the symbol."},
   ]}
 />
 
@@ -262,6 +279,7 @@ await build({root, logLevel: 'silent'});
     expect(rules).toEqual([
       expect.stringMatching(numbered ? /^1\. / : /^[-*+] /),
       expect.stringMatching(numbered ? /^2\. / : /^[-*+] /),
+      expect.stringMatching(numbered ? /^3\. / : /^[-*+] /),
     ]);
     expect(rules[0]).toContain(
       "**Keep original proportions**: Do not stretch the logo.",
@@ -269,6 +287,10 @@ await build({root, logLevel: 'silent'});
     expect(rules[1]).toContain(
       "**Keep edges clean**: Do not add a drop shadow.",
     );
+    expect(rules[2]).toContain(
+      "**Keep the lockup intact**: Do not rearrange the symbol.",
+    );
+    expect(output).not.toContain("incorrect-lockup.svg");
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).toMatch(
@@ -373,7 +395,7 @@ async function checkRenderedLayouts(
           body: path === "/en" ? english : arabic,
         });
       }
-      if (path.endsWith(".css"))
+      if (path.endsWith(".css") || path === "/incorrect-lockup.svg")
         return route.fulfill({ path: join(dist, path) });
       return route.abort();
     });
@@ -391,10 +413,17 @@ async function checkRenderedLayouts(
           getComputedStyle(grid).getPropertyValue("--grid-item-min").trim(),
         ),
       ).toBe(dir === "rtl" ? "16rem" : "14rem");
-      expect(await misuse.locator("img").count()).toBe(2);
+      expect(await misuse.locator("img").count()).toBe(3);
+      const custom = misuse.locator(
+        '[data-slot="logo-misuse-field"]:not([data-effect]) img',
+      );
+      expect(await custom.getAttribute("src")).toBe("/incorrect-lockup.svg");
+      expect(
+        await custom.evaluate((img: HTMLImageElement) => img.naturalWidth),
+      ).toBe(80);
       const indices = misuse.locator('[data-slot="logo-misuse-index"]');
       expect(await indices.allTextContents()).toEqual(
-        dir === "rtl" ? ["01", "02"] : [],
+        dir === "rtl" ? ["01", "02", "03"] : [],
       );
       if (dir === "rtl") {
         expect(
