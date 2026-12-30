@@ -301,13 +301,15 @@ await build({root, logLevel: 'silent'});
       /^data-unrelated(?:="")?$/u,
     );
     expect(page).not.toMatch(/\s(?:brand|ui)="\[object Object\]"/u);
-    const palettes = page!.split("data-color-palette");
-    expect(palettes).toHaveLength(4);
+    const palettes = page!
+      .split(/<div\b[^>]*data-slot="color-palette"[^>]*>/u)
+      .slice(1);
+    expect(palettes).toHaveLength(2);
     const swatchCount = (part: string) =>
-      (part.match(/data-copy-color=/g) ?? []).length;
+      (part.match(/<article\b[^>]*data-slot="color-swatch"/g) ?? []).length;
     // Both default-all and category-filtered palettes render without author plumbing.
-    expect(swatchCount(palettes[1]!)).toBe(config.brand.colors.swatches.length);
-    expect(swatchCount(palettes[2]!)).toBe(
+    expect(swatchCount(palettes[0]!)).toBe(config.brand.colors.swatches.length);
+    expect(swatchCount(palettes[1]!)).toBe(
       config.brand.colors.swatches.filter(
         (color) => color.category === "primary",
       ).length,

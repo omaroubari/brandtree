@@ -147,7 +147,8 @@ const rows = print
     }
 
     @media (hover: hover) and (pointer: fine) {
-      :where([data-slot="color-swatch-pigment"]:not(:hover, :focus-within))
+      :where([data-slot="color-swatch-pigment"]:not(:hover))
+        :where([data-slot="color-swatch-copy"]:not(:focus-visible))
         :where([data-slot="color-swatch-copy-icon"]) {
         opacity: 0;
       }

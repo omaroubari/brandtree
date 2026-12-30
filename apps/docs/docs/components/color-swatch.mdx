@@ -12,13 +12,11 @@ import variantCode from "../../snippets/color-swatch-print.mdx?raw";
 
 ## Usage
 
-Pass a swatch object from [`brand.colors.swatches`](/colors). Wrap a standalone
-swatch in `data-color-palette` to enable the built-in copy button.
+Pass a swatch object from [`brand.colors.swatches`](/colors). The copy button
+works on standalone swatches and inside [ColorPalette](/components/color-palette).
 
 ```mdx
-<div data-color-palette>
-  <ColorSwatch color={props.brand.colors.swatches[0]} />
-</div>
+<ColorSwatch color={props.brand.colors.swatches[0]} />
 ```
 
 ### Copy or select a value
@@ -38,9 +36,7 @@ The opening preview uses `print={false}` to show only the source value alongside
 the name. The usage note stays below the color field when configured.
 
 ```mdx
-<div data-color-palette>
-  <ColorSwatch color={props.brand.colors.swatches[0]} print={false} />
-</div>
+<ColorSwatch color={props.brand.colors.swatches[0]} print={false} />
 ```
 
 ### Include print specifications
