@@ -320,7 +320,7 @@ Brand guideline MDX files can use built-in components directly:
 
 ```mdx
 <ColorPalette />
-<ColorPalette category="primary" />
+<ColorPalette category="primary" cols={2} colsSm={2} />
 <Logo src="brandmark" />
 <Glyphs />
 ```

@@ -3,7 +3,7 @@ import * as React from "react";
 import { Toaster, toast } from "../ui/toast";
 import type { UIStrings } from "../../core/i18n-ui";
 
-export interface ColorPaletteLabels {
+export interface ColorCopyLabels {
   close: UIStrings["nav"]["close"];
   copied: UIStrings["actions"]["copied"];
   copyFailed: UIStrings["actions"]["copyFailed"];
@@ -35,48 +35,33 @@ async function copyToClipboard(value: string): Promise<boolean> {
   }
 }
 
-export default function ColorPaletteInteractions({
-  labels,
-}: {
-  labels: ColorPaletteLabels;
-}) {
+export default function ColorCopy({ labels }: { labels: ColorCopyLabels }) {
   const { close, copied, copyFailed, colorCopied } = labels;
 
   React.useEffect(() => {
-    const palettes = document.querySelectorAll<HTMLElement>(
-      "[data-color-palette]",
-    );
-
     const handleClick = (event: MouseEvent) => {
-      const target = (event.target as HTMLElement).closest<HTMLButtonElement>(
-        "[data-copy-color]",
+      if (!(event.target instanceof Element)) return;
+      const target = event.target.closest<HTMLButtonElement>(
+        "button[data-copy-color]",
       );
-      const hex = target?.dataset.copyColor;
+      const value = target?.dataset.copyColor;
+      if (!value) return;
 
-      if (!target || !hex) return;
-
-      void copyToClipboard(hex).then((didCopy) => {
+      void copyToClipboard(value).then((didCopy) => {
         toast.add({
           id: "color-copy",
           title: didCopy ? colorCopied : copyFailed,
           description: didCopy
-            ? `${hex} ${copied.toLowerCase()}.`
-            : `${copyFailed}: ${hex}`,
+            ? `${value} ${copied.toLowerCase()}.`
+            : `${copyFailed}: ${value}`,
           type: didCopy ? "success" : "error",
           timeout: 1800,
         });
       });
     };
 
-    palettes.forEach((palette) => {
-      palette.addEventListener("click", handleClick);
-    });
-
-    return () => {
-      palettes.forEach((palette) => {
-        palette.removeEventListener("click", handleClick);
-      });
-    };
+    document.addEventListener("click", handleClick);
+    return () => document.removeEventListener("click", handleClick);
   }, [copied, copyFailed, colorCopied]);
 
   return <Toaster closeLabel={close} />;

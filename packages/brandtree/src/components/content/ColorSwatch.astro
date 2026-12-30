@@ -149,7 +149,7 @@ const rows = print
     @media (hover: hover) and (pointer: fine) {
       :where([data-slot="color-swatch-pigment"]:not(:hover, :focus-within))
         :where([data-slot="color-swatch-copy-icon"]) {
-        opacity: var(--palette-copy-opacity, 0);
+        opacity: 0;
       }
     }
 
@@ -188,8 +188,7 @@ const rows = print
     }
 
     :where([data-slot="color-swatch-usage"]) {
-      margin-block-start: var(--palette-caption-margin, var(--space-xs));
-      padding: var(--palette-caption-padding, 0);
+      margin-block-start: var(--space-xs);
       text-wrap: pretty;
       overflow-wrap: anywhere;
     }
@@ -210,7 +209,7 @@ const rows = print
       min-width: 3.1rem;
       font-size: var(--text-caption);
       line-height: var(--text-caption--line-height);
-      opacity: var(--palette-spec-opacity, 0.6);
+      opacity: 0.6;
     }
 
     @container (width < 10rem) {

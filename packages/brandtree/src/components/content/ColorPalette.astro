@@ -1,11 +1,12 @@
 ---
-import type { HTMLAttributes } from "astro/types";
+import type { ComponentProps } from "astro/types";
 import { selectSwatches } from "../../brand/selections";
 import type { BrandConfig, BrandSwatch } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
+import Grid from "./Grid.astro";
 import ColorSwatch from "./ColorSwatch.astro";
 
-interface Props extends HTMLAttributes<"div"> {
+interface Props extends ComponentProps<typeof Grid> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Limit and order named swatches by id. Defaults to every configured swatch. */
@@ -16,108 +17,29 @@ interface Props extends HTMLAttributes<"div"> {
   print?: boolean;
 }
 
-const {
-  brand,
-  ui,
-  only,
-  category,
-  print = true,
-  style,
-  ...attrs
-} = Astro.props;
-
+const { brand, ui, only, category, print = true, ...gridProps } = Astro.props;
 const colors = selectSwatches(brand, only, category);
-const medium = Math.max(1, Math.min(2, colors.length));
-const wide = Math.max(1, Math.min(3, colors.length));
-const paletteStyle =
-  typeof style === "string"
-    ? `--palette-medium: ${medium}; --palette-wide: ${wide}; ${style}`
-    : { "--palette-medium": medium, "--palette-wide": wide, ...style };
 ---
 
-<div
-  {...attrs}
-  data-slot="color-palette"
-  data-color-palette
-  style={paletteStyle}>
-  <ul data-slot="color-palette-grid" role="list">
-    {
-      colors.map((color) => (
-        <li
-          data-slot="color-palette-tile"
-          style={{
-            "--palette-span": color.span ?? 1,
-            "--palette-rows": color.rows ?? 1,
-          }}>
-          <ColorSwatch
-            brand={brand}
-            ui={ui}
-            color={color}
-            print={print}
-            style="flex: 1"
-          />
-        </li>
-      ))
-    }
-  </ul>
-</div>
+<Grid role="list" {...gridProps} data-slot="color-palette">
+  {
+    colors.map((color) => (
+      <ColorSwatch
+        role="listitem"
+        brand={brand}
+        ui={ui}
+        color={color}
+        print={print}
+      />
+    ))
+  }
+</Grid>
 
 <style>
   @layer components {
-    :where([data-slot="color-palette"]) {
-      min-inline-size: 0;
-      container: brand-palette / inline-size;
-    }
-
-    :where([data-slot="color-palette-grid"]) {
-      --palette-columns: 1;
-      display: grid;
-      grid-template-columns: repeat(var(--palette-columns), minmax(0, 1fr));
-      gap: var(--space-s);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    :where([data-slot="color-palette-tile"]) {
-      margin: 0;
-      --palette-copy-opacity: 1;
-      --palette-spec-opacity: 1;
-      --palette-caption-margin: 0;
-      --palette-caption-padding: var(--space-xs) var(--space-m);
-      display: flex;
-      flex-direction: column;
-      min-inline-size: 0;
-      border: var(--rule) solid var(--border);
-      background: var(--card);
-    }
-
-    /* Respond to the actual exhibit measure, not the viewport. No authored
-     width or height can create implicit tracks in the one-column reading order. */
-    @container brand-palette (min-width: 32rem) {
-      :where([data-slot="color-palette-grid"]) {
-        --palette-columns: var(--palette-medium);
-      }
-
-      :where([data-slot="color-palette-tile"]) {
-        grid-column: span min(var(--palette-span), var(--palette-columns));
-      }
-    }
-
-    @container brand-palette (min-width: 47rem) {
-      :where([data-slot="color-palette-grid"]) {
-        --palette-columns: var(--palette-wide);
-        grid-auto-rows: minmax(13rem, auto);
-      }
-
-      :where([data-slot="color-palette-tile"]) {
-        grid-row: span var(--palette-rows);
-      }
-    }
-
-    @media print {
-      :where([data-slot="color-palette-tile"]) {
-        break-inside: avoid;
+    @media (min-width: 48rem) {
+      :where([data-slot="color-palette"]) {
+        grid-auto-rows: minmax(14rem, auto);
       }
     }
   }
