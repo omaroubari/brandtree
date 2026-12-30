@@ -95,6 +95,8 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<TypeSpecimen id="custom-weight" font="text" weight={475} />
+
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
 <section data-grid-wide="">
@@ -345,6 +347,15 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const custom = page.locator("#custom-weight");
+      expect(
+        await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
+      ).toBe(0);
+      expect(
+        await custom
+          .locator('[data-slot="type-specimen-weight-value"]')
+          .innerText(),
+      ).toBe("475");
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page

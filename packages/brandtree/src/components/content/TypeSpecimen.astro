@@ -32,7 +32,10 @@ const {
 
 const showGuides = guides && /\p{Script=Latin}/u.test(glyph);
 const family = brand.typography.families.find((f) => f.id === font);
-const role = font === "display" ? ui.typography.display : ui.typography.text;
+const role = ui.typography[font];
+const weightName = brand.typography.weights.find(
+  (entry) => entry.weight === weight && !entry.italic,
+)?.name;
 const specimenStyle =
   typeof style === "string"
     ? `--specimen-family: var(--font-${font}); --specimen-weight: ${weight}; ${style}`
@@ -67,30 +70,34 @@ const specimenStyle =
     </p>
   </div>
   <div slot="caption" data-slot="type-specimen-caption">
-    <div data-slot="type-specimen-identity">
-      <p class="label">{role}</p>
+    <p data-slot="type-specimen-role">{role}</p>
+    <p data-slot="type-specimen-identity">
       {
-        family?.name && (
-          <p data-slot="type-specimen-name">
-            <bdi>{family.name}</bdi>
-          </p>
+        (family?.name || weightName) && (
+          <span data-slot="type-specimen-title">
+            {family?.name && (
+              <bdi data-slot="type-specimen-name">{family.name}</bdi>
+            )}
+            {family?.name && weightName && " "}
+            {weightName && (
+              <bdi data-slot="type-specimen-weight-name">{weightName}</bdi>
+            )}
+          </span>
         )
       }
-      {
-        family?.foundry && (
-          <p>
-            <bdi>{family.foundry}</bdi>
-          </p>
-        )
-      }
-    </div>
-    <dl data-slot="type-specimen-weight">
-      <dt class="label">{ui.typography.weight}</dt>
-      <dd class="mono"><bdi>{weight}</bdi></dd>
-    </dl>
+      <span data-slot="type-specimen-weight">
+        <span class="visually-hidden">{ui.typography.weight} </span>
+        <bdi data-slot="type-specimen-weight-value">{weight}</bdi>
+      </span>
+    </p>
     {
-      (family?.note || family?.url) && (
+      (family?.foundry || family?.note || family?.url) && (
         <div data-slot="type-specimen-details">
+          {family.foundry && (
+            <p>
+              <bdi>{family.foundry}</bdi>
+            </p>
+          )}
           {family.note && (
             <p>
               <bdi>{family.note}</bdi>
@@ -179,7 +186,20 @@ const specimenStyle =
         position: absolute;
         inset-inline: 0;
         inset-block-end: 0;
-        border-block-end: var(--rule) solid var(--accent);
+        border-block-end: var(--rule) solid var(--border);
+      }
+
+      @media (hover: hover) {
+        :where([data-slot="type-specimen-plate"]:hover)
+          :where([data-slot="type-specimen-guide"]) {
+          border-block-end-color: var(--accent);
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          :where([data-slot="type-specimen-guide"]) {
+            transition: border-block-end-color 150ms var(--ease);
+          }
+        }
       }
 
       :where([data-metric="capHeight"]) {
@@ -215,28 +235,37 @@ const specimenStyle =
       }
     }
 
-    :where([data-slot="type-specimen-caption"]) {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-xs) var(--space-m);
+    :where([data-slot="type-specimen-caption"]),
+    :where([data-slot="type-specimen-details"]) {
+      display: grid;
+      gap: var(--space-2xs);
       overflow-wrap: anywhere;
     }
 
     :where([data-slot="type-specimen-identity"]) {
-      flex: 1 1 10rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs) var(--space-xs);
+      color: var(--foreground);
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      font-weight: var(--text-heading--font-weight);
+      letter-spacing: normal;
+    }
+
+    :where([data-slot="type-specimen-weight-value"]) {
+      display: block;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      font-weight: var(--text-caption--font-weight);
+      padding: 0.125em var(--space-2xs);
+      border-radius: var(--radius-sm);
+      background: var(--muted);
     }
 
     :where([data-slot="type-specimen-details"]) {
-      flex-basis: 100%;
-    }
-
-    :where([data-slot="type-specimen-identity"]),
-    :where([data-slot="type-specimen-details"]),
-    :where([data-slot="type-specimen-weight"]) {
-      display: grid;
-      align-content: start;
-      min-inline-size: 0;
-      gap: var(--space-2xs);
+      margin-block-start: var(--space-xs);
     }
   }
 </style>

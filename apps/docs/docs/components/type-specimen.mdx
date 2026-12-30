@@ -38,6 +38,11 @@ lack support for the `cap` unit.
 
 ## Family metadata
 
+The caption shows the family role above the family name and numeric weight.
+When `brand.typography.weights` contains an upright style with that exact weight,
+its name appears beside the family name. For example, a request for `475` with
+no matching entry shows the number alone in the badge.
+
 `font` selects both the CSS family token and the matching family metadata. Foundry,
 note, and licence/download link appear only when configured. The component uses
 the fonts already loaded by the site; it does not download fonts from the family link.
