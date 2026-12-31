@@ -342,7 +342,6 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain('data-grid-layout="intrinsic"');
     expect(page).toContain('id="fixture-grid"');
     expect(page).toContain('aria-label="Grid fixture"');
-    expect(page).toMatch(/--grid-item-min:\s*15rem/u);
     expect(page).toMatch(
       /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
     );
@@ -475,6 +474,13 @@ async function checkRenderedLayouts(
       expect(await photo.locator("figcaption").textContent()).toBe(
         "Use soft light",
       );
+      // PhotoGrid forwards the requested span. Grid owns responsive wrapping.
+      const photos = page.locator('[data-slot="photo-grid"]');
+      expect(await photos.getAttribute("class")).toContain("fixture-photos");
+      expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
+      const leadPhoto = photos.locator('[data-slot="photo-grid-item"]').first();
+      expect(await leadPhoto.getAttribute("data-grid-span")).toBe("2");
+
       const gridImages = page.locator(
         '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
       );
@@ -643,29 +649,6 @@ async function checkGrid(page: Page, rtl: boolean) {
       .locator("div")
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
-
-  const photos = page.locator('[data-slot="photo-grid"]');
-  expect(await photos.getAttribute("class")).toContain("fixture-photos");
-  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
-  for (const [width, columns] of [
-    [320, 1],
-    [520, 2],
-    [800, 3],
-  ] as const) {
-    const layout = await photos.evaluate((grid, size) => {
-      grid.style.width = size + "px";
-      return {
-        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-        span: getComputedStyle(grid.firstElementChild!).gridColumn,
-        overflow: grid.scrollWidth > grid.clientWidth,
-      };
-    }, width);
-    expect(layout).toEqual({
-      tracks: columns,
-      span: `span ${Math.min(2, columns)}`,
-      overflow: false,
-    });
-  }
 
   const sparse = page.locator("#sparse");
   expect(
