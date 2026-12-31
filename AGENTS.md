@@ -37,6 +37,23 @@ is MDX.** Keep it that way.
   container. The page body never scrolls horizontally.
 - The measure (`--measure`) belongs to text elements, not to containers.
 
+### Design defaults for brand exhibits
+
+- Give specimens enough room to inspect and compare. Group related elements
+  with spacing and alignment before adding borders or dividers. Use the shared
+  `soft-outline` utility when an exhibit or colour chip blends into the page.
+- Prefer medium weight for labels. Keep related labels and values in the same
+  typeface. Use `--muted-foreground` for supporting metadata and legends where
+  it remains readable.
+- Write labels that make sense together, such as “Black text” and “On White”.
+  Avoid repeating nearby headings. Keep accessible names and table captions
+  available to screen readers when hiding redundant visible text.
+- Use the bundled Phosphor icons for exhibit indicators. Keep them small and
+  clear of the specimen. For corner markers, use logical insets so placement
+  mirrors in RTL. Give status symbols a text equivalent.
+- Verify visual changes in the rendered component at narrow and wide widths,
+  in light and dark themes, and in both English and Arabic.
+
 ### Built-in component styling
 
 - Give each root and independently stylable part a stable, kebab-case
