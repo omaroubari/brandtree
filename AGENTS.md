@@ -56,8 +56,23 @@ is MDX.** Keep it that way.
 - **Use motion to reveal information.** Keep the static view useful on its own,
   respect reduced motion and check both entry and exit transitions.
 - **Verify the rendered result.** Compare alternatives with real content when
-  exploring a design. Check alignment at narrow and wide widths, in both
-  themes and writing directions.
+  exploring a design. Check alignment at narrow and wide widths, in light and
+  dark themes, and in both English and Arabic.
+
+### Design defaults for brand exhibits
+
+- Give specimens enough room to inspect and compare. Group related elements
+  with spacing and alignment before adding borders or dividers. Use the shared
+  `soft-outline` utility when an exhibit or colour chip blends into the page.
+- Prefer medium weight for labels. Keep related labels and values in the same
+  typeface. Use `--muted-foreground` for supporting metadata and legends where
+  it remains readable.
+- Write labels that make sense together, such as “Black text” and “On White”.
+  Avoid repeating nearby headings. Keep accessible names and table captions
+  available to screen readers when hiding redundant visible text.
+- Use the bundled Phosphor icons for exhibit indicators. Keep them small and
+  clear of the specimen. For corner markers, use logical insets so placement
+  mirrors in RTL. Give status symbols a text equivalent.
 
 ### Built-in component styling
 

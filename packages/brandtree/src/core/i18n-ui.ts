@@ -36,6 +36,16 @@ const colorSchema = z
     black: z.string().default("Black"),
     white: z.string().default("White"),
     sameColorNoContrast: z.string().default("Same color, no contrast"),
+    matrixCaption: z
+      .string()
+      .default("Color contrast, foreground by background"),
+    matrixText: z.string().default("{color} text"),
+    matrixSurface: z.string().default("On {color}"),
+    matrixSample: z.string().default("Aa"),
+    matrixCutoff: z.string().default("Minimum"),
+    matrixMeets: z.string().default("Meets minimum"),
+    matrixBelow: z.string().default("Below minimum"),
+    matrixEmpty: z.string().default("No matching colors."),
     shade: z.string().default("Shade"),
     hex: z.string().default("HEX"),
     rgb: z.string().default("RGB"),
