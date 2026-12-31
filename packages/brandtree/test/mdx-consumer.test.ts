@@ -228,6 +228,11 @@ import * as Brandtree from 'brandtree/components';
 
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
+<div style={{ "--radius": "16px" }}>
+  <Panel id="flush-panel" ratio="4 / 3" style={{ padding: 0 }}><div style={{ width: "100%", height: "100%", background: "red" }} /></Panel>
+  <Panel id="square-panel" style={{ borderRadius: 0 }} />
+</div>
+
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
 
 <Glyphs />
@@ -456,6 +461,7 @@ async function checkRenderedLayouts(
     ] as const) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      await checkPanelCorners(page);
       await checkThemedLogotypes(page);
       await checkConstructionGrid(page);
       await checkLogoMisuse(page);
@@ -587,6 +593,36 @@ function checkConstructionMarkdown(output: string) {
   // Hiding visual measurements must not discard them from the export.
   expect(output).toContain("8 × 8");
   expect(output).not.toContain(constructionCaption);
+}
+
+async function checkPanelCorners(page: Page) {
+  const panel = page.locator("#flush-panel");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await panel.scrollIntoViewIfNeeded();
+    expect(
+      await panel.evaluate((el) => {
+        const { x, y } = el.getBoundingClientRect();
+        const style = getComputedStyle(el);
+        return {
+          radius: style.borderTopLeftRadius,
+          outline: style.outlineStyle,
+          cornerClipped: !el.contains(document.elementFromPoint(x + 1, y + 1)),
+        };
+      }),
+    ).toEqual({ radius: "16px", outline: "solid", cornerClipped: true });
+    expect(
+      await page
+        .locator("#square-panel")
+        .evaluate((el) => getComputedStyle(el).borderTopLeftRadius),
+    ).toBe("0px");
+  }
+  expect(
+    await panel.evaluate((el) => {
+      el.style.setProperty("--radius", "0px");
+      return getComputedStyle(el).borderTopLeftRadius;
+    }),
+  ).toBe("0px");
 }
 
 async function checkThemedLogotypes(page: Page) {
