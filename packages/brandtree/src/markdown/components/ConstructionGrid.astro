@@ -6,10 +6,14 @@ import {
 } from "../../components/construction-grid";
 import Logo from "../../components/content/Logo.astro";
 
-const { brand, mark = "brandmark", cols, rows, caption } = Astro.props;
-const { label } = constructionField(cols, rows);
+const {
+  brand,
+  mark = "brandmark",
+  caption = constructionCaption,
+} = Astro.props;
+const { label } = constructionField(Astro.props);
 ---
 
 <Logo brand={brand} src={mark} />
 <p>{label}</p>
-<p>{caption ?? constructionCaption}</p>
+{caption && <p>{caption}</p>}

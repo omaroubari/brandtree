@@ -1,50 +1,80 @@
 ---
-import type { HTMLAttributes } from "astro/types";
-import type { UIStrings } from "../../core/i18n-ui";
-import type { BrandConfig } from "../../brand/schema";
-import { constructionCaption, constructionField } from "../construction-grid";
+import {
+  constructionCaption,
+  constructionField,
+  type ConstructionGridProps as Props,
+} from "../construction-grid";
 import Figure from "./Figure.astro";
 import ThemedLogo from "./ThemedLogo.astro";
-
-interface Props extends HTMLAttributes<"figure"> {
-  ui?: UIStrings;
-  brand: BrandConfig;
-  mark?: "logotype" | "brandmark";
-  /** Grid divisions across. */
-  cols?: number;
-  /** Grid divisions down. */
-  rows?: number;
-  caption?: string;
-}
 
 const {
   brand,
   mark = "brandmark",
   cols,
   rows,
-  caption,
+  inset: requestedInset,
+  viewBox,
+  guides: { centerlines = false, markers = false, dimensions = true } = {},
+  caption = constructionCaption,
   ui: _ui,
   ...attrs
 } = Astro.props;
-const { across, down, label } = constructionField(cols, rows);
+const { across, down, inset, label } = constructionField({
+  brand,
+  mark,
+  cols,
+  rows,
+  inset: requestedInset,
+  viewBox,
+});
+const axes = [
+  { axis: "x", count: across },
+  { axis: "y", count: down },
+].filter(({ count }) => count > 1 && count <= 99);
 ---
 
 <Figure {...attrs} data-slot="construction-grid">
   <div
     data-slot="construction-grid-plate"
-    style={{ "--cols": across, "--rows": down }}>
+    style={{ "--cols": across, "--rows": down, "--inset": inset }}>
     <div data-slot="construction-grid-stage">
       <div data-slot="construction-grid-lines" aria-hidden="true"></div>
       <div data-slot="construction-grid-artwork">
         <ThemedLogo brand={brand} mark={mark} width="100%" />
       </div>
+      {
+        centerlines && (
+          <div data-slot="construction-grid-centerlines" aria-hidden="true" />
+        )
+      }
+      {
+        markers &&
+          axes.map(({ axis, count }) => (
+            <div
+              data-slot="construction-grid-axis"
+              data-axis={axis}
+              dir="ltr"
+              aria-hidden="true">
+              {Array.from({ length: count - 1 }, (_, index) => (
+                <span data-slot="construction-grid-marker">
+                  <span>{index + 1}</span>
+                </span>
+              ))}
+            </div>
+          ))
+      }
     </div>
   </div>
-  <span slot="caption" data-slot="construction-grid-footer">
-    <bdi data-slot="construction-grid-dimensions" dir="ltr">{label}</bdi>
-    <span data-slot="construction-grid-caption"
-      >{caption ?? constructionCaption}</span
+  <span
+    slot="caption"
+    data-slot="construction-grid-footer"
+    class:list={{ "sr-only": !dimensions && !caption }}>
+    <bdi
+      data-slot="construction-grid-dimensions"
+      dir="ltr"
+      class:list={{ "sr-only": !dimensions }}>{label}</bdi
     >
+    {caption && <span data-slot="construction-grid-caption">{caption}</span>}
   </span>
 </Figure>
 
@@ -61,21 +91,26 @@ const { across, down, label } = constructionField(cols, rows);
         var(--foreground) 42%,
         transparent
       );
-      inline-size: min(100%, 38rem);
+      --axis-size: var(--space-l);
+      inline-size: 100%;
+      box-sizing: border-box;
     }
 
-    :where([data-slot="construction-grid-plate"]) {
-      display: grid;
-      place-items: center;
-      background: var(--card);
-      border: var(--rule) solid var(--border);
-      padding: clamp(1.5rem, 5vw, 3rem);
+    /* The axes follow the artwork's physical coordinates in both directions. */
+    :where([data-slot="construction-grid-plate"]:has([data-axis="x"])) {
+      padding-top: var(--axis-size);
+    }
+
+    :where([data-slot="construction-grid"]:has([data-axis="y"])) {
+      padding-left: var(--axis-size);
     }
 
     :where([data-slot="construction-grid-stage"]) {
       position: relative;
-      inline-size: min(100%, calc(28rem * var(--cols) / var(--rows)));
+      inline-size: 100%;
       aspect-ratio: var(--cols) / var(--rows);
+      background: var(--card);
+      border-radius: var(--radius);
     }
 
     :where([data-slot="construction-grid-lines"]) {
@@ -95,27 +130,71 @@ const { across, down, label } = constructionField(cols, rows);
       background-size:
         calc(100% / var(--cols)) 100%,
         100% calc(100% / var(--rows));
-      box-shadow: inset 0 0 0 1px var(--construction-edge);
+      /* Clip the perimeter strokes without clipping the external axis labels. */
+      clip-path: inset(1px round var(--radius));
     }
 
-    /* Registration ticks mark the boundaries of the field, not the artwork. */
-    :where([data-slot="construction-grid-lines"])::before,
-    :where([data-slot="construction-grid-lines"])::after {
-      content: "";
+    :where([data-slot="construction-grid-centerlines"]) {
       position: absolute;
-      inset: -0.375rem 0;
-      border-inline: 1px solid var(--construction-edge);
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(var(--construction-edge) 0 0) center / 1px 100%
+          no-repeat,
+        linear-gradient(var(--construction-edge) 0 0) center / 100% 1px
+          no-repeat;
     }
 
-    :where([data-slot="construction-grid-lines"])::after {
-      inset: 0 -0.375rem;
-      border-inline: 0;
-      border-block: 1px solid var(--construction-edge);
+    :where([data-slot="construction-grid-axis"]) {
+      position: absolute;
+      display: flex;
+      color: var(--muted-foreground);
+      font-family: var(--font-mono);
+      font-size: var(--text-caption);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    :where([data-slot="construction-grid-axis"][data-axis="x"]) {
+      bottom: 100%;
+      inset-inline: calc(100% / var(--cols)) 0;
+      height: var(--axis-size);
+    }
+
+    :where([data-slot="construction-grid-axis"][data-axis="y"]) {
+      right: 100%;
+      inset-block: calc(100% / var(--rows)) 0;
+      width: var(--axis-size);
+      flex-direction: column;
+    }
+
+    :where([data-slot="construction-grid-marker"]) {
+      flex: 1;
+      container-type: size;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Center each number on the leading line of its grid cell. */
+    :where([data-axis="x"]) > :where([data-slot="construction-grid-marker"]) {
+      translate: -50% 0;
+    }
+
+    :where([data-axis="y"]) > :where([data-slot="construction-grid-marker"]) {
+      translate: 0 -50%;
+    }
+
+    @container (width < 1.125rem) or (height < 1.125rem) {
+      :where([data-slot="construction-grid-marker"]) > :where(span) {
+        display: none;
+      }
     }
 
     :where([data-slot="construction-grid-artwork"]) {
       position: absolute;
-      inset: 10%;
+      inset-block: calc(100% * var(--inset) / var(--rows));
+      inset-inline: calc(100% * var(--inset) / var(--cols));
     }
 
     :where([data-slot="construction-grid-artwork"])
@@ -125,22 +204,42 @@ const { across, down, label } = constructionField(cols, rows);
     }
 
     :where([data-slot="construction-grid-footer"]) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: var(--space-xs) var(--space-m);
-      padding-block: var(--space-s);
-      border-block-end: var(--rule) solid var(--border);
+      display: grid;
+      justify-items: center;
+      gap: var(--space-xs);
+      padding-block: var(--space-2xs) var(--space-s);
+      text-align: center;
     }
 
     :where([data-slot="construction-grid-dimensions"]) {
+      display: flex;
+      align-items: center;
+      justify-self: stretch;
+      gap: var(--space-s);
       color: var(--foreground);
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
+    :where([data-slot="construction-grid-dimensions"])::before,
+    :where([data-slot="construction-grid-dimensions"])::after {
+      content: "";
+      flex: 1;
+      block-size: var(--space-xs);
+      background: linear-gradient(var(--construction-edge) 0 0) center / 100%
+        1px no-repeat;
+    }
+
+    :where([data-slot="construction-grid-dimensions"])::before {
+      border-inline-start: 1px solid var(--construction-edge);
+    }
+
+    :where([data-slot="construction-grid-dimensions"])::after {
+      border-inline-end: 1px solid var(--construction-edge);
+    }
+
     :where([data-slot="construction-grid-caption"]) {
-      flex: 1 1 12rem;
+      text-wrap: balance;
       min-inline-size: 0;
       max-inline-size: var(--measure);
       overflow-wrap: anywhere;
