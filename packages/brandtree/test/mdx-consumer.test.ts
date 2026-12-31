@@ -285,15 +285,13 @@ await build({root, logLevel: 'silent'});
   const arabicContrast = await html("ar/guide");
   expect(englishContrast).toContain("Color contrast, foreground by background");
   expect(englishContrast).toContain("No matching colors.");
-  expect(englishContrast).toContain(
-    "Below selected minimum. Same color, no contrast",
-  );
+  expect(englishContrast).toContain("Below minimum. Same color, no contrast");
   expect(englishContrast).toContain(
     "--sample-bg: #ffffff; --sample-fg: #000000",
   );
   expect(arabicContrast).toContain("تباين الألوان: لون النص مقابل الخلفية");
   expect(arabicContrast).toContain(
-    "أقل من الحد الأدنى المختار. اللون نفسه، لا يوجد تباين",
+    "أقل من الحد الأدنى. اللون نفسه، لا يوجد تباين",
   );
   const englishMarkdown = await markdown("en/guide");
   const arabicMarkdown = await markdown("ar/guide");
