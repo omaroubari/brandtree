@@ -52,9 +52,15 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="40" height="40"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
+  // Pin a 4.83:1 pair independently of the sandbox's brand colours.
+  const gray = structuredClone(config.brand.colors.palette[0]!);
+  gray.id = "contrast-test";
+  gray.shades[500] = { space: "hex", value: "#71717a" };
+  config.brand.colors.palette.push(gray);
   config.brand.colors.swatches.push(
     { id: "white-test", name: "Test White", color: "white" },
     { id: "black-test", name: "Test Black", color: "black" },
+    { id: "gray-test", name: "Test Gray", color: "contrast-test-500" },
   );
   config.fonts = [];
   config.brand.theme.dark.accent = "neutral-950";
@@ -179,9 +185,11 @@ import * as Brandtree from 'brandtree/components';
 
 <ColorPalette category="primary" />
 
-<ContrastMatrix only={["black-test", "white-test"]} threshold={8} />
+<ContrastMatrix id="standard-contrast" only={["gray-test", "white-test"]} />
 
-<ContrastMatrix only={["missing"]} />
+<ContrastMatrix id="strict-contrast" only={["gray-test", "black-test", "white-test"]} threshold={8} />
+
+<ContrastMatrix id="empty-contrast" only={["missing"]} />
 
 <Shades only={[props.brand.colors.palette[0].id]} />
 
@@ -281,18 +289,6 @@ await build({root, logLevel: 'silent'});
     readFile(join(project.context.distDir!, route, "index.html"), "utf8");
   const markdown = async (route: string) =>
     readFile(join(project.context.distDir!, route + ".md"), "utf8");
-  const englishContrast = await html("en/guide");
-  const arabicContrast = await html("ar/guide");
-  expect(englishContrast).toContain("Color contrast, foreground by background");
-  expect(englishContrast).toContain("No matching colors.");
-  expect(englishContrast).toContain("Below minimum. Same color, no contrast");
-  expect(englishContrast).toContain(
-    "--sample-bg: #ffffff; --sample-fg: #000000",
-  );
-  expect(arabicContrast).toContain("تباين الألوان: لون النص مقابل الخلفية");
-  expect(arabicContrast).toContain(
-    "أقل من الحد الأدنى. اللون نفسه، لا يوجد تباين",
-  );
   const englishMarkdown = await markdown("en/guide");
   const arabicMarkdown = await markdown("ar/guide");
   const fallbackMarkdown = await markdown("ar/fallback");
@@ -312,7 +308,12 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
-    expect(output).toMatch(/\|\s*Test White\s*\|\s*Test Black\s*\|/);
+    expect(output, "Markdown columns follow swatch order").toMatch(
+      /\|\s*Test White\s*\|\s*Test Black\s*\|\s*Test Gray\s*\|/,
+    );
+    // The export keeps the grade even when the author's minimum changes.
+    expect(output).toContain("4.83:1 · AA · ≥ 4.5:1");
+    expect(output).toContain("4.83:1 · AA · < 8:1");
     expect(output).toContain("21.00:1 · AAA · ≥ 8:1");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     checkMisuseMarkdown(output);
@@ -428,10 +429,11 @@ async function checkRenderedLayouts(
     for (const [locale, dir] of [
       ["en", "ltr"],
       ["ar", "rtl"],
-    ]) {
+    ] as const) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
       await checkLogoMisuse(page);
+      await checkContrastMatrix(page, locale);
       const custom = page.locator("#custom-weight");
       expect(
         await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
@@ -499,6 +501,69 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+async function checkContrastMatrix(page: Page, locale: string) {
+  const { color } = resolveUIStrings(locale, { defaultLocale: "en" });
+  const standard = page.locator("#standard-contrast");
+  const strict = page.locator("#strict-contrast");
+  const table = standard.getByRole("table", { name: color.matrixCaption });
+  const empty = page.locator("#empty-contrast");
+  expect(await empty.getByText(color.matrixEmpty).isVisible()).toBe(true);
+  expect(await empty.getByRole("table").count()).toBe(0);
+
+  // Filtering keeps configuration order on both axes, even with reversed IDs.
+  const names = ["Test White", "Test Gray"];
+  expect(await table.getByRole("columnheader").allInnerTexts()).toEqual(
+    names.map((name) => color.matrixSurface.replace("{color}", name)),
+  );
+  expect(await table.getByRole("rowheader").allInnerTexts()).toEqual(
+    names.map((name) => color.matrixText.replace("{color}", name)),
+  );
+
+  // Gray on white passes the default minimum but fails the stricter one.
+  for (const [matrix, result, label] of [
+    [standard, "meets", color.matrixMeets],
+    [strict, "below", color.matrixBelow],
+  ] as const) {
+    const row = matrix
+      .getByRole("row")
+      .filter({ has: page.getByRole("rowheader", { name: /Test Gray/ }) });
+    const pair = row.getByRole("cell", { name: `4.83:1 ${label}` });
+    expect(await pair.locator(`[data-result="${result}"]`).isVisible()).toBe(
+      true,
+    );
+    const legend = matrix.locator('[data-slot="contrast-matrix-legend"]');
+    expect(await legend.locator(`[data-result="${result}"]`).isVisible()).toBe(
+      true,
+    );
+  }
+
+  const same = table.getByRole("cell", { name: color.sameColorNoContrast });
+  expect(
+    await same.count(),
+    "Both diagonal cells explain the lack of contrast",
+  ).toBe(2);
+
+  // Check the colours readers see, including same-colour backgrounds.
+  const samples = table.locator('[data-slot="contrast-matrix-sample"]');
+  const paints = await samples.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const { color, backgroundColor } = getComputedStyle(node);
+      return [color, backgroundColor];
+    }),
+  );
+  const white = "rgb(255, 255, 255)";
+  const gray = "rgb(113, 113, 122)";
+  expect(
+    paints,
+    "Rows set the text colour and columns set the background",
+  ).toEqual([
+    [expect.any(String), white],
+    [white, gray],
+    [gray, white],
+    [expect.any(String), gray],
+  ]);
 }
 
 function checkMisuseMarkdown(output: string) {
