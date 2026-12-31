@@ -57,7 +57,15 @@ for await (const line of createInterface({ input: process.stdin })) {
     try {
       const { stdout, stderr } = await execute(
         "runuser",
-        ["-u", "worker", "--", "bash", "-c", params.arguments.script],
+        // MCP requests have no interactive stdin. A live pipe makes rg wait for input.
+        [
+          "-u",
+          "worker",
+          "--",
+          "bash",
+          "-c",
+          "exec </dev/null\n" + params.arguments.script,
+        ],
         {
           cwd: "/work/brandtree",
           env: { PATH: process.env.PATH, HOME: "/home/worker" },

@@ -1,0 +1,42 @@
+/* The artwork and the process cards share the original landing palette. */
+body {
+  color-scheme: light;
+  --blume-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --blume-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --blume-muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --blume-muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --blume-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --landing-primary: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
+  --landing-on-primary: light-dark(oklch(0.985 0 0), oklch(0.205 0 0));
+}
+
+:root[data-theme="dark"] body {
+  color-scheme: dark;
+  --illustration-filter: invert(1) hue-rotate(180deg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body {
+    color-scheme: dark;
+    --illustration-filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+#process img {
+  filter: var(--illustration-filter, none);
+}
+
+.landing-cta {
+  background-color: var(--landing-primary);
+  color: var(--landing-on-primary);
+}
+
+@media (hover: hover) {
+  .landing-cta:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--landing-primary) 80%,
+      transparent
+    );
+  }
+}

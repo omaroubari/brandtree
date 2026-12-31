@@ -1,6 +1,6 @@
 ---
 title: Logo Misuse
-description: Illustrate incorrect logo treatments with numbered rules and explanatory notes.
+description: Illustrate incorrect logo treatments with optional numbering and explanatory notes.
 sidebar:
   order: 13
 ---
@@ -13,9 +13,10 @@ import treatmentsCode from "../../snippets/logo-misuse-treatments.mdx?raw";
 
 ## Usage
 
-Pass at least one misuse rule. The effect creates the visual
-mistake; the title and note explain what readers should do instead.
-The artwork comes from [Logos](/logos).
+Give each rule a title, a note, and exactly one of `effect` or `src`.
+Use `effect` to apply a preset to artwork from [Logos](/docs/logos). Use `src`
+to show your own example. Write the title and note so readers can understand
+the mistake and its fix without seeing the image.
 
 ```mdx
 <LogoMisuse
@@ -39,6 +40,8 @@ preview pairs stretching and rotation in a two-column grid.
 ```mdx
 <LogoMisuse
   cols={2}
+  numbered
+  minItemWidth="16rem"
   items={[
     {
       effect: "stretch",
@@ -49,6 +52,29 @@ preview pairs stretching and rotation in a two-column grid.
       effect: "rotate",
       title: "Do not rotate",
       note: "Keep the artwork upright.",
+    },
+  ]}
+/>
+```
+
+### Mix presets and custom artwork
+
+Place your example at `public/images/misuse/incorrect-lockup.svg` and use
+its public URL in `src`. The image appears as supplied. The `mark` prop
+only affects presets.
+
+```mdx
+<LogoMisuse
+  items={[
+    {
+      effect: "stretch",
+      title: "Do not stretch",
+      note: "Keep the original proportions.",
+    },
+    {
+      src: "/images/misuse/incorrect-lockup.svg",
+      title: "Keep the lockup intact",
+      note: "Do not rearrange the symbol and wordmark.",
     },
   ]}
 />
@@ -76,14 +102,20 @@ preview and legibility group, it covers every preset effect.
 `"obstruct"`, `"rotate"`, `"outline"`, `"shadow"`, and `"pattern"`. These are preset
 visual treatments, not measurements or validators for uploaded artwork.
 
-Items are numbered automatically from one in array order. `cols` applies from
-`48rem` up; narrower viewports always use two columns. An empty `items` array
-renders an empty grid.
+Captions omit numbers by default. Add `numbered` to show 01, 02, and so on
+in array order. Markdown exports use bullets by default and an ordered list
+when numbering is enabled.
+
+`cols` sets the
+maximum number of columns. `minItemWidth` sets how much space each example
+needs before the grid wraps. For example, use `minItemWidth="16rem"` to give
+longer captions more room. In a narrower container, a single example shrinks
+to fit. An empty `items` array renders an empty grid.
 
 ## API reference
 
 Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
-pass through to the root. Use the [styling hooks](/styling) to target inner parts.
+pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
 
 <TypeTable
   type={{
@@ -94,16 +126,28 @@ pass through to the root. Use the [styling hooks](/styling) to target inner part
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
     items: {
-      type: "Array<{ effect: MisuseEffect; title: string; note: string }>",
+      type: "Array<{ title: string; note: string } & ({ effect: MisuseEffect } | { src: string })>",
+      description: "Provide exactly one preset effect or image URL per item.",
       required: true,
     },
     mark: {
       type: '"logotype" | "brandmark"',
       default: '"logotype"',
     },
+    numbered: {
+      type: "boolean",
+      default: "false",
+      description: "Show a number beside each caption.",
+    },
     cols: {
       type: "number",
       default: "3",
+    },
+    minItemWidth: {
+      type: "string",
+      default: '"14rem"',
+      description:
+        "Minimum width per example before wrapping, as a CSS length.",
     },
     style: {
       type: "string | CSSProperties",

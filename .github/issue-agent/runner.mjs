@@ -53,17 +53,26 @@ export async function work(
   agent = decide,
   base = gh("api", `repos/${repo}/commits/main`, "--jq", ".sha"),
 ) {
+  console.info("Provisioning issue sandbox");
   const runner = await provider.create({ number: issue.number, repo, base });
   try {
+    console.info("Running Codex");
     const result = await agent(issue, runner);
+    console.info("Collecting patch and validating response");
     const patch = await runner.exec(
       "git add -A && git diff --cached --binary " + base,
     );
     validateResult(result, Boolean(patch));
     if (patch) {
-      await runner.exec(
-        "pnpm check && pnpm test && pnpm --filter brandtree exec npm pack --dry-run",
-      );
+      for (const command of [
+        "pnpm check",
+        "pnpm test",
+        "pnpm --filter brandtree exec npm pack --dry-run",
+      ]) {
+        console.info("Verifying", command);
+        await runner.exec(command);
+      }
+      console.info("Checking for unexpected changes after verification");
       if (
         patch !==
         (await runner.exec("git add -A && git diff --cached --binary " + base))

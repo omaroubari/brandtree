@@ -23,7 +23,8 @@ newer is required by Blume.
 | `pnpm --filter docs check`      | Check types and templates.                                            |
 | `pnpm --filter docs run doctor` | Diagnose config and content.                                          |
 
-Add pages under `docs/` using Markdown or MDX with `title` and `description`
+Blume serves the landing page at `/`, the handoff page at `/handoff`, and documentation at `/docs`.
+The custom Astro routes live in `pages/`. Add documentation under `docs/` using Markdown or MDX with `title` and `description`
 frontmatter. The explicit sidebar in `blume.config.ts` places pages in the author workflow;
 add each new page there so it appears in navigation. Keep site-wide settings
 in `blume.config.ts`. The root `pnpm check` includes this app automatically.
@@ -54,7 +55,7 @@ from the docs workspace so it follows that pointer. The dry run should report
 `dist/server/wrangler.json` as its configuration. Rebuild after changing the
 author-owned Wrangler config.
 
-For a local smoke check, request `http://localhost:8787/quickstart` normally,
+For a local smoke check, request `http://localhost:8787/docs/quickstart` normally,
 then with `Accept: text/markdown`; expect HTML and Markdown respectively.
 An unknown page should return 404. Live component previews under `/blume-examples/`
 must also load.

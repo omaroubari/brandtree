@@ -95,6 +95,16 @@ export async function create({ number, repo, base }, call = cli) {
       `set -eu
 if ! command -v gh >/dev/null; then apt-get update -qq && apt-get install -y -qq gh; fi
 gh --version
+# The MDX consumer tests launch Playwright with channel "chrome".
+(
+if ! test -x /opt/google/chrome/chrome; then
+  cd /root
+  curl -fsSL --retry 2 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o chrome.deb
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq ./chrome.deb
+fi
+/opt/google/chrome/chrome --version
+) > /dev/null
 useradd -m -s /bin/bash worker
 chown worker:worker ${root}
 mkdir -m 700 /root/agent

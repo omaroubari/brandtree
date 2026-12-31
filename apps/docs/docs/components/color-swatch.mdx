@@ -12,8 +12,8 @@ import variantCode from "../../snippets/color-swatch-print.mdx?raw";
 
 ## Usage
 
-Pass a swatch object from [`brand.colors.swatches`](/colors). The copy button
-works on standalone swatches and inside [ColorPalette](/components/color-palette).
+Pass a swatch object from [`brand.colors.swatches`](/docs/colors). The copy button
+works on standalone swatches and inside [ColorPalette](/docs/components/color-palette).
 
 ```mdx
 <ColorSwatch color={props.brand.colors.swatches[0]} />
@@ -60,7 +60,7 @@ pantone: "Your approved Pantone reference",
 ```
 
 `usage`, `name`, and `on` also come from that swatch entry. Color values may use
-any supported source color space; see [Colors](/colors) for the complete schema.
+any supported source color space; see [Colors](/docs/colors) for the complete schema.
 The text on the color field uses the configured `on` color. If you omit `on`,
 the swatch uses whichever of black and white has higher contrast against the
 source color. Check translucent colors on their intended surface.
@@ -69,7 +69,7 @@ source color. Check translucent colors on their intended surface.
 
 The component looks up `color.id` in the current brand’s swatches and uses the
 matching localized entry when available. If the ID is absent, it uses the
-supplied object. Use [Color Palette](/components/color-palette) to select and
+supplied object. Use [Color Palette](/docs/components/color-palette) to select and
 order multiple swatches.
 
 ## Styling
@@ -79,7 +79,7 @@ Native attributes such as `class`, `style` and `id` pass through to the root
 Values use the brand’s monospace style at full opacity. When the details area
 is narrower than `10rem`, each label stacks above its value.
 
-Use the [swatch slots](/styling#style-built-in-exhibits) to customize individual
+Use the [swatch slots](/docs/styling#style-built-in-exhibits) to customize individual
 parts. For example, this rule increases label opacity without affecting values:
 
 ```css

@@ -63,6 +63,7 @@
     },
     "./astro/*": "./src/astro/*.ts",
     "./brand": "./src/brand/index.ts",
+    "./brand/tokens": "./src/brand/tokens.ts",
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*",
     "./core/*": "./src/core/*.ts",
@@ -98,5 +99,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.4.0"
+  "version": "0.6.0"
 }

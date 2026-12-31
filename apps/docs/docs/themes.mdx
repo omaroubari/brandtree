@@ -9,7 +9,7 @@ can follow the active theme without choosing raw colors themselves.
 
 <Steps>
   <Step title="Define the palette">
-    Add the shades you need in [Colors](/colors) before using their references.
+    Add the shades you need in [Colors](/docs/colors) before using their references.
   </Step>
   <Step title="Edit both schemes">
     Update the complete `light` and `dark` objects in your starter. Each needs
@@ -54,7 +54,7 @@ not guarantee readable contrast.
 Brandtree generates `--color-slate-700` for a raw shade, and semantic properties
 such as `--background`, `--foreground`, `--primary`, and `--primary-foreground`.
 Camel-case role names become hyphenated CSS names. In custom components, use
-[semantic properties](/styling) so a single rule can work in either theme. If you add custom
+[semantic properties](/docs/styling) so a single rule can work in either theme. If you add custom
 theme-dependent CSS, support the explicit `:root[data-theme='dark']` selector and
 the system dark fallback scoped to `:root:not([data-theme='light'])`.
 
