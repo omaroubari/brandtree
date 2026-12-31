@@ -1,9 +1,9 @@
 ---
 import { LogoColorways } from "brandtree/components";
 import PreviewShell from "../previews/PreviewShell.astro";
-import { demoBrand as brand } from "../previews/brand";
+import { demoBrand as brand, demoUI as ui } from "../previews/brand";
 ---
 
-<PreviewShell>
-  <LogoColorways brand={brand} mark="brandmark" />
+<PreviewShell copyColor>
+  <LogoColorways brand={brand} ui={ui} mark="brandmark" />
 </PreviewShell>

@@ -1,5 +1,5 @@
 import { chromium, type Page } from "playwright-core";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, expectTypeOf, it } from "vitest";
 import {
   copyFile,
   mkdir,
@@ -14,9 +14,21 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fixtureConfig from "../../../apps/sandbox/brandtree.config";
+import type { LogoMisuseProps } from "../src/components/props";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
 import { resolveUIStrings } from "../src/core/i18n-ui";
+
+it("requires exactly one artwork source per logo misuse", () => {
+  type Item = LogoMisuseProps["items"][number];
+  type Rule = { title: string; note: string };
+  expectTypeOf<Rule & { effect: "stretch" }>().toExtend<Item>();
+  expectTypeOf<Rule & { src: string }>().toExtend<Item>();
+  expectTypeOf<Rule>().not.toExtend<Item>();
+  expectTypeOf<
+    Rule & { src: string; effect: "stretch" }
+  >().not.toExtend<Item>();
+});
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -31,12 +43,18 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components"].map((path) =>
+    ["content/en", "content/ar", "components", "public"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
   );
+  await writeFile(
+    join(root, "public/incorrect-lockup.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="40" height="40"/></svg>',
+  );
   const config = structuredClone(fixtureConfig);
   config.fonts = [];
+  config.brand.theme.dark.accent = "neutral-950";
+  config.brand.theme.dark.accentForeground = "white";
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -104,6 +122,8 @@ import * as Brandtree from 'brandtree/components';
 <Fragment slot="note">Block note survives Markdown export.</Fragment>
 </Block>
 
+<TypeSpecimen id="custom-weight" font="text" weight={475} />
+
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
 <PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
@@ -161,6 +181,22 @@ import * as Brandtree from 'brandtree/components';
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
+<LogoMisuse
+  id="default-misuse"
+  items={[
+    {effect: "stretch", title: "Keep original proportions", note: "Do not stretch the logo."},
+  ]}
+/>
+
+<LogoMisuse
+  id="numbered-misuse"
+  numbered
+  items={[
+    {effect: "shadow", title: "Keep edges clean", note: "Do not add a drop shadow."},
+    {src: "/incorrect-lockup.svg", title: "Keep the lockup intact", note: "Do not rearrange the symbol."},
+  ]}
+/>
+
 <Callout title="Export note">Keep **nested prose**.</Callout>
 
 <Panel><Identity brand={props.brand} ui={props.ui} dir={props.dir} /><Identity brand={props.brand} ui={props.ui} heading="Our identity" dir="ltr" /><Unrelated /><span data-native="clean" /></Panel>
@@ -188,6 +224,14 @@ import * as Brandtree from 'brandtree/components';
   await writeFile(
     join(root, "content/en/nested/plain.md"),
     "---\ntitle: Plain Markdown\nsidebar:\n  hidden: true\n---\n## Details\n\nPlain **content**.\n",
+  );
+  await writeFile(
+    join(root, "content/en/light.mdx"),
+    "---\ntitle: Light\ncover:\n  background: white\n  foreground: neutral-950\n---\n## First\n\n## Second\n",
+  );
+  await writeFile(
+    join(root, "content/en/dark.mdx"),
+    "---\ntitle: Dark\ncover:\n  background: neutral-950\n---\n",
   );
   const project = await scanProject(root, { mode: "build" });
   await generateRuntime(project);
@@ -253,6 +297,7 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
+    checkMisuseMarkdown(output);
     expect(output).toContain("> **Export note**");
     expect(output).toContain("**nested prose**");
     expect(output).toMatch(
@@ -358,10 +403,12 @@ async function checkRenderedLayouts(
           ),
         });
       }
-      if (path.endsWith(".css"))
+      if (path.endsWith(".css") || path === "/incorrect-lockup.svg")
         return route.fulfill({ path: join(dist, path) });
       return route.abort();
     });
+
+    await checkCoverToggle(page, dist);
 
     for (const [locale, dir] of [
       ["en", "ltr"],
@@ -370,6 +417,16 @@ async function checkRenderedLayouts(
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
       const construction = page.locator('[data-slot="construction-grid"]');
+      await checkLogoMisuse(page);
+      const custom = page.locator("#custom-weight");
+      expect(
+        await custom.locator('[data-slot="type-specimen-weight-name"]').count(),
+      ).toBe(0);
+      expect(
+        await custom
+          .locator('[data-slot="type-specimen-weight-value"]')
+          .innerText(),
+      ).toBe("475");
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -450,6 +507,110 @@ async function checkRenderedLayouts(
     }
   } finally {
     await browser.close();
+  }
+}
+
+function checkMisuseMarkdown(output: string) {
+  expect(output).toMatch(
+    /^[-*+] \*\*Keep original proportions\*\*: Do not stretch the logo\.$/m,
+  );
+  expect(output).toContain(
+    "1. **Keep edges clean**: Do not add a drop shadow.",
+  );
+  expect(output).toContain(
+    "2. **Keep the lockup intact**: Do not rearrange the symbol.",
+  );
+  expect(output).not.toContain("incorrect-lockup.svg");
+}
+
+async function checkLogoMisuse(page: Page) {
+  const number = '[data-slot="logo-misuse-index"]:visible';
+  const unnumbered = page.locator("#default-misuse");
+  expect(
+    await unnumbered.getByText("Do not stretch the logo.").isVisible(),
+  ).toBe(true);
+  expect(await unnumbered.locator(number).allTextContents()).toEqual([]);
+  const numbered = page.locator("#numbered-misuse");
+  expect(await numbered.locator(number).allTextContents()).toEqual([
+    "01",
+    "02",
+  ]);
+
+  const custom = numbered
+    .locator('[data-slot="logo-misuse-item"]')
+    .filter({ hasText: "Keep the lockup intact" });
+  const image = custom.locator('img[src="/incorrect-lockup.svg"]');
+  expect(await image.isVisible()).toBe(true);
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+}
+
+async function checkCoverToggle(page: Page, dist: string) {
+  const trigger = page.locator('[data-slot="sidebar-trigger"]');
+  for (const slug of ["nested/plain", "light", "dark"]) {
+    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const theme of [
+        "system",
+        colorScheme === "dark" ? "light" : "dark",
+      ]) {
+        const url = "http://localhost/cover";
+        await page.route(
+          url,
+          (route) =>
+            route.fulfill({
+              contentType: "text/html",
+              body: html.replace(
+                'data-theme="system"',
+                `data-theme="${theme}"`,
+              ),
+            }),
+          { times: 1 },
+        );
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto(url);
+        expect(await page.locator("html").getAttribute("data-theme")).toBe(
+          theme,
+        );
+        await trigger.evaluate((el) => {
+          el.style.transition = "none";
+        });
+        const [ink, background] = await page
+          .locator(".opener")
+          .evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.backgroundColor] as const;
+          });
+        const colors = () =>
+          trigger.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.color, style.borderTopColor, style.backgroundColor];
+          });
+        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
+        await page.keyboard.press("Tab");
+        await trigger.focus();
+        expect(
+          await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
+        ).toContain(ink);
+        await trigger.hover();
+        expect(await colors()).toEqual([background, ink, ink]);
+
+        await page.mouse.move(0, 0);
+        await page.setViewportSize({ width: 375, height: 800 });
+        if (slug === "light") {
+          const bar = await page
+            .locator("[data-toc-mobile] nav")
+            .evaluate((el) => {
+              const style = getComputedStyle(el);
+              return [style.color, style.borderBottomColor];
+            });
+          expect((await colors()).slice(0, 2)).toEqual(bar);
+        } else {
+          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
+        }
+      }
+    }
   }
 }
 

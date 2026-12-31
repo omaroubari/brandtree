@@ -201,6 +201,7 @@ const shouldRenderToc = (tocSettings?.enabled ?? true) && toc.count >= 2;
       [data-page-shell]:has(.section__mobile-toc)
         > [data-slot="sidebar-trigger"]
     ) {
+      --trigger-foreground: color-mix(in oklab, var(--ring) 50%, transparent);
       position: fixed;
       inset-block-start: 0.75rem;
       inset-inline-start: var(--page-gutter);

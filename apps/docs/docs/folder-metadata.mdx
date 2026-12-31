@@ -5,7 +5,7 @@ description: Reference for folder labels, cover colors, ordering, icons, and met
 
 A metadata module describes its containing content folder. Add `meta.ts`,
 `meta.js`, or `meta.mjs` beside its pages. A module at the content root describes
-root children. See [Navigation](/navigation) for a walkthrough.
+root children. See [Navigation](/docs/navigation) for a walkthrough.
 
 ```ts content/03-logo/meta.ts
 import { defineMeta } from "brandtree";
@@ -59,7 +59,7 @@ export default defineMeta({
 Each page inherits `background` and `foreground` independently. Brandtree
 reads folder metadata from the content root down to the page’s folder.
 At each level, locale-specific fields override shared fields. Page
-[frontmatter](/frontmatter#section-header-colors) takes precedence last.
+[frontmatter](/docs/frontmatter#section-header-colors) takes precedence last.
 
 With the folder settings above, this page keeps the `neutral-100` background
 and changes only its text color.
@@ -103,7 +103,7 @@ export default defineMeta(() => ({
 <Callout type="info">
   The schema is strict. Fields such as `display`, external-link entries, tabs,
   and manual sidebar trees are not supported. Hide individual pages with
-  [frontmatter](/frontmatter).
+  [frontmatter](/docs/frontmatter).
 </Callout>
 
 ## Shared and translated metadata
@@ -112,4 +112,4 @@ export default defineMeta(() => ({
 A locale-specific metadata module overrides shared fields; omitted fields keep
 their shared values. In a directory-based site, use shared metadata for common
 ordering rather than assuming root-language metadata applies to every locale.
-See [Localization](/localization#translate-sidebar-groups) for an example.
+See [Localization](/docs/localization#translate-sidebar-groups) for an example.
