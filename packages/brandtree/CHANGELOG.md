@@ -1,5 +1,11 @@
 # brandtree
 
+## 0.6.2
+
+### Patch Changes
+
+- 6eeaa88: Panel now clips artwork and draws its outline using the theme’s `--radius` by default.
+
 ## 0.6.1
 
 ### Patch Changes
