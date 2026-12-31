@@ -37,6 +37,28 @@ is MDX.** Keep it that way.
   container. The page body never scrolls horizontally.
 - The measure (`--measure`) belongs to text elements, not to containers.
 
+### Design principles
+
+- **Use progressive disclosure.** Make the simplest invocation useful. Let
+  authors add precision one option at a time. For example, a grid can infer
+  the row count when the author supplies only the column count.
+- **Infer what the source can tell you.** Derive proportions from the artwork's
+  SVG `viewBox` when available. Honour explicit overrides and document the
+  fallback when the source lacks the necessary information.
+- **Use the subject's units.** Express grid insets in cells and align dimension
+  lines with the edges they measure. Share coordinate systems and normalisation
+  logic across related diagrams.
+- **Use the available width.** Let exhibits fill their container by default.
+  Leave width constraints to the surrounding layout or the author.
+- **Keep the subject clear.** Place annotations outside the artwork where
+  possible. Add borders, padding and labels only when they clarify the layout
+  or convey information.
+- **Use motion to reveal information.** Keep the static view useful on its own,
+  respect reduced motion and check both entry and exit transitions.
+- **Verify the rendered result.** Compare alternatives with real content when
+  exploring a design. Check alignment at narrow and wide widths, in light and
+  dark themes, and in both English and Arabic.
+
 ### Design defaults for brand exhibits
 
 - Give specimens enough room to inspect and compare. Group related elements
@@ -51,15 +73,15 @@ is MDX.** Keep it that way.
 - Use the bundled Phosphor icons for exhibit indicators. Keep them small and
   clear of the specimen. For corner markers, use logical insets so placement
   mirrors in RTL. Give status symbols a text equivalent.
-- Verify visual changes in the rendered component at narrow and wide widths,
-  in light and dark themes, and in both English and Arabic.
 
 ### Built-in component styling
 
 - Give each root and independently stylable part a stable, kebab-case
   `data-slot` such as `logo-clearspace` or `logo-clearspace-band`. Use native
   state attributes or separate `data-*` hooks for variants.
-- Compose existing primitives. When components share a root, emit one
+- Let existing primitives own their styling. For example, use the `Figure`
+  caption slot to inherit caption typography and wrapping. Add only the styles
+  specific to the composed component. When components share a root, emit one
   `data-slot` owned by the outer component. Keep the primitive's base styles
   working when its slot name changes.
 - Extend Astro's `HTMLAttributes` for the root element. Consume component props

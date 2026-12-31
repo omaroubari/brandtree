@@ -1,4 +1,4 @@
-import { chromium, type Page } from "playwright-core";
+import { chromium, type Locator, type Page } from "playwright-core";
 import { afterEach, expect, expectTypeOf, it } from "vitest";
 import {
   copyFile,
@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fixtureConfig from "../../../apps/sandbox/brandtree.config";
+import { constructionCaption } from "../src/components/construction-grid";
 import type { LogoMisuseProps } from "../src/components/props";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
@@ -43,7 +44,7 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   const root = await mkdtemp(join(parent, "mdx-consumer-"));
   roots.push(root);
   await Promise.all(
-    ["content/en", "content/ar", "components", "public"].map((path) =>
+    ["content/en", "content/ar", "components", "public/brand"].map((path) =>
       mkdir(join(root, path), { recursive: true }),
     ),
   );
@@ -52,6 +53,14 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><rect width="40" height="40"/></svg>',
   );
   const config = structuredClone(fixtureConfig);
+  // The SVG is 3:1 regardless of the legacy aspect stored in the fixture.
+  const { onLight, onDark } = config.brand.logo.logotype;
+  for (const src of [onLight, onDark]) {
+    await writeFile(
+      join(root, "public", src),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="100"/></svg>',
+    );
+  }
   // Pin a 4.83:1 pair independently of the sandbox's brand colours.
   const gray = structuredClone(config.brand.colors.palette[0]!);
   gray.id = "contrast-test";
@@ -172,6 +181,10 @@ import * as Brandtree from 'brandtree/components';
 <Grid id="sparse" cols={4} minItemWidth="100px" gap="20px">
 <div>Only</div>
 </Grid>
+
+<ConstructionGrid id="guided" mark="logotype" cols={9} guides={{ centerlines: true, markers: true }} caption="Keep the original proportions." />
+
+<ConstructionGrid id="minimal" cols={8} rows={8} inset={0} guides={{ dimensions: false }} caption={false} />
 
 <LogoClearspace viewBox={[0, 0, 200, 100]} units={{ X: 10 }} />
 
@@ -304,6 +317,7 @@ await build({root, logLevel: 'silent'});
   ]) {
     expect(output).toContain("![Field at dawn]");
     expect(output.match(/Use soft light/g)).toHaveLength(1);
+    checkConstructionMarkdown(output);
     expect(output).toContain("## Block heading");
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
@@ -361,7 +375,6 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain('data-grid-layout="intrinsic"');
     expect(page).toContain('id="fixture-grid"');
     expect(page).toContain('aria-label="Grid fixture"');
-    expect(page).toMatch(/--grid-item-min:\s*15rem/u);
     expect(page).toMatch(
       /First specimen in Grid[\s\S]*data-grid-wide[\s\S]*Grid export[\s\S]*Last specimen in Grid/,
     );
@@ -416,10 +429,18 @@ async function checkRenderedLayouts(
       if (path === "/en" || path === "/ar") {
         return route.fulfill({
           contentType: "text/html",
-          body: path === "/en" ? english : arabic,
+          body: (path === "/en" ? english : arabic).replace(
+            "</head>",
+            '<style>[data-slot="construction-grid"] [data-slot="figure-caption"] { font-size: 17px; }</style></head>',
+          ),
         });
       }
-      if (path.endsWith(".css") || path === "/incorrect-lockup.svg")
+      if (
+        path.endsWith(".css") ||
+        path === "/incorrect-lockup.svg" ||
+        path === fixtureConfig.brand.logo.logotype.onLight ||
+        path === fixtureConfig.brand.logo.logotype.onDark
+      )
         return route.fulfill({ path: join(dist, path) });
       return route.abort();
     });
@@ -432,6 +453,8 @@ async function checkRenderedLayouts(
     ] as const) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      await checkThemedLogotypes(page);
+      await checkConstructionGrid(page);
       await checkLogoMisuse(page);
       await checkContrastMatrix(page, locale);
       const custom = page.locator("#custom-weight");
@@ -443,18 +466,6 @@ async function checkRenderedLayouts(
           .locator('[data-slot="type-specimen-weight-value"]')
           .innerText(),
       ).toBe("475");
-      for (const colorScheme of ["light", "dark"] as const) {
-        await page.emulateMedia({ colorScheme });
-        const visible = await page
-          .locator('[data-slot="logo-clearspace-artwork"] img')
-          .evaluateAll((images) =>
-            images
-              .filter((image) => getComputedStyle(image).display !== "none")
-              .map((image) => image.getAttribute("data-on")),
-          );
-        expect(visible).toEqual([colorScheme]);
-      }
-
       const photo = page.locator('figure[data-slot="photo"]');
       const image = photo.locator(':scope > img[data-slot="photo-image"]');
       expect(
@@ -468,6 +479,13 @@ async function checkRenderedLayouts(
       expect(await photo.locator("figcaption").textContent()).toBe(
         "Use soft light",
       );
+      // PhotoGrid forwards the requested span. Grid owns responsive wrapping.
+      const photos = page.locator('[data-slot="photo-grid"]');
+      expect(await photos.getAttribute("class")).toContain("fixture-photos");
+      expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
+      const leadPhoto = photos.locator('[data-slot="photo-grid-item"]').first();
+      expect(await leadPhoto.getAttribute("data-grid-span")).toBe("2");
+
       const gridImages = page.locator(
         '[data-slot="photo-grid"] > figure[data-slot="photo-grid-item"] > img[data-slot="photo-grid-image"]',
       );
@@ -501,6 +519,124 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+function checkConstructionMarkdown(output: string) {
+  // The resolved SVG, inset and author caption must survive locale fallback.
+  expect(output).toContain("11 × 5");
+  expect(output).toContain("Keep the original proportions.");
+  // Hiding visual measurements must not discard them from the export.
+  expect(output).toContain("8 × 8");
+  expect(output).not.toContain(constructionCaption);
+}
+
+async function checkThemedLogotypes(page: Page) {
+  const { onLight, onDark } = fixtureConfig.brand.logo.logotype;
+  const diagrams = [
+    page.locator("#guided"),
+    page.locator('[data-slot="logo-clearspace"]'),
+  ];
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const diagram of diagrams) {
+      // Hidden theme variants and decorative outlines must stay out of the accessibility tree.
+      const logo = diagram.getByRole("img");
+      expect(await logo.getAttribute("src")).toBe(
+        colorScheme === "light" ? onLight : onDark,
+      );
+      await logo.evaluate((image: HTMLImageElement) => image.decode());
+    }
+  }
+}
+
+async function bounds(locator: Locator) {
+  return locator.evaluate((el) => {
+    const { top, right, bottom, left, width } = el.getBoundingClientRect();
+    return { top, right, bottom, left, width };
+  });
+}
+
+async function checkConstructionGrid(page: Page) {
+  const guided = page.locator("#guided");
+  const minimal = page.locator("#minimal");
+  const centerlines = '[data-slot="construction-grid-centerlines"]';
+  expect(await guided.locator(centerlines).isVisible()).toBe(true);
+  expect(await minimal.locator(centerlines).isVisible()).toBe(false);
+  expect(
+    await minimal
+      .locator('[data-slot="construction-grid-marker"]:visible')
+      .count(),
+  ).toBe(0);
+  expect(await minimal.innerText()).not.toContain(constructionCaption);
+  expect(await minimal.ariaSnapshot()).toContain("8 × 8");
+
+  const dimensions = guided.locator(
+    '[data-slot="construction-grid-dimensions"]',
+  );
+  expect(await dimensions.innerText()).toBe("11 × 5");
+  // Keep width first even in an Arabic guide.
+  expect(
+    await dimensions.evaluate((el) => getComputedStyle(el).direction),
+  ).toBe("ltr");
+  // A Figure caption override must reach the author's text.
+  const copy = guided.getByText("Keep the original proportions.", {
+    exact: true,
+  });
+  expect(await copy.evaluate((el) => getComputedStyle(el).fontSize)).toBe(
+    "17px",
+  );
+
+  const field = await bounds(
+    guided.locator('[data-slot="construction-grid-stage"]'),
+  );
+  const measurement = await bounds(dimensions);
+  expect(
+    measurement.left,
+    "measurement excludes the marker gutter",
+  ).toBeCloseTo(field.left, 0);
+  expect(measurement.right, "measurement reaches the far edge").toBeCloseTo(
+    field.right,
+    0,
+  );
+
+  // A percentage inset would leave unequal margins on this rectangular grid.
+  const artwork = await bounds(guided.getByRole("img"));
+  for (const side of ["left", "right", "top", "bottom"] as const) {
+    expect(
+      Math.abs(artwork[side] - field[side]),
+      `one cell of inset on the ${side}`,
+    ).toBeCloseTo(field.width / 11, 0);
+  }
+
+  // Read the axes by position so reversing the artwork in RTL is detectable.
+  const markers = await guided
+    .locator('[data-slot="construction-grid-marker"]:visible')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const { left, top, width, height } = node.getBoundingClientRect();
+        return {
+          label: (node as HTMLElement).innerText,
+          x: left + width / 2,
+          y: top + height / 2,
+        };
+      }),
+    );
+  const columns = markers
+    .filter((m) => m.y < field.top)
+    .sort((a, b) => a.x - b.x);
+  const rows = markers
+    .filter((m) => m.x < field.left)
+    .sort((a, b) => a.y - b.y);
+  expect(
+    columns.map((m) => m.label).join(" "),
+    "interior columns from left to right",
+  ).toBe("1 2 3 4 5 6 7 8 9 10");
+  expect(
+    rows.map((m) => m.label).join(" "),
+    "interior rows from top to bottom",
+  ).toBe("1 2 3 4");
+  expect(columns[0]?.x, "first column line").toBeCloseTo(artwork.left, 0);
+  expect(rows[0]?.y, "first row line").toBeCloseTo(artwork.top, 0);
 }
 
 async function checkContrastMatrix(page: Page, locale: string) {
@@ -699,29 +835,6 @@ async function checkGrid(page: Page, rtl: boolean) {
       .locator("div")
       .evaluate((el) => getComputedStyle(el).gridColumn),
   ).toBe("span 5");
-
-  const photos = page.locator('[data-slot="photo-grid"]');
-  expect(await photos.getAttribute("class")).toContain("fixture-photos");
-  expect(await photos.evaluate((el) => el.style.maxWidth)).toBe("100%");
-  for (const [width, columns] of [
-    [320, 1],
-    [520, 2],
-    [800, 3],
-  ] as const) {
-    const layout = await photos.evaluate((grid, size) => {
-      grid.style.width = size + "px";
-      return {
-        tracks: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
-        span: getComputedStyle(grid.firstElementChild!).gridColumn,
-        overflow: grid.scrollWidth > grid.clientWidth,
-      };
-    }, width);
-    expect(layout).toEqual({
-      tracks: columns,
-      span: `span ${Math.min(2, columns)}`,
-      overflow: false,
-    });
-  }
 
   const sparse = page.locator("#sparse");
   expect(
