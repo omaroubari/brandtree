@@ -27,6 +27,7 @@ const { across, down, inset, label } = constructionField({
   inset: requestedInset,
   viewBox,
 });
+const outlineId = `construction-outline-${crypto.randomUUID()}`;
 const axes = [
   { axis: "x", count: across },
   { axis: "y", count: down },
@@ -41,6 +42,26 @@ const axes = [
       <div data-slot="construction-grid-lines" aria-hidden="true"></div>
       <div data-slot="construction-grid-artwork">
         <ThemedLogo brand={brand} mark={mark} width="100%" />
+        <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+          <defs>
+            <filter id={outlineId} color-interpolation-filters="sRGB">
+              <!-- Subtract the interior to keep the original color along every contour. -->
+              <feMorphology
+                in="SourceAlpha"
+                operator="erode"
+                radius="1"
+                result="interior"></feMorphology>
+              <feComposite in="SourceGraphic" in2="interior" operator="out"
+              ></feComposite>
+            </filter>
+          </defs>
+        </svg>
+        <div
+          data-slot="construction-grid-outline"
+          aria-hidden="true"
+          style={{ "--outline-filter": `url(#${outlineId})` }}>
+          <ThemedLogo brand={brand} mark={mark} width="100%" />
+        </div>
       </div>
       {
         centerlines && (
@@ -201,6 +222,39 @@ const axes = [
       :global(:where([data-slot="logo"])) {
       height: 100%;
       object-fit: contain;
+    }
+
+    :where([data-slot="construction-grid-outline"]) {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      filter: var(--outline-filter);
+    }
+
+    @media (hover: hover) and (forced-colors: none) {
+      @media (prefers-reduced-motion: no-preference) {
+        :where([data-slot="construction-grid-artwork"])
+          > :global(:where([data-slot="logo"])),
+        :where([data-slot="construction-grid-outline"]) {
+          transition: opacity var(--construction-fade, 150ms ease-in-out);
+        }
+
+        :where([data-slot="construction-grid-stage"]:hover) {
+          --construction-fade: 150ms var(--ease);
+        }
+      }
+
+      :where([data-slot="construction-grid-stage"]:hover)
+        :where([data-slot="construction-grid-artwork"])
+        > :global(:where([data-slot="logo"])) {
+        opacity: 0.2;
+      }
+
+      :where([data-slot="construction-grid-stage"]:hover)
+        :where([data-slot="construction-grid-outline"]) {
+        opacity: 1;
+      }
     }
 
     :where([data-slot="construction-grid-footer"]) {
