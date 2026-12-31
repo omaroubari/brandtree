@@ -145,7 +145,9 @@ import * as Brandtree from 'brandtree/components';
 
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
-<PhotoGrid class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop" }]} />
+<Photo src={field} alt="" fit="contain" ratio="1 / 1" treatment="mono" />
+
+<PhotoGrid treatment="duotone" class="fixture-photos" style={{ maxWidth: "100%" }} images={[{ src: field, span: 2 }, field, { src: field, caption: "Legacy caption" }, { src: field, alt: "", caption: "Decorative crop with a long art direction note that wraps across multiple lines" }]} />
 
 <Grid cols={2} minItemWidth="15rem" gap="var(--space-l)" id="fixture-grid" aria-label="Grid fixture" class="fixture-grid">
 <Figure caption="First specimen in Grid" />
@@ -436,6 +438,7 @@ async function checkRenderedLayouts(
         });
       }
       if (
+        path.endsWith(".webp") ||
         path.endsWith(".css") ||
         path === "/incorrect-lockup.svg" ||
         path === fixtureConfig.brand.logo.logotype.onLight ||
@@ -466,7 +469,7 @@ async function checkRenderedLayouts(
           .locator('[data-slot="type-specimen-weight-value"]')
           .innerText(),
       ).toBe("475");
-      const photo = page.locator('figure[data-slot="photo"]');
+      const photo = page.locator('figure[data-slot="photo"]').first();
       const image = photo.locator(':scope > img[data-slot="photo-image"]');
       expect(
         await image.evaluate((img) => img.clientWidth === img.clientHeight),
@@ -495,6 +498,8 @@ async function checkRenderedLayouts(
         ),
       ).toEqual(["", "", "Legacy caption", ""]);
 
+      await checkPhotoFrames(page);
+
       const markers = await page
         .locator(
           ".prose > ol > li:first-child, .prose > ol ul > li:first-child",
@@ -519,6 +524,60 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+async function checkPhotoFrames(page: Page) {
+  const figures = page.locator(
+    'figure[data-slot="photo"], figure[data-slot="photo-grid-item"]',
+  );
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const frames = await figures.evaluateAll((items) =>
+        items.map((figure) => {
+          const image = figure.querySelector("img")!;
+          const caption = figure.querySelector("figcaption");
+          const style = getComputedStyle(image);
+          return {
+            outline: getComputedStyle(figure).outlineStyle,
+            background: getComputedStyle(figure).backgroundColor,
+            imageOutline: style.outlineStyle,
+            radius: style.borderBottomLeftRadius,
+            fit: style.objectFit,
+            filter: style.filter,
+            blend: style.mixBlendMode,
+            caption: caption && {
+              background: getComputedStyle(caption).backgroundColor,
+              divider: getComputedStyle(caption).borderTopWidth,
+              gap:
+                caption.getBoundingClientRect().top -
+                image.getBoundingClientRect().bottom,
+              multiline:
+                caption.clientHeight >
+                parseFloat(getComputedStyle(caption).lineHeight) * 1.5,
+            },
+          };
+        }),
+      );
+      for (const frame of frames) {
+        expect(frame.outline).toBe("none");
+        expect(frame.background).toBe("rgba(0, 0, 0, 0)");
+        expect(frame.imageOutline).toBe("solid");
+        expect(frame.radius).not.toBe("0px");
+        if (frame.caption) {
+          expect(frame.caption.background).toBe("rgba(0, 0, 0, 0)");
+          expect(frame.caption.divider).toBe("0px");
+          expect(frame.caption.gap).toBeGreaterThan(0);
+        }
+      }
+      expect(frames[1].fit).toBe("contain");
+      expect(frames[1].filter).toContain("grayscale");
+      expect(frames[2].blend).toBe("luminosity");
+      if (width === 320) expect(frames.at(-1)?.caption?.multiline).toBe(true);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 640 });
 }
 
 function checkConstructionMarkdown(output: string) {
