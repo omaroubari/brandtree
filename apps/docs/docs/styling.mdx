@@ -9,9 +9,10 @@ through without editing CSS.
 
 ## Contrast matrix hooks
 
-Style the matrix using `contrast-matrix` (root) and its `-key`, `-title`, `-legend`,
+Style the matrix using `contrast-matrix` (root) and its `-footer`, `-key`, `-title`, `-legend`,
 `-scroll`, `-table`, `-corner`, `-axis`, `-chip`, `-cell`, `-sample`, `-reading`,
-and `-status` slots with the `contrast-matrix` prefix. Row headers use
+and `-status` slots with the `contrast-matrix` prefix. The `-title` slot is the
+visually hidden table caption. Row headers use
 `data-axis="row"`; the specimen uses `data-same` for identical colors and the
 status uses `data-result="meets"` or `"below"`. Keep overflow on the scroll slot
 and keep the ratio strip readable independently of the specimen's colors.
