@@ -31,6 +31,10 @@ const colorSchema = z
   .object({
     copied: z.string().default("Color copied"),
     textOn: z.string().default("Text on"),
+    artwork: z.string().default("Artwork"),
+    background: z.string().default("Background"),
+    black: z.string().default("Black"),
+    white: z.string().default("White"),
     sameColorNoContrast: z.string().default("Same color, no contrast"),
     matrixCaption: z.string().optional(),
     matrixText: z.string().optional(),
@@ -50,6 +54,8 @@ const colorSchema = z
 
 const contentSchema = z
   .object({
+    icon: z.string().default("icon"),
+    icons: z.string().default("icons"),
     note: z.string().default("Note"),
     do: z.string().default("Do"),
     dont: z.string().default("Don't"),
@@ -110,6 +116,9 @@ const typographySchema = z
     leading: z.string().default("Leading"),
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
+    capHeight: z.string().default("Cap height"),
+    xHeight: z.string().default("x-height"),
+    baseline: z.string().default("Baseline"),
     print: z.string().default("Print"),
     display: z.string().default("Display"),
     text: z.string().default("Text"),
