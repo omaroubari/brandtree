@@ -81,7 +81,7 @@ component catalog is nested under Content creation, with subgroups for layout,
 logos, colors, typography, voice, and collections. The explicit sidebar in
 `blume.config.ts` controls order while preserving existing page URLs.
 
-`components/Sidebar.astro` uses Blume's navigation tree with eager child rows.
+`components/docs/Sidebar.astro` uses Blume's navigation tree with eager child rows.
 Groups retain their configured collapsed state, but opening a group does not
 need JavaScript or a fragment request. The Sidebar layout override also supplies
 the mobile drawer. Keep this behavior when changing sidebar components.
