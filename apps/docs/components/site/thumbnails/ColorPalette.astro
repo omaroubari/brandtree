@@ -1,0 +1,23 @@
+---
+import { blues, hex } from "../../../previews/colors";
+---
+
+<div class="flex size-full">
+  {
+    blues.map(({ shade, color }) => (
+      <span
+        class={
+          shade === 600 ? "grid min-w-24 flex-2 place-items-center" : "flex-1"
+        }
+        style={{ backgroundColor: color }}>
+        {shade === 600 && (
+          <span
+            class="rounded-lg px-3 py-1.5 text-xs font-semibold shadow-sm"
+            style={{ backgroundColor: hex("white"), color: hex("blue-700") }}>
+            Blue {shade}
+          </span>
+        )}
+      </span>
+    ))
+  }
+</div>

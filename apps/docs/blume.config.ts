@@ -1,6 +1,8 @@
+import { z } from "astro/zod";
 import { defineConfig } from "blume";
 import { cloudflare } from "blume/deploy";
 import { filesystem } from "blume/sources";
+import { isIllustration, thumbnails } from "./components/site/thumbnails";
 
 const dmSans = {
   name: "DM Sans",
@@ -167,6 +169,19 @@ export default defineConfig({
     css: "examples.css",
   },
   content: {
+    types: {
+      blog: {
+        frontmatter: {
+          thumbnail: z
+            .string()
+            .refine(
+              (value) => isIllustration(value) || /^\/[^/\\]/.test(value),
+              `Use a public image path such as /blog/images/example.webp or one of: ${Object.keys(thumbnails).join(", ")}.`,
+            )
+            .optional(),
+        },
+      },
+    },
     sources: [
       filesystem({
         root: ".",

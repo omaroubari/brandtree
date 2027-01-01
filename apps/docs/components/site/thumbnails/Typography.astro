@@ -1,0 +1,21 @@
+---
+import { hex } from "../../../previews/colors";
+---
+
+<svg viewBox="0 0 420 120" class="block size-full">
+  <rect width="420" height="120" fill={hex("neutral-900")}></rect>
+  <path d="M0 31h420M0 91h420" stroke={hex("neutral-600")}></path>
+  <g
+    fill={hex("white")}
+    text-anchor="middle"
+    font-size="84"
+    letter-spacing="-4">
+    {
+      [300, 500, 700].map((weight, i) => (
+        <text x={82 + i * 126} y="91" font-weight={weight}>
+          Aa
+        </text>
+      ))
+    }
+  </g>
+</svg>
