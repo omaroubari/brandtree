@@ -27,6 +27,10 @@ export default defineConfig({
     },
   },
   navigation: {
+    actions: [
+      { label: "Blog", href: "/blog" },
+      { label: "Done for you", href: "/handoff" },
+    ],
     sidebar: [
       {
         label: "Getting started",

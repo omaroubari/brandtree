@@ -1,9 +1,28 @@
 ---
 import type { ComponentProps } from "astro/types";
+import data from "blume:data";
 import NavTree from "blume/components/layout/NavTree.astro";
 
 type Props = ComponentProps<typeof NavTree>;
+const actions = data.navigation.actions ?? [];
 ---
+
+{/* Blume hides header actions below sm. Keep them available in the drawer. */}
+{
+  actions.length > 0 && (
+    <ul class="border-border mb-4 list-none border-b pb-4 sm:hidden">
+      {actions.map(({ href, label }) => (
+        <li>
+          <a
+            class="text-muted-foreground hover:text-foreground block px-2.5 py-2 text-sm font-medium"
+            href={href}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 {
   /* Keep the native collapsed groups, but render their links upfront. Opening
