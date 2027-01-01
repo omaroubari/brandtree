@@ -1,0 +1,25 @@
+---
+import { demoBrand } from "../../../previews/brand";
+import { hex } from "../../../previews/colors";
+const guide = hex("blue-600");
+---
+
+<svg viewBox="0 0 420 120" class="block size-full">
+  <rect width="420" height="120" fill={hex("blue-50")}></rect>
+  <g stroke={guide} stroke-width="0.8">
+    <path d="M157 0v120m106-120v120M0 15h420M0 105h420" opacity=".35"></path>
+    <path
+      d="M190 0v120m40-120v120M0 30h420M0 90h420"
+      stroke-dasharray="3 3"
+      opacity=".65"></path>
+  </g>
+  <image
+    href={demoBrand.logo.brandmark.onLight}
+    x="190"
+    y="30"
+    width="40"
+    height="60"
+  />
+  <path d="M157 55v10m0-5h33m0-5v10m40-10v10m0-5h33m0-5v10" stroke={guide}
+  ></path>
+</svg>

@@ -2,7 +2,7 @@
 import data from "blume:data";
 import "blume:theme";
 import Favicon from "blume/components/layout/Favicon.astro";
-import Logo from "blume/components/layout/Logo.astro";
+import LandingHeader from "./LandingHeader.astro";
 import Fonts from "blume/components/layout/Fonts.astro";
 import { THEME_INIT_SCRIPT } from "blume/components/layout/head-scripts.ts";
 
@@ -34,22 +34,10 @@ const {
     id="top"
     class="bg-background text-foreground min-w-80 px-4 font-sans md:px-6">
     <a class="skip" href="#main">Skip to content</a>
-    <header
-      class="text-muted-foreground flex h-16 items-center justify-between gap-2 sm:gap-3">
-      <Logo site={{ title: data.config.title }} logo={data.config.logo} />
-      <nav
-        aria-label="Main"
-        class="flex items-center gap-4 text-sm font-medium sm:gap-6">
-        <a class="hover:text-foreground py-1.5" href="/docs">Docs</a>
-        <a
-          class="hover:text-foreground py-1.5"
-          href="/handoff"
-          aria-current={Astro.url.pathname.replace(/\/$/, "") === "/handoff"
-            ? "page"
-            : undefined}>Done for you</a
-        >
-      </nav>
-    </header>
+    <LandingHeader
+      site={{ title: data.config.title }}
+      logo={data.config.logo}
+    />
     <slot />
     <footer
       class="text-muted-foreground flex min-h-24 items-center justify-between text-sm">
