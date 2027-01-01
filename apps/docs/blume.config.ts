@@ -163,6 +163,11 @@ export default defineConfig({
     css: "examples.css",
   },
   content: {
-    sources: [filesystem({ root: "docs", prefix: "docs" })],
+    sources: [
+      filesystem({
+        root: ".",
+        include: ["docs/**/*.{md,mdx}", "blog/**/*.{md,mdx}"],
+      }),
+    ],
   },
 });

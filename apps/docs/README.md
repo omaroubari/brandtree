@@ -33,6 +33,23 @@ in `blume.config.ts`. The root `pnpm check` includes this app automatically.
 packages. Four concurrent requests reduce contention on a slow connection;
 the timeout allows ten minutes per request, with up to five retries.
 
+## Where components belong
+
+- `components/posts/` holds illustrations and examples authors place inside blog MDX.
+- `components/site/` holds layouts, navigation, homepage demos and blog index
+  cards.
+- `components/docs/` holds documentation previews and the docs sidebar.
+
+Register MDX components and layout overrides in `components.ts`. Blume shares
+the MDX registry across content types. Import page-only components directly
+where they render.
+
+## Blog posts
+
+Add an MDX file under `blog/` with `type: blog`, a title, description and
+publication date. Use `mode: center` and `pagination: false` for the post
+layout. The index lists published posts newest first.
+
 ## Cloudflare Workers
 
 The docs use Blume's `cloudflare()` deployment adapter. Author deployment

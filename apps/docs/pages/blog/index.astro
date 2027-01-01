@@ -1,0 +1,100 @@
+---
+import { getCollection } from "astro:content";
+import data from "blume:data";
+import { getBlumeCollection } from "blume/runtime";
+import "../../landing.css";
+import Layout from "../../components/site/LandingLayout.astro";
+
+const paths = new Map(
+  getBlumeCollection(data, { prefix: "/blog/" }).map((route) => [
+    route.entryId,
+    route.path,
+  ]),
+);
+const posts = (await getCollection("docs"))
+  .flatMap(({ id, data }) => {
+    const href = paths.get(id);
+    if (!href || data.type !== "blog" || !data.date) return [];
+    return [
+      {
+        href,
+        title: data.title,
+        description: data.description,
+        date: new Date(data.date),
+      },
+    ];
+  })
+  .sort((a, b) => b.date.getTime() - a.date.getTime());
+const dateFormat = new Intl.DateTimeFormat("en", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+const description =
+  "Practical notes on designing, documenting, and handing off brand identities.";
+---
+
+<Layout defaultTheme="light" title="Blog — Brandtree" description={description}>
+  <main
+    id="main"
+    class="text-muted-foreground min-h-[calc(100svh-10rem)] py-10 sm:py-14 lg:py-16">
+    <h1 class="text-foreground text-lg font-medium tracking-tight">Blog</h1>
+    <p class="mt-4 max-w-120">{description}</p>
+    {
+      posts.length === 0 ? (
+        <p class="mt-16">No posts yet.</p>
+      ) : (
+        <ul class="mt-16 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {posts.map((post) => (
+            <li>
+              <a
+                href={post.href}
+                class="group border-border focus-visible:outline-foreground flex h-full flex-col overflow-hidden rounded-2xl border focus-visible:outline-2 focus-visible:outline-offset-4">
+                <div class="flex flex-1 flex-col p-4.5 sm:p-6">
+                  <h2 class="text-foreground text-xl font-medium tracking-tight text-balance decoration-1 underline-offset-4 group-hover:underline sm:text-2xl">
+                    {post.title}
+                  </h2>
+                  <p class="mt-2 max-w-[55ch] text-pretty">
+                    {post.description}
+                  </p>
+                  <div class="mt-auto flex flex-wrap items-center justify-between gap-2 pt-6 text-sm">
+                    <time datetime={post.date.toISOString()}>
+                      {dateFormat.format(post.date)}
+                    </time>
+                    <span
+                      aria-hidden="true"
+                      class="text-foreground inline-flex items-center gap-2 font-medium">
+                      Read post
+                      <svg
+                        class="motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-safe:group-hover:translate-x-1"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M4 12h16m-7-7 7 7-7 7" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </main>
+  <Fragment slot="footer">
+    {
+      posts.length > 0 && (
+        <a
+          class="hover:text-foreground underline underline-offset-4"
+          href="/blog/rss.xml">
+          RSS feed
+        </a>
+      )
+    }
+  </Fragment>
+</Layout>
