@@ -22,6 +22,7 @@ import Logo from "./content/Logo.astro";
 import LogoClearspace from "./content/LogoClearspace.astro";
 import LogoColorways from "./content/LogoColorways.astro";
 import LogoMisuse from "./content/LogoMisuse.astro";
+import LogoProportionTester from "./content/LogoProportionTester.astro";
 import LogoSizeReference from "./content/LogoSizeReference.astro";
 import PersonaCard from "./content/PersonaCard.astro";
 import Photo from "./content/Photo.astro";
@@ -53,6 +54,7 @@ registerMdxComponent(Logo);
 registerMdxComponent(LogoClearspace);
 registerMdxComponent(LogoColorways);
 registerMdxComponent(LogoMisuse);
+registerMdxComponent(LogoProportionTester);
 registerMdxComponent(LogoSizeReference);
 registerMdxComponent(PersonaCard);
 registerMdxComponent(Photo);
@@ -84,6 +86,7 @@ export {
   LogoClearspace,
   LogoColorways,
   LogoMisuse,
+  LogoProportionTester,
   LogoSizeReference,
   PersonaCard,
   Photo,

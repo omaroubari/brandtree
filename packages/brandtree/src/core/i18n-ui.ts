@@ -71,7 +71,21 @@ const logoSchema = z
     logotype: z.string().default("Logotype"),
     brandmark: z.string().default("Brandmark"),
     minimumValue: z.string().default("{size} minimum"),
+    previewMedium: z.string().default("Preview medium"),
     logoWidth: z.string().default("Logo width"),
+    proportion: z.string().default("Logo proportion"),
+    logotypeFits: z.string().default("The logotype fits at {size} and above."),
+    brandmarkFits: z.string().default("Below {size}, use the brandmark."),
+    keepProportion: z.string().default("Scale logo with available width"),
+    availableSize: z.string().default("{size} available"),
+    tooWide: z.string().default("Artwork exceeds the available width."),
+    previewInfo: z.string().default("About this preview"),
+    proportionNote: z.string().default("Preview scaled to fit."),
+    availableWidth: z.string().default("Available width"),
+    printScaleNote: z
+      .string()
+      .default("Check physical dimensions before printing."),
+    belowMinimum: z.string().default("Below minimum"),
     scalingPreviewNote: z
       .string()
       .default(
