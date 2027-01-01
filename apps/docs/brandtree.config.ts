@@ -290,16 +290,17 @@ export default defineConfig({
         onDark: "/brand/logotype-on-dark.svg",
         aspect: 195 / 32,
         altText: "Brandtree",
+        minSize: { screen: "96 px", print: "20 mm" },
       },
       brandmark: {
         onLight: "/brand/brandmark-on-light.svg",
         onDark: "/brand/brandmark-on-dark.svg",
         aspect: 21 / 32,
         altText: "Brandtree initial",
+        minSize: { screen: "24 px", print: "8 mm" },
       },
       favicon: "/brand/brandmark-on-light.svg",
       pronunciation: "brand tree",
-      minSize: { digital: "96 px wide", print: "20 mm wide" },
       colorways: [
         { id: "primary", fg: "black", bg: "white", label: "Light" },
         { id: "reversed", fg: "white", bg: "black", label: "Dark" },

@@ -1,0 +1,93 @@
+---
+title: Logo Size Reference
+description: Compare logo widths and display the configured minimums for screen and print.
+sidebar:
+  order: 11
+---
+
+import previewCode from "../../snippets/logo-size-reference.mdx?raw";
+import defaultCode from "../../snippets/logo-size-reference-default.mdx?raw";
+import brandmarkCode from "../../snippets/logo-size-reference-brandmark.mdx?raw";
+
+<ComponentPreview path="logo-size-reference-default" code={defaultCode} />
+
+## Usage
+
+Set `minSize` on [each artwork](/docs/logos) to display its minimum sizes.
+
+```mdx
+<LogoSizeReference />
+```
+
+Only marks with a screen or print minimum appear. Without minimums the
+component renders nothing unless you supply `items`. Custom `items` replace
+the entire list.
+
+## Examples
+
+### Compare applications
+
+Use `items` to replace the defaults. Mix artwork and repeat a mark at different
+widths. Each preview uses its CSS `width` as the displayed dimension. The grid preserves the item order and wraps when space is limited.
+
+<ComponentPreview path="logo-size-reference" code={previewCode} />
+
+### Describe each application
+
+Add `specs` to show your own labels and values in order. Each entry can include
+an icon from the bundled Phosphor set. The preview width stays independent of
+the specifications.
+
+<ComponentPreview path="logo-size-reference-brandmark" code={brandmarkCode} />
+
+## Item fields
+
+| Field   | Purpose                                                              |
+| ------- | -------------------------------------------------------------------- |
+| `mark`  | Required. Select `"logotype"` or `"brandmark"`.                      |
+| `label` | Optional title below the artwork.                                    |
+| `width` | Optional CSS preview width, such as `"180px"`, `"10rem"` or `"25%"`. |
+| `specs` | Optional array of `{ label: string, value: string, icon?: string }`. |
+
+When you omit `specs`, a supplied `width` appears under the localized logo width
+label. Use `specs: []` to hide it. Without `width`, each mark uses its default
+preview size. Artwork can shrink to fit its column.
+
+## API reference
+
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
+
+<TypeTable
+  type={{
+    brand: {
+      type: "BrandConfig",
+      default: "props.brand",
+      description:
+        "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
+    },
+    ui: {
+      type: "UIStrings",
+      description:
+        "Localized mark names and specification labels. Supplied automatically in Brandtree MDX; defaults to English for standalone Astro usage.",
+    },
+    items: {
+      type: "readonly LogoSizeItem[]",
+      default: "Configured minimums",
+      description: "Ordered artwork and specifications. See item fields above.",
+    },
+    cols: {
+      type: "number",
+      default: "2",
+      description: "Maximum number of columns when space allows.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
+    },
+    class: {
+      type: "string",
+      description: "Additional class on the outer element.",
+    },
+  }}
+/>

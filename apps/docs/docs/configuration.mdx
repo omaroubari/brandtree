@@ -71,8 +71,8 @@ provide a complete brand automatically.
 <Callout type="note" title="Use Brandtree's config surface">
   There is no top-level `title`, `content`, `deployment`, or arbitrary Astro
   configuration block. See [Navigation](/docs/navigation),
-  [Localization](/docs/localization), and [Build and deployment](/docs/publishing) for the
-  supported site workflows.
+  [Localization](/docs/localization), and [Build and
+  deployment](/docs/publishing) for the supported site workflows.
 </Callout>
 
 ## Brand fields
@@ -365,15 +365,15 @@ for hosted and local examples and warning behavior.
 
 ## Logo specifications
 
-`brand.logo` requires `logotype`, `brandmark`, `minSize`, and
+`brand.logo` requires `logotype`, `brandmark`, and
 `colorways`. Optional fields are `favicon` and `pronunciation`. Set measurements
 on [Logo Clearspace](/docs/components/logo-clearspace) in MDX.
 
-| Object                  | Required fields                                                     | Optional fields |
-| ----------------------- | ------------------------------------------------------------------- | --------------- |
-| `logotype`, `brandmark` | `onLight`, `onDark` (file paths); `aspect` (numeric width / height) | `altText`       |
-| `minSize`               | `digital`, `print` (descriptive strings)                            | —               |
-| Each `colorways` entry  | Unique `id`, `fg`, `bg` (color references)                          | `label`         |
+| Object                   | Required fields                                                     | Optional fields                         |
+| ------------------------ | ------------------------------------------------------------------- | --------------------------------------- |
+| `logotype`, `brandmark`  | `onLight`, `onDark` (file paths); `aspect` (numeric width / height) | `altText`, `minSize`                    |
+| Each artwork’s `minSize` | —                                                                   | `screen`, `print` (descriptive strings) |
+| Each `colorways` entry   | Unique `id`, `fg`, `bg` (color references)                          | `label`                                 |
 
 The generated site otherwise references `/favicon.svg`. Keep the preferred
 colorway first. See [Logos](/docs/logos) for an example with artwork paths.

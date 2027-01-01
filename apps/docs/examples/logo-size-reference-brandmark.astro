@@ -1,0 +1,31 @@
+---
+import { LogoSizeReference } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand } from "../previews/brand";
+---
+
+<PreviewShell>
+  <LogoSizeReference
+    brand={brand}
+    items={[
+      {
+        mark: "brandmark",
+        label: "Packaging",
+        width: "4rem",
+        specs: [
+          { icon: "printer", label: "Print width", value: "16 mm" },
+          { label: "Placement", value: "Front panel" },
+        ],
+      },
+      {
+        mark: "brandmark",
+        label: "Stationery",
+        width: "2rem",
+        specs: [
+          { icon: "printer", label: "Print width", value: "8 mm" },
+          { label: "Placement", value: "Envelope flap" },
+        ],
+      },
+    ]}
+  />
+</PreviewShell>

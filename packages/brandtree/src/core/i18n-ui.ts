@@ -68,10 +68,14 @@ const logoSchema = z
     clearspaceDimension: z.string().default("{size}% of the logo’s width"),
     minimumSize: z.string().default("Minimum size"),
     screen: z.string().default("Screen"),
+    logotype: z.string().default("Logotype"),
+    brandmark: z.string().default("Brandmark"),
+    minimumValue: z.string().default("{size} minimum"),
+    logoWidth: z.string().default("Logo width"),
     scalingPreviewNote: z
       .string()
       .default(
-        "Artwork may shrink to fit. Use the written dimensions, not the preview, to size your logo.",
+        "Previews may shrink to fit. Use the listed widths for production.",
       ),
     clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })

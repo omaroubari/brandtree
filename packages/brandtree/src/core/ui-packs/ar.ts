@@ -43,8 +43,12 @@ export const ar = {
   logo: {
     minimumSize: "الحد الأدنى للحجم",
     screen: "الشاشة",
+    logotype: "الشعار الكتابي",
+    brandmark: "رمز العلامة",
+    minimumValue: "{size} كحد أدنى",
+    logoWidth: "عرض الشعار",
     scalingPreviewNote:
-      "قد يصغر الشعار ليناسب المساحة المتاحة. اعتمد المقاسات المكتوبة لا حجم المعاينة.",
+      "قد تصغر المعاينة لتناسب المساحة المتاحة. اعتمد المقاسات المكتوبة عند التنفيذ.",
     clearspaceSides: "أعلى {top}، يمين {right}، أسفل {bottom}، يسار {left}",
     clearspaceDimension: "{size}٪ من عرض الشعار",
     clearspaceInstruction: "{symbol} = {unit}",

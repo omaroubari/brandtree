@@ -16,16 +16,17 @@ logo: {
     onDark: "/brand/logotype-light.svg",
     aspect: 1200 / 260,
     altText: "Acme",
+    minSize: { screen: "96 px", print: "20 mm" },
   },
   brandmark: {
     onLight: "/brand/mark-dark.svg",
     onDark: "/brand/mark-light.svg",
     aspect: 1,
     altText: "Acme symbol",
+    minSize: { screen: "24 px", print: "8 mm" },
   },
   favicon: "/favicon.svg",
   pronunciation: "ACK • mee",
-  minSize: { digital: "96 px wide", print: "20 mm wide" },
   colorways: [
     { id: "primary", fg: "black", bg: "white", label: "Primary" },
     { id: "reversed", fg: "white", bg: "black", label: "Reversed" },
@@ -34,9 +35,12 @@ logo: {
 ```
 
 Both artwork objects require `onLight`, `onDark`, and numeric `aspect`
-(width divided by height). `altText` is optional. Both `minSize` and
-`colorways` are required. Define measurements on [Logo Clearspace](/docs/components/logo-clearspace).
-Digital and print minimum sizes are descriptive strings.
+(width divided by height). Each can include `altText` and `minSize`.
+Supply `screen`, `print`, or both under each artwork’s `minSize`.
+The logo still requires `colorways`. Define clear space on [Logo Clearspace](/docs/components/logo-clearspace).
+
+[Logo Size Reference](/docs/components/logo-size-reference) displays the configured
+minimums by default. Pass `items` with custom specifications to create another exhibit.
 
 Each colorway needs a unique `id` plus `fg` and `bg` palette references;
 `label` is optional. Keep the preferred pairing first. `favicon` and

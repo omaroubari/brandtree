@@ -26,6 +26,13 @@ export default defineConfig({
       },
     },
   },
+  redirects: [
+    {
+      from: "/docs/components/logo-scaling",
+      to: "/docs/components/logo-size-reference",
+      status: 301,
+    },
+  ],
   navigation: {
     sidebar: [
       {
@@ -79,7 +86,7 @@ export default defineConfig({
                   "/docs/components/logo",
                   "/docs/components/logo-clearspace",
                   "/docs/components/logo-colorways",
-                  "/docs/components/logo-scaling",
+                  "/docs/components/logo-size-reference",
                   "/docs/components/construction-grid",
                   "/docs/components/logo-misuse",
                 ],

@@ -55,6 +55,8 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   config.fonts = [];
   config.brand.theme.dark.accent = "neutral-950";
   config.brand.theme.dark.accentForeground = "white";
+  config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
+  config.brand.logo.brandmark.minSize = { screen: "24 px", print: "8 mm" };
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -177,9 +179,11 @@ import * as Brandtree from 'brandtree/components';
 
 <Shades only={[props.brand.colors.palette[0].id]} />
 
-<LogoScaling id="scaling-fixture" class="default-scaling" style={{ "--scaling-fixture": "1" }} aria-label="Scaling fixture" />
+<LogoSizeReference class="paired-scaling" />
 
-<LogoScaling class="brandmark-scaling" mark="brandmark" sizes={[{width: "3rem", label: "Compact"}, {width: "25%", label: "Relative"}]} />
+<LogoSizeReference items={[{mark: "logotype", specs: [{label: "Diameter", value: "28 mm"}]}]} id="scaling-fixture" class="default-scaling" style={{ gap: "13px" }} aria-label="Scaling fixture" />
+
+<LogoSizeReference class="brandmark-scaling" cols={2} items={[{mark: "brandmark", label: "Compact", width: "48px"}, {mark: "logotype", width: "25%", label: "Relative", specs: [{icon: "monitor", label: "Breakpoint", value: "≥ 1024 px"}, {label: "Placement", value: "Header"}]}]} />
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
@@ -296,9 +300,13 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
-    expect(output).toContain("288 px / 49 mm (18rem)");
-    expect(output).toContain("Compact (3rem)");
-    expect(output).toContain("Relative (25%)");
+    expect(output).toContain("28 mm");
+    expect(output).toContain("Compact");
+    expect(output).not.toContain("Compact (48px)");
+    expect(output).toContain("24 px");
+    expect(output).toContain("8 mm");
+    expect(output).toContain("Breakpoint ≥ 1024 px");
+    expect(output).toContain("Placement Header");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     checkMisuseMarkdown(output);
     expect(output).toContain("> **Export note**");
@@ -342,14 +350,8 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain("default-scaling");
     expect(page).toContain('id="scaling-fixture"');
     expect(page).toContain('aria-label="Scaling fixture"');
-    expect(page).toContain('data-slot="logo-scaling-specimen"');
-    expect(page).toContain('data-slot="logo-scaling-minimum-value"');
+    expect(page).toContain('data-slot="logo-size-reference-spec-value"');
     expect(page).toContain("brandmark-scaling");
-    expect(page).toContain(
-      resolveUIStrings(locale!, { defaultLocale: "en" }).logo
-        .scalingPreviewNote,
-    );
-    expect(page).toContain('style="--specimen-width: 25%;"');
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
@@ -414,7 +416,19 @@ async function checkRenderedLayouts(
           body: path === "/en" ? english : arabic,
         });
       }
-      if (path.endsWith(".css") || path === "/incorrect-lockup.svg")
+      // Render the actual specimen instead of wrapping broken-image alt text
+      // into a tall column when the selected logo is only a few pixels wide.
+      if (/^\/brand\/(logotype|brandmark)-(light|dark)\.svg$/.test(path)) {
+        return route.fulfill({
+          path: fileURLToPath(
+            new URL(`../../../apps/sandbox/public${path}`, import.meta.url),
+          ),
+        });
+      }
+      if (
+        path.endsWith(".css") ||
+        path === "/incorrect-lockup.svg"
+      )
         return route.fulfill({ path: join(dist, path) });
       return route.abort();
     });
@@ -427,6 +441,7 @@ async function checkRenderedLayouts(
     ]) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      const copy = resolveUIStrings(locale, { defaultLocale: "en" }).logo;
       await checkLogoMisuse(page);
       const custom = page.locator("#custom-weight");
       expect(
@@ -437,6 +452,85 @@ async function checkRenderedLayouts(
           .locator('[data-slot="type-specimen-weight-value"]')
           .innerText(),
       ).toBe("475");
+      const grid = page.locator(
+        '#scaling-fixture.default-scaling[data-slot="logo-size-reference"]',
+      );
+      expect(
+        await grid.evaluate((element) => {
+          const { display, gap, containerType } = getComputedStyle(element);
+          return { display, gap, containerType };
+        }),
+      ).toEqual({ display: "grid", gap: "13px", containerType: "inline-size" });
+      const customItems = page.locator(
+        '.brandmark-scaling [data-slot="logo-size-reference-mark"]',
+      );
+      expect(
+        await customItems.evaluateAll((nodes) =>
+          nodes.map((node) => node.getAttribute("data-mark")),
+        ),
+      ).toEqual(["brandmark", "logotype"]);
+      expect(await customItems.first().locator("dd").allTextContents()).toEqual(
+        ["48px"],
+      );
+      expect(await customItems.last().locator("dd").allTextContents()).toEqual([
+        "≥ 1024 px",
+        "Header",
+      ]);
+      expect(
+        await customItems
+          .last()
+          .locator('[data-slot="logo-size-reference-spec-icon"]')
+          .count(),
+      ).toBe(1);
+      expect(await customItems.first().locator("dt").innerText()).toBe(
+        copy.logoWidth,
+      );
+      expect(
+        await page.locator(".default-scaling dd").allTextContents(),
+      ).toEqual(["28 mm"]);
+      const paired = page.locator(".paired-scaling");
+      for (const [mark, screen, print] of [
+        ["logotype", "96 px", "20 mm"],
+        ["brandmark", "24 px", "8 mm"],
+      ] as const) {
+        const reference = paired.locator(
+          `[data-slot="logo-size-reference-mark"][data-mark="${mark}"]`,
+        );
+        expect(
+          await reference.locator('[data-medium="screen"]').innerText(),
+        ).toContain(screen);
+        expect(
+          await reference.locator('[data-medium="print"]').innerText(),
+        ).toContain(print);
+      }
+      expect(
+        await paired
+          .locator('[data-slot="logo-size-reference-artwork"]')
+          .count(),
+      ).toBe(2);
+      expect(await paired.locator("input").count()).toBe(0);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      expect(
+        (await customItems.first().locator("img:visible").boundingBox())!.width,
+      ).toBeCloseTo(48);
+      const relative = customItems.last();
+      expect(
+        (await relative.locator("img:visible").boundingBox())!.width,
+      ).toBeCloseTo((await relative.boundingBox())!.width / 4, 0);
+      const [logotype, brandmark] = await paired
+        .locator('[data-slot="logo-size-reference-artwork"]')
+        .evaluateAll((elements) =>
+          elements.map((element) => {
+            const { x, y, width } = element.getBoundingClientRect();
+            return { x, y, width };
+          }),
+        );
+      expect(brandmark!.y).toBe(logotype!.y);
+      expect(brandmark!.x > logotype!.x).toBe(dir === "ltr");
+      expect(logotype!.width).toBeLessThanOrEqual(332);
+      expect(brandmark!.width).toBeGreaterThan(24);
+      expect(brandmark!.width).toBeLessThanOrEqual(88);
+      await page.setViewportSize({ width: 320, height: 640 });
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
