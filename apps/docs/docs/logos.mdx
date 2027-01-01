@@ -42,6 +42,19 @@ The logo still requires `colorways`. Define clear space on [Logo Clearspace](/do
 [Logo Size Reference](/docs/components/logo-size-reference) displays the configured
 minimums by default. Pass `items` with custom specifications to create another exhibit.
 
+[Logo Proportion Tester](/docs/components/logo-proportion-tester) accepts
+`minSizes` to override the thresholds for one tester. These screen widths leave
+the configured print widths intact.
+
+```mdx
+<LogoProportionTester
+  minSizes={{
+    logotype: { screen: "120 px" },
+    brandmark: { screen: "32 px" },
+  }}
+/>
+```
+
 Each colorway needs a unique `id` plus `fg` and `bg` palette references;
 `label` is optional. Keep the preferred pairing first. `favicon` and
 `pronunciation` are optional; the generated site otherwise references

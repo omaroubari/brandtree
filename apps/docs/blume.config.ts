@@ -87,6 +87,7 @@ export default defineConfig({
                   "/docs/components/logo-clearspace",
                   "/docs/components/logo-colorways",
                   "/docs/components/logo-size-reference",
+                  "/docs/components/logo-proportion-tester",
                   "/docs/components/construction-grid",
                   "/docs/components/logo-misuse",
                 ],
