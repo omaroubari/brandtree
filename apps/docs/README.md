@@ -131,6 +131,9 @@ For Cloudflare Workers Builds, use the repository root as the build root,
 `pnpm --filter docs exec wrangler deploy` as the deploy command. Set build
 variable `PNPM_VERSION=11.18.0`, and use Node.js 22.19 or newer.
 
+See [Acquisition and handoffs](./measurement.md) for the 30-day baseline,
+optional analytics configuration and booking verification steps.
+
 ## Author guide coverage
 
 The pages in `docs/` cover consumer setup, validated config, MDX/frontmatter,

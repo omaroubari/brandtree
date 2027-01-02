@@ -1,5 +1,6 @@
 import { z } from "astro/zod";
 import { defineConfig } from "blume";
+import { posthog, script } from "blume/analytics";
 import { cloudflare } from "blume/deploy";
 import { filesystem } from "blume/sources";
 import { isIllustration, thumbnails } from "./components/site/thumbnails";
@@ -9,12 +10,30 @@ const dmSans = {
   variants: [{ src: "assets/fonts/DMSans-Variable.woff2" }],
 };
 
+const key = process.env.BRANDTREE_POSTHOG_KEY;
+const host = process.env.BRANDTREE_POSTHOG_HOST;
+
 export default defineConfig({
   title: "Brandtree Docs",
   lastModified: "frontmatter",
   deployment: cloudflare({ site: "https://brandtree.dev" }),
   logo: { image: "/logo.svg", text: "" },
   description: "Build and maintain brand guidelines with Brandtree.",
+  analytics:
+    key && host
+      ? [
+          posthog({
+            key,
+            host,
+            autocapture: false,
+            capture_pageview: false,
+            capture_pageleave: false,
+            disable_session_recording: true,
+            person_profiles: "never",
+          }),
+          script({ src: "/measurement.js", attributes: { type: "module" } }),
+        ]
+      : [],
   theme: {
     accent: "#2563eb",
     fonts: {
