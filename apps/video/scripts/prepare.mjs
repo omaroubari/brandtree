@@ -204,7 +204,7 @@ try {
       logo: {
         ...logo,
         aspect: brand.logo.logotype.aspect,
-        clearspace: { ...brand.logo.clearspace },
+        clearspace: source.clearspace,
         colorways: brand.logo.colorways.map((way) => ({
           id: way.id,
           label: way.label,

@@ -27,7 +27,7 @@ export async function readAuthoringPage(path, usagePath) {
     const [title, ...body] = section.split("\n");
     const text = body.join("\n").trim();
     const component = text.search(
-      /<(?:Panel|LogoClearspace|LogoColorways|SpecList)\b/,
+      /<(?:Figure|Panel|LogoClearspace|LogoColorways|SpecList)\b/,
     );
     if (component < 0)
       throw new Error(`Unsupported authoring exhibit: ${title}`);
@@ -57,27 +57,39 @@ export async function readAuthoringPage(path, usagePath) {
     const panel = text.match(
       /<Panel\b([^>]*)>\s*<Logo\b([^>]*)\/?>\s*<\/Panel>/,
     );
-    if (!panel || attribute(panel[2], "mark") !== "logotype") {
+    if (
+      !panel ||
+      (attribute(panel[2], "src") ?? attribute(panel[2], "mark")) !== "logotype"
+    ) {
       throw new Error(`Authoring exhibit expects a logotype Panel in ${title}`);
     }
     return {
       ...result,
       kind: "logo",
       panel: {
-        bg: attribute(panel[1], "bg"),
+        bg:
+          attribute(panel[1], "bg") ??
+          panel[1].match(/background:\s*"var\(--color-([\w-]+)\)"/)?.[1],
         ratio: attribute(panel[1], "ratio") ?? "16 / 9",
         onDark: attribute(panel[2], "on") === "dark",
-        width: attribute(panel[2], "width") ?? "66%",
+        width:
+          attribute(panel[2], "width") ??
+          panel[2].match(/width:\s*"([^"]+)"/)?.[1] ??
+          "66%",
       },
     };
   };
-  const sections = mdx.split(/^### /m).slice(1).map(parseSection);
+  const sections = mdx
+    .split(/^### /m)
+    .slice(1)
+    .filter((section) => !section.includes("<ConstructionGrid"))
+    .map(parseSection);
   let source = mdx.trimEnd();
   if (usagePath) {
     const usage = await readFile(usagePath, "utf8");
     const group = metadata(usage, "title");
     const selected = usage
-      .split(/^### /m)
+      .split(/^###? /m)
       .slice(1)
       .filter((section) =>
         /<(?:LogoClearspace|LogoColorways|SpecList)\b/.test(section),

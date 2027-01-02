@@ -16,6 +16,7 @@ export interface VideoConfig {
     string,
     {
       config: string;
+      clearspace: { unit: string; ratio: number };
       locale: string;
       /** cssVariable of a local font in the source config. */
       displayFont: string;

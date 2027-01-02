@@ -34,7 +34,7 @@ test("prepared exhibit geometry, weights, colorways and contrast match each sour
     );
     const parsed = brandtreeConfigSchema.parse(config);
     const brand = resolveBrand(parsed.brand, source.locale, parsed.i18n);
-    assert.deepEqual(brands[id].logo.clearspace, brand.logo.clearspace, id);
+    assert.deepEqual(brands[id].logo.clearspace, source.clearspace, id);
     assert.equal(brands[id].logo.aspect, brand.logo.logotype.aspect, id);
     assert.deepEqual(
       brands[id].typography.weights,

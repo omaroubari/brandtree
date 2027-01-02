@@ -49,9 +49,9 @@ test("prepared syntax tokens preserve snippet text and provide both colour schem
         ? readFileSync(new URL(`../${usagePath}`, import.meta.url), "utf8")
         : "";
       if (usagePath) {
-        for (const title of ["Safezone", "Usage", "Scaling"]) {
+        for (const title of ["Clear space", "Usage"]) {
           assert.ok(brand.authoringPage.source.includes(`### ${title}`));
-          assert.ok(usage.includes(`### ${title}`));
+          assert.ok(usage.includes(`## ${title}`));
         }
       }
       assert.equal(
