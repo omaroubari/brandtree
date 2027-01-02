@@ -141,7 +141,51 @@ or SIGTERM. Do not maintain Astro composition inside `apps/web`.
 Run `pnpm check` before considering a change done — it catches config/component
 drift that the build alone will not.
 
-## Documentation
+## Sandboxes
+
+Work locally by default, including builds and tests. Only start a sandbox
+when the user explicitly requests one.
+
+See the [Promigence skill](.agents/skills/promigence/SKILL.md) for CLI
+commands, billing and approval rules.
+
+- Start new work with `pnpm sandbox:fork`. It creates a local branch named
+  `work` at the latest pushed `origin/main`.
+- Continue a PR with `pnpm sandbox:fork --pr 123`. It creates `pr-123` at the
+  contributor's pushed head, including for fork PRs. This local branch has no
+  push target. Preserve the original PR's source branch when returning changes.
+- If the user requests separate sandboxes for parallel research, give each
+  worker its own sandbox ID and reuse it throughout the task. Each fork is
+  billed separately.
+
+Wait for `Ready`. Record the ID and starting SHA. Run edits, searches, builds
+and checks in that workspace. A local shell still runs on the user's computer.
+
+```sh
+promigence exec --sandbox ID --cwd /work/repo --json -- git rev-parse HEAD
+promigence exec --sandbox ID --cwd /work/repo --json -- pnpm check
+```
+
+The launcher creates only the workspace. Give each assigned agent its sandbox
+ID and working directory. Keep credentials local. Transfer relevant
+uncommitted inputs explicitly. Check the diff before running tests.
+
+### Preserve work
+
+Each fork expires after 60 minutes and has a $0.47 cap. Save progress early
+and before expiry. For example, stage only the intended paths in the sandbox,
+then export the staged changes and any commits since the starting SHA:
+
+```sh
+promigence exec --sandbox ID --cwd /work/repo --json -- git diff --cached --binary START_SHA --output=/tmp/work.patch
+promigence files get /tmp/work.patch ./work-ID.patch --sandbox ID --json
+```
+
+Check the patch with `git apply --check` in a matching local checkout before
+applying it. Preserve unrelated local changes. For research, return findings
+and any requested artifacts before the workspace expires.
+
+## Astro documentation
 
 Full documentation: https://docs.astro.build
 
