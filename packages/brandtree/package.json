@@ -3,7 +3,7 @@
   "bin": {
     "brandtree": "./bin/brandtree.mjs"
   },
-  "description": "Build a self-hosted brand guidelines website with Astro, Markdown and MDX. Define logos, fonts and colors once.",
+  "description": "An open-source framework for building self-hosted brand guidelines websites with Astro and MDX.",
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/markdown-remark": "^7.2.2",

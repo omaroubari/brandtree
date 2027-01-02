@@ -1,7 +1,6 @@
 # Brandtree
 
-Build a self-hosted brand guidelines website with Astro, Markdown and MDX.
-Define logos, fonts and colors once.
+An open-source framework for building self-hosted brand guidelines websites with Astro and MDX.
 
 Your content and configuration stay in ordinary files, easy for people and coding
 agents to read, edit, and version in Git.
