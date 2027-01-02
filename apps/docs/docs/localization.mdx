@@ -16,6 +16,35 @@ Brandtree resolves these together when it generates the site.
   codes. Translate page prose separately in MDX.
 </Panel>
 
+## English and Arabic logo example
+
+From the repository root, run `pnpm install` and `pnpm dev`. Open
+`http://localhost:4321/en/logo/usage-rules/`. In the sidebar (open the menu
+on small screens), choose **العربية** to visit `/ar/logo/usage-rules/`.
+Choose **English** to return. Both pages show the same clear space and offer
+the same black SVG for light backgrounds.
+
+Compare the [English MDX](https://github.com/omaroubari/brandtree/blob/main/apps/web/content/en/03-logo/03-usage-rules.mdx)
+and [Arabic MDX](https://github.com/omaroubari/brandtree/blob/main/apps/web/content/ar/03-logo/03-usage-rules.mdx)
+with the [shared config](https://github.com/omaroubari/brandtree/blob/main/apps/web/brandtree.config.ts).
+
+- In MDX, translate the title, description, headings, instructions and
+  [clear-space labels](/docs/components/logo-clearspace). Keep the same
+  `mark`, measurements and `space="1X"`. Here X is the height of the lowercase
+  “e” in the artwork.
+- In the config, `logotypeOnLight` supplies both `brand.logo.logotype.onLight`
+  and the [download](/docs/components/downloads) URL. Translate the logo’s
+  `altText` and the download’s `label` and `note` in `brand.localeOverrides.ar`.
+  Match the download by `id: "logotype"`. Both pages use `<Downloads />`.
+- The sample sets `hideDefaultLocalePrefix: false`, so English keeps its
+  `/en` prefix. The language switcher and built-in interface translations
+  come from Brandtree. Arabic reads right to left while the artwork retains
+  its original orientation.
+
+With Chrome installed and the site running, run
+`node packages/brandtree/test/bilingual-logo.mjs` from the root to check the
+round trip and SVG download at mobile and desktop widths in both themes.
+
 ## Enable languages
 
 Add this top-level block to the config object in `brandtree.config.ts`, alongside

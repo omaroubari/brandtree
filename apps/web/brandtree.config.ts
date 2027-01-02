@@ -13,6 +13,8 @@ import { defineConfig } from "brandtree";
  * See README.md for the full checklist.
  */
 
+const logotypeOnLight = "/brand/logotype-dark.svg";
+
 export default defineConfig({
   fonts: [
     {
@@ -416,7 +418,8 @@ export default defineConfig({
 
     logo: {
       logotype: {
-        onLight: "/brand/logotype-dark.svg",
+        onLight: logotypeOnLight,
+        altText: "Valence logotype",
         onDark: "/brand/logotype-light.svg",
         aspect: 551.13 / 108.81,
         minSize: {
@@ -464,14 +467,14 @@ export default defineConfig({
       ],
     },
 
-    /** Shown on the home page. Drop the real files into `public/brand/`. */
+    /** Used by <Downloads />. Drop the real files into `public/brand/`. */
     downloads: [
       {
-        id: "logo-pack",
-        label: "Logo pack",
-        href: "/brand/logotype-dark.svg",
+        id: "logotype",
+        label: "Logotype",
+        href: logotypeOnLight,
         format: "SVG",
-        note: "Logotype and brandmark, all approved colourways.",
+        note: "Black artwork for light backgrounds.",
       },
     ],
 
@@ -615,6 +618,7 @@ export default defineConfig({
           ],
         },
         logo: {
+          logotype: { altText: "شعار فالنس الكتابي" },
           pronunciation: "فاي • لَنس",
           colorways: [
             { id: "primary", label: "أساسي" },
@@ -630,9 +634,9 @@ export default defineConfig({
         },
         downloads: [
           {
-            id: "logo-pack",
-            label: "حزمة الشعار",
-            note: "الشعار النصي والعلامة، بكل الألوان المعتمدة.",
+            id: "logotype",
+            label: "الشعار الكتابي",
+            note: "نسخة سوداء للخلفيات الفاتحة.",
           },
         ],
       },
