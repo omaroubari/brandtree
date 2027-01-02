@@ -180,6 +180,10 @@ import * as Brandtree from 'brandtree/components';
 
 <TypeSpecimen id="custom-weight" font="text" weight={475} />
 
+<FontWeights id="display-weights" sample="Display phrase" />
+
+<FontWeights id="text-weights" font="text" sample="Text phrase" />
+
 <Photo src={field} alt="Field at dawn" caption="Use soft light" ratio="1 / 1" focalPoint={[25, 75]} />
 
 <Photo src={field} alt="" fit="contain" ratio="1 / 1" treatment="mono" />
@@ -525,6 +529,7 @@ async function checkRenderedLayouts(
       await interactive.goto(`http://localhost/${locale}`);
       await checkLogoProportionTester(interactive, dir);
       if (dir === "ltr") {
+        await checkIndependentFontWeights(interactive);
         // The configured minimums must remain readable without JavaScript.
         const reference = page.locator(
           '.paired-scaling [data-mark="brandmark"]',
@@ -604,6 +609,27 @@ async function checkRenderedLayouts(
   } finally {
     await browser.close();
   }
+}
+
+async function checkIndependentFontWeights(page: Page) {
+  const display = page.locator("#display-weights");
+  const input = display.getByRole("textbox");
+  const samples = '[data-slot="font-weights-sample"]';
+  const expected = (text: string) =>
+    fixtureConfig.brand.typography.weights.map(() => text);
+
+  await input.fill("Custom phrase");
+  expect(await display.locator(samples).allTextContents()).toEqual(
+    expected("Custom phrase"),
+  );
+  expect(
+    await page.locator("#text-weights").locator(samples).allTextContents(),
+  ).toEqual(expected("Text phrase"));
+
+  await input.clear();
+  expect(await display.locator(samples).allTextContents()).toEqual(
+    expected("Display phrase"),
+  );
 }
 
 async function checkPhotoFrames(page: Page) {

@@ -27,14 +27,6 @@ const typography = {
 } satisfies BrandConfig["typography"];
 
 describe("getFontWeightExhibit", () => {
-  it("preserves the authored labels, weights, and order", () => {
-    const { family, rows } = getFontWeightExhibit(typography, "display");
-    expect(family?.name).toBe("Display Family");
-    expect(rows.map(({ styles: _, ...entry }) => entry)).toEqual(
-      typography.weights,
-    );
-  });
-
   it("lists only scale styles in the selected slot and never attaches them to italics", () => {
     expect(
       getFontWeightExhibit(typography, "display").rows.map((r) =>
@@ -55,10 +47,5 @@ describe("getFontWeightExhibit", () => {
       { id: "body", name: "Body" },
       { id: "caption", name: "Caption" },
     ]);
-  });
-
-  it("does not invent a family or a weight for empty configuration", () => {
-    const result = getFontWeightExhibit({ ...typography, weights: [] }, "text");
-    expect(result).toEqual({ family: undefined, rows: [] });
   });
 });

@@ -14,18 +14,18 @@ import FontWeightsItalicCode from "../../snippets/font-weights-italic.mdx?raw";
 
 ## Usage
 
-Hover over a weight, tap its name, or use the arrow keys with the list focused.
-Each name appears in its own weight. The shared sample keeps the last selection
-and starts at upright 400, or the first configured weight if 400 is unavailable.
-Click, tap and keyboard selection work without JavaScript.
+Compare the same phrase across every configured weight. Type a phrase to
+update all rows, or clear the field to restore the original sample. Drag the
+slider or enter a size from 12 to 120 pixels. Long samples fade out at the
+end of each row. Reduce the size to see more of the phrase. Without JavaScript,
+all rows remain visible at a responsive size and the controls stay hidden.
 
 Weights come from `brand.typography.weights`. The sample uses a localized phrase
 unless you supply `sample`. See [Typography](/docs/typography) for font setup.
 
-The names below the sample show which type scale styles use the selected
-weight. If `typography.display` and `typography.text` have the same CSS value,
-the list includes styles from both. For example, Regular 400 can list Body
-even in a display specimen. The list disappears for unmatched weights and
+Each row lists the type scale styles that use its weight. If `typography.display`
+and `typography.text` have the same CSS value, the list includes styles from both. For example, Regular 400 can list Body
+even in a display specimen. The list is omitted for unmatched weights and
 italics because the scale only describes upright styles.
 
 When a matching `TypeScale` entry appears on the same page, select its
@@ -103,7 +103,7 @@ without changing authored weight values.
     sample: {
       type: "string",
       description:
-        "Text shown in the shared specimen. Defaults to a localized comparison phrase.",
+        "Initial text for every weight. Defaults to a localized comparison phrase.",
     },
     class: {
       type: "string",

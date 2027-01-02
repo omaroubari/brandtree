@@ -97,6 +97,8 @@ export const ar = {
     leading: "التباعد الرأسي",
     tracking: "التقارب",
     weight: "السماكة",
+    weightPreview: "اكتب نصًا للمعاينة",
+    weightSize: "حجم الخط بالبكسل",
     weightSample: "لِلكَلِمَاتِ شَكْلٌ",
     weightScaleStyles: "يُستخدم في",
     weightStyleSeparator: "،",

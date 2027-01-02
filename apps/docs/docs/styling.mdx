@@ -437,21 +437,57 @@ CSS imports, or return to [Custom components](/docs/customization).
 
 ### Font weights
 
-When upgrading from the list layout, move any selectors that rely on the root
-being a `ul` to `[data-slot="font-weights-list"]`. Caller classes and native
-attributes now apply to the outer figure. The list retains `.weights`, and its
-parts retain `.weights__row`, `.weights__sample` and `.weights__value` for
-existing styles. Use the slot hooks for new styles.
+The `font-weights` figure accepts native attributes, including `class` and
+`style`. Use the slots below with the `font-weights-` prefix. For example,
+`[data-slot="font-weights-name"]` targets only the weight name.
 
-The `font-weights` figure contains a `font-weights-layout` with two parts.
+| Part                  | Slot suffixes                                                                    |
+| --------------------- | -------------------------------------------------------------------------------- |
+| Controls              | `controls`, `text-input`, `size-field`, `size-input`, `size-unit`, `size-slider` |
+| Specimen list         | `list`, `row`                                                                    |
+| Weight identity       | `identity`, `name`, `italic`, `value`                                            |
+| Type scale references | `usage`, `usage-label`, `usage-style`, `usage-link`                              |
+| Specimen              | `preview`, `sample`                                                              |
 
-- `font-weights-list` contains one `font-weights-item` per weight. The
-  `font-weights-option` label wraps the `font-weights-radio` radio,
-  `font-weights-name`, optional `font-weights-italic` and the `font-weights-value` badge.
-  Use `[data-slot="font-weights-option"]:has(:checked)` for the selected label.
-- `font-weights-preview` contains one shared `font-weights-sample`. The
-  `.weights__sample` class now lives here, outside the list. Each weight with
-  matching styles has its own `font-weights-usage` paragraph directly below the
-  sample in the same grid cell. Only the selected weight’s paragraph is visible.
-  Each paragraph contains a `font-weights-usage-label` and one
-  `font-weights-usage-style` per style.
+The controls appear when JavaScript loads. The size slider keeps the shared
+`slider-control`, `slider-track`, `slider-range` and `slider-thumb` slots inside
+`font-weights-size-slider`. The `value` badge displays the numeric weight.
+The `italic` label and `usage` paragraph appear only when applicable.
+
+The preview clips the sample to a single line. With JavaScript, `data-overflow`
+on the preview enables a fade at the trailing edge when the text is too wide.
+Set `--preview-size` on the figure to change the starting size. Readers can
+still adjust it with the controls.
+
+```mdx
+<FontWeights class="compact-weights" style="--preview-size: 36px" />
+```
+
+```css
+.compact-weights [data-slot="font-weights-row"] {
+  padding-block: var(--space-s);
+}
+
+.compact-weights [data-slot="font-weights-usage-link"][href] {
+  text-decoration-color: currentColor;
+}
+```
+
+A usage link carries `data-type-scale-target` with the matching style ID.
+Only links with a matching scale entry on the page receive an `href`.
+
+#### Migrating from the weight selector
+
+The figure now contains the controls and list directly. Each row has its own
+preview and usage information. Remove selectors for `font-weights-radio` and
+`:checked` because all weights are visible together.
+
+| Previous selector                    | Replacement              |
+| ------------------------------------ | ------------------------ |
+| `font-weights-layout`                | `font-weights`           |
+| `.weights`                           | `font-weights-list`      |
+| `.weights__row`, `font-weights-item` | `font-weights-row`       |
+| `font-weights-option`                | `font-weights-identity`  |
+| `.weights__value`                    | `font-weights-value`     |
+| `.weights__sample`                   | `font-weights-sample`    |
+| `data-type-style-id`                 | `data-type-scale-target` |

@@ -142,6 +142,8 @@ const typographySchema = z
     leading: z.string().default("Leading"),
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
+    weightPreview: z.string().default("Type to preview"),
+    weightSize: z.string().default("Font size in pixels"),
     weightSample: z.string().default("The shape of words"),
     weightScaleStyles: z.string().default("Used in"),
     weightStyleSeparator: z.string().default(","),
