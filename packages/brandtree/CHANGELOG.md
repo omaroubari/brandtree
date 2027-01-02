@@ -1,5 +1,11 @@
 # brandtree
 
+## 0.6.3
+
+### Patch Changes
+
+- bdb0a23: Update the npm description and homepage and show where to edit the first page after running `brandtree init`.
+
 ## 0.6.2
 
 ### Patch Changes
