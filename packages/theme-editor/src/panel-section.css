@@ -1,0 +1,186 @@
+.panel-heading {
+  position: relative;
+  --tooltip-size: 24px;
+}
+.panel-heading:has(> [data-slot="select-trigger"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-block: 3px;
+}
+.panel-heading [data-slot="collapsible-trigger"],
+.panel-content {
+  padding: var(--section-padding) var(--section-inset);
+}
+.panel-content {
+  /* Anchor absolute descendants, including screen-reader labels, inside the panel. */
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-padding);
+}
+.panel-scroll
+  > .panel-section
+  > .panel-heading:has([data-slot="tooltip-trigger"])
+  .disclosure {
+  margin-inline-start: var(--tooltip-size);
+}
+.panel-heading [data-slot="tooltip-trigger"] {
+  position: absolute;
+  inset-inline-end: calc(var(--section-inset) + 20px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--tooltip-size);
+  height: var(--tooltip-size);
+  min-height: 0;
+  padding: 5px;
+  border-radius: 5px;
+  color: var(--quiet);
+}
+.panel-content .panel-heading [data-slot="tooltip-trigger"] {
+  inset-inline-end: 0;
+}
+.panel-tooltip {
+  --foreground: CanvasText;
+  --background: Canvas;
+  font-family: "DM Sans", system-ui, sans-serif;
+  max-width: min(17rem, calc(100vw - 24px));
+}
+.panel-section {
+  border-top: 1px solid var(--line);
+}
+.panel-heading [data-slot="collapsible-trigger"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: start;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: background-color 120ms;
+}
+.panel-heading [data-slot="collapsible-trigger"]:hover {
+  background: var(--wash);
+}
+.panel-label {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 8px;
+  margin-inline-end: auto;
+}
+.panel-heading [data-slot="collapsible-trigger"] small {
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+}
+.panel-heading [data-slot="collapsible-trigger"] > .disclosure {
+  flex: none;
+  color: var(--quiet);
+  width: 16px;
+  height: 16px;
+  transform: rotate(var(--closed-angle, 0deg));
+}
+.panel-heading
+  [data-slot="collapsible-trigger"][aria-expanded="true"]
+  > .disclosure {
+  transform: rotate(var(--open-angle, 180deg));
+}
+
+/* Nested groups read as an outline. The guide starts under the caret. */
+.panel-content .panel-section {
+  --closed-angle: -90deg;
+  --open-angle: 0deg;
+  border: 0;
+}
+.panel-content .panel-section + .panel-section {
+  margin-block-start: calc(-1 * var(--section-padding));
+}
+.panel-content .panel-heading [data-slot="collapsible-trigger"] {
+  gap: 6px;
+  padding: 6px 8px 6px 2px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+}
+.panel-content
+  .panel-heading:has([data-slot="tooltip-trigger"])
+  [data-slot="collapsible-trigger"] {
+  padding-inline-end: calc(var(--tooltip-size) + 4px);
+}
+.panel-content .panel-heading [data-slot="collapsible-trigger"] > .disclosure {
+  order: -1;
+  width: 12px;
+  height: 12px;
+}
+.panel-content
+  .panel-heading
+  [data-slot="collapsible-trigger"][aria-expanded="true"] {
+  background: var(--wash);
+}
+.panel-content .panel-label {
+  flex: 1;
+  margin-inline-end: 0;
+}
+.panel-content .panel-label small {
+  margin-inline-start: auto;
+}
+.panel-content .panel-content {
+  margin-block: 4px 6px;
+  margin-inline-start: 8px;
+  padding-block: 4px;
+  /* Leave room for focus outlines inside the animated clipping boundary. */
+  padding-inline: 11px 4px;
+  border-inline-start: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel-section {
+    --panel-transition: 180ms ease-out;
+  }
+  .panel-heading [data-slot="collapsible-trigger"] > .disclosure {
+    transition: transform var(--panel-transition);
+  }
+  .panel-section > [data-slot="collapsible-content"] {
+    height: var(--collapsible-panel-height);
+    overflow: hidden;
+    transition: height var(--panel-transition);
+  }
+  .panel-section
+    > [data-slot="collapsible-content"]:is(
+      [data-starting-style],
+      [data-ending-style]
+    ) {
+    height: 0;
+  }
+}
+
+.panel-label > span,
+.panel-label small {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-label > span:has(~ small) {
+  flex: none;
+  max-width: 60%;
+}
+.panel-heading .section-icon {
+  flex: none;
+}
+.panel-label .modified,
+.field .modified {
+  flex: none;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: CanvasText;
+}

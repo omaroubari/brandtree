@@ -1,0 +1,428 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/DMSans-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+.chrome {
+  color-scheme: light;
+  --foreground: CanvasText;
+  --primary: CanvasText;
+  --primary-foreground: Canvas;
+  --mono: ui-monospace, "SFMono-Regular", monospace;
+  --background: Canvas;
+  --muted-foreground: var(--quiet);
+  --muted: var(--wash);
+  --border: var(--line);
+  --input: var(--line);
+  --ring: CanvasText;
+  --accent: var(--wash);
+  --accent-foreground: CanvasText;
+  --popover: Canvas;
+  --popover-foreground: CanvasText;
+  --line: color-mix(in srgb, CanvasText 12%, Canvas);
+  --wash: color-mix(in srgb, CanvasText 5%, Canvas);
+  --quiet: color-mix(in srgb, CanvasText 62%, Canvas);
+  background: Canvas;
+  color: CanvasText;
+  font:
+    13px/1.45 "DM Sans",
+    system-ui,
+    sans-serif;
+}
+:root[data-theme="dark"] .chrome {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chrome {
+    color-scheme: dark;
+  }
+}
+.chrome button,
+.chrome input[type="color"] {
+  cursor: pointer;
+}
+.chrome .row,
+.chrome .actions,
+.chrome strong,
+header.chrome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chrome .row,
+header.chrome {
+  justify-content: space-between;
+}
+.chrome strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.chrome
+  button:where(:not([data-slot="collapsible-trigger"], [data-slot="switch"])) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 8px;
+  min-height: 32px;
+  padding: 5px 9px;
+  font: inherit;
+  font-weight: 500;
+}
+.chrome button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.chrome
+  button:enabled:hover:where(
+    :not([data-slot="collapsible-trigger"], [data-slot="switch"])
+  ),
+.chrome button[aria-pressed="true"] {
+  background: var(--wash);
+}
+.chrome button.solid {
+  background: CanvasText;
+  color: Canvas;
+  padding-inline: 14px;
+}
+.chrome button.solid:hover {
+  background: var(--quiet);
+}
+.chrome small {
+  font-size: 12px;
+  color: var(--quiet);
+}
+.chrome code {
+  font: 12px/1.4 var(--mono);
+}
+.chrome :is(input, textarea) {
+  min-width: 0;
+  font-size: 13px;
+}
+.chrome [data-slot="select-trigger"] {
+  min-width: 0;
+  width: 145px;
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.chrome [data-slot="select-value"],
+.chrome [data-slot="select-value"] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chrome [data-slot="select-value"] {
+  gap: 8px;
+}
+.chrome.choices {
+  width: max-content;
+  min-width: var(--anchor-width);
+  max-width: calc(100vw - 24px);
+  max-height: min(18rem, var(--available-height));
+  padding: 4px;
+}
+.chrome.choices [data-slot="select-item"] {
+  cursor: pointer;
+  font-size: 13px;
+}
+.chrome.choices [data-slot="select-item"][data-highlighted] {
+  background: var(--wash);
+}
+.chrome.choices i,
+.chrome [data-slot="select-value"] i {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  flex-shrink: 0;
+}
+:root {
+  --editor-header: 58px;
+}
+header.chrome {
+  height: var(--editor-header);
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+}
+header.chrome strong {
+  min-width: 0;
+  gap: 10px;
+}
+header.chrome strong svg {
+  flex: none;
+}
+header.chrome strong span {
+  color: var(--quiet);
+  font-weight: 400;
+}
+header.chrome bdi {
+  color: var(--quiet);
+  font-weight: 500;
+  max-width: 20vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chrome .segments {
+  display: flex;
+  gap: 3px;
+  background: var(--wash);
+  padding: 3px;
+  width: 100%;
+  border-radius: 10px;
+}
+.chrome .segments button {
+  flex: 1;
+  text-transform: capitalize;
+  min-height: 28px;
+  height: 28px;
+  border-radius: 7px;
+  color: var(--quiet);
+}
+.chrome .segments button[aria-pressed="true"] {
+  background: Canvas;
+  color: CanvasText;
+}
+.chrome .segments button:hover {
+  color: CanvasText;
+}
+.chrome .preview-mode {
+  width: auto;
+}
+.chrome .preview-mode button {
+  padding-inline: 14px;
+}
+@media (min-width: 950px) {
+  .chrome .preview-mode {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  height: calc(100dvh - var(--editor-header));
+  grid-template-rows: minmax(0, 1fr);
+}
+.studio main,
+.panel-scroll {
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.studio main {
+  padding: clamp(20px, 3.5vw, 64px);
+  width: 100%;
+  max-width: 1150px;
+  margin-inline: auto;
+}
+aside.chrome {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  --section-padding: 8px;
+  --section-inset: 12px;
+  border-left: 1px solid var(--line);
+}
+.panel-toolbar {
+  padding: var(--section-padding) var(--section-inset);
+  display: grid;
+  gap: var(--section-padding);
+}
+.chrome .panel-toolbar button {
+  margin-inline-end: -7px;
+  color: var(--quiet);
+}
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.search > svg {
+  position: absolute;
+  left: 10px;
+  color: var(--quiet);
+}
+.chrome .search input {
+  background: var(--wash);
+  padding-inline: 32px;
+}
+.chrome .search button {
+  position: absolute;
+  right: 7px;
+}
+.config-tabs:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.tab-strip {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 0 var(--section-inset) 4px;
+  border-bottom: 1px solid var(--line);
+}
+.chrome .tab-strip button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0;
+  color: var(--quiet);
+}
+.chrome .tab-strip button:is(:hover, [aria-selected="true"]) {
+  color: CanvasText;
+}
+.tab-strip button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 2px;
+  background: currentColor;
+}
+.tab-strip .modified {
+  position: absolute;
+  inset-inline-end: 1px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: CanvasText;
+}
+.config-tabs .panel-scroll {
+  flex: 1;
+}
+.config-tabs .panel-scroll > .panel-section:first-child {
+  border-top: 0;
+}
+.config-tabs .panel-scroll[data-ending-style] {
+  display: none;
+}
+.results {
+  border-top: 1px solid var(--line);
+  padding: 15px var(--section-inset);
+  display: grid;
+  gap: 16px;
+}
+.results p {
+  color: var(--quiet);
+}
+.results .field > span {
+  font: 12px var(--mono);
+}
+.settings-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-padding);
+  min-width: 0;
+  margin-block: var(--section-padding);
+}
+.settings-group legend {
+  font-weight: 600;
+  margin-bottom: var(--section-padding);
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.field > :nth-child(2) {
+  justify-self: end;
+}
+.field:has(> [data-slot="switch"]) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* Keep the enlarged switch hit area inside the scrollable panel. */
+.panel-scroll [data-slot="switch"]::after {
+  inset-inline-end: 0;
+}
+.field .modified {
+  display: inline-block;
+  margin-inline-start: 8px;
+  vertical-align: middle;
+}
+.field > code {
+  color: var(--quiet);
+}
+.field small,
+.field.stacked > * {
+  grid-column: 1 / -1;
+}
+.field [data-slot="select-trigger"] {
+  width: 100%;
+}
+.field .optional-text {
+  min-width: 0;
+}
+.field textarea {
+  min-height: 4.5em;
+  line-height: 1.45;
+}
+@media (max-width: 850px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 40% 60%;
+  }
+  aside.chrome {
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  header.chrome {
+    padding: 0 10px;
+  }
+  header.chrome .actions {
+    gap: 0;
+  }
+  header.chrome button {
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  header.chrome .solid {
+    padding-inline: 8px;
+  }
+  header.chrome strong span,
+  header.chrome bdi {
+    display: none;
+  }
+  .panel-toolbar {
+    padding-block: 7px;
+    gap: 5px;
+  }
+}
+@media (max-width: 550px) {
+  header.chrome strong {
+    font-size: 0;
+    gap: 0;
+  }
+  .chrome .preview-mode span {
+    display: none;
+  }
+  .chrome .preview-mode button {
+    padding: 5px 9px;
+  }
+}
+@media (max-width: 360px) {
+  header.chrome strong {
+    display: none;
+  }
+  .chrome .preview-mode button {
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 560px) {
+  .panel-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+  .panel-toolbar strong {
+    display: none;
+  }
+}

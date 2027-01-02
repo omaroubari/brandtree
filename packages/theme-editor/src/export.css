@@ -1,0 +1,56 @@
+.chrome.export-dialog {
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  gap: 10px;
+}
+.export-dialog .export-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.export-dialog h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.export-dialog p {
+  margin: 0;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+.export-dialog .export-download {
+  width: 100%;
+  height: auto;
+  padding: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.export-dialog .export-download svg:last-child {
+  margin-left: auto;
+}
+.export-dialog [data-slot="select-trigger"] {
+  width: min(100%, 230px);
+}
+
+.export-dialog textarea {
+  display: block;
+  width: 100%;
+  height: clamp(8rem, 32dvh, 19rem);
+  resize: vertical;
+  padding: 0.85rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  font:
+    12px/1.65 ui-monospace,
+    monospace;
+}
+.export-dialog output {
+  display: block;
+  min-height: 1.5em;
+  margin-top: 0.4rem;
+  font-size: 12px;
+}

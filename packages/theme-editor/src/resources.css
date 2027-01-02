@@ -1,0 +1,22 @@
+.resource-fields {
+  display: contents;
+}
+.resource-fields .field:not(.stacked) {
+  grid-template-columns: 72px minmax(0, 1fr);
+}
+.resource-fields .panel-label small {
+  max-width: 48%;
+}
+.resource-accounts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-padding);
+  min-width: 0;
+}
+.resource-accounts legend {
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+.resource-accounts legend small {
+  margin-inline-start: 4px;
+}

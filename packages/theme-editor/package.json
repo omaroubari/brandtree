@@ -1,0 +1,29 @@
+{
+  "name": "@brandtree/theme-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "test": "vitest run",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/react": "^6.0.2",
+    "@base-ui/react": "^1.7.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.1.6",
+    "brandtree": "workspace:*",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^6.0.3"
+  }
+}

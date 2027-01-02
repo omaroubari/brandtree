@@ -1,0 +1,133 @@
+.chrome .logo-file {
+  display: grid;
+  grid-template-columns: min(30%, 108px) minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+}
+.logo-file .field {
+  gap: 4px;
+}
+.logo-file .field > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.logo-file .field svg {
+  color: var(--quiet);
+}
+.logo-file > img,
+.logo-file > small {
+  width: 100%;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+.logo-file > img {
+  object-fit: contain;
+  padding: 12px;
+}
+.logo-file > small {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: var(--wash);
+  gap: 3px;
+}
+.logo-legend {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--section-padding);
+}
+.logo-legend code {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+.logo-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--section-padding);
+}
+.logo-columns .field {
+  gap: 4px;
+}
+.logo-columns .field > span {
+  color: var(--quiet);
+  font-size: 12px;
+}
+.chrome .logo-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+  gap: var(--section-padding);
+}
+.chrome .logo-choices button {
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--quiet);
+  font-size: 12px;
+}
+.chrome .logo-choices button:is(:enabled:hover, [aria-pressed="true"]) {
+  background: transparent;
+}
+.chrome .logo-choices button[aria-pressed="true"] {
+  color: CanvasText;
+  font-weight: 600;
+}
+.logo-pair {
+  display: grid;
+  place-items: center;
+  height: 68px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, CanvasText 12%, transparent);
+}
+.logo-choices button[aria-pressed="true"] .logo-pair {
+  outline: 2px solid color-mix(in oklab, var(--ring) 50%, transparent);
+  outline-offset: 2px;
+}
+.logo-mask {
+  width: min(68%, 96px);
+  height: 28px;
+  background: currentColor;
+  mask: center / contain no-repeat;
+}
+.logo-pair > i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chrome .logo-choices button:hover {
+    color: CanvasText;
+  }
+  .logo-choices button[aria-pressed="false"]:hover .logo-pair {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, CanvasText 28%, transparent);
+  }
+}
+.logo-caption {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  line-height: 16px;
+}
+.logo-caption bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.logo-caption .modified {
+  align-self: center;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: CanvasText;
+}
