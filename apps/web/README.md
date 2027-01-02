@@ -396,8 +396,8 @@ serialization rules apply. Pass only the serializable data the island needs;
 `Figure`, `SpecList`, `Callout`. For grouped content without a split layout, use
 normal MDX flow rather than wrapping it in `Block`.
 
-**Colour** — `ColorPalette`, `ColorScale` (config-defined Tailwind-style
-shades), `ColorSwatch`, `ContrastMatrix` (every pairing measured against WCAG,
+**Colour** — `ColorPalette`, `ColorScale` (configured families and custom
+shade maps), `ColorSwatch`, `ContrastMatrix` (every pairing measured against WCAG,
 failures struck through).
 
 **Type** — `TypeSpecimen`, `FontWeights`, `Glyphs`, `TypeScale` (renders each

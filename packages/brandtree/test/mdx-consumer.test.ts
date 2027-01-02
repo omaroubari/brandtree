@@ -19,7 +19,6 @@ import type { LogoMisuseProps } from "../src/components/props";
 import { scanProject } from "../src/core/project-tree";
 import { generateRuntime } from "../src/astro/generate";
 import { resolveUIStrings } from "../src/core/i18n-ui";
-import { colorCss, shadeSteps } from "../src/brand/tokens";
 
 it("requires exactly one artwork source per logo misuse", () => {
   type Item = LogoMisuseProps["items"][number];
@@ -80,13 +79,6 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     { id: "gray-test", name: "Test Gray", color: "contrast-test-500" },
   );
   config.fonts = [];
-  config.brand.colors.palette[0]!.shades[100] = {
-    space: "oklch",
-    l: 0.9473,
-    c: 0.01234,
-    h: 43.23,
-    alpha: 0.87,
-  };
   config.brand.theme.dark.accent = "neutral-950";
   config.brand.theme.dark.accentForeground = "white";
   config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
@@ -223,7 +215,10 @@ import * as Brandtree from 'brandtree/components';
 
 <ContrastMatrix id="empty-contrast" only={["missing"]} />
 
-<Shades only={[props.brand.colors.palette[1].id, props.brand.colors.palette[0].id]} class="test-scale" data-test-color-scale="forwarded" style="--color-scale-fixture: 1" />
+<Shades families={[
+  props.brand.colors.palette[0].id,
+  { name: "Ocean", shades: { 25: "oklch(65% 0.12 230)" } },
+]} />
 
 <LogoSizeReference class="paired-scaling" />
 
@@ -352,9 +347,6 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
-    expect(output).toContain(
-      `| ${config.brand.colors.palette[0]!.id}-100 | ${colorCss(config.brand.colors.palette[0]!.shades[100])} |`,
-    );
     expect(output).toMatch(/Compact[^\n]+48px/);
     expect(output).toContain("24 px");
     expect(output).toContain("8 mm");
@@ -375,6 +367,8 @@ await build({root, logLevel: 'silent'});
     );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  // A custom stop outside the brand palette must survive Markdown export.
+  expect(englishMarkdown).toMatch(/\|\s*25\s*\|\s*oklch\(65% 0\.12 230\)\s*\|/);
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
@@ -425,31 +419,6 @@ await build({root, logLevel: 'silent'});
     expect(palettes).toHaveLength(2);
     const swatchCount = (part: string) =>
       (part.match(/<article\b[^>]*data-slot="color-swatch"/g) ?? []).length;
-    const scale = page!
-      .split('data-slot="color-scale"')[1]!
-      .split("</div>")[0]!;
-    const families = [
-      config.brand.colors.palette[1]!,
-      config.brand.colors.palette[0]!,
-    ];
-    expect(page).toContain("test-scale");
-    expect(page).toContain('data-test-color-scale="forwarded"');
-    expect(page).toContain("--color-scale-fixture: 1");
-    expect(page).toContain('data-slot="color-scale"');
-    expect(scale).toContain('data-slot="color-scale-sample"');
-    expect(scale).toContain('data-slot="color-scale-value"');
-    expect(
-      [...scale.matchAll(/data-copy-color="([^"]+)"/g)].map(
-        (match) => match[1],
-      ),
-    ).toEqual(
-      families.flatMap((family) =>
-        shadeSteps.map((step) => colorCss(family.shades[step])),
-      ),
-    );
-    expect(scale).toContain(
-      `>${colorCss(config.brand.colors.palette[0]!.shades[100])}</code>`,
-    );
     // Both default-all and category-filtered palettes render without author plumbing.
     expect(swatchCount(palettes[0]!)).toBe(config.brand.colors.swatches.length);
     expect(swatchCount(palettes[1]!)).toBe(

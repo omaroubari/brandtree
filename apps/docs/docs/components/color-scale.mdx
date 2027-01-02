@@ -1,11 +1,12 @@
 ---
 title: Color Scale
-description: Display the published shade stops for each configured palette family.
+description: Compare configured colour families and custom shades in a single grid.
 sidebar:
   order: 16
 ---
 
 import previewCode from "../../snippets/color-scale.mdx?raw";
+import customCode from "../../snippets/color-scale-custom.mdx?raw";
 import variantCode from "../../snippets/color-scale-selected.mdx?raw";
 
 <ComponentPreview path="color-scale" code={previewCode} />
@@ -21,40 +22,54 @@ Display all families from
 
 ## Examples
 
-### Show every shade family
-
-The opening preview omits `only`, so every configured palette family appears in
-configuration order. Each family supplies its own eleven published shade values.
-
-```mdx
-<ColorScale />
-```
-
 ### Select and order families
 
-Pass palette family IDs to `only` in display order. This example takes the first
-two configured families and reverses their order.
+Pass IDs from `brand.colors.palette` in display order. This example puts blue
+before neutral.
 
 <ComponentPreview path="color-scale-selected" code={variantCode} />
 
+### Compare custom families
+
+Give each family a `name` and a `shades` object with numeric stops and CSS colour
+strings. The grid sorts all stops numerically and leaves missing cells empty.
+Forest has no shade at 300, so that cell has no copy button.
+
+<ComponentPreview path="color-scale-custom" code={customCode} />
+
+### Mix configured and custom families
+
+```mdx
+<ColorScale
+  families={[
+    "neutral",
+    { name: "Ocean", shades: { 25: "#eefaff", 500: "oklch(65% 0.12 230)" } },
+  ]}
+/>
+```
+
+Custom families belong to this instance. They do not add tokens to the brand
+configuration. Markdown exports include just the supplied shades for each family.
+
 ## Selection behavior
 
-Family IDs come from `brand.colors.palette`, rather than the named swatches in
-`brand.colors.swatches`. An unknown family ID throws an error; `only={[]}`
-displays no shade families.
+Omit `families` to show the entire palette in configuration order. Pass
+`families={[]}` to hide the grid. Unknown family IDs throw an error. If you
+previously used `only` on ColorScale, rename it to `families`.
 
-Each family displays its eleven published stops from `50` through `950` in
-inline reading order. The rail wraps on narrower layouts, and every tile pairs
-the actual shade with its number and its CSS value. The component uses the
-configured colours directly rather than generating a new ramp or converting
-OKLCH to hex. Values stay visible without JavaScript; select a shade to copy its
-CSS value in the standard Brandtree runtime.
+On narrow screens, scroll across
+the grid to see more shades. Family names stay in view.
+
+Hover over a swatch or focus it with the keyboard to see its CSS value in a
+tooltip in browsers that support `interestfor`. You can also tap a swatch to
+see the value. In the standard Brandtree runtime,
+select a swatch to copy its configured value, including OKLCH colours.
 
 ## Styling
 
 Pass native attributes such as `id`, `class`, `style` and `aria-describedby`
 to the root. Use [the public slot hooks](/styling#style-built-in-exhibits) to
-customize the family rail, colour field or printed value independently.
+customize the grid, swatch or revealed value independently.
 
 ## API reference
 
@@ -72,10 +87,10 @@ customize the family rail, colour field or printed value independently.
       description:
         "Override interface strings for this component. Supplied automatically in Brandtree MDX.",
     },
-    only: {
-      type: "string[]",
+    families: {
+      type: "readonly (string | ColorScaleFamily)[]",
       description:
-        "Limit and order shade families by id. Defaults to every configured scale.",
+        "Palette IDs or objects shaped like { name: string, shades: Record<number, string> }. Defaults to the configured palette.",
     },
     class: {
       type: "string",
