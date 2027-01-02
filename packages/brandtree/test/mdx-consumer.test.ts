@@ -78,6 +78,18 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     { id: "black-test", name: "Test Black", color: "black" },
     { id: "gray-test", name: "Test Gray", color: "contrast-test-500" },
   );
+  // Exercise root defaults on chapters while leaving the English homepage unstyled.
+  await writeFile(
+    join(root, "theme.css"),
+    `:root:has([data-cover="chapter"]) {
+      --cover-background: var(--color-neutral-100);
+      --cover-foreground: black;
+    }
+    [data-slot="page-shell"][data-route="/en/dark"] {
+      --cover-background: white;
+      --cover-foreground: black;
+    }`,
+  );
   config.fonts = [];
   config.brand.theme.light.accent = "black";
   config.brand.theme.light.accentForeground = "white";
@@ -272,7 +284,7 @@ import * as Brandtree from 'brandtree/components';
   );
   await writeFile(
     join(root, "content/en/collision.mdx"),
-    `---\ntitle: Collision\n---\nimport ColorPalette from '../../components/Unrelated.astro';\n\n<ColorPalette />`,
+    `---\ntitle: Collision\ncover:\n  foreground: neutral-950\n---\nimport ColorPalette from '../../components/Unrelated.astro';\n\n<ColorPalette />`,
   );
   await mkdir(join(root, "content/en/nested"));
   await writeFile(
@@ -941,6 +953,13 @@ async function checkLogoMisuse(page: Page) {
   await image.evaluate((img: HTMLImageElement) => img.decode());
 }
 
+function triggerColors(trigger: Locator) {
+  return trigger.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.color, style.borderTopColor, style.backgroundColor];
+  });
+}
+
 async function checkIndexCover(page: Page, dist: string) {
   const url = "http://localhost/index-cover";
   await page.route(url, (route) =>
@@ -979,8 +998,9 @@ async function checkIndexCover(page: Page, dist: string) {
 
 async function checkCoverToggle(page: Page, dist: string) {
   const trigger = page.locator('[data-slot="sidebar-trigger"]');
-  for (const slug of ["nested/plain", "light", "dark"]) {
+  for (const slug of ["dark", "nested/plain", "light", "collision"]) {
     const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    expect(html).not.toContain('data-slot="index-cover-title"');
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       for (const theme of [
@@ -1010,24 +1030,40 @@ async function checkCoverToggle(page: Page, dist: string) {
           el.style.transition = "none";
         });
         const [ink, background] = await page
-          .locator(".opener")
+          .locator('[data-slot="chapter-cover"]')
           .evaluate((el) => {
             const style = getComputedStyle(el);
             return [style.color, style.backgroundColor] as const;
           });
-        const colors = () =>
-          trigger.evaluate((el) => {
-            const style = getComputedStyle(el);
-            return [style.color, style.borderTopColor, style.backgroundColor];
-          });
-        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
+        if (slug === "light") {
+          expect([background, ink]).toEqual([
+            "rgb(255, 255, 255)",
+            "rgb(9, 9, 11)",
+          ]);
+        } else if (slug === "dark") {
+          // An authored background and automatic foreground beat route CSS.
+          expect([background, ink]).toEqual([
+            "rgb(9, 9, 11)",
+            "rgb(255, 255, 255)",
+          ]);
+        } else {
+          expect([background, ink]).toEqual([
+            "rgb(244, 244, 245)",
+            slug === "collision" ? "rgb(9, 9, 11)" : "rgb(0, 0, 0)",
+          ]);
+        }
+        expect(await triggerColors(trigger)).toEqual([
+          ink,
+          ink,
+          "rgba(0, 0, 0, 0)",
+        ]);
         await page.keyboard.press("Tab");
         await trigger.focus();
         expect(
           await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
         ).toContain(ink);
         await trigger.hover();
-        expect(await colors()).toEqual([background, ink, ink]);
+        expect(await triggerColors(trigger)).toEqual([background, ink, ink]);
 
         await page.mouse.move(0, 0);
         await page.setViewportSize({ width: 375, height: 800 });
@@ -1038,9 +1074,12 @@ async function checkCoverToggle(page: Page, dist: string) {
               const style = getComputedStyle(el);
               return [style.color, style.borderBottomColor];
             });
-          expect((await colors()).slice(0, 2)).toEqual(bar);
+          expect((await triggerColors(trigger)).slice(0, 2)).toEqual(bar);
         } else {
-          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
+          expect((await triggerColors(trigger)).slice(0, 2)).toEqual([
+            ink,
+            ink,
+          ]);
         }
       }
     }

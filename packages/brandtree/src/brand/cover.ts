@@ -47,7 +47,8 @@ export function resolveCover(
     }
   }
 
-  let color = paletteForeground?.css ?? "var(--accent-foreground)";
+  // Leave inherited fields unset so the shell can pick up consumer CSS.
+  let color = paletteForeground?.css;
   if (!paletteBackground) {
     for (const mode of ["light", "dark"] as const) {
       const theme = brand.theme[mode];
@@ -66,7 +67,10 @@ export function resolveCover(
   }
 
   return {
-    colors: { background: paletteBackground?.css ?? "var(--accent)", color },
+    colors:
+      color === undefined
+        ? undefined
+        : { background: paletteBackground?.css, color },
     diagnostics,
   };
 }
