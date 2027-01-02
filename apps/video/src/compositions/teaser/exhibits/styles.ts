@@ -11,3 +11,13 @@ export const mono: CSSProperties = {
   fontSize: 18,
   color: "var(--muted)",
 };
+
+// The swatch starts as a square grid cell and ends as a comparison card.
+export function comparisonBorder(progress = 1) {
+  return {
+    borderStyle: "solid",
+    borderColor: "color-mix(in srgb, var(--ink) 22%, var(--surface))",
+    borderWidth: 1 + progress,
+    borderRadius: 32 * progress,
+  } as const;
+}

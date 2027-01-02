@@ -1,6 +1,7 @@
 import { Easing, Interactive, interpolate, useCurrentFrame } from "remotion";
 import type { VideoBrand } from "../../../brand/types";
 import { Canvas } from "../../../components/Canvas";
+import { comparisonBorder } from "../exhibits/styles";
 import { SyntaxCode } from "../../../components/SyntaxCode";
 
 function ProductMarkdownClipInner({ brand }: { brand: VideoBrand }) {
@@ -17,8 +18,7 @@ function ProductMarkdownClipInner({ brand }: { brand: VideoBrand }) {
           height: 560,
           padding: 40,
           boxSizing: "border-box",
-          border:
-            "1px solid color-mix(in srgb, var(--ink) 22%, var(--surface))",
+          ...comparisonBorder(),
           background: "var(--surface)",
           opacity: interpolate(frame, [4, 28], [0, 1], {
             easing: [Easing.bezier(0.22, 1, 0.36, 1)],

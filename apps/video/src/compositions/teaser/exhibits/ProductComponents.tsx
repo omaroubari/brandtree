@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { VideoBrand } from "../../../brand/types";
+import { comparisonBorder } from "./styles";
 import { ComponentGridCards } from "./ComponentGridCards";
 import {
   componentGrid,
@@ -137,6 +138,8 @@ export function ProductComponents({
   const cardScale = mix(componentGridScale, 1, translation);
   const paletteWidth = mix(paletteGridBounds.width, 760, translation);
   const cellPadding = mix(componentGrid.padding, 40, translation);
+  const border = comparisonBorder(translation);
+  const contentInset = cellPadding + border.borderWidth;
   const labelGap = 24;
   const usageSpace = brand.componentMarkdown.usage ? 88 * translation : 0;
   return (
@@ -184,7 +187,7 @@ export function ProductComponents({
             height: mix(paletteGridBounds.height, 560, translation),
             padding: cellPadding,
             opacity: paletteEntrance,
-            border: "1px solid var(--drawing-line)",
+            ...border,
             background: "var(--surface)",
             overflow: "visible",
             boxSizing: "border-box",
@@ -219,11 +222,11 @@ export function ProductComponents({
               brand={brand}
               motionAmount={1 - translation}
               translation={translation}
-              contentX={paletteX + (cellPadding + 1) * cardScale}
+              contentX={paletteX + contentInset * cardScale}
               contentY={
-                paletteY + (cellPadding + 1 + 24 + labelGap) * cardScale
+                paletteY + (contentInset + 24 + labelGap) * cardScale
               }
-              contentWidth={paletteWidth - cellPadding * 2 - 2}
+              contentWidth={paletteWidth - contentInset * 2}
               cardScale={cardScale}
             />
           </div>

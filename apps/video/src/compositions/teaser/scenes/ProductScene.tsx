@@ -65,9 +65,9 @@ export function ProductScene({
       </div>
       <Headline
         name="Semantic Markdown caption"
-        from={282}
-        durationInFrames={78}
-        entranceFrame={interpolate(frame, [282, 318], [0, 36], {
+        from={266}
+        durationInFrames={94}
+        entranceFrame={interpolate(frame, [266, 298], [0, 32], {
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
         })}
@@ -77,15 +77,15 @@ export function ProductScene({
           extrapolateRight: "clamp",
         })}
         text={
-          "Each component translates to \nsemantic markdown for your agents"
+          "Brandtree serves agent-friendly Markdown."
         }
         style={{
           position: "absolute",
           left: 160,
-          top: 140,
+          top: 182,
           width: 1600,
           zIndex: 5,
-          fontSize: 84,
+          fontSize: 80,
           fontWeight: 500,
           lineHeight: 1.12,
           textAlign: "center",

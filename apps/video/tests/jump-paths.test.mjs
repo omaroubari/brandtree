@@ -175,7 +175,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   assert.equal(channel("ComposerClip", "from", 0, sceneSource), 410);
   assert.equal(
     channel("Headline", "from", 0, sceneSource, "Agent context caption"),
-    552,
+    488,
   );
   const world = readSource("../src/compositions/teaser/World.tsx");
   assert.equal(
@@ -208,7 +208,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   );
 });
 
-test("agent caption's last word lands as the composer zoom settles", () => {
+test("the PDF is identified on entry and the full caption lands before the context zoom", () => {
   const label = "Agent context caption";
   const from = channel("Headline", "from", 0, sceneSource, label);
   const words = channel("Headline", "text", 0, sceneSource, label)
@@ -228,14 +228,25 @@ test("agent caption's last word lands as the composer zoom settles", () => {
     );
   assert.equal(headlineWordProgress(entrance(landing), words - 1), 1);
   assert.ok(headlineWordProgress(entrance(landing - 1), words - 1) < 1);
-  assert.ok(focus(landing - 1).scale < focus(landing).scale);
-  assert.equal(focus(landing).scale, focus(landing + 1).scale);
-  const world = readSource("../src/compositions/teaser/World.tsx");
-  assert.equal(
-    channel("Interactive.Div", "from", 0, world, "The product") - landing,
-    14,
-    "match the semantic Markdown reading hold",
+  const edit = readSource("../src/compositions/teaser/Launch.tsx");
+  const entry = channel("Sequence", "trimBefore", 0, edit, "PDF context cost");
+  assert.match(channel("Headline", "text", 0, sceneSource, label), /^PDFs\b/);
+  assert.ok(headlineWordProgress(entrance(entry), 0) > 0);
+  assert.equal(focus(landing).scale, 1);
+  assert.equal(focus(580).scale, 2.1);
+  const product = readSource(
+    "../src/compositions/teaser/scenes/ProductScene.tsx",
   );
+  const solution = "Semantic Markdown caption";
+  const world = readSource("../src/compositions/teaser/World.tsx");
+  const comparison =
+    channel("Sequence", "trimBefore", 0, edit, "Agent-readable swatch") -
+    channel("Interactive.Div", "from", 0, world, "The product");
+  assert.match(
+    channel("Headline", "text", 0, product, solution),
+    /^Brandtree\b/,
+  );
+  assert.equal(channel("Headline", "from", 0, product, solution), comparison);
 });
 
 test("handoff caption remains mounted through its full word entrance and a reading hold", () => {

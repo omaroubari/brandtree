@@ -122,8 +122,8 @@ for (const file of [
             );
             assert.equal(
               exitStart - complete,
-              14,
-              "match the handoff and product introduction reading hold",
+              50,
+              "hold the complete Markdown caption for the comparison",
             );
           }
           const exit = runInNewContext(

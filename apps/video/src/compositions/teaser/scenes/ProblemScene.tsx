@@ -119,22 +119,22 @@ export function ProblemScene({
       />
       <Headline
         name="Agent context caption"
-        from={552}
-        durationInFrames={90}
-        entranceFrame={interpolate(frame, [552, 580], [0, 28], {
+        from={488}
+        durationInFrames={154}
+        entranceFrame={interpolate(frame, [488, 528], [0, 40], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
         })}
         exit={0}
-        text="And it isn't agent-friendly"
+        text="PDFs can fill an agent’s context window."
         style={{
           position: "absolute",
           left: 160,
-          top: 170,
+          top: 182,
           width: 1600,
           zIndex: 5,
-          fontSize: 84,
+          fontSize: 80,
           fontWeight: 500,
           lineHeight: 1.12,
           textAlign: "center",
