@@ -23,7 +23,10 @@ newer is required by Blume.
 | `pnpm --filter docs check`      | Check types and templates.                                            |
 | `pnpm --filter docs run doctor` | Diagnose config and content.                                          |
 
-Blume serves the landing page at `/`, the handoff page at `/handoff`, and documentation at `/docs`.
+Blume serves the landing page at `/`, pricing at `/pricing`, the handoff page at `/handoff`, and documentation at `/docs`.
+Edit pilot rates and the booking link in `pricing.ts` for both service pages.
+After building, run `node --test test/pricing.test.mjs` from `apps/docs` to compare the prices in the generated HTML.
+
 The custom Astro routes live in `pages/`. Add documentation under `docs/` using Markdown or MDX with `title` and `description`
 frontmatter. The explicit sidebar in `blume.config.ts` places pages in the author workflow;
 add each new page there so it appears in navigation. Keep site-wide settings

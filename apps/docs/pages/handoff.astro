@@ -1,7 +1,7 @@
 ---
 import Layout from "../components/site/LandingLayout.astro";
+import { bookingUrl, handoffs } from "../pricing";
 
-const bookingUrl = "https://cal.com/valence/30min";
 const configuredSample = import.meta.env.BRANDTREE_HANDOFF_SAMPLE_URL?.trim();
 const sample = configuredSample?.startsWith("https://")
   ? configuredSample
@@ -23,19 +23,6 @@ const stages = [
     "Hand over one link.",
     "Your client gets a responsive guide ready to share. Your studio gets the site source for future updates.",
   ],
-];
-
-const offer = [
-  {
-    name: "Single handoff",
-    amount: "$399",
-    note: "One brand website, one revision and a source export. For the project already on your desk.",
-  },
-  {
-    name: "Studio pack",
-    amount: "$999",
-    note: "Three handoffs prepaid. Use them as your client projects are ready.",
-  },
 ];
 
 const questions = [
@@ -81,8 +68,8 @@ const questions = [
           <a class="text-link" href="#sample">See the before and after</a>
         </div>
         <p class="hero-note">
-          One site from an approved PDF costs {offer[0].amount}. We aim to send
-          the first preview within 48 hours of receiving all materials.
+          One site from an approved PDF costs {handoffs[0].amount}. We aim to
+          send the first preview within 48 hours of receiving all materials.
         </p>
       </section>
 
@@ -252,11 +239,14 @@ const questions = [
             Pilot rates include white-label delivery. Website or social
             reconstruction is scoped and quoted separately. The delivery date is
             confirmed before payment.
+            <a class="text-link" href="/pricing"
+              >Compare with the free toolkit</a
+            >
           </p>
         </div>
         <ul class="rates">
           {
-            offer.map(({ name, amount, note }) => (
+            handoffs.map(({ name, amount, note }) => (
               <li class="rate">
                 <h3>{name}</h3>
                 <p class="amount">
