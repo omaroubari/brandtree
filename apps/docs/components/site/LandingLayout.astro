@@ -25,6 +25,10 @@ const {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <meta name="description" content={description} />
+    <link
+      rel="canonical"
+      href={new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site)}
+    />
     <title>{title}</title>
     <Favicon favicon={data.config.favicon} appleIcon={data.config.appleIcon} />
     <Fonts cssVars={data.fontCssVars} />
