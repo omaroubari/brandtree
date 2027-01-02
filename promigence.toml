@@ -1,0 +1,27 @@
+# promigence.toml — the environment this repo forks from.
+# Written by `promigence init`. Build it with the image form init printed (building straight
+# from a repository is not open in this beta):
+#   promigence snapshot create --image node:24 --setup "git clone --depth 1 https://github.com/omaroubari/brandtree /work/repo && git -C /work/repo fetch --depth 1 origin 12ec042c21c63999e322f62f279578900ab095bd && git -C /work/repo checkout FETCH_HEAD" --setup "corepack enable" --setup "cd /work/repo && pnpm install --frozen-lockfile" --verify "cd /work/repo && pnpm run check" --tier medium --alias brandtree-12ec042 --wait --json
+# ecosystem: pnpm (pnpm-lock.yaml)
+# verify: package.json has a "check" script
+# scripts/promigence.sh fetches the latest main or PR head on startup.
+# When rebuilding the base, update this pin and the alias here and in the script.
+
+repo = "https://github.com/omaroubari/brandtree"
+# A branch is not a pin: this is the 40-character sha the snapshot is built at.
+commit = "12ec042c21c63999e322f62f279578900ab095bd"
+tier = "medium"
+
+# Ordered; each must exit 0.
+setup = ["pnpm install --frozen-lockfile"]
+
+# The command that decides whether the snapshot exists at all. If it does not exit 0,
+# nothing is stored (the build's time is billed).
+verify = "pnpm run check"
+
+[guards]
+# Checked by the builder before anything is stored. A failed guard names itself.
+toolchain_present = ["node", "pnpm"]
+lockfile_unchanged = "pnpm-lock.yaml"
+install_sane = true
+verify_warm_ratio = true
