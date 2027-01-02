@@ -173,6 +173,13 @@ hr {
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
+@layer components {
+  :where(:root) {
+    --cover-background: var(--accent);
+    --cover-foreground: var(--accent-foreground);
+  }
+}
+
 .page {
   flex: 1;
 }

@@ -270,7 +270,7 @@ export const scanProject = async (
     const localeDir = config.i18n?.parser === "dir" ? page.locale : "";
     const cover = pageCover(page, folderMeta.meta, sharedFolderMeta, localeDir);
     const { colors, diagnostics } = resolveCover(config.brand, page, cover);
-    if (cover) page.coverColors = colors;
+    page.coverColors = colors;
     contentDiagnostics.push(...diagnostics);
   }
 

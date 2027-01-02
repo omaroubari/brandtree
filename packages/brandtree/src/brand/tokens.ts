@@ -220,10 +220,28 @@ export function contrastGrade(
   return "Fail";
 }
 
-function schemeVars(scheme: BrandScheme): string {
-  return schemeRoles
-    .map((role) => `--${kebab(role)}: var(--color-${scheme[role]});`)
-    .join("\n\t\t");
+export function contrastingText(
+  brand: BrandConfig,
+  background: BrandColorValue,
+) {
+  return contrastRatio(background, resolveColor(brand, "black").value) >=
+    contrastRatio(background, resolveColor(brand, "white").value)
+    ? "black"
+    : "white";
+}
+
+function schemeVars(brand: BrandConfig, mode: "light" | "dark"): string {
+  const scheme: BrandScheme = brand.theme[mode];
+  const accent = resolveColor(brand, scheme.accent);
+  const lightSurface = contrastingText(brand, accent.value) === "black";
+  return [
+    ...schemeRoles.map(
+      (role) => `--${kebab(role)}: var(--color-${scheme[role]});`,
+    ),
+    // The configured accent must select the right artwork without style queries.
+    `--accent-mark-on-light: ${lightSurface ? "block" : "none"};`,
+    `--accent-mark-on-dark: ${lightSurface ? "none" : "block"};`,
+  ].join("\n\t\t");
 }
 
 function kebab(value: string): string {
@@ -251,7 +269,7 @@ export function brandStyleSheet(brand: BrandConfig): string {
     ),
   ].join("\n\t\t");
 
-  const darkScheme = `${schemeVars(brand.theme.dark)}
+  const darkScheme = `${schemeVars(brand, "dark")}
 \t\tcolor-scheme: dark;`;
 
   const localeTypography = Object.entries(brand.localeOverrides ?? {})
@@ -281,7 +299,7 @@ export function brandStyleSheet(brand: BrandConfig): string {
 \t\t--font-text: ${brand.typography.text};
 \t\t--font-mono: ${brand.typography.mono};
 
-\t\t${schemeVars(brand.theme.light)}
+\t\t${schemeVars(brand, "light")}
 
 \t\tcolor-scheme: light;
 \t}

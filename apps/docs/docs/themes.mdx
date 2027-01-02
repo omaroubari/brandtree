@@ -9,7 +9,8 @@ can follow the active theme without choosing raw colors themselves.
 
 <Steps>
   <Step title="Define the palette">
-    Add the shades you need in [Colors](/docs/colors) before using their references.
+    Add the shades you need in [Colors](/docs/colors) before using their
+    references.
   </Step>
   <Step title="Edit both schemes">
     Update the complete `light` and `dark` objects in your starter. Each needs
@@ -62,3 +63,14 @@ the system dark fallback scoped to `:root:not([data-theme='light'])`.
   Review foreground and background pairs using your contrast exhibits. A valid
   palette reference can still produce text that is difficult to read.
 </Callout>
+
+## Generated index cover
+
+The homepage uses the active theme’s `accent` and `accentForeground`. The title,
+footer and sidebar toggle share the foreground. On hover, the toggle swaps the
+cover colors. Brandtree chooses the brandmark for the accent background.
+
+To change the homepage independently, set the
+[shared cover variables](/docs/styling#cover-colors-and-the-sidebar-toggle)
+in `theme.css`. For a chapter, use [cover frontmatter](/docs/frontmatter#section-header-colors)
+to choose palette colors for that page.

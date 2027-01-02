@@ -1,17 +1,23 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig, BrandDownload } from "../../brand/schema";
+import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"ul"> {
   brand: BrandConfig;
   /** Defaults to `downloads` in the brand config. */
   items?: BrandDownload[];
-  class?: string;
+  ui?: UIStrings;
 }
 
 const {
   brand,
   items: configuredItems = brand.downloads ?? [],
   class: className,
+  "class:list": classList,
+  "data-slot": dataSlot = "downloads",
+  ui: _ui,
+  ...attrs
 } = Astro.props;
 const items = configuredItems.map(
   (item) =>
@@ -23,17 +29,27 @@ const items = configuredItems.map(
 
 {
   items.length > 0 && (
-    <ul class:list={["downloads", "escape", className]}>
+    <ul
+      {...attrs}
+      data-slot={dataSlot}
+      class:list={["escape", className, classList]}>
       {items.map((item) => (
-        <li class="downloads__item">
-          <a class="downloads__link" href={item.href} download>
-            <span class="downloads__label">{item.label}</span>
-            <span class="downloads__meta">
-              {item.format && <span class="mono">{item.format}</span>}
+        <li data-slot="downloads-item">
+          <a data-slot="downloads-link" href={item.href} download>
+            <span data-slot="downloads-label">{item.label}</span>
+            <span data-slot="downloads-meta">
+              {item.format && (
+                <span class="mono" data-slot="downloads-format">
+                  {item.format}
+                </span>
+              )}
               {item.size && (
-                <span class="mono downloads__size">{item.size}</span>
+                <span class="mono" data-slot="downloads-size">
+                  {item.size}
+                </span>
               )}
               <svg
+                data-slot="downloads-icon"
                 viewBox="0 0 16 16"
                 width="14"
                 height="14"
@@ -45,7 +61,11 @@ const items = configuredItems.map(
               </svg>
             </span>
           </a>
-          {item.note && <p class="caption downloads__note">{item.note}</p>}
+          {item.note && (
+            <p class="caption" data-slot="downloads-note">
+              {item.note}
+            </p>
+          )}
         </li>
       ))}
     </ul>
@@ -53,56 +73,59 @@ const items = configuredItems.map(
 }
 
 <style>
-  .downloads {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-  }
+  @layer components {
+    :where(ul) {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+    }
 
-  .downloads__item {
-    border-block-start: var(--rule) solid var(--border);
-    padding-block: var(--space-s);
-  }
+    :where([data-slot="downloads-item"]) {
+      border-block-start: var(--rule) solid var(--border);
+      padding-block: var(--space-s);
+    }
 
-  .downloads__item:last-child {
-    border-block-end: var(--rule) solid var(--border);
-  }
+    :where([data-slot="downloads-item"]):last-child {
+      border-block-end: var(--rule) solid var(--border);
+    }
 
-  .downloads__link {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-m);
-    text-decoration: none;
-  }
+    :where([data-slot="downloads-link"]) {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-m);
+      text-decoration: none;
+    }
 
-  .downloads__label {
-    font-family: var(--font-display);
-    font-size: var(--text-body-large);
-    line-height: var(--text-body-large--line-height);
-    letter-spacing: var(--text-body-large--letter-spacing);
-    font-weight: var(--text-body-large--font-weight);
-  }
+    :where([data-slot="downloads-label"]) {
+      font-family: var(--font-display);
+      font-size: var(--text-body-large);
+      line-height: var(--text-body-large--line-height);
+      letter-spacing: var(--text-body-large--letter-spacing);
+      font-weight: var(--text-body-large--font-weight);
+    }
 
-  .downloads__link:hover .downloads__label {
-    color: var(--primary);
-  }
+    :where([data-slot="downloads-link"]):hover
+      :where([data-slot="downloads-label"]) {
+      color: var(--primary);
+    }
 
-  .downloads__meta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-s);
-    color: var(--muted-foreground);
-    flex: none;
-  }
+    :where([data-slot="downloads-meta"]) {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-s);
+      color: var(--muted-foreground);
+      flex: none;
+    }
 
-  .downloads__size {
-    opacity: 0.7;
-  }
+    :where([data-slot="downloads-size"]) {
+      opacity: 0.7;
+    }
 
-  .downloads__note {
-    margin-block-start: 0.15rem;
-    max-width: var(--measure);
+    :where([data-slot="downloads-note"]) {
+      margin-block-start: 0.15rem;
+      max-width: var(--measure);
+    }
   }
 </style>

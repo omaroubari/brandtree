@@ -70,6 +70,187 @@ structured setting to configuration instead of hardcoding a client value in CSS.
 
 </Callout>
 
+## Override built-in styles
+
+Use documented `data-slot` attributes in `theme.css`. These selectors stay
+stable when internal classes, Astro scope IDs or the order of elements change.
+For example, give the generated homepage title more room to wrap without
+changing chapter titles:
+
+```css theme.css
+[data-slot="index-cover-title"] {
+  max-width: 12ch;
+}
+```
+
+Brandtree puts the index cover defaults in `@layer components` and uses
+`:where()` to keep selector specificity low. For normal declarations, the
+browser compares layers before selector specificity. The unlayered rule above
+wins even when Astro loads `theme.css` first. You can leave out `!important`.
+
+If your theme uses cascade layers, declare their order at the top of
+`theme.css` and put overrides in a layer after `components`. For example:
+
+```css theme.css
+@layer theme, base, components, utilities, overrides;
+
+@layer overrides {
+  [data-slot="index-cover-footer"] {
+    gap: var(--space-m);
+  }
+}
+```
+
+## Cover customization
+
+### Cover colors and the sidebar toggle
+
+To change the homepage cover and its sidebar toggle together, add this rule
+to `theme.css`. Replace `neutral-950` with a dark shade from your palette.
+
+```css theme.css
+[data-cover="index"] {
+  --cover-background: var(--color-neutral-950);
+  --cover-foreground: white;
+  --cover-surface: dark;
+}
+```
+
+The cover and toggle inherit both variables from the **page shell** (the
+document’s `<body>`). The toggle uses the foreground for its icon, border and
+focus ring, then swaps the colors on hover. On mobile pages with a table of
+contents, the toggle sits on the navigation bar and uses that bar’s colors.
+
+By default, Brandtree picks the homepage brandmark for the theme accent.
+When changing the background in CSS, set `--cover-surface` to `light` or
+`dark` to describe the **background** behind the mark. Browsers without CSS
+container style queries keep the artwork chosen for the configured accent.
+
+<Callout type="warning" title="Same homepage, different selectors">
+  `[data-cover="index"]` selects the page shell. Use it for colors shared with
+  the toggle. `[data-slot="index-cover"]` selects just the cover area. The
+  toggle sits outside that area, so it won’t inherit variables set there.
+</Callout>
+
+### Choose which pages to style
+
+| Selector                        | Where the colors apply     | Toggle follows? |
+| ------------------------------- | -------------------------- | --------------- |
+| `:root`                         | Site-wide defaults         | Yes             |
+| `[data-slot="page-shell"]`      | Every homepage and chapter | Yes             |
+| `[data-cover="index"]`          | Homepages in every locale  | Yes             |
+| `[data-cover="chapter"]`        | All chapters               | Yes             |
+| `[data-route="/en/typography"]` | One route                  | Yes             |
+| `[data-slot="index-cover"]`     | Homepage cover area only   | No              |
+| `[data-slot="chapter-cover"]`   | Chapter header only        | No              |
+
+<Callout type="tip" title="Start with :root for global defaults">
+  Put shared colors on `:root`. The page shell inherits them until a rule on the
+  shell or a chapter’s own settings supply a value. Use `data-cover` or
+  `data-route` for exceptions.
+</Callout>
+
+For example, give covers a dark default, then let chapters without authored
+colors follow the reader’s theme.
+
+```css theme.css
+:root {
+  --cover-background: var(--color-neutral-950);
+  --cover-foreground: white;
+  --cover-surface: dark;
+}
+
+[data-cover="chapter"] {
+  --cover-background: var(--background);
+  --cover-foreground: var(--foreground);
+}
+```
+
+### Chapter covers
+
+To give **one chapter** a different pair, use
+[cover frontmatter](/docs/frontmatter#section-header-colors) or target its
+route in `theme.css`. Include the locale when present and omit the deployment
+base path.
+
+```css theme.css
+[data-route="/en/typography"] {
+  --cover-background: var(--primary);
+  --cover-foreground: var(--primary-foreground);
+}
+```
+
+**Which colors win?** Brandtree uses this order, highest priority first.
+
+1. Page frontmatter
+2. [Folder metadata](/docs/folder-metadata#cover-defaults)
+3. CSS on the page shell, including `[data-route]` and `[data-cover]` rules
+4. Global CSS on `:root`
+5. The active theme’s `--accent` and `--accent-foreground`
+
+Brandtree merges page and folder settings one field at a time. A page can
+change the text color and keep its folder’s background. The resulting colors
+are set inline on the shell, so they take precedence over normal CSS rules.
+
+| Merged chapter settings | Background     | Foreground                        |
+| ----------------------- | -------------- | --------------------------------- |
+| Neither field           | CSS default    | CSS default                       |
+| Foreground only         | CSS default    | Authored color                    |
+| Background only         | Authored color | Higher contrast of black or white |
+| Both fields             | Authored color | Authored color                    |
+
+<Callout
+  type="warning"
+  title="Automatic contrast only applies to authored backgrounds">
+  A background set in CSS leaves the existing foreground in place. Set both
+  variables together and check the result in light and dark mode. Brandtree’s
+  build-time contrast checks can’t see your CSS overrides.
+</Callout>
+
+For layout and typography, use `chapter-cover`, `chapter-cover-colophon`,
+`chapter-cover-type`, `chapter-cover-eyebrow`, `chapter-cover-title` and
+`chapter-cover-summary`.
+
+### Generated homepage slots
+
+| `data-slot`          | Element                                              |
+| -------------------- | ---------------------------------------------------- |
+| `cover-page`         | Entire generated homepage                            |
+| `index-cover`        | Cover area above the contents                        |
+| `index-cover-mark`   | Wrapper around the theme-specific brandmark          |
+| `index-cover-title`  | Document title                                       |
+| `index-cover-footer` | Brand details, document label and year               |
+| `cover-contents`     | Table of contents                                    |
+| `cover-resources`    | Wrapper for downloads and contact details            |
+| `cover-downloads`    | Downloads section, present only when downloads exist |
+| `cover-contact`      | Contact section                                      |
+
+Use these slots for individual parts:
+
+- The footer contains `index-cover-brand` (including `index-cover-name`),
+  `index-cover-document` and `index-cover-year`.
+- Section headings use `cover-contents-title`, `cover-downloads-title` and
+  `cover-contact-title`.
+- Contact details use `cover-contact-body`, `cover-contact-lead`,
+  `cover-contact-list`, `cover-contact-item` and `cover-contact-link`.
+- Each contents list uses `content-tree`. Select the top level with
+  `[data-depth="0"]` and a numbered list with `[data-numbered]`.
+  Each `content-tree-item` has `data-kind="page"` or `data-kind="group"`.
+  The `content-tree-link` row contains `content-tree-title` and an optional
+  `content-tree-number`. Use `a[data-slot="content-tree-link"]` for clickable rows.
+- The `downloads` list contains `downloads-item`, `downloads-link`,
+  `downloads-label`, `downloads-meta` and `downloads-icon`. Optional parts
+  include `downloads-format`, `downloads-size` and `downloads-note`.
+
+Scope a reusable component to its section to leave instances in MDX alone.
+For example, center the download label and metadata vertically on the homepage:
+
+```css theme.css
+[data-slot="cover-downloads"] [data-slot="downloads-link"] {
+  align-items: center;
+}
+```
+
 ## Style built-in exhibits
 
 [Grid](/docs/components/grid) exposes `data-slot="grid"` at the root and
