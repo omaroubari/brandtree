@@ -8,7 +8,7 @@ From the repository root:
 
 ```sh
 pnpm install --prefer-offline --network-concurrency=4 --fetch-timeout=600000 --fetch-retries=5
-pnpm docs:dev
+pnpm --filter docs dev
 ```
 
 The app uses port 4323 so it can run alongside the brand site. Node.js 22.19 or
@@ -16,9 +16,9 @@ newer is required by Blume.
 
 | Command                                                          | Purpose                                                               |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `pnpm docs:dev`                                                  | Start the docs app with hot reload.                                   |
+| `pnpm --filter docs dev`                                         | Start the docs app with hot reload.                                   |
 | `pnpm --filter brandtree build && pnpm --filter docs build`      | Build the Cloudflare Worker and static assets into `apps/docs/dist/`. |
-| `pnpm docs:preview`                                              | Preview the production build.                                         |
+| `pnpm --filter docs preview`                                     | Preview the production build.                                         |
 | `pnpm --filter brandtree build && pnpm --filter docs run deploy` | Build the framework and docs, then deploy to Cloudflare Workers.      |
 | `pnpm --filter docs check`                                       | Check types and templates.                                            |
 | `pnpm --filter docs run doctor`                                  | Diagnose config and content.                                          |
@@ -87,7 +87,11 @@ pnpm --filter docs exec wrangler deploy --dry-run
 pnpm --filter docs exec wrangler dev --port 8787
 ```
 
-Use full Git history for production builds. After Blume generates the sitemap,
+Check `git rev-parse --is-shallow-repository` before the production build.
+If it returns `true`, fetch history with `git fetch --unshallow origin`
+or configure your checkout to fetch all commits.
+
+After Blume generates the sitemap,
 the docs build fills missing `lastmod` values from the latest commit that added
 or modified each route's Astro or Markdown source. Dates use UTC. A shallow
 boundary, unavailable history or an untracked page supplies no date. For a
