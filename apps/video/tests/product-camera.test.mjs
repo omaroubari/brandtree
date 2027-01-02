@@ -61,17 +61,22 @@ const projected = (point, pose) => {
   };
 };
 
-test("the grid creeps, accelerates into a sweep, then returns smoothly to drift", () => {
-  const speed = (frame) => (camera(frame).zoom - camera(frame + 0.001).zoom) / 0.001;
-  const creep = speed(734);
-  const peak = Math.max(...Array.from({ length: 48 }, (_, i) => speed(754 + i)));
-  assert.ok(creep > 0);
-  assert.ok(peak > creep * 4, "the middle noticeably opens up beyond the creep");
-  assert.ok(speed(766) > speed(758), "the sweep accelerates");
-  assert.ok(speed(790) < speed(782), "the sweep decelerates before the final word lands");
-  assert.ok(Math.abs(speed(814) - creep) < 1e-8, "the reading hold returns to a gentle drift");
-  for (const join of [754, 802]) {
-    assert.ok(Math.abs(speed(join - 0.001) - speed(join)) < 1e-5, `no speed jump at ${join}`);
+test("the grid pulls back with the headline and eases into the reading hold", () => {
+  const start = 726;
+  const caption = start + 8;
+  const landed = caption + headlineWordFrames + 4 * headlineStaggerFrames;
+  const zooms = Array.from({ length: 135 }, (_, i) => camera(start + i).zoom);
+  const speeds = zooms.slice(1).map((zoom, i) => zooms[i] - zoom);
+  const peak = Math.max(...speeds);
+  const fastestFrame = start + speeds.indexOf(peak);
+  assert.ok(fastestFrame > caption && fastestFrame < landed);
+  assert.ok(speeds[0] > peak / 2, "the opening must already be moving");
+  const travel = zooms[0] - zooms.at(-1);
+  const revealed = (zooms[0] - zooms[landed - start]) / travel;
+  assert.ok(revealed > 0.45 && revealed < 0.65, "share the move across the reveal and reading hold");
+  for (let i = 1; i < speeds.length; i++) {
+    assert.ok(Math.abs(speeds[i] - speeds[i - 1]) < peak * 0.04, "no sudden speed changes");
+    if (start + i >= landed) assert.ok(speeds[i] <= speeds[i - 1]);
   }
 });
 
@@ -98,7 +103,7 @@ test("the drift keeps moving through the full grid fade until opacity reaches ze
 
 test("live camera preserves the problem and product travel outside the component shot", () => {
   const options = {
-    easing: Easing.bezier(0.65, 0, 0.35, 1),
+    easing: Easing.bezier(0.44, 0, 0.34, 1),
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   };

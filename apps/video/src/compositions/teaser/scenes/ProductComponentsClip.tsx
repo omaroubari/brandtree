@@ -6,12 +6,10 @@ import {
   type ProductComponentsProps,
 } from "../exhibits/ProductComponents";
 
-function ComponentsMotionInner(
-  props: Omit<ProductComponentsProps, "pressed"> & { press: number },
-) {
+function ComponentsMotionInner(props: ProductComponentsProps) {
   return (
     <Canvas brand={props.brand} transparent overflow="visible">
-      <ProductComponents {...props} pressed={props.press >= 0.5} />
+      <ProductComponents {...props} />
     </Canvas>
   );
 }
@@ -59,38 +57,6 @@ const ComponentsMotion = Interactive.create({
       description: "Exhibit detail loop clock (frames)",
       hiddenFromList: false,
     },
-    cursor: {
-      type: "number",
-      default: 0,
-      min: 0,
-      max: 1,
-      description: "Copy cursor approach",
-      hiddenFromList: false,
-    },
-    hover: {
-      type: "number",
-      default: 0,
-      min: 0,
-      max: 1,
-      description: "Swatch hover",
-      hiddenFromList: false,
-    },
-    press: {
-      type: "number",
-      default: 0,
-      min: 0,
-      max: 1,
-      description: "Copy press",
-      hiddenFromList: false,
-    },
-    feedback: {
-      type: "number",
-      default: 0,
-      min: 0,
-      max: 1,
-      description: "Copied circle icon",
-      hiddenFromList: false,
-    },
     translation: {
       type: "number",
       default: 0,
@@ -118,32 +84,6 @@ function ProductComponentsClipInner({ brand }: { brand: VideoBrand }) {
       libraryEntrance={1}
       microFrame={interpolate(frame, [0, 46, 92, 122], [0, 46, 46, 76], {
         easing: Easing.linear,
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      })}
-      cursor={interpolate(Math.min(frame, 118) % 64, [0, 16, 56, 64], [0, 1, 1, 0], {
-        easing: Easing.bezier(0.65, 0, 0.35, 1),
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      })}
-      hover={interpolate(Math.min(frame, 118) % 64, [16, 19, 56, 64], [0, 1, 1, 0], {
-        easing: Easing.linear,
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      }) * interpolate(frame, [117, 118], [1, 0], {
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      })}
-      press={interpolate(Math.min(frame, 118) % 64, [21, 22, 26], [0, 1, 0], {
-        easing: Easing.step1,
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      })}
-      feedback={interpolate(Math.min(frame, 118) % 64, [26, 32, 56, 64], [0, 1, 1, 0], {
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
-        extrapolateLeft: "clamp",
-        extrapolateRight: "clamp",
-      }) * interpolate(frame, [117, 118], [1, 0], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })}

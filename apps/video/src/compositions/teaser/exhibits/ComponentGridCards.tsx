@@ -73,7 +73,7 @@ function CardContent({
 }
 
 function LogoColorways({ brand }: AnimatedBrandProps) {
-  // Colorways keep cycling while the shared detail clock pauses for the copy action.
+  // Colorways keep cycling independently of the shared detail clock.
   const frame = useCurrentFrame();
   const ways = brand.logo.colorways;
   const way = ways[Math.floor(loopPhase(frame) * ways.length)];

@@ -268,7 +268,7 @@ function ComposerClipInner({ brand }: { brand: VideoBrand }) {
           inset: 0,
           transformOrigin: "1180px 753px",
           scale: interpolate(frame, [128, 170], [1, 2.1], {
-            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            easing: Easing.bezier(0.44, 0, 0.34, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -277,13 +277,13 @@ function ComposerClipInner({ brand }: { brand: VideoBrand }) {
             [128, 170],
             ["0px 0px", "-220px -113px"],
             {
-              easing: Easing.bezier(0.65, 0, 0.35, 1),
+              easing: Easing.bezier(0.44, 0, 0.34, 1),
               extrapolateLeft: "clamp",
               extrapolateRight: "clamp",
             },
           ),
           opacity: interpolate(frame, [0, 26], [0, 1], {
-            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            easing: Easing.bezier(0.44, 0, 0.34, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),

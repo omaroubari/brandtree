@@ -35,7 +35,7 @@ export function ProductScene({
           })}
           exit={0}
           text={
-            "Use builtin interactive\ncomponents to showcase\nyour brand's primitives"
+            "Interactive brand\ncomponents, built in."
           }
           style={{
             opacity: interpolate(frame, [250, 266], [1, 0], {
@@ -52,7 +52,7 @@ export function ProductScene({
             }),
             position: "absolute",
             left: 312,
-            top: 392,
+            top: 440,
             width: 1296,
             zIndex: 5,
             fontSize: 88,

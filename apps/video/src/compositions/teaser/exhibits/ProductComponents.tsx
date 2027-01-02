@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import type { VideoBrand } from "../../../brand/types";
-import { PointerCursor } from "./PointerCursor";
 import { ComponentGridCards } from "./ComponentGridCards";
 import {
   componentGrid,
@@ -17,43 +16,8 @@ export function componentSwatches(brand: VideoBrand) {
   return primary.length ? primary : brand.swatches.slice(0, 2);
 }
 
-function CopyIcon() {
-  return (
-    <svg
-      width="26"
-      height="26"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5">
-      <rect width="14" height="14" x="8" y="8" rx="2" />
-      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-    </svg>
-  );
-}
-
-function CopiedIcon() {
-  return (
-    <svg
-      width="26"
-      height="26"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      aria-hidden="true">
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8 12 3 3 5-6" />
-    </svg>
-  );
-}
-
-/** Like ColorSwatch, the whole field copies its source CSS value. No clipboard side effects. */
 function Palette({
   brand,
-  hover,
-  pressed,
-  feedback,
   motionAmount,
   translation,
   contentX,
@@ -62,9 +26,6 @@ function Palette({
   cardScale,
 }: {
   brand: VideoBrand;
-  hover: number;
-  pressed: boolean;
-  feedback: number;
   motionAmount: number;
   translation: number;
   contentX: number;
@@ -93,7 +54,7 @@ function Palette({
       {swatches.map((swatch, index) => (
         <div
           key={swatch.name}
-          data-copy-color={swatch.color}
+          data-swatch-color={swatch.color}
           data-stationary-swatch={index > 0 ? "true" : undefined}
           style={{
             position: "absolute",
@@ -124,40 +85,14 @@ function Palette({
             display: "flex",
             flexDirection: "column",
             borderRadius: "24px",
-            filter:
-              index === 0
-                ? `brightness(${pressed ? 0.97 : 1 + hover * 0.05})`
-                : undefined,
           }}>
           <div
             style={{
               fontSize: index === 0 ? 30 + 18 * translation : 30,
               fontWeight: 500,
-              paddingRight: index === 0 ? 28 : 0,
               overflowWrap: "anywhere",
             }}>
             {swatch.name}
-          </div>
-          <div
-            data-copy-control={index === 0 ? "selected" : undefined}
-            style={{
-              position: "absolute",
-              right: 24,
-              top: 24,
-              width: 26,
-              height: 26,
-              opacity: index === 0 ? hover : 0,
-            }}>
-            <span
-              data-copy-icon
-              style={{ position: "absolute", inset: 0, opacity: 1 - feedback }}>
-              <CopyIcon />
-            </span>
-            <span
-              data-copy-success
-              style={{ position: "absolute", inset: 0, opacity: feedback }}>
-              <CopiedIcon />
-            </span>
           </div>
           <div
             style={{
@@ -182,14 +117,9 @@ export type ProductComponentsProps = {
   typeEntrance: number;
   libraryEntrance: number;
   microFrame: number;
-  cursor: number;
-  hover: number;
-  pressed: boolean;
-  feedback: number;
   translation: number;
 };
 
-/** Pure pose renderer: seeking backwards never leaves stale hover/copy state. */
 export function ProductComponents({
   brand,
   paletteEntrance,
@@ -197,10 +127,6 @@ export function ProductComponents({
   typeEntrance,
   libraryEntrance,
   microFrame,
-  cursor,
-  hover,
-  pressed,
-  feedback,
   translation,
 }: ProductComponentsProps) {
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -291,9 +217,6 @@ export function ProductComponents({
             }}>
             <Palette
               brand={brand}
-              hover={hover}
-              pressed={pressed}
-              feedback={feedback}
               motionAmount={1 - translation}
               translation={translation}
               contentX={paletteX + (cellPadding + 1) * cardScale}
@@ -317,36 +240,6 @@ export function ProductComponents({
               {brand.componentMarkdown.usage}
             </p>
           ) : null}
-        </div>
-        <div
-          data-components-pointer
-          style={{
-            position: "absolute",
-            left: mix(
-              paletteX + (paletteWidth + 80) * cardScale,
-              paletteX +
-                (cellPadding +
-                  (paletteWidth - cellPadding * 2) /
-                    componentSwatches(brand).length -
-                  37) *
-                  cardScale,
-              cursor,
-            ),
-            top: mix(
-              paletteY + (cellPadding + 24 + labelGap + 90) * cardScale,
-              paletteY + (cellPadding + 24 + labelGap + 37) * cardScale,
-              cursor,
-            ),
-            scale: cardScale,
-            transformOrigin: "top left",
-            opacity: Math.min(1, cursor * 4) * (1 - translation),
-            pointerEvents: "none",
-          }}>
-          <PointerCursor
-            ink="var(--ink)"
-            outline="var(--card)"
-            pressed={pressed}
-          />
         </div>
       </div>
     </div>

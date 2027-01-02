@@ -142,60 +142,22 @@ const pose = (frame) =>
     Object.entries(channels).map(([key, evaluate]) => [key, evaluate(frame)]),
   );
 
-test("copy waits for cursor arrival and six hover frames, then crossfades to the circle icon", () => {
-  const arrival = Array.from({ length: 241 }, (_, frame) => frame).find(
-    (frame) => channels.cursor(frame) === 1,
-  );
-  const press = Array.from({ length: 241 }, (_, frame) => frame).find(
-    (frame) => channels.press(frame) === 1,
-  );
-  assert.equal(press - arrival, 6);
-  assert.ok(channels.hover(press) > 0);
-  for (let frame = 0; frame < press; frame++) {
-    assert.equal(channels.press(frame), 0);
-    assert.equal(channels.feedback(frame), 0);
+test("the primary swatches stay still throughout the grid shot", () => {
+  for (const key of ["cursor", "hover", "press", "feedback"]) {
+    assert.ok(!(key in channels), `unexpected grid interaction: ${key}`);
   }
-  assert.equal(channels.press(press + 3), 1);
-  assert.equal(channels.press(press + 4), 0);
-  assert.equal(channels.feedback(press + 4), 0);
-  assert.ok(channels.feedback(press + 5) > 0);
+  for (let frame = 0; frame <= 118; frame++) {
+    assert.equal(channels.paletteEntrance(frame), 1);
+    assert.equal(channels.translation(frame), 0);
+  }
 });
 
-test("copied icon and component geometry hold for 24 frames before resetting", () => {
-  const framingPose = (frame) => {
-    const { microFrame, ...framing } = pose(frame);
-    return framing;
-  };
-  const held = framingPose(32);
-  assert.equal(held.feedback, 1);
-  for (let frame = 32; frame <= 56; frame++)
-    assert.deepEqual(framingPose(frame), held);
-  assert.ok(channels.feedback(60) > 0 && channels.feedback(60) < 1);
-  assert.equal(channels.feedback(64), 0);
-  assert.ok(channels.microFrame(122) > channels.microFrame(92));
-  assert.equal(channels.translation(118), 0);
+test("the swatch still expands and settles in the Markdown comparison", () => {
   assert.ok(channels.translation(126) > 0 && channels.translation(126) < 1);
-  const comparison = pose(172);
+  const comparison = pose(134);
   assert.equal(comparison.translation, 1);
-  assert.equal(comparison.feedback, 0);
-  assert.equal(comparison.press, 0);
   assert.equal(comparison.paletteEntrance, 1);
   assert.deepEqual(pose(375), comparison);
-});
-
-test("copy interaction repeats every 64 frames until the grid exits", () => {
-  for (const channel of ["cursor", "hover", "press", "feedback"]) {
-    for (let frame = 0; frame < 54; frame++) {
-      assert.equal(channels[channel](frame + 64), channels[channel](frame));
-    }
-  }
-  assert.equal(channels.press(86), 1);
-  assert.equal(channels.feedback(100), 1);
-  assert.equal(channels.feedback(134), 0);
-  for (let frame = 118; frame <= 134; frame++) {
-    assert.equal(channels.hover(frame), 0, "copy controls stay hidden throughout expansion");
-    assert.equal(channels.feedback(frame), 0);
-  }
 });
 
 test("the editable caption opacity matches the grid fade without a second word exit", () => {
@@ -254,8 +216,8 @@ test("the editable caption opacity matches the grid fade without a second word e
   assert.equal(evaluate(caption.entranceFrame, captionFrom), 0);
   assert.equal(
     opacityFrames[0] - captionLanded,
-    62,
-    "the eight-frame entrance delay leaves the grid exit fixed",
+    78,
+    "the shorter caption holds until the grid exit",
   );
   assert.equal(
     evaluate(caption.exit),
@@ -276,7 +238,7 @@ test("the editable caption opacity matches the grid fade without a second word e
   );
 });
 
-test("micro-motion pauses for the cursor and copy feedback, resumes, then stops for the Markdown comparison", () => {
+test("micro-motion pauses during the grid reveal, resumes, then stops for the Markdown comparison", () => {
   const paused = channels.microFrame(46);
   for (let frame = 46; frame <= 92; frame++)
     assert.equal(channels.microFrame(frame), paused);
