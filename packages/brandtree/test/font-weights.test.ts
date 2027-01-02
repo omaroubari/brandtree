@@ -3,7 +3,6 @@ import { getFontWeightExhibit } from "../src/brand/font-weights.ts";
 import type { BrandConfig } from "../src/brand/schema.ts";
 
 const step = {
-  id: "sample",
   size: "1rem",
   lineHeight: "1.5",
   tracking: "0",
@@ -20,10 +19,10 @@ const typography = {
     { name: "خفيف", weight: 300 },
   ],
   scale: [
-    { ...step, name: "Title", font: "display", weight: 400 },
-    { ...step, name: "Cover", font: "display", weight: 450 },
-    { ...step, name: "Body" },
-    { ...step, name: "Caption", font: "text", weight: 400 },
+    { ...step, id: "title", name: "Title", font: "display", weight: 400 },
+    { ...step, id: "cover", name: "Cover", font: "display", weight: 450 },
+    { ...step, id: "body", name: "Body" },
+    { ...step, id: "caption", name: "Caption", font: "text", weight: 400 },
   ],
 } satisfies BrandConfig["typography"];
 
@@ -38,19 +37,23 @@ describe("getFontWeightExhibit", () => {
 
   it("lists only scale styles in the selected slot and never attaches them to italics", () => {
     expect(
-      getFontWeightExhibit(typography, "display").rows.map((r) => r.styles),
+      getFontWeightExhibit(typography, "display").rows.map((r) =>
+        r.styles.map((style) => style.name),
+      ),
     ).toEqual([[], ["Title"], []]);
     expect(
-      getFontWeightExhibit(typography, "text").rows.map((r) => r.styles),
+      getFontWeightExhibit(typography, "text").rows.map((r) =>
+        r.styles.map((style) => style.name),
+      ),
     ).toEqual([[], ["Body", "Caption"], []]);
   });
 
   it("includes text styles when both slots use the same font stack", () => {
     const shared = { ...typography, text: typography.display };
     expect(getFontWeightExhibit(shared, "display").rows[1]?.styles).toEqual([
-      "Title",
-      "Body",
-      "Caption",
+      { id: "title", name: "Title" },
+      { id: "body", name: "Body" },
+      { id: "caption", name: "Caption" },
     ]);
   });
 

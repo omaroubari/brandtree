@@ -111,9 +111,11 @@ const rules = rows
                   <span data-slot="font-weights-usage-label">
                     {ui.typography.weightScaleStyles}
                   </span>{" "}
-                  {row.styles.map((name, i) => (
+                  {row.styles.map(({ id, name }, i) => (
                     <span data-slot="font-weights-usage-style">
-                      <bdi>{name}</bdi>
+                      <a data-type-style-id={id}>
+                        <bdi>{name}</bdi>
+                      </a>
                       {i < row.styles.length - 1 &&
                         ui.typography.weightStyleSeparator}
                     </span>
@@ -128,6 +130,32 @@ const rules = rows
 }
 
 <script>
+  // Repeated and filtered scales can share a step. Link to its first occurrence.
+  const targets = new Map<string, HTMLElement>();
+  for (const row of document.querySelectorAll<HTMLElement>(
+    "[data-type-scale-id]",
+  )) {
+    const id = row.dataset.typeScaleId;
+    if (id && !targets.has(id)) targets.set(id, row);
+  }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    "brandtree-font-weights a[data-type-style-id]",
+  )) {
+    const id = link.dataset.typeStyleId;
+    if (!id) continue;
+    const row = targets.get(id);
+    if (!row) continue;
+    if (!row.id) {
+      const anchor = `type-scale-${id.replace(/\s+/g, "-")}`;
+      let suffix = 2;
+      let target = anchor;
+      while (document.getElementById(target)) target = `${anchor}-${suffix++}`;
+      row.id = target;
+    }
+    row.tabIndex = -1;
+    link.setAttribute("href", `#${encodeURIComponent(row.id)}`);
+  }
+
   if (!customElements.get("brandtree-font-weights")) {
     customElements.define(
       "brandtree-font-weights",
@@ -267,6 +295,19 @@ const rules = rows
 
     :where([data-slot="font-weights-usage-style"]:not(:last-child)) {
       margin-inline-end: 0.3em;
+    }
+
+    :where([data-slot="font-weights-usage-style"] a[href]) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    }
+
+    :where(
+      [data-slot="font-weights-usage-style"] a[href]:is(:hover, :focus-visible)
+    ) {
+      color: var(--foreground);
+      text-decoration-color: currentColor;
     }
 
     @container font-weights (min-width: 36rem) {

@@ -30,7 +30,7 @@ const steps = selectTypeStyles(brand, only);
 <div class:list={["scale", className]}>
   {
     steps.map((step) => (
-      <div class="scale__row">
+      <div class="scale__row" data-type-scale-id={step.id}>
         <div class="scale__meta">
           <p class="label scale__name">{step.name}</p>
           {step.role && <p class="caption scale__role">{step.role}</p>}
