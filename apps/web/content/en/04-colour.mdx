@@ -8,7 +8,8 @@ description: Two colour families, one signal colour, and the ratios that hold th
 Black and white are the foundation. They carry the logotype, typography, surfaces and
 the high-contrast moments of the identity.
 
-<ColorPalette category="primary" />
+<ColorPalette category="primary" cols={2} colsSm={2} />
+<ColorSwatch color={props.brand.colors.swatches[0]} />
 
 ## Secondary colours
 
@@ -36,19 +37,28 @@ If a layout needs more accent to feel finished, the layout is the problem.
 <Grid cols={3}>
 
 <Figure caption="White — the default surface for documents and product.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-white)", color: "var(--color-black)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-white)", color: "var(--color-black)" }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
 
 <Figure caption="Black — campaign, packaging, anything that should feel like a statement.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-black)", color: "var(--color-white)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-black)", color: "var(--color-white)" }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
 
 <Figure caption="Accent — short bursts only. Never a page of running text.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-orange-500)", color: "var(--color-black)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{
+      background: "var(--color-orange-500)",
+      color: "var(--color-black)",
+    }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
@@ -57,14 +67,13 @@ If a layout needs more accent to feel finished, the layout is the problem.
 
 ## Contrast
 
-Every pairing, measured. Anything under 4.5:1 fails for body copy at normal sizes; the
-struck-through values are not available to you.
+Read the text color down the side and the background color across the top.
+The specimen shows the actual pair; the ratio below it stays readable even
+when the specimen is not. The checkmark means the pair meets the selected
+4.5:1 minimum for normal text.
 
-<Callout tone="note">
-
-Large text — 24 px and up, or 19 px bold — only needs 3:1. Icons and input borders also
-need 3:1 against what is behind them.
-
-</Callout>
+At WCAG AA, large text (at least 24 CSS px regular or approximately 18.67 CSS px
+bold) needs 3:1. Some meaningful interface elements need 3:1 against adjacent
+colors under a separate criterion. Check the finished design, not just the palette.
 
 <ContrastMatrix />

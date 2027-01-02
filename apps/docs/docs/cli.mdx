@@ -65,7 +65,7 @@ pnpm dlx brandtree init my-brand --yes --title Acme --package-manager pnpm
 
 If Brandtree is already installed in your project, use
 `pnpm brandtree init my-brand` to run that installed version.
-[Quickstart](/quickstart) walks through installation and the first page.
+[Quickstart](/docs/quickstart) walks through installation and the first page.
 
 | Argument or option  | Behavior                                                                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ Init creates a minimal `brandtree.config.ts`, three numbered pages in `content/`
 placeholder logo SVGs in `public/brand/`, a favicon, and a `package.json` when
 absent. The new manifest includes `dev`, `build`, `check`, and `preview` scripts.
 The starter uses system fonts and has no locale folders. Configure additional
-languages later with [Localization](/localization).
+languages later with [Localization](/docs/localization).
 
 Existing files are skipped. An existing supported config is preserved even when
 it uses another extension. Init appends missing `node_modules/`, `.brandtree/`,
@@ -91,7 +91,7 @@ config. With a new manifest it prints install/dev script commands. With an
 existing manifest it prints commands to add Brandtree and invoke its CLI directly.
 
 Init does not install dependencies, start a server, or initialize Git. Review
-its output, install dependencies, then run from the target project directory. [Project structure](/project-structure) explains ownership.
+its output, install dependencies, then run from the target project directory. [Project structure](/docs/project-structure) explains ownership.
 
 ## Development options
 
@@ -151,7 +151,7 @@ Use `draft: true` to keep the page visible in dev and out of the production buil
 
 Type errors, malformed YAML, invalid configuration, and unsafe source paths
 fail either way. Warnings alone never fail a check. The `build` command has
-no strict option, so run [strict checking before a release](/validation).
+no strict option, so run [strict checking before a release](/docs/validation).
 
 ### How check uses a running dev server
 
@@ -194,4 +194,4 @@ exist. Otherwise the command exits nonzero with
 
 ## Related guides
 
-See [Validation](/validation) for a release workflow and [Troubleshooting](/troubleshooting) for common fixes.
+See [Validation](/docs/validation) for a release workflow and [Troubleshooting](/docs/troubleshooting) for common fixes.

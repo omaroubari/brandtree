@@ -7,7 +7,11 @@ sidebar:
 
 import previewCode from "../../snippets/grid.mdx?raw";
 import threeColumnsCode from "../../snippets/grid-three-columns.mdx?raw";
-import example0 from "../../snippets/grid-compact.mdx?raw";
+import compactCode from "../../snippets/grid-compact.mdx?raw";
+import responsiveCode from "../../snippets/grid-responsive.mdx?raw";
+import spansCode from "../../snippets/grid-spans.mdx?raw";
+import wideCode from "../../snippets/grid-wide.mdx?raw";
+import mixedCode from "../../snippets/grid-mixed.mdx?raw";
 
 <ComponentPreview path="grid" code={previewCode} />
 
@@ -23,56 +27,139 @@ the current page’s brand, interface strings, and direction automatically.
 </Grid>
 ```
 
-Wrap each captioned item in [Figure](/components/figure) so its caption
-travels with it when the columns stack. The preview’s Code tab shows how
-to import and size the image in each cell.
+[Photo](/docs/components/photo) includes its own caption. For other content, wrap
+each item in [Figure](/docs/components/figure) to keep its caption with it when
+the columns stack. The preview imports a photo relative to a page directly
+inside `content/`.
 
 ## Examples
 
-### Arrange three specimens
+### Stack three panels on small screens
 
-Use `cols` to choose the column count from `48rem` upward. This example uses the
-standard three-column layout and default spacing, then stacks its draft figures
-on smaller screens. The opening preview demonstrates two columns and a larger gap.
+Use `cols` for the number of columns from `48rem` upward and `colsSm` for
+narrower screens. These panels switch from three columns to one.
 
 <ComponentPreview path="grid-three-columns" code={threeColumnsCode} />
 
+### Fit columns to the container
+
+Set `minItemWidth` to let the grid wrap inside a narrow column, even on a wide
+screen. Here each panel needs `8rem` plus its share of the gap. Resize the
+preview to see how many panels fit side by side, up to four.
+
+<ComponentPreview path="grid-responsive" code={responsiveCode} />
+
+### Arrange asymmetric photographs
+
+Give the workspace image three columns and the portrait one. The two
+landscape crops below each take two columns. When only two columns fit,
+the portrait sits alone because the next image needs a fresh row.
+
+<ComponentPreview path="grid-spans" code={spansCode} />
+
+### Give an item a full row
+
+Use `data-grid-wide` for the opening banner and the export specifications.
+Both fill the row at every width, while the two images between them share a
+row when three columns fit.
+
+<ComponentPreview path="grid-wide" code={wideCode} />
+
+### Mix artwork, specifications, and notes
+
+Put the span on `Photo` to keep its caption with the image. A `SpecList`
+uses the remaining column and a `Panel` carries a note across the whole row.
+
+<ComponentPreview path="grid-mixed" code={mixedCode} />
+
 ### Keep two columns on small screens
 
-Set `colsSm={2}` to keep specimens side by side on narrow screens. A smaller spacing token brings them closer together.
+Set `colsSm={2}` to keep specimens side by side on narrow screens. A smaller
+spacing token brings them closer together.
 
-<ComponentPreview path="grid-compact" code={example0} />
+<ComponentPreview path="grid-compact" code={compactCode} />
 
 ## Responsive behavior
 
-Below `48rem`, the grid uses `colsSm`; at `48rem` and above, it uses `cols`.
-The breakpoint follows the available width of the browser viewport, including
-inside an embedded preview. Resize the page to compare the layouts.
+Without `minItemWidth`, the original viewport layout applies: below `48rem`
+the grid uses `colsSm`, and at `48rem` and above it uses `cols`. Use that mode
+when the number of specimens per row is an intentional part of the guideline.
 
-Children render in document order. Use positive whole numbers for column counts
-and spacing tokens such as `var(--space-l)` for gaps.
+Set `minItemWidth="8rem"` when composing mixed exhibits. In this mode,
+`cols` caps the number of columns, `colsSm` is ignored, and the grid fits as
+many columns as its own width and gap allow. A narrow embed stacks even on a
+wide screen; below the minimum the single column can shrink to fit.
+
+### Span multiple columns
+
+A requested span shrinks as the grid loses columns. The first photograph in
+the asymmetric example follows the `data-grid-span="3"` row below.
+
+| Request              | 4 columns | 3 columns | 2 columns | 1 column |
+| -------------------- | --------- | --------- | --------- | -------- |
+| `data-grid-span="1"` | 1         | 1         | 1         | 1        |
+| `data-grid-span="2"` | 2         | 2         | 2         | 1        |
+| `data-grid-span="3"` | 3         | 3         | 2         | 1        |
+| `data-grid-span="6"` | 4         | 3         | 2         | 1        |
+| `data-grid-wide`     | 4         | 3         | 2         | 1        |
+
+A span is limited by the total number of columns in the row. If the remaining
+space is too small, the item moves to the next row. Earlier gaps stay open,
+so visual order follows source order, starting on the right in RTL layouts.
+
+With numbered spans, the grid reserves empty columns so a lone item can
+occupy part of a row. Without them, an intrinsic grid collapses empty columns
+and shares the space among the remaining items.
+
+Use positive whole column counts and single CSS lengths or spacing tokens for
+gaps. If an exhibit needs a fixed-width surface, let that exhibit own its scroll
+rather than making the whole composition scroll.
 
 ## API reference
 
+### Direct child attributes
+
+Use these attributes on an HTML element or a component that forwards them to
+its root, such as `Photo`, `Figure`, or `Panel`.
+
+| Attribute        | Value            | Behavior                                                                                             |
+| ---------------- | ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `data-grid-span` | Positive integer | Requests that many columns, up to the number available. Missing or invalid values occupy one column. |
+| `data-grid-wide` | Present          | Starts a new row and fills it. Takes precedence over `data-grid-span`.                               |
+
+Numbered spans use typed CSS `attr()`. Intrinsic spans also need container
+units and CSS length division. Browsers missing these features use ordinary
+one-column placement for numbered items. Full rows still work.
+
+### Grid props
+
 Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
-pass through to the root. A `gap` in `style` takes precedence over the `gap` prop.
+pass through to the root. A single-length `gap` in `style` overrides the
+`gap` prop for both spacing and column sizing. Each nested grid starts with its
+own default gap of `var(--space-m)`.
 
 <TypeTable
   type={{
     cols: {
       type: "number",
-      description: "Columns from the medium breakpoint up.",
+      description:
+        "Columns from 48rem up, or the maximum when minItemWidth is set.",
       default: "3",
     },
     colsSm: {
       type: "number",
-      description: "Columns on small screens.",
+      description: "Columns below 48rem; not used with minItemWidth.",
       default: "1",
     },
     gap: {
       type: "string",
-      description: "Any CSS length, or a --space-* value.",
+      description: "A single CSS length or spacing token.",
       default: "var(--space-m)",
+    },
+    minItemWidth: {
+      type: "string",
+      description:
+        "Minimum column width in container-based mode. A single column can shrink to fit.",
     },
     style: {
       type: "string | CSSProperties",

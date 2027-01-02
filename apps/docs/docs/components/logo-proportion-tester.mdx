@@ -1,0 +1,114 @@
+---
+title: Logo Proportion Tester
+description: Adjust logo width as a percentage of the available space and see when to switch marks.
+sidebar:
+  order: 12
+---
+
+import defaultCode from "../../snippets/logo-proportion-tester.mdx?raw";
+import presetsCode from "../../snippets/logo-proportion-tester-presets.mdx?raw";
+
+<ComponentPreview path="logo-proportion-tester" code={defaultCode} />
+
+## Usage
+
+Write the heading and clear-space guidance in MDX so they remain readable in print and Markdown exports.
+
+```mdx
+## Scale and proportion
+
+Reserve the required clear space first.
+
+<LogoProportionTester />
+```
+
+Set `minSize` on [each artwork](/docs/logos) or pass `minSizes` directly to the tester.
+The tester appears only when at least one mode has usable minimums.
+Each mode requires two positive widths in the same unit, with a smaller
+brandmark minimum. Use whole pixels for Screen and millimetres with up
+to one decimal place for Print.
+
+The controls require JavaScript and are omitted from print and Markdown exports.
+Include [Logo Size Reference](/docs/components/logo-size-reference) to publish the
+minimums in those formats.
+
+### Explore scale and proportion
+
+Choose Screen or Print and enter the width left after reserving clear space.
+Enter the logo width, edit its percentage or drag the slider. The width rounds
+to whole pixels or tenths of a millimetre. The percentage reflects that width.
+The dimension lines show the two widths. Each value sits in the center of
+its line or just below it when space is tight. The preview scales both
+widths by the same factor.
+Hover over, focus or tap the info icon in the preview for a reminder about
+scale and print dimensions.
+
+Use the slider’s arrow keys to move 1 px or 0.1 mm. Hold Shift while pressing
+an arrow to move 10 px or 1 mm. Shift-drag snaps to 5% increments. Double-click
+the slider to restore the starting proportion for the current available width.
+Dots mark the two minimum widths and the percentage presets that fit.
+Select a label below the slider to jump to its width. When labels overlap,
+hover over the exposed edge or use Tab to bring a label forward.
+Click a dot or drag near it to snap to its value. Use the arrow keys or type a width
+to adjust the value precisely between dots.
+The thumb shows the width during a drag. A brief message identifies the new
+mark when you cross a minimum.
+
+With **Scale logo with available width** selected, a 20% logo takes up 256 px
+at 1280 px and 78 px at 390 px. Clear the checkbox to keep the artwork width
+fixed instead. Enter the logotype minimum to see how a 96 px logo looks at
+each size. Screen and Print remember their dimensions independently.
+
+The logo width determines which artwork appears. In this example the
+logotype fits at 96 px and the brandmark fits from 24 through 95 px.
+The preview warns when neither mark fits or the artwork exceeds the available
+width. Print uses separate millimetre limits. Check physical dimensions in print.
+
+## Customize percentage shortcuts
+
+The first preset sets the starting and reset proportion. This example starts at 15%.
+
+<ComponentPreview path="logo-proportion-tester-presets" code={presetsCode} />
+
+Omit the prop to use `[20, 40]`. Pass `[]` to omit the percentage dots
+and start at 20%. The available width buttons are built in.
+
+## API reference
+
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
+
+<TypeTable
+  type={{
+    brand: {
+      type: "BrandConfig",
+      default: "props.brand",
+      description:
+        "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
+    },
+    ui: {
+      type: "UIStrings",
+      description:
+        "Localized controls and preview notes. Supplied automatically in Brandtree MDX; defaults to English for standalone Astro usage.",
+    },
+    minSizes: {
+      type: "{ logotype?: { screen?: string; print?: string }; brandmark?: { screen?: string; print?: string } }",
+      description:
+        "Override individual screen or print minimums for this exhibit. Omitted values come from the corresponding artwork.",
+    },
+    proportionPresets: {
+      type: "readonly number[]",
+      default: "[20, 40]",
+      description:
+        "Percentage shortcuts for the slider. Values must be greater than 0 and at most 100. Duplicate values appear once.",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
+    },
+    class: {
+      type: "string",
+      description: "Additional class on the outer element.",
+    },
+  }}
+/>

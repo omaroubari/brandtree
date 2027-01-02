@@ -16,7 +16,7 @@ import guidesCode from "../../snippets/logo-clearspace-guides.mdx?raw";
 
 ## Usage
 
-Brandtree treats the [configured logo](/logos) as **100 units wide** before
+Brandtree treats the [configured logo](/docs/logos) as **100 units wide** before
 adding clear space. One unit equals 1% of the logo’s width, including for
 the top and bottom gaps. The original SVG stays unchanged.
 
@@ -132,6 +132,10 @@ descriptions remain available to screen readers and in Markdown exports.
 
 ## Measurements and guides
 
+In narrow containers, the legend repeats the side measurements below the diagram
+when labels or dimensions are enabled. It stays readable even when the labels
+inside the diagram have to shrink.
+
 Use case-sensitive names made of letters. Write a nonnegative multiplier
 followed by a name, such as `0X`, `0.5X`, or `2Y`. A name alone means one
 unit. Supply all four physical sides when using an object. Left and right
@@ -139,7 +143,7 @@ stay fixed in right-to-left layouts.
 
 | Guide | Default | Shows |
 | --- | --- | --- |
-| `boundaries` | `true` | Inner and outer band edges with a stronger tint where the bands meet |
+| `boundaries` | `true` | Dashed inner guides and an outer edge, with a stronger tint where the bands meet |
 | `dimensions` | `true` | Each reference length as a percentage of the logo’s width |
 | `measurements` | `"text"` | Choose `"text"`, `"symbol"`, `"both"`, or `false`. Units without artwork fall back to text. |
 | `labels` | `true` | Descriptions beside unit symbols |
@@ -152,7 +156,7 @@ Unknown units, invalid lengths and missing measurements fail at build time.
 ## API reference
 
 Native `<div>` attributes pass through to the root, including `id`, `aria-*`,
-and `data-*`. See [Styling](/styling) for the part selectors.
+and `data-*`. See [Styling](/docs/styling) for the part selectors.
 
 <TypeTable
   type={{

@@ -169,11 +169,16 @@ const typographySchema = z
   })
   .strict();
 
+const minimumSizeSchema = z
+  .object({ screen: z.string().optional(), print: z.string().optional() })
+  .strict();
+
 const artworkSchema = z
   .object({
     onLight: z.string(),
     onDark: z.string(),
     aspect: z.number(),
+    minSize: minimumSizeSchema.optional(),
     altText: z.string().optional(),
   })
   .strict();
@@ -193,7 +198,6 @@ const logoSchema = z
     brandmark: artworkSchema,
     favicon: z.string().optional(),
     pronunciation: z.string().optional(),
-    minSize: z.object({ digital: z.string(), print: z.string() }).strict(),
     colorways: z.array(colorwaySchema),
   })
   .strict();

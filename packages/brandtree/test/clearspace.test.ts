@@ -15,6 +15,15 @@ const props: ClearspaceProps = {
   units: { X: 10 },
 };
 
+it.each([1, 3])("preserves measured clearance at %d× export size", (factor) => {
+  const diagram = resolveClearspace({
+    ...props,
+    viewBox: [0, 0, 200 * factor, 50 * factor],
+    units: { X: { from: [0, 0], to: [20 * factor, 0] } },
+  });
+  expect(diagram.references[0]?.dimension).toMatch(/^10%/);
+});
+
 it("scales a measured distance once and applies each side’s multiplier", () => {
   const diagram = resolveClearspace({
     ...props,

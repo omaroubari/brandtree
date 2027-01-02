@@ -42,6 +42,18 @@ function unpackBrandtree({ withDependencies = false } = {}) {
   return { directory, installed };
 }
 
+test("the packed npm listing links to Brandtree and matches both READMEs", () => {
+  const { installed } = unpackBrandtree();
+  const metadata = JSON.parse(
+    readFileSync(join(installed, "package.json"), "utf8"),
+  );
+  const readme = readFileSync(join(installed, "README.md"), "utf8");
+  expect(metadata.homepage).toBe("https://brandtree.dev");
+  const repoReadme = readFileSync(join(root, "../../README.md"), "utf8");
+  expect(repoReadme.replace(/\s+/g, " ")).toContain(metadata.description);
+  expect(readme.replace(/\s+/g, " ")).toContain(metadata.description);
+});
+
 test("the packed CLI ships its launcher and runs the compiled entry", () => {
   const { directory, installed } = unpackBrandtree({ withDependencies: true });
   const entry = manifest.bin.brandtree.replace(/^\.\//, "");

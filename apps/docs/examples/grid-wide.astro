@@ -1,0 +1,39 @@
+---
+import { Grid, Photo, SpecList } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoPhoto as desk, demoPortrait as portrait } from "../previews/media";
+---
+
+<PreviewShell>
+  <Grid cols={3} minItemWidth="11rem">
+    <Photo
+      data-grid-wide
+      caption="Campaign banner"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="3 / 1"
+    />
+    <Photo
+      caption="Profile"
+      src={portrait}
+      alt="Woman working on a laptop"
+      ratio="1 / 1"
+      focalPoint={[50, 35]}
+    />
+    <Photo
+      data-grid-span="2"
+      caption="Cover"
+      src={desk}
+      alt="Monitor and keyboard on a white desk"
+      ratio="2 / 1"
+    />
+    <section data-grid-wide aria-label="Export specifications">
+      <SpecList
+        items={[
+          { term: "Color space", value: "sRGB" },
+          { term: "Format", value: "WebP" },
+        ]}
+      />
+    </section>
+  </Grid>
+</PreviewShell>

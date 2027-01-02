@@ -2,46 +2,50 @@
 import type { HTMLAttributes } from "astro/types";
 import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
-import { colorName } from "../../brand/tokens";
+import { colorCss, colorName, resolveColor } from "../../brand/tokens";
 import Figure from "./Figure.astro";
 import Grid from "./Grid.astro";
 import Panel from "./Panel.astro";
 
 interface Props extends HTMLAttributes<"div"> {
-  ui?: UIStrings;
+  ui: UIStrings;
   brand: BrandConfig;
   mark?: "logotype" | "brandmark";
-  /** Columns from the medium breakpoint up. */
+  /** Maximum columns, when there is enough space. */
   cols?: number;
 }
 
-const { brand, mark = "logotype", cols = 3, ui: _ui, ...attrs } = Astro.props;
-
+const { brand, mark = "logotype", cols = 3, ui, ...attrs } = Astro.props;
+const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 const artwork = brand.logo[mark];
 const alt = artwork.altText ?? `${brand.meta.name} ${mark}`;
+const pigment = (ref: string) => {
+  const { css, value } = resolveColor(brand, ref);
+  const name =
+    ref === "black" || ref === "white" ? ui.color[ref] : colorName(brand, ref);
+  return { css, name, value: colorCss(value) };
+};
 const colorways = brand.logo.colorways.map((way) => ({
   ...way,
-  fgName: colorName(brand, way.fg),
-  bgName: colorName(brand, way.bg),
+  foreground: pigment(way.fg),
+  background: pigment(way.bg),
 }));
 ---
 
 <Grid
   {...attrs}
   data-slot="logo-colorways"
-  cols={cols}
-  colsSm={2}
+  cols={columns}
+  minItemWidth="13rem"
   data-mark={mark}>
   {
-    colorways.map((way) => (
-      <Figure
-        data-slot="logo-colorway"
-        data-colorway={way.id}
-        caption={`${way.label ? way.label + " · " : ""}${way.fgName} on ${way.bgName}`}>
+    colorways.map(({ id, label, foreground, background }) => (
+      <Figure data-slot="logo-colorway" data-colorway={id}>
         <Panel
+          ratio="3 / 2"
           style={{
-            "--colorway-background": `var(--color-${way.bg})`,
-            "--colorway-foreground": `var(--color-${way.fg})`,
+            "--colorway-background": background.css,
+            "--colorway-foreground": foreground.css,
           }}>
           <span
             data-slot="logo-colorway-artwork"
@@ -53,6 +57,52 @@ const colorways = brand.logo.colorways.map((way) => ({
             }}
           />
         </Panel>
+        <Fragment slot="caption">
+          <div data-slot="logo-colorway-caption">
+            {label && <bdi data-slot="logo-colorway-label">{label}</bdi>}
+            <div data-slot="logo-colorway-pair">
+              {(
+                [
+                  [ui.color.artwork, foreground],
+                  [ui.color.background, background],
+                ] as const
+              ).map(([role, color]) => {
+                const specId = `colorway-${crypto.randomUUID()}`;
+                // Astro's button types don't include interestfor yet.
+                const targets = { popovertarget: specId, interestfor: specId };
+                return (
+                  <div data-slot="logo-colorway-color">
+                    <button
+                      type="button"
+                      data-slot="logo-colorway-chip"
+                      data-copy-color={color.value}
+                      style={{ "--colorway-chip": color.css }}
+                      {...targets}>
+                      <span
+                        class="soft-outline"
+                        data-slot="logo-colorway-pigment"
+                        aria-hidden="true"
+                      />
+                      <span class="sr-only" data-slot="logo-colorway-role">
+                        {ui.actions.copy} {role} <bdi>{color.name}</bdi>{" "}
+                        <bdi dir="ltr">{color.value}</bdi>
+                      </span>
+                    </button>
+                    <div
+                      id={specId}
+                      popover="auto"
+                      data-slot="logo-colorway-spec">
+                      <bdi data-slot="logo-colorway-name">{color.name}</bdi>
+                      <code data-slot="logo-colorway-value" dir="ltr">
+                        {color.value}
+                      </code>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </Fragment>
       </Figure>
     ))
   }
@@ -61,23 +111,90 @@ const colorways = brand.logo.colorways.map((way) => ({
 <style>
   @layer components {
     :where([data-slot="panel"]) {
-      aspect-ratio: 3 / 2;
-      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       background: var(--colorway-background);
       color: var(--colorway-foreground);
       padding: 0;
     }
+
     :where([data-slot="logo-colorway-artwork"]) {
-      width: 70%;
-      max-width: 100%;
-      max-height: 80%;
+      inline-size: min(76%, 14rem);
+      max-inline-size: 100%;
+      max-block-size: 80%;
       aspect-ratio: var(--artwork-aspect);
       background-color: currentColor;
       mask: var(--artwork-mask) center / contain no-repeat;
     }
-    :where([data-mark="brandmark"])
-      :where([data-slot="logo-colorway-artwork"]) {
-      width: 4rem;
+
+    :where([data-mark="brandmark"] [data-slot="logo-colorway-artwork"]) {
+      inline-size: min(42%, 5rem);
+    }
+
+    :where([data-slot="logo-colorway-caption"]) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    :where([data-slot="logo-colorway-label"]) {
+      color: var(--foreground);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="logo-colorway-pair"]) {
+      display: flex;
+      margin-inline-start: auto;
+    }
+
+    :where([data-slot="logo-colorway-chip"]) {
+      display: grid;
+      place-items: center;
+      inline-size: 1.75rem;
+      block-size: 1.75rem;
+      /* Keep the focus ring concentric with the smaller pigment. */
+      border-radius: calc(var(--radius-sm) + 0.25rem);
+      cursor: pointer;
+      interest-delay: 0.15s;
+    }
+
+    :where([data-slot="logo-colorway-chip"]:focus-visible) {
+      outline-offset: -1px;
+    }
+
+    :where([data-slot="logo-colorway-pigment"]) {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      border-radius: var(--radius-sm);
+      background: var(--colorway-chip);
+    }
+
+    :where([data-slot="logo-colorway-spec"]) {
+      max-inline-size: min(18rem, 90vw);
+      padding: var(--space-xs) var(--space-s);
+      border: var(--rule) solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      overflow-wrap: anywhere;
+    }
+
+    @supports (position-area: block-start span-inline-start) {
+      :where([data-slot="logo-colorway-spec"]) {
+        inset: auto;
+        margin: 0;
+        position-area: block-start span-inline-start;
+        position-try-fallbacks:
+          flip-block,
+          flip-inline,
+          flip-block flip-inline;
+      }
+    }
+
+    :where([data-slot="logo-colorway-spec"]:popover-open) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
     }
   }
 </style>

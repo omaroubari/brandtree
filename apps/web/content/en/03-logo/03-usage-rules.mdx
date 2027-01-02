@@ -3,9 +3,7 @@ title: Usage rules
 description: Clear space, approved combinations, minimum sizes, and misuse to avoid.
 ---
 
-## Logo
-
-### Clear space
+## Clear space
 
 X is the height of the lowercase “e” in the logotype. Leave at least 1X clear on
 all four sides. Keep text, images, and other graphics outside this area.
@@ -37,28 +35,37 @@ all four sides. Keep text, images, and other graphics outside this area.
   guides={{ measurements: "symbol", dimensions: true }}
 />
 
-### Usage
+## Usage
 
 Three approved combinations, and no others. The first is primary; reach for the rest only
 when the background forces it.
 
 <LogoColorways mark="logotype" cols={3} />
 
-### Scaling
+## Minimum sizes
 
-Proportions never change, whether the logo is on a billboard or a business card. Below the
-minimum, the logotype stops reading — switch to the brandmark rather than shrinking
-further.
+Use the full logotype whenever it fits. Below {props.brand.logo.logotype.minSize?.screen} on screen or {props.brand.logo.logotype.minSize?.print} in print, switch to the brandmark.
 
-<SpecList
+<LogoSizeReference />
+
+## Example sizes
+
+<LogoSizeReference
+  cols={3}
   items={[
-    { term: "Min digital", value: "96 px" },
-    { term: "Min print", value: "20 mm" },
-    { term: "Brandmark", value: "24 px / 8 mm" },
+    { mark: "logotype", label: "Desktop header", width: "180px" },
+    { mark: "logotype", label: "Mobile header", width: "120px" },
+    { mark: "brandmark", label: "App icon", width: "48px" },
   ]}
 />
 
-### Misuse
+## Scale and proportion
+
+Reserve the required clear space first.
+
+<LogoProportionTester />
+
+## Misuse
 
 Six ways to break the logo. Each one is a real mistake we have had to correct.
 

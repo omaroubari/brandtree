@@ -3,7 +3,7 @@
   "bin": {
     "brandtree": "./bin/brandtree.mjs"
   },
-  "description": "Fast, beautiful, and agent-friendly brand websites.",
+  "description": "An open-source framework for building self-hosted brand guidelines websites with Astro and MDX.",
   "dependencies": {
     "@astrojs/check": "^0.9.10",
     "@astrojs/markdown-remark": "^7.2.2",
@@ -63,6 +63,7 @@
     },
     "./astro/*": "./src/astro/*.ts",
     "./brand": "./src/brand/index.ts",
+    "./brand/tokens": "./src/brand/tokens.ts",
     "./components": "./src/components/index.ts",
     "./components/*": "./src/components/*",
     "./core/*": "./src/core/*.ts",
@@ -79,6 +80,7 @@
     "dist/",
     "src/"
   ],
+  "homepage": "https://brandtree.dev",
   "license": "MIT",
   "name": "brandtree",
   "publishConfig": {
@@ -98,5 +100,5 @@
   },
   "type": "module",
   "types": "./dist/index.d.ts",
-  "version": "0.2.0"
+  "version": "0.6.4"
 }
