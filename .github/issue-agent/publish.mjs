@@ -85,7 +85,7 @@ export async function publish(issue, base, result, patch) {
       "origin",
       `HEAD:refs/heads/${branch}`,
     ]);
-    const url = ghWithToken(
+    return ghWithToken(
       token,
       "pr",
       "create",
@@ -100,17 +100,6 @@ export async function publish(issue, base, result, patch) {
       "--body",
       `${result.body}\n\nCloses #${number}`,
     );
-    ghWithToken(
-      token,
-      "pr",
-      "merge",
-      url,
-      "--auto",
-      "--merge",
-      "--match-head-commit",
-      git(["rev-parse", "HEAD"]).trim(),
-    );
-    return url;
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
