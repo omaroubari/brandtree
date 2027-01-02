@@ -1,0 +1,75 @@
+---
+import Layout from "../components/site/LandingLayout.astro";
+import { bookingUrl, handoffs } from "../pricing";
+
+const options = [
+  {
+    name: "Build it yourself",
+    amount: "$0",
+    note: "Start with an Astro project. Your team handles setup, updates and any hosting costs.",
+    href: "/docs/quickstart",
+    link: "Open the quickstart",
+  },
+  ...handoffs.map((offer) => ({
+    ...offer,
+    href: "/handoff#pricing",
+    link: `Explore the ${offer.name.toLowerCase()}`,
+  })),
+];
+---
+
+<Layout
+  title="Website pricing — Brandtree"
+  description="Compare the free MIT-licensed Brandtree toolkit with studio handoffs for approved brand guidelines PDFs.">
+  <main id="main" class="py-12">
+    <h1 class="text-lg font-medium tracking-tight">
+      How much does a Brandtree website cost?
+    </h1>
+    <p class="text-muted-foreground mt-4 max-w-120">
+      The Brandtree toolkit is free under the MIT license. For {
+        handoffs[0].amount
+      }
+      USD, we’ll turn an approved brand guidelines PDF into a website under your studio’s
+      name.
+    </p>
+    <ul class="my-12 grid gap-4 md:grid-cols-3">
+      {
+        options.map(({ name, amount, note, href, link }) => (
+          <li class="bg-muted flex flex-col items-start gap-4 rounded-2xl p-6">
+            <h2 class="font-medium">{name}</h2>
+            <p class="text-4xl font-medium tracking-tight tabular-nums">
+              {amount} <span class="text-muted-foreground text-sm">USD</span>
+            </p>
+            <p class="text-muted-foreground">{note}</p>
+            <a class="mt-auto underline underline-offset-4" href={href}>
+              {link}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <section class="text-muted-foreground grid max-w-160 gap-4">
+      <h2 class="text-foreground text-lg font-medium tracking-tight">
+        What does the studio service cover?
+      </h2>
+      <p>
+        These pilot rates apply to approved PDFs. We preserve your design and
+        organize your guidelines and original artwork into a guide with
+        downloadable files. We aim to send a first preview within 48 hours of
+        receiving all approved materials.
+      </p>
+      <p>
+        For a website or social profiles, we quote the work and timing
+        separately. Translation, custom domains and ongoing hosting are scoped
+        separately.
+      </p>
+      <p>
+        <a
+          class="text-foreground underline underline-offset-4"
+          href={bookingUrl}>Book a project call</a
+        >
+        to confirm the scope, price and delivery date before payment.
+      </p>
+    </section>
+  </main>
+</Layout>
