@@ -181,11 +181,9 @@ import * as Brandtree from 'brandtree/components';
 
 <LogoSizeReference class="paired-scaling" />
 
-<LogoProportionTester class="proportion-fixture" minSizes={{brandmark: {screen: "24 px"}}} proportionPresets={[20, 40, 75, 75]} />
+<LogoProportionTester class="proportion-fixture" minSizes={{brandmark: {screen: "32 px"}}} />
 
-<LogoSizeReference items={[{mark: "logotype", specs: [{label: "Diameter", value: "28 mm"}]}]} id="scaling-fixture" class="default-scaling" style={{ gap: "13px" }} aria-label="Scaling fixture" />
-
-<LogoSizeReference class="brandmark-scaling" cols={2} items={[{mark: "brandmark", label: "Compact", width: "48px"}, {mark: "logotype", width: "25%", label: "Relative", specs: [{icon: "monitor", label: "Breakpoint", value: "≥ 1024 px"}, {label: "Placement", value: "Header"}]}]} />
+<LogoSizeReference items={[{mark: "brandmark", label: "Compact", width: "48px"}, {mark: "logotype", specs: [{label: "Placement", value: "Header"}]}]} />
 
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
@@ -302,12 +300,9 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
-    expect(output).toContain("28 mm");
-    expect(output).toContain("Compact");
-    expect(output).not.toContain("Compact (48px)");
+    expect(output).toMatch(/Compact[^\n]+48px/);
     expect(output).toContain("24 px");
     expect(output).toContain("8 mm");
-    expect(output).toContain("Breakpoint ≥ 1024 px");
     expect(output).toContain("Placement Header");
     expect(output).toContain("Formal (0) → Casual (100): **35**");
     checkMisuseMarkdown(output);
@@ -349,14 +344,6 @@ await build({root, logLevel: 'silent'});
     expect(page).toContain(
       `data-ui="${resolveUIStrings(locale!, { defaultLocale: "en" }).typography.letters}"`,
     );
-    expect(page).toContain("default-scaling");
-    expect(
-      page!.match(/<div [^>]*data-slot="logo-proportion-tester-test"/g),
-    ).toHaveLength(1);
-    expect(page).toContain('id="scaling-fixture"');
-    expect(page).toContain('aria-label="Scaling fixture"');
-    expect(page).toContain('data-slot="logo-size-reference-spec-value"');
-    expect(page).toContain("brandmark-scaling");
     expect(page).toContain(`data-island="${dir}"`);
     expect(page).toContain("Default summary");
     expect(page).toContain("Our identity");
@@ -452,283 +439,18 @@ async function checkRenderedLayouts(
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
       await interactive.goto(`http://localhost/${locale}`);
-      const tester = interactive.locator(
-        '.proportion-fixture[data-slot="logo-proportion-tester"] [data-slot="logo-proportion-tester-test"]',
-      );
-      const surface = tester.locator(
-        '[data-field="available"] [data-slot="logo-proportion-tester-number"]',
-      );
-      const artwork = tester.locator(
-        '[data-field="artwork"] [data-slot="logo-proportion-tester-width"] input',
-      );
-      const slider = tester.getByRole("slider");
-      const lock = tester.getByRole("checkbox");
-      const measure = tester.locator(
-        '[data-slot="logo-proportion-tester-measure"]',
-      );
-      const sample = tester.locator(
-        '[data-slot="logo-proportion-tester-sample"]:visible',
-      );
-      const checkRatio = async (expected: number) => {
-        const area = await measure.boundingBox();
-        const mark = await sample.boundingBox();
-        expect(mark!.width / area!.width).toBeCloseTo(expected, 3);
-        expect(mark!.x + mark!.width / 2).toBeCloseTo(
-          area!.x + area!.width / 2,
-          0,
+      await checkLogoProportionTester(interactive, dir);
+      if (dir === "ltr") {
+        // The configured minimums must remain readable without JavaScript.
+        const reference = page.locator(
+          '.paired-scaling [data-mark="brandmark"]',
         );
-      };
-      await tester.waitFor();
-      const info = tester.locator('[data-slot="logo-proportion-tester-info"]');
-      const tooltip = interactive.getByRole("tooltip");
-      const copy = resolveUIStrings(locale, { defaultLocale: "en" }).logo;
-      const tabs = await tester
-        .getByRole("tablist", { name: copy.previewMedium })
-        .boundingBox();
-      const preview = await tester.getByRole("figure").boundingBox();
-      expect(tabs!.y + tabs!.height).toBeLessThanOrEqual(preview!.y);
-      const end = ({ x, width }: { x: number; width: number }) =>
-        dir === "rtl" ? x : x + width;
-      expect(end(tabs!)).toBeCloseTo(end(preview!), 0);
-      await info.hover();
-      await tooltip.waitFor();
-      expect(await tooltip.getAttribute("data-slot")).toBe(
-        "logo-proportion-tester-tooltip",
-      );
-      expect(await tooltip.innerText()).toBe(copy.proportionNote);
-      expect(await info.getAttribute("aria-describedby")).toBe(
-        await tooltip.getAttribute("id"),
-      );
-      await interactive.keyboard.press("Escape");
-      await tooltip.waitFor({ state: "hidden" });
-      await interactive.mouse.move(0, 0);
-      // Base UI focuses the clipped input. Tab must visibly highlight the thumb.
-      await artwork.focus();
-      const thumb = tester.locator('[data-slot="slider-thumb"]');
-      const thumbShadow = () =>
-        thumb.evaluate((el) => getComputedStyle(el).boxShadow);
-      const restingShadow = await thumbShadow();
-      await interactive.keyboard.press("Tab");
-      expect(await slider.evaluate((el) => el === document.activeElement)).toBe(
-        true,
-      );
-      await expect.poll(thumbShadow).not.toBe(restingShadow);
-      const percentage = tester.locator(
-        '[data-slot="logo-proportion-tester-percentage"] input',
-      );
-      expect(await surface.inputValue()).toBe("1280");
-      expect(await artwork.inputValue()).toBe("256");
-      await checkRatio(0.2);
-      const dots = tester.locator('[data-slot="logo-proportion-tester-tick"]');
-      expect(await dots.count()).toBe(5);
-      await tester.locator('[data-percent="75"]').click();
-      expect(await artwork.inputValue()).toBe("960");
-      const dimension = '[data-slot="logo-proportion-tester-dimension"]';
-      const sizeLabel = sample.locator(
-        `${dimension}[data-dimension="artwork"]`,
-      );
-      expect(await sizeLabel.innerText()).toBe("960 px");
-      expect(
-        await tester
-          .locator(`${dimension}[data-dimension="available"]`)
-          .innerText(),
-      ).toContain("1280 px");
-      const labelOffset = () =>
-        sizeLabel.evaluate(
-          (el) =>
-            el.querySelector("bdi")!.getBoundingClientRect().top -
-            el.getBoundingClientRect().top,
+        expect(await reference.innerText()).toContain("24 px");
+        expect(await reference.innerText()).toContain("8 mm");
+        expect(await page.locator(".proportion-fixture").isVisible()).toBe(
+          false,
         );
-      await expect.poll(labelOffset).toBe(0);
-      const controlOffset = async () =>
-        (await artwork.boundingBox())!.y - (await measure.boundingBox())!.y;
-      const initialOffset = await controlOffset();
-      await dots.first().click({ position: { x: 1, y: 6 } });
-      expect(await artwork.inputValue()).toBe("24");
-      await expect.poll(labelOffset).toBeGreaterThan(0);
-      expect(await controlOffset()).toBe(initialOffset);
-      await dots.nth(1).press("Enter");
-      expect(await artwork.inputValue()).toBe("96");
-      // Close minimums overlap but both remain selectable.
-      const compact = tester.locator('[data-minimum="brandmark"]');
-      const full = tester.locator('[data-minimum="logotype"]');
-      expect(await compact.isVisible()).toBe(true);
-      expect(await full.isVisible()).toBe(true);
-      expect(await tester.locator('[data-percent="20"]').isVisible()).toBe(
-        true,
-      );
-      const firstDot = await dots.first().boundingBox();
-      const firstLabel = await compact.boundingBox();
-      expect(firstLabel!.x + firstLabel!.width / 2).toBeCloseTo(
-        firstDot!.x + firstDot!.width / 2,
-        0,
-      );
-      await tester.locator('[data-percent="40"]').click();
-      expect(await artwork.inputValue()).toBe("512");
-      await compact.click();
-      expect(await artwork.inputValue()).toBe("24");
-      await full.click();
-      expect(await slider.getAttribute("aria-valuetext")).toContain("7.5%");
-      await checkRatio(0.075);
-      expect(await percentage.inputValue()).toBe("7.5");
-      await percentage.fill("25");
-      expect(await artwork.inputValue()).toBe("320");
-      await artwork.fill("96");
-      await lock.uncheck();
-      await surface.fill("240");
-      expect(await artwork.inputValue()).toBe("96");
-      await checkRatio(0.4);
-      // The 96 px minimum and 40% preset share a single snap point.
-      expect(await dots.count()).toBe(4);
-      expect(await full.isVisible()).toBe(true);
-      await tester.locator('[data-percent="40"]').click();
-      await full.click();
-      expect(await artwork.inputValue()).toBe("96");
-      await lock.check();
-      await tester.locator('[data-width="1280"]').click();
-      expect(await artwork.inputValue()).toBe("512");
-      await percentage.fill("20");
-      await tester.locator('[data-width="390"]').click();
-      expect(await artwork.inputValue()).toBe("78");
-      expect(await sample.getAttribute("data-mark")).toBe("brandmark");
-      await tester.locator('[data-percent="40"]').click();
-      expect(await artwork.inputValue()).toBe("156");
-      expect(await sample.getAttribute("data-mark")).toBe("logotype");
-      await percentage.fill("20");
-      await surface.fill("240");
-      expect(await artwork.inputValue()).toBe("48");
-      expect(await sample.getAttribute("data-mark")).toBe("brandmark");
-      await checkRatio(0.2);
-      const feedback = tester.locator(
-        '[data-slot="logo-proportion-tester-feedback"]',
-      );
-      expect(await feedback.textContent()).toContain("96 px");
-      await slider.press("ArrowUp");
-      expect(await artwork.inputValue()).toBe("49");
-      await slider.press("Shift+ArrowUp");
-      expect(await artwork.inputValue()).toBe("59");
-      const range = tester.locator(
-        '[data-slot="logo-proportion-tester-range"]',
-      );
-      await range.scrollIntoViewIfNeeded();
-      const track = (await range.boundingBox())!;
-      const x = (fraction: number) =>
-        track.x + track.width * (dir === "rtl" ? 1 - fraction : fraction);
-      const y = track.y + track.height / 2;
-      // Both minimums and proportion ticks attract nearby pointer input.
-      await interactive.mouse.click(x(0.41), y);
-      expect(await artwork.inputValue()).toBe("96");
-      await interactive.mouse.move(x(0.4), y);
-      await interactive.mouse.down();
-      await interactive.mouse.move(x(0.21), y, { steps: 5 });
-      await interactive.mouse.up();
-      expect(await artwork.inputValue()).toBe("48");
-      await slider.press("ArrowUp");
-      expect(await artwork.inputValue()).toBe("49");
-      await interactive.keyboard.down("Shift");
-      await interactive.mouse.move(x(0.25), y);
-      await interactive.mouse.down();
-      await interactive.mouse.move(x(0.61), y, { steps: 6 });
-      expect(
-        await tester
-          .locator('[data-slot="logo-proportion-tester-bubble"]')
-          .isVisible(),
-      ).toBe(true);
-      await interactive.mouse.up();
-      await interactive.keyboard.up("Shift");
-      expect(await artwork.inputValue()).toBe("144");
-      expect(await percentage.inputValue()).toBe("60");
-      await interactive.mouse.move(x(0.6), y);
-      await interactive.mouse.down();
-      for (const end of [0, 1]) {
-        await interactive.mouse.move(x(end), y, { steps: 4 });
-        const bubble = await tester
-          .locator('[data-slot="logo-proportion-tester-bubble"]')
-          .boundingBox();
-        expect(bubble!.x).toBeGreaterThanOrEqual(0);
-        expect(bubble!.x + bubble!.width).toBeLessThanOrEqual(375);
       }
-      await interactive.mouse.up();
-      await range.dblclick();
-      expect(await artwork.inputValue()).toBe("48");
-      for (const [width, choice] of [
-        [23, "none"],
-        [24, "brandmark"],
-        [95, "brandmark"],
-        [96, "logotype"],
-        [241, "overflow"],
-      ] as const) {
-        await artwork.fill(String(width));
-        expect(
-          await tester
-            .locator('[data-slot="logo-proportion-tester-preview"]')
-            .getAttribute("data-choice"),
-        ).toBe(choice);
-        if (choice === "none" || choice === "overflow") {
-          expect(await sample.count()).toBe(0);
-        } else {
-          expect(await sample.getAttribute("data-mark")).toBe(choice);
-        }
-      }
-      const screenTab = tester.locator('[data-unit="px"]');
-      const printTab = tester.locator('[data-unit="mm"]');
-      await screenTab.press(dir === "rtl" ? "ArrowLeft" : "ArrowRight");
-      expect(await printTab.getAttribute("aria-selected")).toBe("true");
-      expect(
-        await tester.getByRole("tabpanel").getAttribute("aria-labelledby"),
-      ).toBe(await printTab.getAttribute("id"));
-      expect(await surface.inputValue()).toBe("210");
-      await info.focus();
-      await tooltip.waitFor();
-      expect(await tooltip.innerText()).toContain(copy.printScaleNote);
-      await interactive.keyboard.press("Escape");
-      expect(await artwork.inputValue()).toBe("42");
-      await tester.locator('[data-width="55"]').click();
-      expect(await artwork.inputValue()).toBe("11");
-      expect(await sample.getAttribute("data-mark")).toBe("brandmark");
-      await tester.locator('[data-width="210"]').click();
-      await slider.press("ArrowDown");
-      expect(await artwork.inputValue()).toBe("41.9");
-      await slider.press("Shift+ArrowDown");
-      expect(await artwork.inputValue()).toBe("40.9");
-      await artwork.fill("7.5");
-      expect(await sample.count()).toBe(0);
-      await artwork.fill("8");
-      expect(await sample.getAttribute("data-mark")).toBe("brandmark");
-      await artwork.fill("20");
-      expect(await artwork.inputValue()).toBe("20");
-      expect(await sample.getAttribute("data-mark")).toBe("logotype");
-      await printTab.press("Home");
-      expect(await screenTab.getAttribute("aria-selected")).toBe("true");
-      expect(await surface.inputValue()).toBe("240");
-      expect(await artwork.inputValue()).toBe("241");
-      await slider.fill("120");
-      expect(await artwork.inputValue()).toBe("120");
-      await checkRatio(0.5);
-      await interactive.setViewportSize({ width: 1600, height: 1000 });
-      for (const [unit, width, sizes] of [
-        ["px", 1920, [960, 1470, 1680, 1920]],
-        ["px", 240, [48, 95, 96, 240]],
-        ["mm", 210, [105, 180, 210]],
-      ] as const) {
-        await tester.locator(`[data-unit="${unit}"]`).click();
-        await surface.fill(String(width));
-        const canvas = await measure.boundingBox();
-        expect(canvas!.width).toBe(
-          await tester.evaluate((el) => el.getBoundingClientRect().width),
-        );
-        for (const size of sizes) {
-          await slider.fill(String(size));
-          const area = await measure.boundingBox();
-          expect(area!.width).toBe(canvas!.width);
-          expect(area!.height).toBe(canvas!.height);
-          await checkRatio(size / width);
-        }
-      }
-      await interactive.setViewportSize({ width: 375, height: 800 });
-      await interactive.emulateMedia({ media: "print" });
-      expect(await tester.isVisible()).toBe(false);
-      await interactive.emulateMedia({ media: "screen" });
       await checkLogoMisuse(page);
       const custom = page.locator("#custom-weight");
       expect(
@@ -739,86 +461,6 @@ async function checkRenderedLayouts(
           .locator('[data-slot="type-specimen-weight-value"]')
           .innerText(),
       ).toBe("475");
-      const grid = page.locator(
-        '#scaling-fixture.default-scaling[data-slot="logo-size-reference"]',
-      );
-      expect(
-        await grid.evaluate((element) => {
-          const { display, gap, containerType } = getComputedStyle(element);
-          return { display, gap, containerType };
-        }),
-      ).toEqual({ display: "grid", gap: "13px", containerType: "inline-size" });
-      const customItems = page.locator(
-        '.brandmark-scaling [data-slot="logo-size-reference-mark"]',
-      );
-      expect(
-        await customItems.evaluateAll((nodes) =>
-          nodes.map((node) => node.getAttribute("data-mark")),
-        ),
-      ).toEqual(["brandmark", "logotype"]);
-      expect(await customItems.first().locator("dd").allTextContents()).toEqual(
-        ["48px"],
-      );
-      expect(await customItems.last().locator("dd").allTextContents()).toEqual([
-        "≥ 1024 px",
-        "Header",
-      ]);
-      expect(
-        await customItems
-          .last()
-          .locator('[data-slot="logo-size-reference-spec-icon"]')
-          .count(),
-      ).toBe(1);
-      expect(await customItems.first().locator("dt").innerText()).toBe(
-        copy.logoWidth,
-      );
-      expect(
-        await page.locator(".default-scaling dd").allTextContents(),
-      ).toEqual(["28 mm"]);
-      const paired = page.locator(".paired-scaling");
-      for (const [mark, screen, print] of [
-        ["logotype", "96 px", "20 mm"],
-        ["brandmark", "24 px", "8 mm"],
-      ] as const) {
-        const reference = paired.locator(
-          `[data-slot="logo-size-reference-mark"][data-mark="${mark}"]`,
-        );
-        expect(
-          await reference.locator('[data-medium="screen"]').innerText(),
-        ).toContain(screen);
-        expect(
-          await reference.locator('[data-medium="print"]').innerText(),
-        ).toContain(print);
-      }
-      expect(
-        await paired
-          .locator('[data-slot="logo-size-reference-artwork"]')
-          .count(),
-      ).toBe(2);
-      expect(await paired.locator("input").count()).toBe(0);
-      expect(await page.locator(".proportion-fixture").isVisible()).toBe(false);
-      await page.setViewportSize({ width: 1440, height: 900 });
-      expect(
-        (await customItems.first().locator("img:visible").boundingBox())!.width,
-      ).toBeCloseTo(48);
-      const relative = customItems.last();
-      expect(
-        (await relative.locator("img:visible").boundingBox())!.width,
-      ).toBeCloseTo((await relative.boundingBox())!.width / 4, 0);
-      const [logotype, brandmark] = await paired
-        .locator('[data-slot="logo-size-reference-artwork"]')
-        .evaluateAll((elements) =>
-          elements.map((element) => {
-            const { x, y, width } = element.getBoundingClientRect();
-            return { x, y, width };
-          }),
-        );
-      expect(brandmark!.y).toBe(logotype!.y);
-      expect(brandmark!.x > logotype!.x).toBe(dir === "ltr");
-      expect(logotype!.width).toBeLessThanOrEqual(332);
-      expect(brandmark!.width).toBeGreaterThan(24);
-      expect(brandmark!.width).toBeLessThanOrEqual(88);
-      await page.setViewportSize({ width: 320, height: 640 });
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme });
         const visible = await page
@@ -890,6 +532,71 @@ function checkMisuseMarkdown(output: string) {
     "2. **Keep the lockup intact**: Do not rearrange the symbol.",
   );
   expect(output).not.toContain("incorrect-lockup.svg");
+}
+
+async function checkLogoProportionTester(page: Page, dir: string) {
+  const tester = page.locator(".proportion-fixture");
+  const surface = tester.locator(
+    '[data-field="available"] [data-slot="logo-proportion-tester-number"]',
+  );
+  const artwork = tester.locator(
+    '[data-field="artwork"] [data-slot="logo-proportion-tester-width"] input',
+  );
+  const slider = tester.getByRole("slider");
+  await slider.waitFor();
+  await surface.fill("240");
+
+  // Drag from open track towards the MDX override. The configured 24 px
+  // minimum and the 20% preset (48 px) must not mask a lost override.
+  const range = tester.locator('[data-slot="logo-proportion-tester-range"]');
+  await range.scrollIntoViewIfNeeded();
+  const track = (await range.boundingBox())!;
+  const x = (fraction: number) =>
+    track.x + track.width * (dir === "rtl" ? 1 - fraction : fraction);
+  const y = track.y + track.height / 2;
+  await page.mouse.move(x(0.5), y);
+  await page.mouse.down();
+  await page.mouse.move(x(0.14), y, { steps: 5 });
+  await page.mouse.up();
+  expect(await artwork.inputValue()).toBe("32");
+
+  if (dir === "ltr") {
+    const sample = tester.locator(
+      '[data-slot="logo-proportion-tester-sample"]:visible',
+    );
+    expect(await sample.getAttribute("data-mark")).toBe("brandmark");
+    // A keyboard step must escape the snap point.
+    await slider.press("ArrowUp");
+    expect(await artwork.inputValue()).toBe("33");
+    await tester
+      .locator('[data-slot="logo-proportion-tester-percentage"] input')
+      .fill("40");
+    expect(await sample.getAttribute("data-mark")).toBe("logotype");
+    const area = await tester
+      .locator('[data-slot="logo-proportion-tester-measure"]')
+      .boundingBox();
+    expect((await sample.boundingBox())!.width / area!.width).toBeCloseTo(
+      0.4,
+      3,
+    );
+  }
+
+  // The arrow that advances to Print reverses in RTL.
+  const printTab = tester.locator('[data-unit="mm"]');
+  await tester
+    .locator('[data-unit="px"]')
+    .press(dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+  expect(await printTab.getAttribute("aria-selected")).toBe("true");
+  if (dir === "rtl") return;
+
+  await slider.press("ArrowDown");
+  expect(await artwork.inputValue()).toBe("41.9");
+  await printTab.press("Home");
+  expect(await surface.inputValue()).toBe("240");
+  expect(await artwork.inputValue()).toBe("96");
+  await page.emulateMedia({ media: "print" });
+  expect(await tester.isVisible()).toBe(false);
+  await page.emulateMedia({ media: "screen" });
 }
 
 async function checkLogoMisuse(page: Page) {

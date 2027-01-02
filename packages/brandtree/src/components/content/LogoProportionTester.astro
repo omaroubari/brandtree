@@ -3,16 +3,14 @@ import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig } from "../../brand/schema";
 import { EN_UI, type UIStrings } from "../../core/i18n-ui";
 import { resolveIcon } from "../../core/icons";
-import { logoMedia } from "./logo-sizing";
+import { resolveLogoModes, type LogoMinimums } from "./logo-sizing";
 import WidthTester from "./WidthTester";
 import ThemedLogo from "./ThemedLogo.astro";
 
 interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui?: UIStrings;
-  minSizes?: {
-    [Mark in "logotype" | "brandmark"]?: BrandConfig["logo"][Mark]["minSize"];
-  };
+  minSizes?: LogoMinimums;
   /** The first percentage is the starting and reset value. */
   proportionPresets?: readonly number[];
 }
@@ -34,29 +32,10 @@ if (
     "[LogoProportionTester] proportionPresets must be an array of percentages greater than 0 and at most 100.",
   );
 }
-// Only offer a mode when both marks have comparable, explicit dimensions.
-function measurement(value: string | undefined, unit: "px" | "mm") {
-  const match = (
-    unit === "px" ? /^(\d+)\s*px$/i : /^(\d+(?:\.\d)?)\s*mm$/i
-  ).exec(value?.trim() ?? "");
-  return match ? Number(match[1]) : NaN;
-}
-const logotype = { ...brand.logo.logotype.minSize, ...minSizes?.logotype };
-const brandmark = { ...brand.logo.brandmark.minSize, ...minSizes?.brandmark };
-const modes = logoMedia(ui)
-  .map(({ key, unit, label, icon }) => ({
-    unit,
-    label,
-    icon: resolveIcon(icon),
-    full: measurement(logotype[key], unit),
-    compact: measurement(brandmark[key], unit),
-  }))
-  .filter(
-    ({ full, compact }) =>
-      compact > 0 &&
-      compact < full &&
-      Number.isSafeInteger(Math.round(full * 10)),
-  );
+const modes = resolveLogoModes(brand.logo, ui, minSizes).map((mode) => ({
+  ...mode,
+  icon: resolveIcon(mode.icon),
+}));
 const labels = ui.logo;
 ---
 

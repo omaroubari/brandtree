@@ -67,3 +67,129 @@ export function resolveLogoSizeItems(
   }
   return items;
 }
+
+// Only offer a mode when both marks have comparable, explicit dimensions.
+function measurement(value: string | undefined, unit: "px" | "mm") {
+  const match = (
+    unit === "px" ? /^(\d+)\s*px$/i : /^(\d+(?:\.\d)?)\s*mm$/i
+  ).exec(value?.trim() ?? "");
+  return match ? Number(match[1]) : NaN;
+}
+
+export type LogoMinimums = {
+  [Mark in "logotype" | "brandmark"]?: BrandConfig["logo"][Mark]["minSize"];
+};
+
+export function resolveLogoModes(
+  logo: BrandConfig["logo"],
+  ui: UIStrings,
+  minSizes?: LogoMinimums,
+) {
+  const logotype = { ...logo.logotype.minSize, ...minSizes?.logotype };
+  const brandmark = { ...logo.brandmark.minSize, ...minSizes?.brandmark };
+  return logoMedia(ui)
+    .map(({ key, unit, label, icon }) => ({
+      unit,
+      label,
+      icon,
+      full: measurement(logotype[key], unit),
+      compact: measurement(brandmark[key], unit),
+    }))
+    .filter(
+      ({ full, compact }) =>
+        compact > 0 &&
+        compact < full &&
+        Number.isSafeInteger(Math.round(full * 10)),
+    );
+}
+
+interface Minimums {
+  compact: number;
+  full: number;
+}
+
+export function resolveLogoChoice({
+  width,
+  available,
+  compact,
+  full,
+}: Minimums & { width: number; available: number }) {
+  if (width > available) return "overflow";
+  if (width >= full) return "logotype";
+  if (width >= compact) return "brandmark";
+  return "none";
+}
+
+export function roundWidth(value: number, step: number) {
+  const precision = 1 / step;
+  return Math.max(1, Math.round(value * precision)) / precision;
+}
+
+export interface Dimensions {
+  available: number;
+  ratio: number;
+}
+
+export function resizeDimensions(
+  current: Dimensions,
+  available: number,
+  locked: boolean,
+  step: number,
+): Dimensions {
+  // Keep the requested ratio through rounding, or preserve the displayed width when unlocked.
+  const ratio = locked
+    ? current.ratio
+    : roundWidth(current.available * current.ratio, step) / available;
+  return { available, ratio };
+}
+
+export function resolveStops({
+  available,
+  compact,
+  full,
+  presets,
+  step,
+}: Minimums & { available: number; presets: readonly number[]; step: number }) {
+  const stops = [
+    { width: compact, share: null },
+    { width: full, share: null },
+    ...presets.map((share) => ({
+      width: roundWidth((available * share) / 100, step),
+      share,
+    })),
+  ]
+    .filter(({ width }) => width <= available)
+    .sort((a, b) => a.width - b.width);
+  const ticks = [...new Set(stops.map(({ width }) => width))];
+  return { stops, ticks };
+}
+
+export const snapRadius = 6; // CSS pixels on either side of a dot.
+
+export function snapToTick(
+  value: number,
+  {
+    ticks,
+    trackWidth,
+    step,
+    available,
+  }: {
+    ticks: readonly number[];
+    trackWidth: number;
+    step: number;
+    available: number;
+  },
+) {
+  if (!trackWidth || value === step || value === available) return value;
+  // Measure proximity in rendered pixels so the target stays usable at any scale.
+  let distance = (snapRadius / trackWidth) * (available - step);
+  let nearest = value;
+  for (const tick of ticks) {
+    const delta = Math.abs(tick - value);
+    if (delta <= distance) {
+      distance = delta;
+      nearest = tick;
+    }
+  }
+  return nearest;
+}

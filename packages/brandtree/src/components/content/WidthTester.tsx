@@ -11,8 +11,15 @@ import type { UIStrings } from "../../core/i18n-ui";
 import type { ContentIconSvg } from "../../core/icons";
 import { Slider } from "../ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
-
-const snapRadius = 6; // CSS pixels on either side of a dot.
+import {
+  type Dimensions,
+  resolveLogoChoice,
+  resizeDimensions,
+  resolveStops,
+  roundWidth,
+  snapRadius,
+  snapToTick,
+} from "./logo-sizing";
 
 type Mark = "logotype" | "brandmark";
 interface Props {
@@ -29,11 +36,6 @@ interface Props {
   infoIcon?: ContentIconSvg;
   logotype?: ReactNode;
   brandmark?: ReactNode;
-}
-
-function rounded(value: number, step: number) {
-  const precision = 1 / step;
-  return Math.max(1, Math.round(value * precision)) / precision;
 }
 
 function Dimension({
@@ -103,7 +105,7 @@ function Entry({
         }}
         onBlur={({ currentTarget: input }) => {
           if (input.value && !input.validity.valid)
-            onChange(rounded(input.valueAsNumber, step));
+            onChange(roundWidth(input.valueAsNumber, step));
           setDraft(undefined);
         }}
         onKeyDown={(e) => {
@@ -116,7 +118,7 @@ function Entry({
             e.preventDefault();
             setDraft(undefined);
             onChange(
-              rounded(
+              roundWidth(
                 value +
                   (e.key === "ArrowUp" ? 1 : -1) * step * (e.shiftKey ? 10 : 1),
                 step,
@@ -155,30 +157,24 @@ export default function WidthTester(props: Props) {
   const { unit, full, compact } = modes[index]!;
   const { available, ratio } = dimensions[index]!;
   const step = unit === "px" ? 1 : 0.1;
-  const artwork = rounded(available * ratio, step);
+  const artwork = roundWidth(available * ratio, step);
   const percent = Math.round((artwork / available) * 1000) / 10;
   const format = (size: number) => size + " " + unit;
   const withSize = (text: string, size: number) =>
     text.replace("{size}", "\u2066" + format(size) + "\u2069");
-  // Keep the requested fraction through rounding when the available width changes.
-  function update(width: number, fraction: number) {
-    setDimensions(
-      dimensions.map((item, i) =>
-        i === index ? { available: width, ratio: fraction } : item,
-      ),
-    );
+  function update(next: Dimensions) {
+    setDimensions(dimensions.map((item, i) => (i === index ? next : item)));
   }
-  const setArtwork = (size: number) => update(available, size / available);
+  const setRatio = (ratio: number) => update({ available, ratio });
+  const setArtwork = (size: number) => setRatio(size / available);
   const resize = (width: number) =>
-    update(width, locked ? ratio : artwork / width);
-  const choice =
-    artwork > available
-      ? "overflow"
-      : artwork >= full
-        ? "logotype"
-        : artwork >= compact
-          ? "brandmark"
-          : "none";
+    update(resizeDimensions(dimensions[index]!, width, locked, step));
+  const choice = resolveLogoChoice({
+    width: artwork,
+    available,
+    compact,
+    full,
+  });
   const previous = useRef({ choice, unit });
   const [feedback, setFeedback] = useState("");
   useEffect(() => {
@@ -209,17 +205,13 @@ export default function WidthTester(props: Props) {
       ? Math.min(available, full - step) / available / aspects.brandmark
       : 0,
   );
-  const stops = [
-    { width: compact, share: null },
-    { width: full, share: null },
-    ...presets.map((share) => ({
-      width: rounded((available * share) / 100, step),
-      share,
-    })),
-  ]
-    .filter(({ width }) => width <= available)
-    .sort((a, b) => a.width - b.width);
-  const ticks = [...new Set(stops.map(({ width }) => width))];
+  const { stops, ticks } = resolveStops({
+    available,
+    compact,
+    full,
+    presets,
+    step,
+  });
   const max = Math.max(available, step * 2);
   const position = (width: number) => ((width - step) / (max - step)) * 100;
   const thumb = position(Math.min(artwork, available));
@@ -264,21 +256,6 @@ export default function WidthTester(props: Props) {
     layout();
     return () => observer.disconnect();
   }, [available, unit, compact, full, presets]);
-  function snapToTick(value: number) {
-    const width = track.current?.clientWidth;
-    if (!width || value === step || value === available) return value;
-    // Measure proximity in rendered pixels so the target stays usable at any scale.
-    let distance = (snapRadius / width) * (max - step);
-    let nearest = value;
-    for (const tick of ticks) {
-      const delta = Math.abs(tick - value);
-      if (delta <= distance) {
-        distance = delta;
-        nearest = tick;
-      }
-    }
-    return nearest;
-  }
   return (
     <div ref={root} data-slot="logo-proportion-tester-test" hidden={!direction}>
       <div
@@ -448,7 +425,7 @@ export default function WidthTester(props: Props) {
             ref={track}
             data-slot="logo-proportion-tester-range"
             style={{ "--snap-radius": snapRadius + "px" } as CSSProperties}
-            onDoubleClick={() => update(available, initialRatio)}>
+            onDoubleClick={() => setRatio(initialRatio)}>
             <DirectionProvider direction={direction ?? "ltr"}>
               <Slider
                 min={step}
@@ -466,12 +443,18 @@ export default function WidthTester(props: Props) {
                   if (reason !== "drag" && reason !== "track-press") {
                     setArtwork(value);
                   } else if ("shiftKey" in event && event.shiftKey) {
-                    update(
-                      available,
+                    setRatio(
                       Math.max(1, Math.round((value / available) * 20)) / 20,
                     );
                   } else {
-                    setArtwork(snapToTick(value));
+                    setArtwork(
+                      snapToTick(value, {
+                        ticks,
+                        trackWidth: track.current?.clientWidth ?? 0,
+                        step,
+                        available,
+                      }),
+                    );
                   }
                 }}
               />
@@ -504,9 +487,7 @@ export default function WidthTester(props: Props) {
                   aria-label={labels.logoWidth + " · " + format(tick)}
                   aria-pressed={tick === artwork}
                   onClick={() =>
-                    share == null
-                      ? setArtwork(tick)
-                      : update(available, share / 100)
+                    share == null ? setArtwork(tick) : setRatio(share / 100)
                   }
                   onDoubleClick={(event) => event.stopPropagation()}
                   style={{
@@ -539,9 +520,7 @@ export default function WidthTester(props: Props) {
                 }
                 aria-pressed={artwork === width}
                 onClick={() =>
-                  share === null
-                    ? setArtwork(width)
-                    : update(available, share / 100)
+                  share === null ? setArtwork(width) : setRatio(share / 100)
                 }>
                 <bdi>{share === null ? format(width) : share + "%"}</bdi>
               </button>
@@ -552,7 +531,7 @@ export default function WidthTester(props: Props) {
                 value={percent}
                 unit="%"
                 step={0.1}
-                onChange={(p) => update(available, p / 100)}
+                onChange={(p) => setRatio(p / 100)}
               />
             </label>
           </div>

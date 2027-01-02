@@ -61,19 +61,32 @@ is MDX.** Keep it that way.
 
 ## Testing principles
 
-- **Test behaviour where it lives.** Cover responsive wrapping in `Grid`.
-  In components that use it, focus on what they add. Avoid repeating Grid's
-  layout tests or inspecting its private CSS variables.
-- **Protect public contracts.** Check what authors can configure and what
-  readers receive. For example, verify that `numbered` shows or hides rule
-  numbers. Leave exact opacity and internal markup free to change unless
-  they are part of a documented contract.
-- **Use integration tests for meaningful boundaries.** Prioritise MDX prop
-  injection, asset resolution, locale fallback and Markdown export. Use a
-  focused test when the behaviour can be verified without a full site build.
-- **Name the regression each assertion would catch.** Skip assertions that
-  merely repeat the implementation. If a refactor could break a test while
-  preserving the public behaviour, reconsider what the test observes.
+- **Test only critical risks.** Before adding or extending a test, name what
+  would break for authors or readers, how likely it is, and why normal review
+  might miss it. Prioritise costly failures, recurring bugs and silent errors
+  such as dropping content from Markdown exports. If the impact is minor and
+  the problem is obvious in a preview, skip the automated test.
+- **Check existing safeguards first.** Skip cases already caught reliably by
+  types, the build or another test. Simple mappings, static copy and cosmetic
+  details rarely need their own tests. A deterministic rule can still warrant
+  coverage when a small mistake silently changes the result.
+- **Use the smallest effective test.** Test independent rules directly with
+  Vitest. Add boundary cases only when they catch distinct failures. Cover
+  shared behaviour once in the owning component, such as wrapping in `Grid`.
+- **Protect public behaviour.** Assert what authors can configure and readers
+  receive. Avoid private CSS, exact styling and internal markup unless they
+  are documented contracts. Choose inputs that expose the bug, such as an
+  override that differs from the default.
+- **Reserve integration and browser tests for risks they uniquely catch.**
+  Examples include MDX prop injection, locale fallback, keyboard access and
+  RTL dragging. Share the consumer build. Use one representative interaction
+  and repeat it only where the failure mode changes.
+- **Verify a new regression test can fail.** Run it against the bug before
+  fixing it. If the fix already exists, temporarily reintroduce the fault in
+  an isolated copy. Confirm the intended assertion fails, then run the same
+  test against the correct code. A setup error or timeout does not count.
+  If the test stays green, revise it or drop it. Report any failure check
+  you could not run.
 
 ## Development
 
