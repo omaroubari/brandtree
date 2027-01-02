@@ -403,7 +403,7 @@ failures struck through).
 **Type** — `TypeSpecimen`, `FontWeights`, `Glyphs`, `TypeScale` (renders each
 step at its real size beside its spec).
 
-**Logo** — `Logo`, `LogoColorways`, `LogoScaling`, `LogoClearspace`,
+**Logo** — `Logo`, `LogoColorways`, `LogoSizeReference`, `LogoProportionTester`, `LogoClearspace`,
 `LogoMisuse`, `ConstructionGrid`.
 
 **Everything else** — `IconGrid`, `LayoutGrid`, `ValueGrid`,

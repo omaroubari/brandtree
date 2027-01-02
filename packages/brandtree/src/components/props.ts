@@ -93,8 +93,12 @@ export type LogoMisuseProps = ComponentProps<
   typeof import("./content/LogoMisuse.astro").default
 >;
 
-export type LogoScalingProps = ComponentProps<
-  typeof import("./content/LogoScaling.astro").default
+export type LogoProportionTesterProps = ComponentProps<
+  typeof import("./content/LogoProportionTester.astro").default
+>;
+
+export type LogoSizeReferenceProps = ComponentProps<
+  typeof import("./content/LogoSizeReference.astro").default
 >;
 
 export type PersonaCardProps = ComponentProps<

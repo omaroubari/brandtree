@@ -9,7 +9,8 @@ import Callout from "./components/Callout.astro";
 import LogoClearspace from "./components/LogoClearspace.astro";
 import LogoColorways from "./components/LogoColorways.astro";
 import LogoMisuse from "./components/LogoMisuse.astro";
-import LogoScaling from "./components/LogoScaling.astro";
+import LogoProportionTester from "./components/LogoProportionTester.astro";
+import LogoSizeReference from "./components/LogoSizeReference.astro";
 import ConstructionGrid from "./components/ConstructionGrid.astro";
 import LayoutGrid from "./components/LayoutGrid.astro";
 import ToneSliders from "./components/ToneSliders.astro";
@@ -49,7 +50,8 @@ const alternatives = {
   Logo: builtin.Logo,
   LogoClearspace,
   LogoColorways,
-  LogoScaling,
+  LogoProportionTester,
+  LogoSizeReference,
   ConstructionGrid,
   LayoutGrid,
   ToneSliders,

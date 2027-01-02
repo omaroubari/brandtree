@@ -61,6 +61,13 @@ it("injects built-in props and preserves explicit custom props in generated dev,
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100"><rect width="300" height="100"/></svg>',
     );
   }
+  const { brandmark } = config.brand.logo;
+  for (const src of [brandmark.onLight, brandmark.onDark]) {
+    await copyFile(
+      new URL(`../../../apps/sandbox/public${src}`, import.meta.url),
+      join(root, "public", src),
+    );
+  }
   // Pin a 4.83:1 pair independently of the sandbox's brand colours.
   const gray = structuredClone(config.brand.colors.palette[0]!);
   gray.id = "contrast-test";
@@ -74,6 +81,8 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   config.fonts = [];
   config.brand.theme.dark.accent = "neutral-950";
   config.brand.theme.dark.accentForeground = "white";
+  config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
+  config.brand.logo.brandmark.minSize = { screen: "24 px", print: "8 mm" };
   config.brand.typography.display = "system-ui";
   config.brand.typography.text = "system-ui";
   config.brand.localeOverrides = { ar: { meta: { tagline: "هوية عربية" } } };
@@ -208,6 +217,12 @@ import * as Brandtree from 'brandtree/components';
 
 <Shades only={[props.brand.colors.palette[0].id]} />
 
+<LogoSizeReference class="paired-scaling" />
+
+<LogoProportionTester class="proportion-fixture" minSizes={{brandmark: {screen: "32 px"}}} />
+
+<LogoSizeReference items={[{mark: "brandmark", label: "Compact", width: "48px"}, {mark: "logotype", specs: [{label: "Placement", value: "Header"}]}]} />
+
 <Brandtree.ToneSliders items={[{left: "Formal", right: "Casual", at: 35}]} />
 
 <LogoMisuse
@@ -329,6 +344,10 @@ await build({root, logLevel: 'silent'});
     expect(output).toContain("Block content survives Markdown export.");
     expect(output).toContain("Block note survives Markdown export.");
     expect(output).toContain("| ");
+    expect(output).toMatch(/Compact[^\n]+48px/);
+    expect(output).toContain("24 px");
+    expect(output).toContain("8 mm");
+    expect(output).toContain("Placement Header");
     expect(output, "Markdown columns follow swatch order").toMatch(
       /\|\s*Test White\s*\|\s*Test Black\s*\|\s*Test Gray\s*\|/,
     );
@@ -431,27 +450,34 @@ async function checkRenderedLayouts(
       javaScriptEnabled: false,
       viewport: { width: 320, height: 640 },
     });
-    await page.route("**/*", (route) => {
-      const path = new URL(route.request().url()).pathname;
-      if (path === "/en" || path === "/ar") {
-        return route.fulfill({
-          contentType: "text/html",
-          body: (path === "/en" ? english : arabic).replace(
-            "</head>",
-            '<style>[data-slot="construction-grid"] [data-slot="figure-caption"] { font-size: 17px; }</style></head>',
-          ),
-        });
-      }
-      if (
-        path.endsWith(".webp") ||
-        path.endsWith(".css") ||
-        path === "/incorrect-lockup.svg" ||
-        path === fixtureConfig.brand.logo.logotype.onLight ||
-        path === fixtureConfig.brand.logo.logotype.onDark
-      )
-        return route.fulfill({ path: join(dist, path) });
-      return route.abort();
+    const interactive = await browser.newPage({
+      viewport: { width: 375, height: 800 },
     });
+    for (const target of [page, interactive])
+      await target.route("**/*", (route) => {
+        const path = new URL(route.request().url()).pathname;
+        if (path === "/en" || path === "/ar") {
+          return route.fulfill({
+            contentType: "text/html",
+            body: (path === "/en" ? english : arabic).replace(
+              "</head>",
+              '<style>[data-slot="construction-grid"] [data-slot="figure-caption"] { font-size: 17px; }</style></head>',
+            ),
+          });
+        }
+        if (
+          path.endsWith(".webp") ||
+          path.endsWith(".css") ||
+          path.endsWith(".js") ||
+          path === "/incorrect-lockup.svg" ||
+          path === fixtureConfig.brand.logo.logotype.onLight ||
+          path === fixtureConfig.brand.logo.logotype.onDark ||
+          path === fixtureConfig.brand.logo.brandmark.onLight ||
+          path === fixtureConfig.brand.logo.brandmark.onDark
+        )
+          return route.fulfill({ path: join(dist, path) });
+        return route.abort();
+      });
 
     await checkCoverToggle(page, dist);
 
@@ -461,6 +487,19 @@ async function checkRenderedLayouts(
     ] as const) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(`http://localhost/${locale}`);
+      await interactive.goto(`http://localhost/${locale}`);
+      await checkLogoProportionTester(interactive, dir);
+      if (dir === "ltr") {
+        // The configured minimums must remain readable without JavaScript.
+        const reference = page.locator(
+          '.paired-scaling [data-mark="brandmark"]',
+        );
+        expect(await reference.innerText()).toContain("24 px");
+        expect(await reference.innerText()).toContain("8 mm");
+        expect(await page.locator(".proportion-fixture").isVisible()).toBe(
+          false,
+        );
+      }
       await checkPanelCorners(page);
       await checkThemedLogotypes(page);
       await checkConstructionGrid(page);
@@ -808,6 +847,71 @@ function checkMisuseMarkdown(output: string) {
     "2. **Keep the lockup intact**: Do not rearrange the symbol.",
   );
   expect(output).not.toContain("incorrect-lockup.svg");
+}
+
+async function checkLogoProportionTester(page: Page, dir: string) {
+  const tester = page.locator(".proportion-fixture");
+  const surface = tester.locator(
+    '[data-field="available"] [data-slot="logo-proportion-tester-number"]',
+  );
+  const artwork = tester.locator(
+    '[data-field="artwork"] [data-slot="logo-proportion-tester-width"] input',
+  );
+  const slider = tester.getByRole("slider");
+  await slider.waitFor();
+  await surface.fill("240");
+
+  // Drag from open track towards the MDX override. The configured 24 px
+  // minimum and the 20% preset (48 px) must not mask a lost override.
+  const range = tester.locator('[data-slot="logo-proportion-tester-range"]');
+  await range.scrollIntoViewIfNeeded();
+  const track = (await range.boundingBox())!;
+  const x = (fraction: number) =>
+    track.x + track.width * (dir === "rtl" ? 1 - fraction : fraction);
+  const y = track.y + track.height / 2;
+  await page.mouse.move(x(0.5), y);
+  await page.mouse.down();
+  await page.mouse.move(x(0.14), y, { steps: 5 });
+  await page.mouse.up();
+  expect(await artwork.inputValue()).toBe("32");
+
+  if (dir === "ltr") {
+    const sample = tester.locator(
+      '[data-slot="logo-proportion-tester-sample"]:visible',
+    );
+    expect(await sample.getAttribute("data-mark")).toBe("brandmark");
+    // A keyboard step must escape the snap point.
+    await slider.press("ArrowUp");
+    expect(await artwork.inputValue()).toBe("33");
+    await tester
+      .locator('[data-slot="logo-proportion-tester-percentage"] input')
+      .fill("40");
+    expect(await sample.getAttribute("data-mark")).toBe("logotype");
+    const area = await tester
+      .locator('[data-slot="logo-proportion-tester-measure"]')
+      .boundingBox();
+    expect((await sample.boundingBox())!.width / area!.width).toBeCloseTo(
+      0.4,
+      3,
+    );
+  }
+
+  // The arrow that advances to Print reverses in RTL.
+  const printTab = tester.locator('[data-unit="mm"]');
+  await tester
+    .locator('[data-unit="px"]')
+    .press(dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+  expect(await printTab.getAttribute("aria-selected")).toBe("true");
+  if (dir === "rtl") return;
+
+  await slider.press("ArrowDown");
+  expect(await artwork.inputValue()).toBe("41.9");
+  await printTab.press("Home");
+  expect(await surface.inputValue()).toBe("240");
+  expect(await artwork.inputValue()).toBe("96");
+  await page.emulateMedia({ media: "print" });
+  expect(await tester.isVisible()).toBe(false);
+  await page.emulateMedia({ media: "screen" });
 }
 
 async function checkLogoMisuse(page: Page) {

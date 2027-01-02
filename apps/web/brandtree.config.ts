@@ -154,7 +154,7 @@ export default defineConfig({
         secondary: "neutral-200",
         secondaryForeground: "black",
         muted: "neutral-200",
-        mutedForeground: "neutral-600",
+        mutedForeground: "neutral-500",
         accent: "orange-500",
         accentForeground: "black",
         destructive: "orange-500",
@@ -188,7 +188,7 @@ export default defineConfig({
         secondary: "neutral-800",
         secondaryForeground: "white",
         muted: "neutral-800",
-        mutedForeground: "neutral-200",
+        mutedForeground: "neutral-400",
         accent: "orange-500",
         accentForeground: "black",
         destructive: "orange-500",
@@ -419,18 +419,19 @@ export default defineConfig({
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
         aspect: 551.13 / 108.81,
+        minSize: {
+          screen: "96 px",
+          print: "20 mm",
+        },
       },
       brandmark: {
         onLight: "/brand/brandmark-dark.svg",
         onDark: "/brand/brandmark-light.svg",
         aspect: 1,
+        minSize: { screen: "24 px", print: "8 mm" },
       },
       favicon: "/favicon.svg",
       pronunciation: "VAY • luhns",
-      minSize: {
-        digital: "96 px wide",
-        print: "20 mm wide",
-      },
       /** Approved pairings, by palette shade. Order matters — first is primary. */
       colorways: [
         { id: "primary", fg: "white", bg: "black", label: "Primary" },

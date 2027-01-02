@@ -305,6 +305,10 @@ export default defineConfig({
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
         aspect: 4.615384615384615,
+        minSize: {
+          screen: "96 px wide",
+          print: "20 mm wide",
+        },
       },
       brandmark: {
         onLight: "/brand/brandmark-dark.svg",
@@ -313,10 +317,6 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       pronunciation: "FIELD • work",
-      minSize: {
-        digital: "96 px wide",
-        print: "20 mm wide",
-      },
       colorways: [
         {
           id: "primary",
