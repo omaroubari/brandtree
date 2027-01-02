@@ -79,6 +79,11 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     { id: "gray-test", name: "Test Gray", color: "contrast-test-500" },
   );
   config.fonts = [];
+  config.brand.theme.light.accent = "black";
+  config.brand.theme.light.accentForeground = "white";
+  Object.assign(config.brand, {
+    indexCover: { dark: { background: "white", foreground: "black" } },
+  });
   config.brand.theme.dark.accent = "neutral-950";
   config.brand.theme.dark.accentForeground = "white";
   config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
@@ -479,6 +484,7 @@ async function checkRenderedLayouts(
         return route.abort();
       });
 
+    await checkIndexCover(page, dist);
     await checkCoverToggle(page, dist);
 
     for (const [locale, dir] of [
@@ -933,6 +939,42 @@ async function checkLogoMisuse(page: Page) {
   const image = custom.locator('img[src="/incorrect-lockup.svg"]');
   expect(await image.isVisible()).toBe(true);
   await image.evaluate((img: HTMLImageElement) => img.decode());
+}
+
+async function checkIndexCover(page: Page, dist: string) {
+  const url = "http://localhost/index-cover";
+  await page.route(url, (route) =>
+    route.fulfill({
+      path: join(dist, "en", "index.html"),
+    }),
+  );
+  await page.goto(url);
+  const cover = page.locator(".cover");
+  const { onLight, onDark } = fixtureConfig.brand.logo.brandmark;
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const theme of ["system", colorScheme === "dark" ? "light" : "dark"]) {
+      await page
+        .locator("html")
+        .evaluate((el, value) => (el.dataset.theme = value), theme);
+      const lightSurface =
+        (theme === "system" ? colorScheme : theme) === "dark";
+      expect(
+        await cover.evaluate((el) => getComputedStyle(el).backgroundColor),
+      ).toBe(lightSurface ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)");
+      const ink = lightSurface ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+      expect(
+        await cover
+          .locator("h1, p")
+          .evaluateAll((nodes) =>
+            nodes.map((el) => getComputedStyle(el).color),
+          ),
+      ).toEqual([ink, ink]);
+      expect(await cover.locator("img:visible").getAttribute("src")).toBe(
+        lightSurface ? onLight : onDark,
+      );
+    }
+  }
 }
 
 async function checkCoverToggle(page: Page, dist: string) {

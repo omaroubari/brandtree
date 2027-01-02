@@ -1,4 +1,4 @@
-import { brandSchema } from "../brand/schema.ts";
+import { brandSchema, coverSchema } from "../brand/schema.ts";
 import { z } from "astro/zod";
 
 import { normalizeBasePath } from "./paths.ts";
@@ -6,11 +6,6 @@ import { defaultFont, resolveTypographyFonts } from "../brand/index.ts";
 
 /** Icon inputs in serializable contexts (frontmatter, meta files). */
 const iconName = z.string().min(1);
-
-const coverSchema = z.strictObject({
-  background: z.string().optional(),
-  foreground: z.string().optional(),
-});
 
 export const pageMetaSchema = z.strictObject({
   title: z.string().optional(),

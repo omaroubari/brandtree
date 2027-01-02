@@ -6,22 +6,23 @@ interface Props {
   brand: BrandConfig;
   mark: "logotype" | "brandmark";
   width: string;
+  surfaces?: Record<"light" | "dark", "light" | "dark">;
 }
 
-const { brand, mark, width } = Astro.props;
+const { brand, mark, width, surfaces } = Astro.props;
 ---
 
 <Logo
   brand={brand}
   src={mark}
-  on="light"
+  on={surfaces?.light ?? "light"}
   data-on="light"
   style={{ "--logo-width": width }}
 />
 <Logo
   brand={brand}
   src={mark}
-  on="dark"
+  on={surfaces?.dark ?? "dark"}
   data-on="dark"
   style={{ "--logo-width": width }}
 />

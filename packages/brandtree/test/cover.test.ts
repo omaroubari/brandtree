@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import fixture from "../../../apps/sandbox/brandtree.config";
-import { resolveCover } from "../src/brand/cover";
+import { resolveCover, resolveIndexCover } from "../src/brand/cover";
 import { brandtreeConfigSchema, pageMetaSchema } from "../src/core/schema";
 
 const { brand } = brandtreeConfigSchema.parse(fixture);
@@ -26,4 +26,38 @@ it("warns and falls back to the theme for an unknown palette shade", () => {
   expect(result.diagnostics).toMatchObject([
     { severity: "warning", schemaPath: "cover.background" },
   ]);
+});
+
+it("keeps index text paired with the accent unless a color is overridden", () => {
+  expect(resolveIndexCover(brand, "dark")).toMatchObject({
+    background: "var(--accent)",
+    color: "var(--accent-foreground)",
+  });
+  const fixed = {
+    ...brand,
+    indexCover: { background: "white", foreground: "neutral-950" },
+  };
+  for (const mode of ["light", "dark"] as const) {
+    expect(resolveIndexCover(fixed, mode)).toEqual({
+      background: "white",
+      color: "var(--color-neutral-950)",
+      on: "light",
+    });
+  }
+  const partial = {
+    ...brand,
+    indexCover: {
+      light: { foreground: "black" },
+      dark: { background: "white" },
+    },
+  };
+  expect(resolveIndexCover(partial, "light")).toMatchObject({
+    background: "var(--accent)",
+    color: "black",
+  });
+  expect(resolveIndexCover(partial, "dark")).toEqual({
+    background: "white",
+    color: "black",
+    on: "light",
+  });
 });

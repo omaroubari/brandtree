@@ -107,6 +107,11 @@ const schemeShape = Object.fromEntries(
 
 const schemeSchema = z.object(schemeShape).strict();
 
+export const coverSchema = z.strictObject({
+  background: z.string().optional(),
+  foreground: z.string().optional(),
+});
+
 const themeSchema = z
   .object({
     light: schemeSchema,
@@ -366,6 +371,12 @@ export const brandSchema = z
     meta: metaSchema,
     colors: brandColorsSchema,
     theme: themeSchema,
+    indexCover: coverSchema
+      .extend({
+        light: coverSchema.optional(),
+        dark: coverSchema.optional(),
+      })
+      .optional(),
     typography: typographySchema,
     logo: logoSchema,
     contact: contactSchema,
@@ -437,6 +448,15 @@ export const brandSchema = z
     for (const schemeName of ["light", "dark"] as const) {
       for (const role of schemeRoles) {
         checkColor(brand.theme[schemeName][role], ["theme", schemeName, role]);
+      }
+    }
+    const cover = brand.indexCover;
+    for (const mode of [undefined, "light", "dark"] as const) {
+      const pair = mode ? cover?.[mode] : cover;
+      for (const field of ["background", "foreground"] as const) {
+        const token = pair?.[field];
+        if (token !== undefined)
+          checkColor(token, ["indexCover", ...(mode ? [mode] : []), field]);
       }
     }
     brand.logo.colorways.forEach((colorway, index) => {

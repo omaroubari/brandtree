@@ -62,17 +62,35 @@ export function resolveCover(
     checkContrast(paletteBackground.value, paletteForeground.value);
   } else {
     // Only choose text automatically when the author supplied just a background.
-    const black = resolveColor(brand, "black");
-    const white = resolveColor(brand, "white");
-    color =
-      contrastRatio(paletteBackground.value, black.value) >=
-      contrastRatio(paletteBackground.value, white.value)
-        ? black.css
-        : white.css;
+    color = contrastingText(brand, paletteBackground.value);
   }
 
   return {
     colors: { background: paletteBackground?.css ?? "var(--accent)", color },
     diagnostics,
+  };
+}
+
+function contrastingText(brand: BrandConfig, background: BrandColorValue) {
+  return contrastRatio(background, resolveColor(brand, "black").value) >=
+    contrastRatio(background, resolveColor(brand, "white").value)
+    ? "black"
+    : "white";
+}
+
+export function resolveIndexCover(brand: BrandConfig, mode: "light" | "dark") {
+  const cover = brand.indexCover;
+  const background = cover?.[mode]?.background ?? cover?.background;
+  const foreground = cover?.[mode]?.foreground ?? cover?.foreground;
+  const surface = resolveColor(brand, background ?? brand.theme[mode].accent);
+  const text = contrastingText(brand, surface.value);
+  return {
+    background: background ? surface.css : "var(--accent)",
+    color: foreground
+      ? resolveColor(brand, foreground).css
+      : background
+        ? text
+        : "var(--accent-foreground)",
+    on: text === "black" ? ("light" as const) : ("dark" as const),
   };
 }

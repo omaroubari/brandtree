@@ -62,3 +62,30 @@ the system dark fallback scoped to `:root:not([data-theme='light'])`.
   Review foreground and background pairs using your contrast exhibits. A valid
   palette reference can still produce text that is difficult to read.
 </Callout>
+
+## Generated index cover
+
+Set `brand.indexCover` in `brandtree.config.ts` to change only the generated
+homepage cover. By default it uses the active theme’s `accent` and
+`accentForeground`. The title and footer share the foreground. Brandtree picks
+the brandmark for a light or dark surface based on the background.
+
+For one pair across both themes, add this inside `brand`:
+
+```ts
+indexCover: { background: "slate-950", foreground: "white" },
+```
+
+To follow the reader’s theme, including the system preference, use:
+
+```ts
+indexCover: {
+  light: { background: "slate-950", foreground: "white" },
+  dark: { background: "slate-100", foreground: "slate-950" },
+},
+```
+
+Use shades from your palette or `black` and `white`. Each mode inherits any
+shared `indexCover` fields it omits. With only a background, Brandtree chooses
+whichever of black and white has higher contrast, as on chapter covers.
+With only a foreground, the background follows the theme accent.

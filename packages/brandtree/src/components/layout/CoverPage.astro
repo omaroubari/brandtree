@@ -3,7 +3,8 @@ import type { BrandConfig } from "../../brand/schema";
 import type { Navigation } from "../../core/types";
 import type { UIStrings } from "../../core/i18n-ui";
 import Downloads from "../content/Downloads.astro";
-import Logo from "../content/Logo.astro";
+import ThemedLogo from "../content/ThemedLogo.astro";
+import { resolveIndexCover } from "../../brand/cover";
 import ContentTree from "../nav/ContentTree.astro";
 
 interface Props {
@@ -15,12 +16,26 @@ interface Props {
 
 const { brand, ui, navigation, numbering } = Astro.props;
 const { meta, contact } = brand;
+const light = resolveIndexCover(brand, "light");
+const dark = resolveIndexCover(brand, "dark");
 ---
 
 <div class="page">
-  <section class="cover">
+  <section
+    class="cover"
+    style={{
+      "--cover-light-background": light.background,
+      "--cover-light-foreground": light.color,
+      "--cover-dark-background": dark.background,
+      "--cover-dark-foreground": dark.color,
+    }}>
     <div class="cover__mark">
-      <Logo brand={brand} src="brandmark" on="dark" style={{ width: "2.75rem" }} />
+      <ThemedLogo
+        brand={brand}
+        mark="brandmark"
+        surfaces={{ light: light.on, dark: dark.on }}
+        width="2.75rem"
+      />
     </div>
     <h1 class="cover__title">{meta.documentTitle}</h1>
     <p class="cover__foot">
@@ -99,13 +114,25 @@ const { meta, contact } = brand;
 
 <style>
   .cover {
-    background: var(--color-accent);
-    color: var(--color-white);
+    background: var(--cover-light-background);
+    color: var(--cover-light-foreground);
     min-height: min(100svh, 64rem);
     padding: var(--space-l) var(--page-gutter);
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: var(--space-l);
+  }
+
+  :global(:root[data-theme="dark"]) .cover {
+    background: var(--cover-dark-background);
+    color: var(--cover-dark-foreground);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme="light"])) .cover {
+      background: var(--cover-dark-background);
+      color: var(--cover-dark-foreground);
+    }
   }
 
   .cover__mark {
