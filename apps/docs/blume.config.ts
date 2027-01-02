@@ -30,6 +30,22 @@ export default defineConfig({
     },
   },
   redirects: [
+    ...[
+      "/brand-identity",
+      "/quickstart",
+      "/components/logo",
+      "/logos",
+      "/brand-assets",
+      "/themes",
+      "/authoring",
+      "/brand-configuration",
+      "/media",
+      "/configuration",
+      "/assets",
+      "/localization",
+      "/components/glyphs",
+      "/publishing",
+    ].map((from) => ({ from, to: `/docs${from}`, status: 301 as const })),
     {
       from: "/docs/components/logo-scaling",
       to: "/docs/components/logo-size-reference",
