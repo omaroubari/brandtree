@@ -34,6 +34,5 @@ export default {
     sharing: "valence",
     agents: "valence",
   },
-  // Leave empty until the product destination is confirmed.
   destination: "",
 } satisfies VideoConfig;

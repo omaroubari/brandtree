@@ -54,7 +54,7 @@ export function World({ project }: { project: VideoProject }) {
           left: 4800,
           top: 0,
         }}>
-        <OutroScene />
+        <OutroScene brand={project.brands[project.presentation]} />
       </Interactive.Div>
     </>
   );
