@@ -215,7 +215,10 @@ import * as Brandtree from 'brandtree/components';
 
 <ContrastMatrix id="empty-contrast" only={["missing"]} />
 
-<Shades only={[props.brand.colors.palette[0].id]} />
+<Shades families={[
+  props.brand.colors.palette[0].id,
+  { name: "Ocean", shades: { 25: "oklch(65% 0.12 230)" } },
+]} />
 
 <LogoSizeReference class="paired-scaling" />
 
@@ -364,6 +367,8 @@ await build({root, logLevel: 'silent'});
     );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  // A custom stop outside the brand palette must survive Markdown export.
+  expect(englishMarkdown).toMatch(/\|\s*25\s*\|\s*oklch\(65% 0\.12 230\)\s*\|/);
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,

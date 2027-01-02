@@ -41,6 +41,8 @@ export type ColorPaletteProps = ComponentProps<
   typeof import("./content/ColorPalette.astro").default
 >;
 
+export type { ColorScaleFamily } from "../brand/selections.ts";
+
 export type ColorScaleProps = ComponentProps<
   typeof import("./content/ColorScale.astro").default
 >;

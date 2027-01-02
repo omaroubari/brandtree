@@ -5,12 +5,5 @@ import { demoBrand as brand, demoUI as ui } from "../previews/brand";
 ---
 
 <PreviewShell copyColor>
-  <ColorScale
-    brand={brand}
-    ui={ui}
-    only={brand.colors.palette
-      .slice(0, 2)
-      .map(({ id }) => id)
-      .reverse()}
-  />
+  <ColorScale brand={brand} ui={ui} families={["blue", "neutral"]} />
 </PreviewShell>
