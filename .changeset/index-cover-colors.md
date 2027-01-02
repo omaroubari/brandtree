@@ -2,4 +2,4 @@
 "brandtree": minor
 ---
 
-Configure the generated homepage cover with `brand.indexCover` for both themes or separately per theme. The default text now uses the accent foreground, and the brandmark follows the cover background.
+Set `--cover-background` and `--cover-foreground` on `:root` in `theme.css` to style covers and sidebar toggles together. Chapter frontmatter and folder colors take precedence over CSS defaults. Use the new `data-slot` hooks for layout and typography. The homepage uses the accent foreground and selects the brandmark for the accent background.
