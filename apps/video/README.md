@@ -1,9 +1,8 @@
 # Brandtree video
 
-A silent, 52.47-second, problem-first product teaser in three scenes: the problem
-(handoff, finding and using files, agent context), the product (reveal, built-in components, semantic Markdown, authoring pages in Markdown, logo actions), and
-the outro (One link, Your whole brand, npx brandtree init). Two camera moves connect the scenes; camera focus moves follow the Drive search and reveal the component grid.
-See [STORYBOARD.md](./STORYBOARD.md) for the scene plan.
+The 41-second launch edit pairs the search for a reversed logo with a successful
+SVG download. It includes an original instrumental score and interface sounds.
+See [STORYBOARD.md](./STORYBOARD.md) for the shot list.
 
 From the monorepo root:
 
@@ -16,10 +15,26 @@ pnpm check                   # all repository checks
 ```
 
 Output is in `apps/video/out/` and excluded from Git. The main composition is
-`Teaser`: 1920 × 1080, 30 fps, 1574 frames. Review the PNGs or scrub frames
-96, 426, 588, 666, 824, 932, 1136, 1296, 1432, and 1504 in Studio. The older `BrandtreeOpener`,
-`DefineStyleFrame`, and `DetailsStyleFrame` remain available as creative references;
-`render:opener` exports the old five-second concept separately.
+`Teaser` at 1920 × 1080, 30 fps, 1230 frames. The render script exports
+`out/brandtree-launch.mp4`. Scrub frames 249, 340, 430, 583, 760, 807, 908,
+991 and 1200 to review the edit.
+
+## Editing the launch cut
+
+Open `src/compositions/teaser/Launch.tsx`. Each named Sequence starts at
+`from` on the launch timeline. `trimBefore` skips frames in the source shot.
+Divide `durationInFrames` by `playbackRate` to get the shot length in the edit.
+For example, the first shot plays 300 source frames in 210 output frames.
+Start the next shot eight frames before its predecessor ends. The transition
+helper takes output frame numbers, keeping the 15-frame entrance and 13-frame
+exit independent of shot speed. The reveal and signature use their own masked
+text animation. Authoring and download share one continuous 1× shot.
+The confirmation overlaps the end of the download shot. Both logo shots use
+the structure brand. Update the audio cues in `scripts/score.mjs` when retiming shots. The command at the top of that script rebuilds the checked-in mix with LAME.
+
+The remaining choreography notes and frame numbers describe the longer
+`SourceTimeline` composition and its development history. It shares the
+revised copy and logo controls with the launch edit.
 
 ## Editing choreography directly in Studio
 
@@ -50,7 +65,7 @@ Moving a chapter moves its children. The chapter clips overlap during camera
 travel; trim a chapter only when you also want to clip its children. To move
 just one action, select its own clip/keyframes rather than the chapter.
 
-The composition stays **1574 frames** until you change **Teaser → Inspector →
+The composition stays **1574 frames** until you change **SourceTimeline → Inspector →
 Metadata → Duration**. Extending a child past the composition end will not extend
 the film. Camera zoom, bank, and position are independent keyframed rows near
 the top of the timeline. They need to be retimed separately when a scene moves.
@@ -88,7 +103,7 @@ their existing structured source of truth.
 - `examples`: choose an identity for each of `handoff`, `versions`, `pdf`,
   `structure`, `sharing`, and `agents`. Set all six to the same ID for continuity,
   or assign different IDs to show multiple clients.
-- `destination`: optional end-card text; empty until a product URL is confirmed.
+- `destination`: optional text for the reference composition. The launch outro ends on the logo alone.
 - `syntaxThemes`: Shiki themes for light and dark code snippets. The default
   uses `github-light` and `github-dark`. Asset preparation highlights the JSON
   source excerpt and TypeScript config example; the video renders the prepared
@@ -169,18 +184,16 @@ Bézier segments with a pullback during travel. Stage clips overlap those moves.
 The built-in components form a fixed 3600 × 2400 technical drawing: five rows
 and five columns, connected borders, 72px cell padding and muted labels. The
 center row reserves two unlabeled cells for the caption:
-“Use builtin interactive components to showcase your brand's primitives”. Nine source-backed exhibit
+“Interactive brand components, built in.”. Nine source-backed exhibit
 types fill the surrounding cells, including repeated perimeter studies.
 `exhibits/componentGrid.ts` owns the world geometry: 720 × 480 cells with
 72px padding, with the two-column caption cell centered on the 1920 × 1080 product stage. CameraRig hard-cuts from
 the introduction's completed exit at global 726. The grid pulls back from 1.713× to
-0.96× over 726–860 (4.47 seconds): a 28-frame creep, a 48-frame sweep
-over 754–802, then a gentle drift through the exit. The sweep finishes as the
-caption's final word lands. It uses the same `Easing.bezier(0.65, 0, 0.35, 1)`
-as the Drive zoom and PDF sway, blended over a 20% linear drift. The camera stays centered
-throughout: there is no opening pan, intermediate stop or end-of-shot hold.
-The caption enters during the drift at 734, and copying also happens while the
-camera moves. Outer cells remain cropped. The swatch transfer begins at 844,
+0.96× over 726–860 (4.47 seconds). A single `Easing.bezier(0.26, 0.33, 0.32, 1)`
+starts the pullback immediately. Camera speed peaks midway through the
+734–766 word reveal. Just over half the zoom is complete when the last word
+lands, leaving a gradual slowdown for reading.
+The caption enters during the drift at 734. Outer cells remain cropped. The swatch transfer begins at 844,
 overlapping the final sixteen frames of drift; the camera stays at 0.96× after 860 through the comparison,
 so there is no zoom back in during the handoff.
 
@@ -195,14 +208,14 @@ To tune the drift, edit the two commented values **GRID START ZOOM** and
 Keep start greater than end for a pullback. Values nearer each other make the
 drift more subtle. Keep the end at 0.96 to match the Markdown scene. The fixed camera pan needs no matching zoom edits. In Studio,
 expand **Camera zoom and bank → Scale** and edit the keys at frames 726 and 860.
-The pace keeps the 726–860 timing. Its easing reserves
-80% of the movement for the sweep and 20% for the uninterrupted underlying drift.
+The launch edit uses the first 90 frames of this move over 98 output frames.
+The scale in `Launch.tsx` increases from 1 to 1.19 to soften the pullback.
+The combined framing eases from 1.71× to 1.20× before the authoring scene.
 
 The grid uses a fixed base scale of `0.76 / 0.96` (79.17%) around the optical
 center. This proportional adjustment preserves the original ending frame;
 the additional 0.5 starting zoom makes the opening closer. Native 720×480 cells and
-72px padding remain configured in `componentGrid.ts`. Grid artwork, caption,
-cursor and copy feedback share the same base conversion. Only the retained
+72px padding remain configured in `componentGrid.ts`. Grid artwork and caption share the same base conversion. Only the retained
 component grows back to its unchanged comparison size during the handoff;
 neighboring swatches counter that growth and stay fixed as they fade.
 Its clips allow overflow; the outer Canvas clips
@@ -217,17 +230,11 @@ The centered caption enters at 734 during the drift and exits together over
 Word-by-word exits are disabled for this caption. Its words stay in place while
 the entire caption group fades; the Headline mask/slide exit is bypassed. The
 fade is editable under **Built-in components caption → Opacity**. The next
-caption starts at 876. The grid-to-Markdown transition uses the same 844 exit cue.
+caption starts at 860. The grid-to-Markdown transition uses the same 844 exit cue.
 
-Each exhibit has a deterministic 60-frame micro-animation loop: palette value
-highlights, clearspace tracing, type crossfades, hard-cut single-colorway cycles and weight emphasis,
-glyph scans, contrast highlights, brandmark motion and colour studies. The
-editable `microFrame` clock pauses for cursor/copy feedback (772–818),
-resumes until the transition at 860, then stops at 76. Logo colorways use the
-uninterrupted clip frame instead, so their hard-cut cycle keeps running during
-copy focus and the loop restart. The primary-colour cell runs a 64-frame copy loop: cursor approach, click,
-copy-to-circle-check crossfade, a 24-frame success hold, and an eight-frame
-reset. Its colour-value labels remain still, and it uses no toast. Copy controls disappear at frame 844, before the swatch expands. From 844–860, supporting cells fade and the selected swatch stays
+The primary swatches remain static throughout the grid shot. The other exhibits
+keep their existing detail animations and the camera continues to pull back.
+From 844–860, supporting cells fade and the selected swatch stays
 mounted while moving to a 760 × 560 panel at x=140/y=400. Other swatches keep their original geometry and fade beneath the expanding
 selected swatch. The page-assembly and authoring-dock channels have been removed.
 
@@ -235,9 +242,7 @@ The swatch move/expansion uses quadratic ease-out over 844–860.
 
 `ProductMarkdownClip.tsx` enters at 864, four frames after the swatch settles,
 and settles at 888, in a matching panel at x=1020/y=400. Its caption enters at
-876 and exits over 938–954: “Each component translates to semantic markdown
-for your agents.” The last word lands at 924, followed by the same 14-frame
-reading hold used for the handoff caption and product introduction. Both panels
+860 and exits over 938–954. “Brandtree serves agent-friendly Markdown.” lands at 888 and holds for 50 frames. Both panels
 hold still while the complete Markdown block remains readable. The left swatch
 shows the same usage text from the brand config beneath its color field; that
 caption fades in during the comparison transition. The outcome
@@ -284,7 +289,7 @@ The circular meter fills as the attachment enters and settles. Later, the compos
 view zooms to 2.1× and the cursor hovers the meter. Its tooltip opens with the
 context bar already filled, then holds the result for about 1.7 seconds before
 the camera moves. The 8-second third beat uses illustrative context usage.
-The meter is narrative motion, not measured model or token-usage data. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outro contains three centered text beats: One link, Your whole brand, and npx brandtree init.
+The meter illustrates context use. The product scene preserves its selected swatch between the component drawing and Markdown comparison. The outro pairs “Built for people.” with “Ready for agents.” and closes with the centered wordmark.
 Configurable example brands are still selected per beat.
 
 The export script samples ten reading frames plus the two camera transitions
@@ -435,8 +440,6 @@ with no hidden pre-roll. The final word lands at 802, followed by a 62-frame
 (2.07-second) hold. Caption and grid fade together over 844–860 using the same
 quadratic ease-out. The zoom-out continues until frame 860, when both reach
 zero opacity. Following beats retain their current timings.
-The primary-colour copy interaction loops independently, with a 24-frame
-circle-icon hold and no toast or colour-value lift.
 The film ends at 1574 frames. The earlier 44-frame hold is retained in the
 local experiment backups for comparison and reverting.
 
@@ -462,14 +465,13 @@ frame-driven format and Download hover states. The cursor follows this outer
 toolbar; moving from the logo to its actions keeps the controls visible.
 The shared format selector comes first, separated from View, Copy and Download
 by a divider, with no extra gap between controls. All three actions use its selected format. The cursor reaches
-SVG as the zoom settles at 1252 and immediately opens its menu, selects PNG at
+PNG as the zoom settles at 1252 and immediately opens its menu, selects SVG at
 1282, then presses Download on arrival at 1300. The button darkens and compresses
 with the cursor for four frames. Mouse release at 1304 immediately starts the
 outro transition, while the button returns to rest over three frames. The camera
-settles at 1346. The outro uses three centered text beats with the shared word reveal: “One link”
-from 1346–1406, “Your whole brand” from 1406–1478, and “npx brandtree init” from
-1478 through the end at 1574. The command uses the configured monospace face and
-holds on the final frame.
+settles at 1346. The two headlines enter at source frames 1346 and 1406.
+The logo rises through a mask over frames 1478–1506, overlapping the second
+headline exit by ten frames. The wordmark stays centered through the final frame.
 The former 39-frame wait before the format click is removed; all subsequent
 actions and the outcome chapter move 39 frames earlier. Overlapping expansion
 with the MDX/caption exit removes another 18 frames from everything afterward.
@@ -481,13 +483,10 @@ Their named Studio rows expose the editable timing and keyframes. Regression
 checks cover reading-to-action continuity, delayed hover, format-before-download
 ordering, reverse seeking, and the retimed chapter camera.
 
-## Agent caption entrance experiment
+## Agent context comparison
 
-“And it isn’t agent-friendly” starts at frame 552 and uses the normal 28-frame
-word reveal, so its final word lands at 580, exactly when the composer zoom
-settles. It retains its camera-carried exit, with its lifetime ending at 642.
-The reading hold now matches semantic Markdown: 14 frames before chapter travel
-at 594. This removes 38 frames from the former 52-frame hold, moving every
-following beat and camera cue earlier by the same amount. Before this
-experiment it started at 575 and compressed the reveal into 24 frames, landing
-at 599.
+“PDFs can fill an agent’s context window.” starts at source frame 488.
+The launch shot begins at source frame 496, so viewers see “PDFs” as the
+composer appears. The sentence lands at 528, before the zoom starts at 538.
+The next shot names Brandtree immediately as the swatch becomes Markdown.
+Both captions use the same baseline to help viewers compare the workflows.
