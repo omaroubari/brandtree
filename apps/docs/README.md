@@ -81,7 +81,8 @@ The production origin is `https://brandtree.dev`, configured in
 `blume.config.ts` for canonical links and the sitemap. To verify the build locally:
 
 ```sh
-pnpm docs:build
+pnpm --filter brandtree build
+pnpm --filter docs build
 pnpm --filter docs exec wrangler deploy --dry-run
 pnpm --filter docs exec wrangler dev --port 8787
 ```
@@ -91,6 +92,11 @@ to `dist/server/`, and a `.wrangler/deploy/config.json` pointer. Run Wrangler
 from the docs workspace so it follows that pointer. The dry run should report
 `dist/server/wrangler.json` as its configuration. Rebuild after changing the
 author-owned Wrangler config.
+
+Keep legacy documentation paths in `blume.config.ts` under `redirects`. Blume
+generates the Worker rules and Cloudflare `_redirects` file, including Markdown
+and MDX variants. With Wrangler running, run `node --test apps/docs/redirects.test.mjs`
+from the repository root in another terminal to verify the redirects.
 
 For a local smoke check, request `http://localhost:8787/docs/quickstart` normally,
 then with `Accept: text/markdown`; expect HTML and Markdown respectively.
