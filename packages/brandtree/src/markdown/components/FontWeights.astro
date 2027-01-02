@@ -19,7 +19,7 @@ const { family, rows } = getFontWeightExhibit(brand.typography, font);
             {row.italic && ` (${ui.typography.italic})`}
             {sample && ` — ${sample}`}
             {row.styles.length > 0 &&
-              ` — ${ui.typography.weightScaleStyles}: ${row.styles.join(" · ")}`}
+              ` — ${ui.typography.weightScaleStyles}: ${row.styles.join(ui.typography.weightStyleSeparator + " ")}`}
           </li>
         ))}
       </ul>

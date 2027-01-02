@@ -14,15 +14,19 @@ import FontWeightsItalicCode from "../../snippets/font-weights-italic.mdx?raw";
 
 ## Usage
 
-Compare the same phrase, at the same size, across the configured weights. Each row
-keeps the authored weight name and the CSS weight value visible. The exhibit uses
-the selected font family and the localized comparison phrase unless you supply
-your own `sample`. Weights come from `brand.typography.weights`; see
-[Typography](/docs/typography) for font setup.
+Hover over a weight, tap its name, or use the arrow keys with the list focused.
+Each name appears in its own weight. The shared sample keeps the last selection
+and starts at upright 400, or the first configured weight if 400 is unavailable.
+Click, tap and keyboard selection work without JavaScript.
 
-When the published type scale uses a weight in the selected font slot, the row lists
-the matching style names. Blank rows make no recommendation. The type scale has no
-italic setting, so its styles are not attached to italic rows.
+Weights come from `brand.typography.weights`. The sample uses a localized phrase
+unless you supply `sample`. See [Typography](/docs/typography) for font setup.
+
+The names below the sample show which type scale styles use the selected
+weight. If `typography.display` and `typography.text` have the same CSS value,
+the list includes styles from both. For example, Regular 400 can list Body
+even in a display specimen. The list disappears for unmatched weights and
+italics because the scale only describes upright styles.
 
 ```mdx
 <FontWeights />
@@ -30,9 +34,9 @@ italic setting, so its styles are not attached to italic rows.
 
 ## Examples
 
-### Compare a consistent phrase
+### Use a custom phrase
 
-Choose the text family and repeat the same phrase so changes in weight are easier to compare.
+Choose the text family and try a phrase from your brand.
 
 <ComponentPreview path="font-weights-text" code={example0} />
 
@@ -68,7 +72,7 @@ text, and matching scale styles in a plain list.
 ## Styling
 
 The outer `figure` accepts native attributes including `class` and `style`.
-Use the stable hooks in the [styling reference](/styling) to adjust the comparison
+Use the stable hooks in the [styling reference](/docs/styling#font-weights) to adjust the comparison
 without changing authored weight values.
 
 ## API reference
@@ -94,7 +98,7 @@ without changing authored weight values.
     sample: {
       type: "string",
       description:
-        "Text rendered at each weight. Defaults to a localized comparison phrase.",
+        "Text shown in the shared specimen. Defaults to a localized comparison phrase.",
     },
     class: {
       type: "string",

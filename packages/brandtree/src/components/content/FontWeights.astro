@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import Badge from "../ui/Badge.astro";
 import Figure from "./Figure.astro";
 import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { BrandConfig } from "../../brand/schema";
@@ -9,7 +10,7 @@ interface Props extends HTMLAttributes<"figure"> {
   brand: BrandConfig;
   ui: UIStrings;
   font?: "display" | "text";
-  /** Repeat the same text at each configured weight. */
+  /** Text for the shared specimen. */
   sample?: string;
 }
 
@@ -24,175 +25,262 @@ const {
   ...attrs
 } = Astro.props;
 const { family, rows } = getFontWeightExhibit(brand.typography, font);
-const caption = family?.name || ui.typography[font];
-const hasScaleStyles = rows.some((row) => row.styles.length > 0);
+
+const group = `weights-${crypto.randomUUID()}`;
+const initial = Math.max(
+  0,
+  rows.findIndex((row) => row.weight === 400 && !row.italic),
+);
+const title = family?.name || ui.typography[font];
+
+// Scope each radio to this instance. CSS drives selection even without a script.
+const rules = rows
+  .map((row, index) => {
+    const selected = `:where([data-slot="font-weights-list"]:has(#${group}-${index}:checked) + [data-slot="font-weights-preview"])`;
+    return `
+    ${selected} {
+      --sample-weight: ${row.weight};
+      --sample-style: ${row.italic ? "italic" : "normal"};
+    }
+    ${selected} :where([data-weight-index="${index}"]) { --usage-visibility: visible; }
+  `;
+  })
+  .join("");
 ---
 
 {
   rows.length > 0 && (
     <Figure
+      aria-label={title}
       {...attrs}
       data-slot="font-weights"
       class:list={["escape", className, classList]}>
-      <Fragment slot="caption">
-        <span data-slot="font-weights-caption">
-          <span data-slot="font-weights-family">
-            <bdi>{caption}</bdi>
-          </span>
-          <span data-slot="font-weights-note">{ui.typography.weightNote}</span>
-        </span>
-      </Fragment>
-      <ul data-slot="font-weights-list" role="list">
-        {rows.map((row) => (
-          <li
-            data-slot="font-weights-row"
-            data-with-scale={hasScaleStyles ? "" : undefined}>
-            <div data-slot="font-weights-identity">
-              <data
-                class="mono"
-                data-slot="font-weights-number"
-                value={row.weight}>
-                <bdi dir="ltr">{row.weight}</bdi>
-              </data>
-              <strong>
-                <bdi>{row.name}</bdi>
-              </strong>
-              {row.italic && (
-                <span data-slot="font-weights-italic">
-                  {ui.typography.italic}
+      <style is:inline set:html={`@layer components { ${rules} }`} />
+      <brandtree-font-weights
+        data-slot="font-weights-layout"
+        style={`--specimen-family: var(--font-${font})`}>
+        <ul
+          class="weights"
+          data-slot="font-weights-list"
+          role="radiogroup"
+          aria-label={title}>
+          {rows.map((row, index) => (
+            <li role="none" class="weights__row" data-slot="font-weights-item">
+              <label data-slot="font-weights-option">
+                <input
+                  type="radio"
+                  class="visually-hidden"
+                  data-slot="font-weights-radio"
+                  id={`${group}-${index}`}
+                  name={group}
+                  checked={index === initial}
+                />
+                <span
+                  data-slot="font-weights-name"
+                  style={`font-weight: ${row.weight}; font-style: ${row.italic ? "italic" : "normal"}`}>
+                  <bdi>{row.name}</bdi>
+                  {row.italic && (
+                    <span data-slot="font-weights-italic">
+                      {" "}
+                      {ui.typography.italic}
+                    </span>
+                  )}
                 </span>
-              )}
-            </div>
-            <p
-              data-slot="font-weights-sample"
-              dir="auto"
-              style={`font-family: var(--font-${font}); font-weight: ${row.weight}; font-style: ${row.italic ? "italic" : "normal"};`}>
-              {sample}
-            </p>
-            {row.styles.length > 0 && (
-              <div data-slot="font-weights-uses">
-                <span data-slot="font-weights-label">
-                  {ui.typography.weightScaleStyles}
-                </span>
-                <p>
-                  {row.styles.map((name, index) => (
-                    <Fragment>
-                      {index > 0 && " · "}
+                <Badge
+                  class="weights__value"
+                  data-slot="font-weights-value"
+                  dir="ltr">
+                  {row.weight}
+                </Badge>
+              </label>
+            </li>
+          ))}
+        </ul>
+        <div data-slot="font-weights-preview" aria-live="polite">
+          <p class="weights__sample" data-slot="font-weights-sample" dir="auto">
+            {sample}
+          </p>
+          {rows.map(
+            (row, index) =>
+              row.styles.length > 0 && (
+                <p
+                  class="caption"
+                  data-slot="font-weights-usage"
+                  data-weight-index={index}
+                  aria-atomic="true">
+                  <span data-slot="font-weights-usage-label">
+                    {ui.typography.weightScaleStyles}
+                  </span>{" "}
+                  {row.styles.map((name, i) => (
+                    <span data-slot="font-weights-usage-style">
                       <bdi>{name}</bdi>
-                    </Fragment>
+                      {i < row.styles.length - 1 &&
+                        ui.typography.weightStyleSeparator}
+                    </span>
                   ))}
                 </p>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+              ),
+          )}
+        </div>
+      </brandtree-font-weights>
     </Figure>
   )
 }
+
+<script>
+  if (!customElements.get("brandtree-font-weights")) {
+    customElements.define(
+      "brandtree-font-weights",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          this.addEventListener("pointermove", (event) => {
+            if (
+              event.pointerType !== "mouse" ||
+              !(event.target instanceof Element)
+            )
+              return;
+            const label = event.target.closest("label");
+            if (
+              label?.control instanceof HTMLInputElement &&
+              !label.control.checked
+            ) {
+              label.control.checked = true;
+            }
+          });
+        }
+      },
+    );
+  }
+</script>
 
 <style>
   @layer components {
     :where([data-slot="font-weights"]) {
       container: font-weights / inline-size;
-      gap: 0;
-      border-block: var(--rule) solid var(--border);
       min-inline-size: 0;
     }
 
-    :where([data-slot="font-weights-caption"]) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2xs) var(--space-l);
-      padding-block: var(--space-s);
-    }
-
-    :where([data-slot="font-weights-family"]) {
-      font-weight: var(--text-label--font-weight);
-    }
-
-    :where([data-slot="font-weights-note"]),
-    :where([data-slot="font-weights-uses"]),
-    :where([data-slot="font-weights-italic"]),
-    :where([data-slot="font-weights-number"]) {
-      color: var(--muted-foreground);
-      font-size: var(--text-caption);
-      line-height: 1.55;
+    :where([data-slot="font-weights-layout"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-m);
+      overflow-wrap: anywhere;
     }
 
     :where([data-slot="font-weights-list"]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+      column-gap: var(--space-xs);
       padding: 0;
       margin: 0;
       list-style: none;
     }
 
-    :where([data-slot="font-weights-row"]) {
+    :where([data-slot="font-weights-option"]) {
+      display: grid;
+      grid-template-columns: auto minmax(0, max-content) max-content;
+      justify-content: start;
+      align-items: center;
+      gap: var(--space-xs);
+      min-block-size: 3rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    :where([data-slot="font-weights-value"]) {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    :where([data-slot="font-weights-option"])::before {
+      content: "";
+      inline-size: 4px;
+      block-size: 4px;
+      border-radius: 50%;
+    }
+
+    :where([data-slot="font-weights-option"]:has(:checked))::before {
+      background: currentColor;
+      forced-color-adjust: none;
+    }
+
+    :where([data-slot="font-weights-option"]:has(:focus-visible)) {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    :where([data-slot="font-weights-name"]),
+    :where([data-slot="font-weights-sample"]) {
+      font-family: var(--specimen-family);
+      font-synthesis: none;
+    }
+
+    :where([data-slot="font-weights-name"]) {
+      font-size: var(--text-heading);
+      line-height: var(--text-heading--line-height);
+      letter-spacing: var(--text-heading--letter-spacing);
+      text-wrap: balance;
+    }
+
+    :where([data-slot="font-weights-preview"]) {
+      grid-row: 1;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-2xs) var(--space-m);
-      align-items: center;
-      padding-block: var(--space-s);
-      border-block-start: var(--rule) solid var(--border);
-    }
-
-    :where([data-slot="font-weights-identity"]) {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: var(--space-2xs) var(--space-xs);
-    }
-
-    :where([data-slot="font-weights-number"]) {
-      font-variant-numeric: tabular-nums;
+      row-gap: var(--space-s);
+      min-inline-size: 0;
     }
 
     :where([data-slot="font-weights-sample"]) {
       margin: 0;
-      font-size: clamp(1.55rem, 6cqi, 2.65rem);
-      line-height: 1.55;
-      letter-spacing: normal;
-      font-synthesis: none;
-      text-transform: none;
+      font-size: var(--text-display);
+      line-height: var(--text-display--line-height);
+      letter-spacing: var(--text-display--letter-spacing);
+      font-weight: var(--sample-weight);
+      font-style: var(--sample-style);
+      text-wrap: balance;
       text-align: match-parent;
-      overflow-wrap: anywhere;
     }
 
-    :where([data-slot="font-weights-identity"]),
-    :where([data-slot="font-weights-caption"]),
-    :where([data-slot="font-weights-uses"]) {
-      min-inline-size: 0;
-      overflow-wrap: anywhere;
+    @media (prefers-reduced-motion: no-preference) {
+      :where([data-slot="font-weights-sample"]) {
+        transition: font-weight 140ms ease-out;
+      }
     }
 
-    :where([data-slot="font-weights-label"]) {
-      display: block;
-      color: var(--foreground);
-      font-weight: var(--text-label--font-weight);
-    }
-
-    :where([data-slot="font-weights-uses"]) p {
+    /* Overlap usage lists so the controls stay still as the selection changes. */
+    :where([data-slot="font-weights-usage"]) {
+      grid-area: 2 / 1;
+      line-height: calc(
+        var(--text-caption--line-height) * 1em + var(--space-2xs)
+      );
       margin: 0;
+      visibility: var(--usage-visibility, hidden);
+      text-wrap: balance;
     }
 
-    @container font-weights (min-width: 29rem) {
-      :where([data-slot="font-weights-row"]) {
-        grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
-      }
-
-      :where([data-slot="font-weights-uses"]) {
-        grid-column: 2;
-      }
+    :where([data-slot="font-weights-usage-style"]) {
+      display: inline-block;
+      max-inline-size: 100%;
     }
 
-    @container font-weights (min-width: 44rem) {
-      :where([data-slot="font-weights-row"][data-with-scale]) {
-        grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) minmax(0, 25%);
+    :where([data-slot="font-weights-usage-style"]:not(:last-child)) {
+      margin-inline-end: 0.3em;
+    }
+
+    @container font-weights (min-width: 36rem) {
+      :where([data-slot="font-weights-layout"]) {
+        grid-template-columns: max(10rem, 25%) minmax(0, 1fr);
+        gap: var(--space-xl);
       }
 
-      :where([data-slot="font-weights-uses"]) {
-        grid-column: 3;
+      :where([data-slot="font-weights-list"]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      :where([data-slot="font-weights-preview"]) {
+        grid-area: 1 / 2;
       }
     }
   }

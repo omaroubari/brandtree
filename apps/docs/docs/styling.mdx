@@ -242,8 +242,21 @@ CSS imports, or return to [Custom components](/docs/customization).
 
 ### Font weights
 
-The outer `font-weights` figure retains the shared `figure-caption` hook. Inside
-it, the caption exposes `font-weights-caption`, `font-weights-family` and
-`font-weights-note`. The specimen uses `font-weights-list`, `font-weights-row`,
-`font-weights-identity`, `font-weights-number`, `font-weights-italic`,
-`font-weights-sample`, `font-weights-uses` and `font-weights-label`.
+When upgrading from the list layout, move any selectors that rely on the root
+being a `ul` to `[data-slot="font-weights-list"]`. Caller classes and native
+attributes now apply to the outer figure. The list retains `.weights`, and its
+parts retain `.weights__row`, `.weights__sample` and `.weights__value` for
+existing styles. Use the slot hooks for new styles.
+
+The `font-weights` figure contains a `font-weights-layout` with two parts.
+
+- `font-weights-list` contains one `font-weights-item` per weight. The
+  `font-weights-option` label wraps the `font-weights-radio` radio,
+  `font-weights-name`, optional `font-weights-italic` and the `font-weights-value` badge.
+  Use `[data-slot="font-weights-option"]:has(:checked)` for the selected label.
+- `font-weights-preview` contains one shared `font-weights-sample`. The
+  `.weights__sample` class now lives here, outside the list. Each weight with
+  matching styles has its own `font-weights-usage` paragraph directly below the
+  sample in the same grid cell. Only the selected weight’s paragraph is visible.
+  Each paragraph contains a `font-weights-usage-label` and one
+  `font-weights-usage-style` per style.

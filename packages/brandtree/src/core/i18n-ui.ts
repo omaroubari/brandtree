@@ -143,10 +143,8 @@ const typographySchema = z
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
     weightSample: z.string().default("The shape of words"),
-    weightScaleStyles: z.string().default("In the type scale"),
-    weightNote: z
-      .string()
-      .default("Configured weights · Rendering depends on the loaded font"),
+    weightScaleStyles: z.string().default("Used in"),
+    weightStyleSeparator: z.string().default(","),
     italic: z.string().default("Italic"),
     capHeight: z.string().default("Cap height"),
     xHeight: z.string().default("x-height"),
