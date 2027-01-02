@@ -434,3 +434,60 @@ Check narrow viewports, both themes with JavaScript disabled, and any supported
 RTL locale. Confirm wide content scrolls within its own frame. Read Astro's
 [styling guide](https://docs.astro.build/en/guides/styling/) for scoped styles and
 CSS imports, or return to [Custom components](/docs/customization).
+
+### Font weights
+
+The `font-weights` figure accepts native attributes, including `class` and
+`style`. Use the slots below with the `font-weights-` prefix. For example,
+`[data-slot="font-weights-name"]` targets only the weight name.
+
+| Part                  | Slot suffixes                                                                    |
+| --------------------- | -------------------------------------------------------------------------------- |
+| Controls              | `controls`, `text-input`, `size-field`, `size-input`, `size-unit`, `size-slider` |
+| Specimen list         | `list`, `row`                                                                    |
+| Weight identity       | `identity`, `name`, `italic`, `value`                                            |
+| Type scale references | `usage`, `usage-label`, `usage-style`, `usage-link`                              |
+| Specimen              | `preview`, `sample`                                                              |
+
+The controls appear when JavaScript loads. The size slider keeps the shared
+`slider-control`, `slider-track`, `slider-range` and `slider-thumb` slots inside
+`font-weights-size-slider`. The `value` badge displays the numeric weight.
+The `italic` label and `usage` paragraph appear only when applicable.
+
+The preview clips the sample to a single line. With JavaScript, `data-overflow`
+on the preview enables a fade at the trailing edge when the text is too wide.
+Set `--preview-size` on the figure to change the starting size. Readers can
+still adjust it with the controls.
+
+```mdx
+<FontWeights class="compact-weights" style="--preview-size: 36px" />
+```
+
+```css
+.compact-weights [data-slot="font-weights-row"] {
+  padding-block: var(--space-s);
+}
+
+.compact-weights [data-slot="font-weights-usage-link"][href] {
+  text-decoration-color: currentColor;
+}
+```
+
+A usage link carries `data-type-scale-target` with the matching style ID.
+Only links with a matching scale entry on the page receive an `href`.
+
+#### Migrating from the weight selector
+
+The figure now contains the controls and list directly. Each row has its own
+preview and usage information. Remove selectors for `font-weights-radio` and
+`:checked` because all weights are visible together.
+
+| Previous selector                    | Replacement              |
+| ------------------------------------ | ------------------------ |
+| `font-weights-layout`                | `font-weights`           |
+| `.weights`                           | `font-weights-list`      |
+| `.weights__row`, `font-weights-item` | `font-weights-row`       |
+| `font-weights-option`                | `font-weights-identity`  |
+| `.weights__value`                    | `font-weights-value`     |
+| `.weights__sample`                   | `font-weights-sample`    |
+| `data-type-style-id`                 | `data-type-scale-target` |

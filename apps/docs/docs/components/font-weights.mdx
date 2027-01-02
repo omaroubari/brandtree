@@ -14,9 +14,24 @@ import FontWeightsItalicCode from "../../snippets/font-weights-italic.mdx?raw";
 
 ## Usage
 
-Display each configured weight using its name as the
-sample text. Weights come from `brand.typography.weights`; see
-[Typography](/docs/typography) for font setup.
+Compare the same phrase across every configured weight. Type a phrase to
+update all rows, or clear the field to restore the original sample. Drag the
+slider or enter a size from 12 to 120 pixels. Long samples fade out at the
+end of each row. Reduce the size to see more of the phrase. Without JavaScript,
+all rows remain visible at a responsive size and the controls stay hidden.
+
+Weights come from `brand.typography.weights`. The sample uses a localized phrase
+unless you supply `sample`. See [Typography](/docs/typography) for font setup.
+
+Each row lists the type scale styles that use its weight. If `typography.display`
+and `typography.text` have the same CSS value, the list includes styles from both. For example, Regular 400 can list Body
+even in a display specimen. The list is omitted for unmatched weights and
+italics because the scale only describes upright styles.
+
+When a matching `TypeScale` entry appears on the same page, select its
+underlined name to jump to the first occurrence. Styles omitted by `only`
+stay plain text unless another scale includes them. Without JavaScript,
+all style names remain plain text.
 
 ```mdx
 <FontWeights />
@@ -24,18 +39,16 @@ sample text. Weights come from `brand.typography.weights`; see
 
 ## Examples
 
-### Compare a consistent phrase
+### Use a custom phrase
 
-Choose the text family and repeat the same phrase so changes in weight are easier to compare.
+Choose the text family and try a phrase from your brand.
 
 <ComponentPreview path="font-weights-text" code={example0} />
 
 ### Show configured italic weights
 
-The sample brand configures upright weights and an italic entry. Repeat
-the same phrase to compare them in the display family. The first preview uses
-the configured weight names instead, and the preceding example selects the text
-family.
+The sample brand configures upright weights and an italic entry. The italic row is
+labeled separately from the weight name.
 
 To include an italic row, add an entry like this to
 `brand.typography.weights` in `brandtree.config.ts`:
@@ -45,7 +58,8 @@ To include an italic row, add an entry like this to
 ```
 
 Load the matching italic font files alongside the configuration. The documentation’s
-sample font only has upright files, so its italic row is synthesized by the browser.
+sample font only has upright files. The exhibit disables faux italic and faux bold, so
+that row will not show a real italic face.
 
 <ComponentPreview path="font-weights-italic" code={FontWeightsItalicCode} />
 
@@ -53,7 +67,18 @@ sample font only has upright files, so its italic row is synthesized by the brow
 
 Rows follow configuration order, including entries marked italic. The selected
 family must have the corresponding font weights and styles loaded for an accurate
-specimen; adding a configuration entry alone does not load a font file.
+specimen; adding a configuration entry alone does not load or verify a font file.
+The browser can select the closest loaded face or use a fallback for missing glyphs.
+Numeric weights are shown as CSS values (for example, `600`) even on RTL pages.
+
+Markdown preserves the configured names, CSS values, italic labels, explicit sample
+text, and matching scale styles in a plain list.
+
+## Styling
+
+The outer `figure` accepts native attributes including `class` and `style`.
+Use the stable hooks in the [styling reference](/docs/styling#font-weights) to adjust the comparison
+without changing authored weight values.
 
 ## API reference
 
@@ -65,6 +90,12 @@ specimen; adding a configuration entry alone does not load a font file.
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
+    ui: {
+      type: "UIStrings",
+      default: "props.ui",
+      description:
+        "Provides localized labels and the default sample. Brandtree MDX supplies this automatically. Pass the active page’s ui in Astro.",
+    },
     font: {
       type: '"display" | "text"',
       default: '"display"',
@@ -72,7 +103,7 @@ specimen; adding a configuration entry alone does not load a font file.
     sample: {
       type: "string",
       description:
-        "Text rendered at each weight. Falls back to each configured weight name.",
+        "Initial text for every weight. Defaults to a localized comparison phrase.",
     },
     class: {
       type: "string",

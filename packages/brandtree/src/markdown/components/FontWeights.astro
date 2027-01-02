@@ -1,24 +1,28 @@
 ---
+import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { FontWeightsProps as Props } from "../../components";
-const { brand, font = "display", sample } = Astro.props;
+
+const { brand, ui, font = "display", sample } = Astro.props;
+const { family, rows } = getFontWeightExhibit(brand.typography, font);
 ---
 
-<p>
-  <strong
-    >{
-      brand.typography.families.find((family) => family.id === font)?.name ??
-        brand.typography[font]
-    }</strong
-  >
-</p>
-<ul>
-  {
-    brand.typography.weights.map((weight) => (
-      <li>
-        {weight.name}: <code>{weight.weight}</code>
-        {weight.italic && " (italic)"}
-        {sample && ` — ${sample}`}
-      </li>
-    ))
-  }
-</ul>
+{
+  rows.length > 0 && (
+    <Fragment>
+      <p>
+        <strong>{family?.name || ui.typography[font]}</strong>
+      </p>
+      <ul>
+        {rows.map((row) => (
+          <li>
+            {row.name}: <code>{row.weight}</code>
+            {row.italic && ` (${ui.typography.italic})`}
+            {sample && ` — ${sample}`}
+            {row.styles.length > 0 &&
+              ` — ${ui.typography.weightScaleStyles}: ${row.styles.map((style) => style.name).join(ui.typography.weightStyleSeparator + " ")}`}
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  )
+}

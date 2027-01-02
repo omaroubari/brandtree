@@ -1,61 +1,260 @@
 ---
+import type { HTMLAttributes } from "astro/types";
+import WeightControls from "./WeightControls";
+import Badge from "../ui/Badge.astro";
+import Figure from "./Figure.astro";
+import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { BrandConfig } from "../../brand/schema";
+import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"figure"> {
   brand: BrandConfig;
+  ui: UIStrings;
   font?: "display" | "text";
-  /** Text rendered at each weight. */
+  /** Text for the shared specimen. */
   sample?: string;
-  class?: string;
 }
 
-const { brand, font = "display", sample, class: className } = Astro.props;
-const weights = brand.typography.weights;
+const {
+  brand,
+  ui,
+  font = "display",
+  sample = ui.typography.weightSample,
+  "data-slot": _slot,
+  class: className,
+  "class:list": classList,
+  ...attrs
+} = Astro.props;
+const { family, rows } = getFontWeightExhibit(brand.typography, font);
+
+const title = family?.name || ui.typography[font];
 ---
 
-<ul class:list={["weights", "escape", className]}>
-  {
-    weights.map((w) => (
-      <li class="weights__row">
-        <span
-          class="weights__sample"
-          style={`font-family: var(--font-${font}); font-weight: ${w.weight};${w.italic ? " font-style: italic;" : ""}`}>
-          {sample ?? w.name}
-        </span>
-        <span class="mono weights__value">{w.weight}</span>
-      </li>
-    ))
-  }
-</ul>
+{
+  rows.length > 0 && (
+    <Figure
+      aria-label={title}
+      {...attrs}
+      data-slot="font-weights"
+      class:list={["escape", className, classList]}>
+      <WeightControls
+        client:only="react"
+        sample={sample}
+        previewLabel={ui.typography.weightPreview}
+        sizeLabel={ui.typography.weightSize}
+      />
+      <ul
+        data-slot="font-weights-list"
+        style={`--specimen-family: var(--font-${font})`}>
+        {rows.map((row) => (
+          <li data-slot="font-weights-row">
+            <span data-slot="font-weights-identity">
+              <bdi data-slot="font-weights-name">{row.name}</bdi>
+              {row.italic && (
+                <span data-slot="font-weights-italic">
+                  {ui.typography.italic}
+                </span>
+              )}
+              <Badge data-slot="font-weights-value" dir="ltr">
+                {row.weight}
+              </Badge>
+            </span>
+            {row.styles.length > 0 && (
+              <p class="caption" data-slot="font-weights-usage">
+                <span data-slot="font-weights-usage-label">
+                  {ui.typography.weightScaleStyles}
+                </span>{" "}
+                {row.styles.map(({ id, name }, i) => (
+                  <span data-slot="font-weights-usage-style">
+                    <a
+                      data-slot="font-weights-usage-link"
+                      data-type-scale-target={id}
+                      dir="auto">
+                      {name}
+                    </a>
+                    {i < row.styles.length - 1 &&
+                      ui.typography.weightStyleSeparator}
+                  </span>
+                ))}
+              </p>
+            )}
+            <div data-slot="font-weights-preview" dir="auto">
+              <p
+                data-slot="font-weights-sample"
+                style={`font-weight: ${row.weight}; font-style: ${row.italic ? "italic" : "normal"}`}>
+                {sample}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Figure>
+  )
+}
 
-<style>
-  .weights {
-    list-style: none;
-    padding: 0;
-    display: grid;
+<script>
+  // Repeated and filtered scales can share a step. Link to its first occurrence.
+  const targets = new Map<string, HTMLElement>();
+  for (const row of document.querySelectorAll<HTMLElement>(
+    "[data-type-scale-id]",
+  )) {
+    const id = row.dataset.typeScaleId;
+    if (id && !targets.has(id)) targets.set(id, row);
   }
-
-  .weights__row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-m);
-    padding-block: var(--space-s);
-    border-block-start: var(--rule) solid var(--border);
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(
+    '[data-slot="font-weights-usage-link"][data-type-scale-target]',
+  )) {
+    const id = link.dataset.typeScaleTarget;
+    if (!id) continue;
+    const row = targets.get(id);
+    if (!row) continue;
+    if (!row.id) {
+      const anchor = `type-scale-${id.replace(/\s+/g, "-")}`;
+      let suffix = 2;
+      let target = anchor;
+      while (document.getElementById(target)) target = `${anchor}-${suffix++}`;
+      row.id = target;
+    }
+    row.tabIndex = -1;
+    link.setAttribute("href", `#${encodeURIComponent(row.id)}`);
   }
+</script>
 
-  .weights__row:last-child {
-    border-block-end: var(--rule) solid var(--border);
-  }
+<style is:global>
+  @layer components {
+    :where([data-slot="font-weights"]) {
+      container: font-weights / inline-size;
+      min-inline-size: 0;
+    }
+    :where([data-slot="font-weights-controls"]) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-s);
+      margin-block-end: var(--space-xs);
+    }
+    :where([data-slot="font-weights-text-input"]) {
+      grid-column: 1 / -1;
+    }
+    :where([data-slot="font-weights-size-field"]) {
+      position: relative;
+      inline-size: 5rem;
+    }
+    :where([data-slot="font-weights-size-input"]) {
+      appearance: textfield;
+      font-variant-numeric: tabular-nums;
+    }
+    :where([data-slot="font-weights-size-input"])::-webkit-inner-spin-button {
+      appearance: none;
+    }
+    :where([data-slot="font-weights-size-unit"]) {
+      position: absolute;
+      inset-inline-end: var(--space-xs);
+      inset-block-start: 50%;
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+    @container font-weights (min-width: 24rem) {
+      :where([data-slot="font-weights-controls"]) {
+        grid-template-columns: minmax(0, 2fr) auto minmax(0, 1fr);
+      }
+      :where([data-slot="font-weights-text-input"]) {
+        grid-column: auto;
+      }
+    }
+    @media print {
+      :where([data-slot="font-weights-controls"]) {
+        display: none;
+      }
+    }
+    :where([data-slot="font-weights-list"]) {
+      min-inline-size: 0;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    :where([data-slot="font-weights-row"]) {
+      justify-content: space-between;
+      padding-block: var(--space-m);
+      border-block-start: 1px solid var(--border);
+    }
+    :where(
+      [data-slot="font-weights-row"],
+      [data-slot="font-weights-identity"]
+    ) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2xs) var(--space-xs);
+      overflow-wrap: anywhere;
+    }
+    :where([data-slot="font-weights-identity"]) {
+      font-size: var(--text-body);
+      font-weight: var(--text-title-3--font-weight);
+    }
+    :where([data-slot="font-weights-value"]) {
+      font-variant-numeric: tabular-nums;
+    }
+    :where([data-slot="font-weights-preview"]) {
+      flex: 0 0 100%;
+      min-inline-size: 0;
+      margin-block-start: var(--space-2xs);
+      overflow-x: clip;
+    }
+    :where([data-slot="font-weights-preview"][data-overflow]) {
+      --fade-direction: to right;
+      mask-image: linear-gradient(
+        var(--fade-direction),
+        black 90%,
+        transparent
+      );
+    }
+    :where([data-slot="font-weights-preview"]:dir(rtl)) {
+      --fade-direction: to left;
+    }
+    :where([data-slot="font-weights-sample"]) {
+      margin: 0;
+      inline-size: max-content;
+      max-inline-size: none;
+      white-space: pre;
+      font-family: var(--specimen-family);
+      font-synthesis: none;
+      font-size: var(
+        --preview-size,
+        clamp(var(--text-display-3), 10cqi, var(--text-display))
+      );
+      line-height: var(--text-display-1--line-height);
+      letter-spacing: var(--text-display--letter-spacing);
+    }
+    :where([data-slot="font-weights-sample"]:dir(rtl)) {
+      line-height: var(--text-title-3--line-height);
+      letter-spacing: normal;
+    }
+    :where([data-slot="font-weights-usage"]) {
+      margin: 0;
+      text-wrap: balance;
+    }
 
-  .weights__sample {
-    font-size: clamp(1.5rem, 4vw, 2.5rem);
-    line-height: 1.05;
-    letter-spacing: -0.02em;
-  }
+    :where([data-slot="font-weights-usage-style"]) {
+      display: inline-block;
+      max-inline-size: 100%;
+    }
 
-  .weights__value {
-    color: var(--muted-foreground);
-    flex: none;
+    :where([data-slot="font-weights-usage-style"]:not(:last-child)) {
+      margin-inline-end: 0.3em;
+    }
+
+    :where([data-slot="font-weights-usage-link"][href]) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    }
+
+    :where(
+      [data-slot="font-weights-usage-link"][href]:is(:hover, :focus-visible)
+    ) {
+      color: var(--foreground);
+      text-decoration-color: currentColor;
+    }
   }
 </style>
