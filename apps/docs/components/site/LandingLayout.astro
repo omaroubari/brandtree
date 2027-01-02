@@ -1,6 +1,7 @@
 ---
 import data from "blume:data";
 import "blume:theme";
+import Analytics from "blume/components/layout/Analytics.astro";
 import Favicon from "blume/components/layout/Favicon.astro";
 import LandingHeader from "./LandingHeader.astro";
 import Fonts from "blume/components/layout/Fonts.astro";
@@ -33,6 +34,7 @@ const {
     <meta name="twitter:description" content={description} />
     <title>{title}</title>
     <Favicon favicon={data.config.favicon} appleIcon={data.config.appleIcon} />
+    <Analytics analytics={data.config.analytics} />
     <Fonts cssVars={data.fontCssVars} />
     <script is:inline data-mode={defaultTheme} set:html={THEME_INIT_SCRIPT} />
   </head>
