@@ -143,9 +143,6 @@ drift that the build alone will not.
 
 ## Sandboxes
 
-Work locally by default, including builds and tests. Only start a sandbox
-when the user explicitly requests one.
-
 See the [Promigence skill](.agents/skills/promigence/SKILL.md) for CLI
 commands, billing and approval rules.
 
