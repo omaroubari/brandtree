@@ -1,5 +1,11 @@
 # brandtree
 
+## 0.6.4
+
+### Patch Changes
+
+- 12e26b3: Update the npm description and README to describe Brandtree as an open-source framework for self-hosted brand guidelines websites.
+
 ## 0.6.3
 
 ### Patch Changes
