@@ -1,20 +1,24 @@
 ---
 title: Construction Grid
-description: Overlay a division grid on logo artwork to explain its proportions.
+description: Show approved logo artwork against a reference grid without claiming path alignment.
 sidebar:
   order: 12
 ---
 
+import guidesCode from "../../snippets/construction-grid-guides.mdx?raw";
 import previewCode from "../../snippets/construction-grid.mdx?raw";
 import defaultCode from "../../snippets/construction-grid-default.mdx?raw";
 import variantCode from "../../snippets/construction-grid-logotype.mdx?raw";
 
-<ComponentPreview path="construction-grid" code={previewCode} />
+<ComponentPreview path="construction-grid-default" code={defaultCode} />
 
 ## Usage
 
-Show the configured brandmark on a square, ten-by-ten field.
-Configure the source artwork in [Logos](/docs/logos).
+Start with the [configured brandmark](/docs/logos). Brandtree reads the light-theme
+SVG’s `viewBox`, gives the longer edge ten divisions, and rounds the shorter
+edge to the nearest whole cell. A square mark gets a 10 × 10 artwork grid.
+By default, one extra cell surrounds each side, so the caption and Markdown
+export show the full 12 × 12 field.
 
 ```mdx
 <ConstructionGrid />
@@ -22,43 +26,58 @@ Configure the source artwork in [Logos](/docs/logos).
 
 ## Examples
 
-### Show the brandmark on a square field
+### Choose one dimension
 
-The opening preview uses eight divisions on each axis and a custom caption.
-Omitting these options uses ten divisions and a generated caption instead.
-
-```mdx
-<ConstructionGrid
-  mark="brandmark"
-  cols={8}
-  rows={8}
-  caption="Construction grid for the mark"
-/>
-```
-
-### Use the generated caption
-
-Omit `cols`, `rows`, and `caption` for a ten-by-ten brandmark field with the
-built-in construction explanation. Replace that caption when it does not
-accurately describe your artwork.
-
-<ComponentPreview path="construction-grid-default" code={defaultCode} />
-
-### Use a rectangular field
-
-Choose separate horizontal and vertical divisions for a wider mark. Supply a
-caption that explains your actual artwork rather than relying on the generic caption.
+Set `cols` or `rows` to control the density. For this 195 × 32 logotype,
+24 columns give four rows. The default inset expands the field to 26 × 6
+while keeping the artwork grid at 24 × 4.
 
 <ComponentPreview path="construction-grid-logotype" code={variantCode} />
 
-## Grid behavior
+### Fix both dimensions and remove the inset
 
-`cols` and `rows` control both the division count and the field’s aspect ratio.
-The grid is an illustration over the supplied artwork, not an SVG geometry
-editor; it does not inspect paths or prove that curves align with grid lines.
-Use positive division counts.
+Set `inset={0}` to fit the artwork directly inside the specified grid.
+This example uses an 8 × 8 field. With `inset={2}`, the same artwork grid
+would sit inside a 12 × 12 field. The artwork always keeps its proportions,
+so a different aspect ratio can still leave space on two sides.
+
+<ComponentPreview path="construction-grid" code={previewCode} />
+
+### Adjust the guides
+
+Set `guides={{ markers: true }}` to number the interior grid lines along
+the top and left edges. A 12 × 12 field shows 1 through 11 on each axis.
+Markers hide when cells are too small or an axis exceeds 99 cells.
+
+Use `centerlines` to emphasize the center. With `dimensions: false`, the full
+field counts remain available to screen readers and in Markdown. Set `caption={false}` to omit the explanatory text in both formats.
+
+<ComponentPreview path="construction-grid-guides" code={guidesCode} />
+
+### Supply dimensions for external artwork
+
+For a remote file, a raster image or an SVG without a readable `viewBox`,
+each missing count defaults to ten. Pass the source bounds to enable
+automatic sizing. Only the width and height affect the calculation.
+
+```mdx
+<ConstructionGrid mark="logotype" viewBox={[0, 0, 300, 100]} rows={4} />
+```
+
+This produces a 12 × 4 artwork grid inside a 14 × 6 field. Both themes use the same grid. The inset is
+for display only. The grid does not verify alignment with SVG paths.
+
+Hover over the grid to see the lines through the artwork. The outline follows
+the opaque edges of the logo, including the openings inside letters.
+
+## Styling
+
+Use `figure-caption` for the whole caption and `construction-grid-caption`
+for the explanatory text.
 
 ## API reference
+
+Use positive whole counts. Invalid counts fall back to ten on that axis.
 
 Native `<figure>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
 pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
@@ -77,18 +96,37 @@ pass through to the root. Use the [styling hooks](/docs/styling) to target inner
     },
     cols: {
       type: "number",
-      description: "Grid divisions across.",
-      default: "10",
+      description:
+        "Positive whole-number artwork divisions across, before the inset.",
+      default: "Automatic",
     },
     rows: {
       type: "number",
-      description: "Grid divisions down.",
-      default: "10",
+      description:
+        "Positive whole-number artwork divisions down, before the inset.",
+      default: "Automatic",
+    },
+    inset: {
+      type: "number",
+      default: "1",
+      description:
+        "Extra grid cells on each side. Use zero or a positive whole number. Invalid values fall back to one.",
+    },
+    viewBox: {
+      type: "[number, number, number, number]",
+      description:
+        "Override the source bounds [x, y, width, height] for inference. Width and height must be positive.",
+    },
+    guides: {
+      type: "{ centerlines?: boolean, markers?: boolean, dimensions?: boolean }",
+      default: "{ centerlines: false, markers: false, dimensions: true }",
+      description:
+        "Choose which guides readers see. Omitted options keep their defaults.",
     },
     caption: {
-      type: "string",
+      type: "string | false",
       description:
-        "Figure caption. Defaults to a generic construction explanation using cols and rows.",
+        "Figure caption. Defaults to an English reminder to use the supplied artwork.",
     },
     style: {
       type: "string | CSSProperties",

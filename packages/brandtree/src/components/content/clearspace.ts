@@ -3,12 +3,10 @@ import { z } from "zod";
 import type { BrandConfig } from "../../brand/schema";
 import type { UIStrings } from "../../core/i18n-ui";
 
-import { readClearspaceViewBox } from "./clearspace-svg";
+import { normalizeViewBox, readSvgViewBox, viewBox } from "./svg-view-box";
 
-const normalizedWidth = 100;
 const point = z.tuple([z.number(), z.number()]);
 const length = z.number().positive();
-const viewBox = z.tuple([z.number(), z.number(), length, length]);
 const label = z.string().trim().min(1).optional();
 const unit = z.union([
   length,
@@ -61,24 +59,26 @@ export interface ClearspaceProps
 // Both renderers consume the same lengths and descriptions, including in RTL.
 export function resolveClearspace(
   props: ClearspaceProps,
-  readBox = readClearspaceViewBox,
+  readBox = readSvgViewBox,
 ) {
   const { brand, ui, mark = "logotype" } = props;
   const boxFor = (src: string) => {
     const result = viewBox.safeParse(readBox(src));
     if (!result.success)
-      throw new Error(`LogoClearspace: ${src} needs a valid SVG viewBox.`);
+      throw new Error(
+        `LogoClearspace: ${src} needs a local public SVG with a valid viewBox or explicit dimensions.`,
+      );
     return result.data;
   };
   const parsed = geometry.safeParse(props);
   if (!parsed.success)
     throw new Error("LogoClearspace: " + parsed.error.message);
   const { units, space } = parsed.data;
-  const [, , sourceWidth, sourceHeight] =
-    parsed.data.viewBox ?? boxFor(brand.logo[mark].onLight);
+  const { width, height, scale } = normalizeViewBox(
+    parsed.data.viewBox ?? boxFor(brand.logo[mark].onLight),
+  );
   // Only lengths measured from the original SVG need conversion.
   // Numeric units and explicit size overrides are already normalized.
-  const scale = normalizedWidth / sourceWidth;
   const references = new Map(
     Object.entries(units).map(([symbol, value]) => {
       let size: number;
@@ -145,8 +145,8 @@ export function resolveClearspace(
     number,
   ];
   return {
-    width: normalizedWidth,
-    height: sourceHeight * scale,
+    width,
+    height,
     top,
     right,
     bottom,

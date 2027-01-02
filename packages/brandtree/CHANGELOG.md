@@ -1,5 +1,17 @@
 # brandtree
 
+## 0.6.2
+
+### Patch Changes
+
+- 6eeaa88: Panel now clips artwork and draws its outline using the theme’s `--radius` by default.
+
+## 0.6.1
+
+### Patch Changes
+
+- 0bac986: Frame only the image in Photo and PhotoGrid so captions sit directly on the page with standard Figure spacing.
+
 ## 0.6.0
 
 ### Minor Changes

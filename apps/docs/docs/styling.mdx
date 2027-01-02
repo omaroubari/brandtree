@@ -7,6 +7,16 @@ Generated CSS variables connect your brand configuration to every page. Reuse
 those variables in custom components so brand updates and locale overrides flow
 through without editing CSS.
 
+## Contrast matrix hooks
+
+Style the matrix using `contrast-matrix` (root) and its `-footer`, `-key`, `-title`, `-legend`,
+`-scroll`, `-table`, `-corner`, `-axis`, `-chip`, `-cell`, `-sample`, `-reading`,
+and `-status` slots with the `contrast-matrix` prefix. The `-title` slot is the
+visually hidden table caption. Row headers use
+`data-axis="row"`; the specimen uses `data-same` for identical colors and the
+status uses `data-result="meets"` or `"below"`. Keep overflow on the scroll slot
+and keep the ratio strip readable independently of the specimen's colors.
+
 ## Use semantic tokens
 
 Use the variables derived from configuration, such as `--ink`, `--surface`,
@@ -100,7 +110,7 @@ captions inside logo colorways.
 | `logo-misuse`                    | `logo-misuse-item`, `logo-misuse-field`, `logo-misuse-cross`, `logo-misuse-artwork`, `logo`, `figure-caption`, `logo-misuse-caption`, `logo-misuse-index`, `logo-misuse-rule`, `logo-misuse-title`, `logo-misuse-note`                                                                                                                                                                                                                                                   |
 | `photo`                          | `photo-image`, `figure-caption`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `photo-grid`                     | `photo-grid-item`, `photo-grid-image`, `figure-caption`                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `construction-grid`              | `construction-grid-stage`, `construction-grid-lines`, `construction-grid-artwork`, `logo`, `construction-grid-caption`                                                                                                                                                                                                                                                                                                                                                   |
+| `construction-grid`              | `construction-grid-plate`, `construction-grid-stage`, `construction-grid-lines`, `construction-grid-centerlines`, `construction-grid-axis`, `construction-grid-marker`, `construction-grid-artwork`, `construction-grid-outline`, `logo`, `figure-caption`, `construction-grid-footer`, `construction-grid-dimensions`, `construction-grid-caption`                                                                                                                      |
 | `type-specimen`                  | `type-specimen-plate`, `type-specimen-glyph`, `type-specimen-sample`, `type-specimen-guides`, `type-specimen-guide`, `type-specimen-guide-label`, `figure-caption`, `type-specimen-caption`, `type-specimen-role`, `type-specimen-identity`, `type-specimen-title`, `type-specimen-name`, `type-specimen-weight-name`, `type-specimen-weight`, `type-specimen-weight-value`, `type-specimen-details`                                                                     |
 
 ### Logo Size Reference and Logo Proportion Tester

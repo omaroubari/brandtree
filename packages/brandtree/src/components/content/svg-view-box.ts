@@ -1,16 +1,33 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { resolve, sep } from "node:path";
+import { z } from "zod";
 import { fromHtml } from "hast-util-from-html";
 
 // The generated Astro runtime can live outside the author's project directory.
 declare const __BRANDTREE_PUBLIC_DIR__: string;
 
-export function readClearspaceViewBox(src: string) {
+export const viewBox = z.tuple([
+  z.number(),
+  z.number(),
+  z.number().positive(),
+  z.number().positive(),
+]);
+
+// One diagram unit is 1% of the artwork width. The origin does not affect lengths.
+export function normalizeViewBox([, , sourceWidth, sourceHeight]: z.output<
+  typeof viewBox
+>) {
+  const width = 100;
+  return {
+    width,
+    height: (sourceHeight * width) / sourceWidth,
+    scale: width / sourceWidth,
+  };
+}
+
+export function readSvgViewBox(src: string) {
   const path = src.split(/[?#]/)[0]!;
-  if (!/^\/(?!\/).*\.svg$/i.test(path))
-    throw new Error(
-      `LogoClearspace: provide a local public SVG for ${src}, or supply explicit dimensions.`,
-    );
+  if (!/^\/(?!\/).*\.svg$/i.test(path)) return undefined;
   try {
     const root = realpathSync(
       typeof __BRANDTREE_PUBLIC_DIR__ === "string"
@@ -32,8 +49,6 @@ export function readClearspaceViewBox(src: string) {
       .split(/[\s,]+/)
       .map(Number);
   } catch {
-    throw new Error(
-      `LogoClearspace: cannot read ${src} from the public directory.`,
-    );
+    return undefined;
   }
 }

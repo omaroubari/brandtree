@@ -1,0 +1,29 @@
+---
+import { isIllustration, thumbnails } from "./thumbnails";
+
+interface Props {
+  source: string;
+}
+const { source } = Astro.props;
+const Illustration = isIllustration(source)
+  ? (await thumbnails[source]()).default
+  : undefined;
+---
+
+<div
+  aria-hidden="true"
+  class="bg-muted aspect-[7/2] w-full shrink-0 overflow-hidden">
+  {
+    Illustration ? (
+      <Illustration />
+    ) : (
+      <img
+        src={source}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
+    )
+  }
+</div>

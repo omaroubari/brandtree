@@ -1,5 +1,5 @@
 ---
-import Layout from "../components/LandingLayout.astro";
+import Layout from "../components/site/LandingLayout.astro";
 import "../landing.css";
 import inputImage from "../assets/input.svg?url";
 import processImage from "../assets/process.svg?url";
@@ -15,7 +15,7 @@ import languagesImage from "../assets/capabilities/languages.svg?url";
 import { colorToHex, resolveColor, swatch } from "brandtree/brand/tokens";
 import { demoColorPresets } from "../brandtree.config";
 import { demoBrand } from "../previews/brand";
-import ColorDemo from "../components/ColorDemo.tsx";
+import ColorDemo from "../components/site/ColorDemo.tsx";
 
 function swatchHex(id: string) {
   const { color } = swatch(demoBrand, id);

@@ -1,0 +1,18 @@
+---
+import type { ComponentProps } from "astro/types";
+import DocsHeader from "blume/components/layout/Header.astro";
+import LandingHeader from "./LandingHeader.astro";
+
+type Props = ComponentProps<typeof DocsHeader>;
+const { route, site, logo } = Astro.props;
+---
+
+{
+  route.startsWith("/blog/") ? (
+    <div class="px-4 md:px-6">
+      <LandingHeader site={site} logo={logo} />
+    </div>
+  ) : (
+    <DocsHeader {...Astro.props} />
+  )
+}

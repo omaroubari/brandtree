@@ -36,19 +36,28 @@ description: عائلتا ألوان، ولون إشارة واحد، ونِسَ
 <Grid cols={3}>
 
 <Figure caption="أبيض — السطح الافتراضي للمستندات والمنتج.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-white)", color: "var(--color-black)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-white)", color: "var(--color-black)" }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
 
 <Figure caption="أسود — للحملات والتغليف وكل ما ينبغي أن يحمل رسالة واضحة.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-black)", color: "var(--color-white)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{ background: "var(--color-black)", color: "var(--color-white)" }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
 
 <Figure caption="لون مميّز — ومضات قصيرة فقط، لا صفحة كاملة من النص المتدفق.">
-  <Panel ratio="4 / 3" style={{ background: "var(--color-orange-500)", color: "var(--color-black)" }}>
+  <Panel
+    ratio="4 / 3"
+    style={{
+      background: "var(--color-orange-500)",
+      color: "var(--color-black)",
+    }}>
     <span class="heading-2">Aa</span>
   </Panel>
 </Figure>
@@ -57,14 +66,13 @@ description: عائلتا ألوان، ولون إشارة واحد، ونِسَ
 
 ## التباين
 
-كل اقتران ألوان مُقاس. وأي قيمة أقل من 4.5:1 لا تحقق المتطلبات للنص الأساسي بالمقاسات
-المعتادة؛ والقيم المشطوبة غير متاحة للاستخدام.
+لون النص على جانب الجدول، ولون الخلفية في أعلاه. تعرض العيّنة اللونين معاً،
+وتبقى النسبة أسفلها مقروءة حتى لو تعذّرت قراءة العيّنة. تعني علامة الصح أن
+النسبة تبلغ الحد الأدنى المختار للنص بالمقاس المعتاد: `4.5:1`.
 
-<Callout tone="note">
-
-النص الكبير — 24 px فأعلى، أو 19 px عريضاً — يحتاج فقط إلى 3:1. وتحتاج الأيقونات
-وحدود حقول الإدخال أيضاً إلى 3:1 مقابل الخلفية الواقعة خلفها.
-
-</Callout>
+يتطلّب مستوى AA من WCAG نسبة `3:1` للنص الكبير: 24 بكسل CSS على الأقل
+بالوزن العادي، أو نحو 18.67 بكسل CSS بالوزن العريض. وينطبق معيار منفصل
+بالنسبة نفسها على بعض عناصر الواجهة المهمة مقابل الألوان المجاورة لها.
+تحقّق من التباين في التصميم النهائي، لا في لوحة الألوان وحدها.
 
 <ContrastMatrix />

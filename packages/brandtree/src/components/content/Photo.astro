@@ -54,9 +54,10 @@ const rootStyle =
   data-treatment={treatment}
   caption={caption}
   {...attrs}
-  class:list={["soft-outline", className, classList]}
+  class:list={[className, classList]}
   style={rootStyle}>
   <Image
+    class="soft-outline"
     src={src}
     alt={alt}
     data-slot={gridItem ? "photo-grid-image" : "photo-image"}
@@ -70,18 +71,14 @@ const rootStyle =
 <style>
   @layer components {
     :where(figure) {
-      gap: 0;
       align-self: start;
       isolation: isolate;
       min-inline-size: 0;
-      overflow: hidden;
-      border-radius: var(--radius);
-      background: var(--muted);
     }
 
     :where(img) {
-      /* Keep filtered images below the inset outline inside the isolated figure. */
-      z-index: -1;
+      border-radius: var(--radius);
+      background: var(--muted);
       display: block;
       inline-size: 100%;
       block-size: auto;
@@ -94,24 +91,24 @@ const rootStyle =
     }
 
     :where(figure) > :global(:where([data-slot="figure-caption"])) {
-      max-inline-size: none;
-      margin: 0;
-      padding: var(--space-xs) var(--space-s);
-      background: var(--card);
-      border-block-start: var(--rule) solid var(--border);
       overflow-wrap: anywhere;
-      text-align: start;
     }
 
     :where([data-treatment="mono"]) :where(img) {
       filter: grayscale(1) contrast(1.05);
     }
 
-    :where(figure[data-treatment="duotone"]) {
+    /* Blend against a separate backdrop confined to the image row. */
+    :where(figure[data-treatment="duotone"])::before {
+      content: "";
+      grid-area: 1 / 1;
+      border-radius: var(--radius);
       background: var(--primary);
     }
 
     :where([data-treatment="duotone"]) :where(img) {
+      grid-area: 1 / 1;
+      background: transparent;
       filter: grayscale(1) contrast(1.15);
       mix-blend-mode: luminosity;
     }
