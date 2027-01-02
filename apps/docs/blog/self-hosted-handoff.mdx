@@ -1,0 +1,105 @@
+---
+type: blog
+title: How to hand off a Brandtree site your client can host
+description: Package the editable project, publish a static site and walk your client through their first update.
+date: 2027-01-02
+mode: center
+pagination: false
+---
+
+Give your client three things: the project they can edit, a copy of the site
+they can publish today and the original artwork they can use for future exports.
+Only the contents of `dist/` need to go on the web. The host can serve those
+files without Node.js.
+
+## Agree on who can publish
+
+Have the client own the domain, hosting account and source repository. Name
+someone who can approve artwork and someone who can publish changes. Give
+studio collaborators individual accounts and remove temporary access after
+the handoff.
+
+For a confidential guide, require sign-in at the host. Test both a page and a
+direct SVG link in a signed-out browser. Neither should open without signing in.
+A hidden link or a `noindex` setting still leaves the files accessible.
+
+## Put the download beside the rule
+
+If you already have a project, open it and skip the setup below. Otherwise,
+install Node.js 22.12 or newer and use npm to create the [quickstart](/docs/quickstart)
+site:
+
+```sh
+npx brandtree init my-brand --yes --title Acme --package-manager npm
+cd my-brand
+npm install
+npm run dev
+```
+
+Open the address printed by the dev server. In `brandtree.config.ts`, set
+`brand.meta.name` and set `brand.meta.url` to the final site origin, such as
+`https://brand.example.org`.
+
+Create `content/04-handoff.mdx` or adapt the quickstart page. Try the starter
+SVG first so you can test the download before the final artwork arrives.
+
+```mdx
+---
+title: Brand handoff
+description: Approved logo files and usage.
+---
+
+Use the light logo on dark backgrounds.
+
+<a href="/brand/placeholder-light.svg" download>
+  Download the light logo (SVG)
+</a>
+```
+
+The URL starts at the root of `public/`. Before release, replace the samples
+in `public/brand/` with approved exports and update the paths in the config
+and the page. Check redistribution rights for every file, including fonts.
+For a full list of assets, see [Downloads](/docs/components/downloads).
+
+## Test the release and publish it
+
+In a second terminal in the project folder, run each command after the previous
+one succeeds:
+
+```sh
+npx brandtree check --strict
+npm run build
+npm run preview
+```
+
+Open `/handoff/` directly at the preview address and refresh. Download the SVG
+and open it to confirm it matches the approved export. Stop preview with Ctrl+C.
+
+Upload the **contents of `dist/`** to the client's [static host](/docs/publishing).
+Keep the folders intact and enable directory indexes so `/handoff/` serves
+`handoff/index.html`. Repeat the page and download checks on the live domain.
+
+## Transfer the files
+
+- **Editable project.** Transfer the repository with `brandtree.config.ts`,
+  `content/`, `public/`, any custom components, `package.json` and
+  `package-lock.json`. Leave out `node_modules/` and generated `.brandtree/`.
+- **Published release.** Archive the matching `dist/` with the release date
+  so the client can restore it if an update goes wrong.
+- **Original artwork.** Transfer editable design files and license records
+  separately in client-controlled storage. Keep them outside `public/`,
+  where even unlinked files are published.
+
+## Let the client make the next update
+
+Record the live URL, hosting owner, publish directory and release commands
+in the project README. Have the maintainer open a fresh copy of the source,
+run `npm ci` to install the locked dependencies and change the background
+instruction in `content/04-handoff.mdx`.
+
+Ask them to repeat the strict check, build and preview above. Confirm the new
+wording on `/handoff/`, save the source change in the repository and redeploy
+the rebuilt `dist/` to the same address. Share that permanent link in future briefs.
+
+Already have an approved PDF? [The studio handoff service](/handoff) can turn
+it into a site and deliver the editable project.
