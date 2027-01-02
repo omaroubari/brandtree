@@ -1,13 +1,23 @@
-import { Composition, Folder, Still } from "remotion";
+import { Composition, Folder, Still, CanvasImage, staticFile } from "remotion";
 import { presentationBrand, videoProject } from "./brand/project";
 import { Opener } from "./compositions/references/Opener";
 import { DefineFrame } from "./compositions/references/DefineFrame";
 import { DetailFrame } from "./compositions/references/DetailFrame";
+import { Launch } from "./compositions/teaser/Launch";
 import { Teaser } from "./compositions/teaser/Teaser";
 import type { VideoBrand, VideoProject } from "./brand/types";
 
 // Composition boundaries supply generated defaults. The scene components keep
 // required props, and Studio never writes a copy of client data into this file.
+function LaunchComposition({
+  project = videoProject,
+}: {
+  project?: VideoProject;
+}) {
+  return <>
+    <Launch project={project} />
+  </>;
+}
 function TeaserComposition({
   project = videoProject,
 }: {
@@ -43,6 +53,15 @@ export function Root() {
       <Folder name="Films">
         <Composition
           id="Teaser"
+          component={LaunchComposition}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={1230}
+          defaultProps={{}}
+        />
+        <Composition
+          id="SourceTimeline"
           component={TeaserComposition}
           width={1920}
           height={1080}

@@ -12,23 +12,21 @@ const serveUrl = await bundle({
   publicDir: resolve("public"),
 });
 const composition = await selectComposition({ serveUrl, id: "Teaser" });
-const sampleFrame = (frame) =>
-  Math.min(frame, composition.durationInFrames - 1);
-// Render sequentially to bound browser memory on developer machines.
+// Sample the launch edit, including the confirmation and wordmark hold.
 for (const [file, frame] of [
-  ["01-handoff.png", sampleFrame(96)],
-  ["02-versions.png", sampleFrame(406)],
-  ["03-pdf.png", sampleFrame(588)],
-  ["04-meet-brandtree.png", sampleFrame(666)],
-  ["05-structure.png", sampleFrame(824)],
-  ["06-semantic-markdown.png", sampleFrame(932)],
-  ["07-write-pages.png", sampleFrame(1136)],
-  ["08-logo-actions.png", sampleFrame(1308)],
-  ["09-agents.png", sampleFrame(1440)],
-  ["10-close.png", sampleFrame(1512)],
-  ["11-camera-travel.png", sampleFrame(609)],
-  ["12-camera-transition.png", sampleFrame(1333)],
-  ["13-kinetic-type.png", sampleFrame(50)],
+  ["01-handoff.png", 35],
+  ["02-versions.png", 249],
+  ["03-meet-brandtree.png", 344],
+  ["04-components.png", 430],
+  ["05-write-pages.png", 583],
+  ["06-logo-actions.png", 760],
+  ["07-downloaded.png", 807],
+  ["08-agents.png", 908],
+  ["09-semantic-markdown.png", 991],
+  ["10-close.png", 1200],
+  ["11-pdf-assembly.png", 95],
+  ["12-drive-search.png", 170],
+  ["13-logo-zoom.png", 715],
 ]) {
   await renderStill({
     serveUrl,
@@ -47,7 +45,7 @@ if (!process.argv.includes("--stills")) {
     codec: "h264",
     crf: 16,
     pixelFormat: "yuv420p",
-    outputLocation: resolve("out/brandtree-teaser.mp4"),
+    outputLocation: resolve("out/brandtree-launch.mp4"),
     onProgress: ({ progress }) => {
       const step = Math.floor(progress * 10);
       if (step !== last) {
@@ -56,5 +54,5 @@ if (!process.argv.includes("--stills")) {
       }
     },
   });
-  console.log("Rendered out/brandtree-teaser.mp4");
+  console.log("Rendered out/brandtree-launch.mp4");
 }

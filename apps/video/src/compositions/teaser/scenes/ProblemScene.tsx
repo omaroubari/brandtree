@@ -37,7 +37,7 @@ export function ProblemScene({
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text="Traditional brand handoff is messy"
+        text="Brand handoff is messy."
         style={{
           position: "absolute",
           left: 260,
@@ -57,6 +57,11 @@ export function ProblemScene({
         durationInFrames={340}
         brand={versionsBrand}
         style={{
+          opacity: interpolate(frame, [110, 124], [0, 1], {
+            easing: Easing.bezier(0.22, 0.65, 0.32, 1),
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
           zIndex: interpolate(frame, [439, 440], [4, 1], {
             easing: Easing.step1,
             extrapolateLeft: "clamp",
@@ -91,7 +96,7 @@ export function ProblemScene({
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text={"Clients often struggle to\nfind and use the right files"}
+        text={"Which logo is the right one?"}
         style={{
           position: "absolute",
           left: 160,

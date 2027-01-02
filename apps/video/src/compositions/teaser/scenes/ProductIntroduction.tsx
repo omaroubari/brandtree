@@ -130,7 +130,7 @@ function ProductIntroductionInner({ brand }: { brand: VideoBrand }) {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text=","
+        text="."
         style={{
           position: "absolute",
           left: 1414.57,
@@ -146,9 +146,9 @@ function ProductIntroductionInner({ brand }: { brand: VideoBrand }) {
       />
       <Headline
         name="Product description caption"
-        from={66}
-        durationInFrames={66}
-        entranceFrame={interpolate(frame, [66, 86], [0, 20], {
+        from={62}
+        durationInFrames={70}
+        entranceFrame={interpolate(frame, [62, 82], [0, 20], {
           easing: Easing.linear,
           extrapolateLeft: "clamp",
           extrapolateRight: "extend",
@@ -158,7 +158,7 @@ function ProductIntroductionInner({ brand }: { brand: VideoBrand }) {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text="a framework for modern brand websites."
+        text="Turn your brand into a living website."
         style={{
           position: "absolute",
           left: 96,

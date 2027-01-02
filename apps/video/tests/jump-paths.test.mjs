@@ -203,7 +203,7 @@ test("authored jump and chapter-camera positions remain intact during caption ed
   );
   const root = readSource("../src/Root.tsx");
   assert.equal(
-    channel("Composition", "durationInFrames", 0, root, "Teaser"),
+    channel("Composition", "durationInFrames", 0, root, "SourceTimeline"),
     1574,
   );
 });
@@ -265,5 +265,54 @@ test("handoff caption remains mounted through its full word entrance and a readi
   assert.equal(
     channel("Headline", "exit", readingFrame, sceneSource, label),
     0,
+  );
+});
+
+test("launch shots overlap for eight frames without changing the 41-second runtime", () => {
+  const edit = readSource("../src/compositions/teaser/Launch.tsx");
+  const root = readSource("../src/Root.tsx");
+  const duration = channel(
+    "Composition",
+    "durationInFrames",
+    0,
+    root,
+    "Teaser",
+  );
+  assert.equal(duration, 41 * channel("Composition", "fps", 0, root, "Teaser"));
+  const value = (label, key) => channel("Sequence", key, 0, edit, label);
+  let end = 0;
+  for (const [name, rate] of [
+    ["Handoff and search", true],
+    ["Competing versions", false],
+    ["Reveal", true],
+    ["Component library", true],
+    ["Author and download", false],
+    ["PDF context cost", true],
+    ["Agent-readable swatch", true],
+    ["Signature", false],
+  ]) {
+    const start = value(name, "from");
+    assert.equal(start, Math.max(0, end - 8), name);
+    const length =
+      value(name, "durationInFrames") /
+      (rate ? value(name, "playbackRate") : 1);
+    assert.ok(Math.abs(length - Math.round(length)) < 1e-8);
+    end = start + Math.round(length);
+  }
+  assert.equal(end, duration);
+  assert.equal(
+    value("Agent-readable swatch", "trimBefore"),
+    860,
+    "skip the previous grid",
+  );
+  assert.equal(
+    value("Download confirmed", "from"),
+    338,
+    "confirm on pointer release",
+  );
+  assert.equal(
+    value("Download confirmed", "from") +
+      value("Download confirmed", "durationInFrames"),
+    value("Author and download", "durationInFrames"),
   );
 });
