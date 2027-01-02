@@ -1,46 +1,41 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { NavNode } from "../../core/types";
 
-interface Props {
+interface Props extends HTMLAttributes<"ol"> {
   items: readonly NavNode[];
   numbering: boolean;
   depth?: number;
 }
 
-const { items, numbering, depth = 0 } = Astro.props;
+const { items, numbering, depth = 0, ...attrs } = Astro.props;
 ---
 
 <ol
-  class:list={[
-    "contents__tree",
-    depth === 0 && "contents__tree--root",
-    depth === 0 && numbering && "contents__tree--numbered",
-  ]}
+  {...attrs}
+  data-slot="content-tree"
+  data-numbered={depth === 0 && numbering ? "" : undefined}
   data-depth={depth}>
   {
     items.map((item, index) => (
-      <li
-        class:list={[
-          "contents__item",
-          item.kind === "group" && "contents__item--group",
-        ]}>
+      <li data-slot="content-tree-item" data-kind={item.kind}>
         {item.route ? (
-          <a class="contents__link" href={item.route}>
+          <a data-slot="content-tree-link" href={item.route}>
             {numbering && depth === 0 && (
-              <span class="contents__num tnum">
+              <span data-slot="content-tree-number" class="tnum">
                 {String(index + 1).padStart(2, "0")}
               </span>
             )}
-            <span class="contents__title">{item.label}</span>
+            <span data-slot="content-tree-title">{item.label}</span>
           </a>
         ) : (
-          <span class="contents__link contents__label">
+          <span data-slot="content-tree-link">
             {numbering && depth === 0 && (
-              <span class="contents__num tnum">
+              <span data-slot="content-tree-number" class="tnum">
                 {String(index + 1).padStart(2, "0")}
               </span>
             )}
-            <span class="contents__title">{item.label}</span>
+            <span data-slot="content-tree-title">{item.label}</span>
           </span>
         )}
         {item.kind === "group" && item.children.length > 0 && (
@@ -56,67 +51,74 @@ const { items, numbering, depth = 0 } = Astro.props;
 </ol>
 
 <style>
-  .contents__tree {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
+  @layer components {
+    :where([data-slot="content-tree"]) {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
 
-  .contents__tree:not(.contents__tree--root) {
-    margin-inline-start: calc(3.5em + var(--space-l));
-    margin-block-end: var(--space-2xs);
-  }
+    :where([data-slot="content-tree"]:not([data-depth="0"])) {
+      margin-inline-start: calc(3.5em + var(--space-l));
+      margin-block-end: var(--space-2xs);
+    }
 
-  .contents__item {
-    min-width: 0;
-  }
+    :where([data-slot="content-tree-item"]) {
+      min-width: 0;
+    }
 
-  .contents__link {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0 var(--space-l);
-    align-items: baseline;
-    color: var(--muted-foreground);
-    text-decoration: none;
-    transition: color 0.15s var(--ease);
-    margin-block-end: var(--space-2xs);
-  }
+    :where([data-slot="content-tree-link"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0 var(--space-l);
+      align-items: baseline;
+      color: var(--muted-foreground);
+      text-decoration: none;
+      transition: color 0.15s var(--ease);
+      margin-block-end: var(--space-2xs);
+    }
 
-  .contents__label {
-    cursor: default;
-  }
+    :where(span[data-slot="content-tree-link"]) {
+      cursor: default;
+    }
 
-  .contents__tree--numbered > .contents__item > .contents__link {
-    grid-template-columns: 3.5em minmax(0, 1fr);
-  }
+    :where([data-numbered])
+      > :where([data-slot="content-tree-item"])
+      > :where([data-slot="content-tree-link"]) {
+      grid-template-columns: 3.5em minmax(0, 1fr);
+    }
 
-  .contents__tree:not(.contents__tree--root) .contents__link {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    font-size: var(--text-title);
-  }
+    :where([data-slot="content-tree"]:not([data-depth="0"]))
+      :where([data-slot="content-tree-link"]) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      font-size: var(--text-title);
+    }
 
-  .contents__link:hover,
-  .contents__link:focus-visible {
-    color: var(--primary);
-  }
+    :where([data-slot="content-tree-link"]):hover,
+    :where([data-slot="content-tree-link"]):focus-visible {
+      color: var(--primary);
+    }
 
-  .contents__link:hover .contents__num {
-    color: var(--primary);
-  }
+    :where([data-slot="content-tree-link"]):hover
+      :where([data-slot="content-tree-number"]) {
+      color: var(--primary);
+    }
 
-  .contents__num,
-  .contents__title {
-    font-family: var(--font-heading);
-    font-size: var(--text-title);
-    line-height: var(--text-title--line-height);
-    letter-spacing: var(--text-title--letter-spacing);
-    font-weight: var(--text-title--font-weight);
-  }
+    :where([data-slot="content-tree-number"]),
+    :where([data-slot="content-tree-title"]) {
+      font-family: var(--font-heading);
+      font-size: var(--text-title);
+      line-height: var(--text-title--line-height);
+      letter-spacing: var(--text-title--letter-spacing);
+      font-weight: var(--text-title--font-weight);
+    }
 
-  .contents__tree:not(.contents__tree--root) .contents__title {
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
+    :where([data-slot="content-tree"]:not([data-depth="0"]))
+      :where([data-slot="content-tree-title"]) {
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: inherit;
+    }
   }
 </style>
