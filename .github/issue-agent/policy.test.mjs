@@ -202,7 +202,10 @@ test("only the publisher has GitHub write permissions", async () => {
   assert.doesNotMatch(research, /: write/);
   assert.match(research, /issues: read/);
   assert.match(research, /pull-requests: read/);
-  assert.match(publisher, /pull-requests: write/);
+  assert.doesNotMatch(research, /RELEASE_APP_PRIVATE_KEY/);
+  assert.match(publisher, /permission-pull-requests: write/);
+  assert.match(publisher, /permission-contents: write/);
+  assert.match(publisher, /PR_TOKEN: .*steps.pr-app.outputs.token/);
   assert.doesNotMatch(
     publisher,
     /AGENT_READ_TOKEN|PROMIGENCE_API_KEY|CODEX_AUTH_B64/,
