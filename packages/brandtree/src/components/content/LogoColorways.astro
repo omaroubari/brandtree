@@ -3,6 +3,7 @@ import type { HTMLAttributes } from "astro/types";
 import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import { colorCss, colorName, resolveColor } from "../../brand/tokens";
+import ColorTooltip from "./ColorTooltip.astro";
 import Figure from "./Figure.astro";
 import Grid from "./Grid.astro";
 import Panel from "./Panel.astro";
@@ -66,40 +67,26 @@ const colorways = brand.logo.colorways.map((way) => ({
                   [ui.color.artwork, foreground],
                   [ui.color.background, background],
                 ] as const
-              ).map(([role, color]) => {
-                const specId = `colorway-${crypto.randomUUID()}`;
-                // Astro's button types don't include interestfor yet.
-                const targets = { popovertarget: specId, interestfor: specId };
-                return (
-                  <div data-slot="logo-colorway-color">
-                    <button
-                      type="button"
-                      data-slot="logo-colorway-chip"
-                      data-copy-color={color.value}
-                      style={{ "--colorway-chip": color.css }}
-                      {...targets}>
-                      <span
-                        class="soft-outline"
-                        data-slot="logo-colorway-pigment"
-                        aria-hidden="true"
-                      />
-                      <span class="sr-only" data-slot="logo-colorway-role">
-                        {ui.actions.copy} {role} <bdi>{color.name}</bdi>{" "}
-                        <bdi dir="ltr">{color.value}</bdi>
-                      </span>
-                    </button>
-                    <div
-                      id={specId}
-                      popover="auto"
-                      data-slot="logo-colorway-spec">
-                      <bdi data-slot="logo-colorway-name">{color.name}</bdi>
-                      <code data-slot="logo-colorway-value" dir="ltr">
-                        {color.value}
-                      </code>
-                    </div>
-                  </div>
-                );
-              })}
+              ).map(([role, color]) => (
+                <div data-slot="logo-colorway-color">
+                  <ColorTooltip
+                    data-slot="logo-colorway-chip"
+                    prefix="logo-colorway"
+                    colorName={color.name}
+                    colorValue={color.value}
+                    style={{ "--colorway-chip": color.css }}>
+                    <span
+                      class="soft-outline"
+                      data-slot="logo-colorway-pigment"
+                      aria-hidden="true"
+                    />
+                    <span class="sr-only" data-slot="logo-colorway-role">
+                      {ui.actions.copy} {role} <bdi>{color.name}</bdi>{" "}
+                      <bdi dir="ltr">{color.value}</bdi>
+                    </span>
+                  </ColorTooltip>
+                </div>
+              ))}
             </div>
           </div>
         </Fragment>
@@ -154,7 +141,6 @@ const colorways = brand.logo.colorways.map((way) => ({
       /* Keep the focus ring concentric with the smaller pigment. */
       border-radius: calc(var(--radius-sm) + 0.25rem);
       cursor: pointer;
-      interest-delay: 0.15s;
     }
 
     :where([data-slot="logo-colorway-chip"]:focus-visible) {
@@ -166,35 +152,6 @@ const colorways = brand.logo.colorways.map((way) => ({
       block-size: 1.25rem;
       border-radius: var(--radius-sm);
       background: var(--colorway-chip);
-    }
-
-    :where([data-slot="logo-colorway-spec"]) {
-      max-inline-size: min(18rem, 90vw);
-      padding: var(--space-xs) var(--space-s);
-      border: var(--rule) solid var(--border);
-      border-radius: var(--radius);
-      background: var(--popover);
-      color: var(--popover-foreground);
-      overflow-wrap: anywhere;
-    }
-
-    @supports (position-area: block-start span-inline-start) {
-      :where([data-slot="logo-colorway-spec"]) {
-        inset: auto;
-        margin: 0;
-        position-area: block-start span-inline-start;
-        position-try-fallbacks:
-          flip-block,
-          flip-inline,
-          flip-block flip-inline;
-      }
-    }
-
-    :where([data-slot="logo-colorway-spec"]:popover-open) {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-xs);
     }
   }
 </style>
