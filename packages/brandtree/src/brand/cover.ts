@@ -1,6 +1,6 @@
 import type { Diagnostic, PageRecord } from "../core/types.ts";
 import type { BrandConfig, BrandColorValue } from "./schema.ts";
-import { contrastRatio, resolveColor } from "./tokens.ts";
+import { contrastingText, contrastRatio, resolveColor } from "./tokens.ts";
 
 /** Authored colors belong to the palette. Only inherited colors follow the UI theme. */
 export function resolveCover(
@@ -72,29 +72,5 @@ export function resolveCover(
         ? undefined
         : { background: paletteBackground?.css, color },
     diagnostics,
-  };
-}
-
-function contrastingText(brand: BrandConfig, background: BrandColorValue) {
-  return contrastRatio(background, resolveColor(brand, "black").value) >=
-    contrastRatio(background, resolveColor(brand, "white").value)
-    ? "black"
-    : "white";
-}
-
-export function resolveIndexCover(brand: BrandConfig, mode: "light" | "dark") {
-  const cover = brand.indexCover;
-  const background = cover?.[mode]?.background ?? cover?.background;
-  const foreground = cover?.[mode]?.foreground ?? cover?.foreground;
-  const surface = resolveColor(brand, background ?? brand.theme[mode].accent);
-  const text = contrastingText(brand, surface.value);
-  return {
-    background: background ? surface.css : "var(--accent)",
-    color: foreground
-      ? resolveColor(brand, foreground).css
-      : background
-        ? text
-        : "var(--accent-foreground)",
-    on: text === "black" ? ("light" as const) : ("dark" as const),
   };
 }

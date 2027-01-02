@@ -63,9 +63,10 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   }
   const { brandmark } = config.brand.logo;
   for (const src of [brandmark.onLight, brandmark.onDark]) {
-    await copyFile(
-      new URL(`../../../apps/sandbox/public${src}`, import.meta.url),
+    // A small intrinsic size exposes artwork that fails to fill the cover slot.
+    await writeFile(
       join(root, "public", src),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12"/></svg>',
     );
   }
   // Pin a 4.83:1 pair independently of the sandbox's brand colours.
@@ -85,19 +86,24 @@ it("injects built-in props and preserves explicit custom props in generated dev,
       --cover-background: var(--color-neutral-100);
       --cover-foreground: black;
     }
+    :lang(ar)[data-slot="page-shell"][data-cover="index"] {
+      --cover-background: white;
+      --cover-foreground: black;
+      --cover-surface: light;
+    }
     [data-slot="page-shell"][data-route="/en/dark"] {
       --cover-background: white;
       --cover-foreground: black;
-    }`,
+    }
+    [data-slot="index-cover-mark"] { width: 56px; }
+    [data-slot="index-cover-title"] { max-width: 12ch; }
+    [data-slot="cover-downloads"] [data-slot="downloads-link"] { align-items: center; }`,
   );
   config.fonts = [];
   config.brand.theme.light.accent = "black";
   config.brand.theme.light.accentForeground = "white";
-  Object.assign(config.brand, {
-    indexCover: { dark: { background: "white", foreground: "black" } },
-  });
-  config.brand.theme.dark.accent = "neutral-950";
-  config.brand.theme.dark.accentForeground = "white";
+  config.brand.theme.dark.accent = "white";
+  config.brand.theme.dark.accentForeground = "black";
   config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
   config.brand.logo.brandmark.minSize = { screen: "24 px", print: "8 mm" };
   config.brand.typography.display = "system-ui";
@@ -961,39 +967,114 @@ function triggerColors(trigger: Locator) {
 }
 
 async function checkIndexCover(page: Page, dist: string) {
-  const url = "http://localhost/index-cover";
-  await page.route(url, (route) =>
-    route.fulfill({
-      path: join(dist, "en", "index.html"),
-    }),
-  );
-  await page.goto(url);
-  const cover = page.locator(".cover");
-  const { onLight, onDark } = fixtureConfig.brand.logo.brandmark;
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    for (const theme of ["system", colorScheme === "dark" ? "light" : "dark"]) {
+  const originalViewport = page.viewportSize()!;
+  for (const locale of ["en", "ar"]) {
+    await page.setViewportSize(
+      locale === "en" ? originalViewport : { width: 1280, height: 800 },
+    );
+    const url = "http://localhost/index-cover/" + locale;
+    await page.route(url, (route) =>
+      route.fulfill({
+        path: join(dist, locale, "index.html"),
+      }),
+    );
+    await page.goto(url);
+    for (const slot of [
+      "cover-page",
+      "index-cover",
+      "index-cover-mark",
+      "index-cover-title",
+      "index-cover-footer",
+      "index-cover-brand",
+      "index-cover-name",
+      "index-cover-document",
+      "index-cover-year",
+      "cover-contents",
+      "cover-contents-title",
+      "cover-resources",
+      "cover-downloads",
+      "cover-downloads-title",
+      "cover-contact",
+      "cover-contact-title",
+      "cover-contact-body",
+      "cover-contact-lead",
+      "cover-contact-list",
+    ]) {
+      expect(await page.locator(`[data-slot="${slot}"]`).count(), slot).toBe(1);
+    }
+    const cover = page.locator('[data-slot="index-cover"]');
+    expect(
       await page
-        .locator("html")
-        .evaluate((el, value) => (el.dataset.theme = value), theme);
-      const lightSurface =
-        (theme === "system" ? colorScheme : theme) === "dark";
-      expect(
-        await cover.evaluate((el) => getComputedStyle(el).backgroundColor),
-      ).toBe(lightSurface ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)");
-      const ink = lightSurface ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
-      expect(
-        await cover
-          .locator("h1, p")
-          .evaluateAll((nodes) =>
-            nodes.map((el) => getComputedStyle(el).color),
-          ),
-      ).toEqual([ink, ink]);
-      expect(await cover.locator("img:visible").getAttribute("src")).toBe(
-        lightSurface ? onLight : onDark,
-      );
+        .locator(
+          '[data-slot="content-tree"][data-depth="0"] [data-slot="content-tree-title"]',
+        )
+        .count(),
+    ).toBeGreaterThan(0);
+    const download = page
+      .locator('[data-slot="downloads"] [data-slot="downloads-link"]')
+      .first();
+    expect(
+      await download.evaluate((el) => getComputedStyle(el).alignItems),
+    ).toBe("center");
+    const title = cover.locator('[data-slot="index-cover-title"]');
+    expect(
+      await title.evaluate((el) => {
+        const actual = getComputedStyle(el).maxWidth;
+        // Resolve ch in the title's font because computed styles use pixels.
+        const probe = document.createElement("span");
+        probe.style.maxWidth = "12ch";
+        el.append(probe);
+        const expected = getComputedStyle(probe).maxWidth;
+        probe.remove();
+        return actual === expected;
+      }),
+    ).toBe(true);
+    const { onLight, onDark } = fixtureConfig.brand.logo.brandmark;
+    const trigger = page.locator('[data-slot="sidebar-trigger"]');
+    await trigger.evaluate((el) => {
+      el.style.transition = "none";
+    });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (const theme of [
+        "system",
+        colorScheme === "dark" ? "light" : "dark",
+      ]) {
+        await page
+          .locator("html")
+          .evaluate((el, value) => (el.dataset.theme = value), theme);
+        const lightSurface =
+          locale === "ar" ||
+          (theme === "system" ? colorScheme : theme) === "dark";
+        const background = lightSurface ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
+        expect(
+          await cover.evaluate((el) => getComputedStyle(el).backgroundColor),
+        ).toBe(background);
+        const ink = lightSurface ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+        expect(
+          await cover
+            .locator("h1, p")
+            .evaluateAll((nodes) =>
+              nodes.map((el) => getComputedStyle(el).color),
+            ),
+        ).toEqual([ink, ink]);
+        const mark = cover.locator("img:visible");
+        expect(await mark.getAttribute("src")).toBe(
+          lightSurface ? onLight : onDark,
+        );
+        expect(await mark.evaluate((image) => image.clientWidth)).toBe(56);
+        await page.mouse.move(0, 0);
+        expect(await triggerColors(trigger)).toEqual([
+          ink,
+          ink,
+          "rgba(0, 0, 0, 0)",
+        ]);
+        await trigger.hover();
+        expect(await triggerColors(trigger)).toEqual([background, ink, ink]);
+      }
     }
   }
+  await page.setViewportSize(originalViewport);
 }
 
 async function checkCoverToggle(page: Page, dist: string) {
