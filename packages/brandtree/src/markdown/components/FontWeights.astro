@@ -1,9 +1,8 @@
 ---
 import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { FontWeightsProps as Props } from "../../components";
-import { EN_UI } from "../../core/i18n-ui";
 
-const { brand, ui = EN_UI, font = "display", sample } = Astro.props;
+const { brand, ui, font = "display", sample } = Astro.props;
 const { family, rows } = getFontWeightExhibit(brand.typography, font);
 ---
 

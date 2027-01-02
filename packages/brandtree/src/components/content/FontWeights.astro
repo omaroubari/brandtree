@@ -3,11 +3,11 @@ import type { HTMLAttributes } from "astro/types";
 import Figure from "./Figure.astro";
 import { getFontWeightExhibit } from "../../brand/font-weights";
 import type { BrandConfig } from "../../brand/schema";
-import { EN_UI, type UIStrings } from "../../core/i18n-ui";
+import type { UIStrings } from "../../core/i18n-ui";
 
 interface Props extends HTMLAttributes<"figure"> {
   brand: BrandConfig;
-  ui?: UIStrings;
+  ui: UIStrings;
   font?: "display" | "text";
   /** Repeat the same text at each configured weight. */
   sample?: string;
@@ -15,7 +15,7 @@ interface Props extends HTMLAttributes<"figure"> {
 
 const {
   brand,
-  ui = EN_UI,
+  ui,
   font = "display",
   sample = ui.typography.weightSample,
   "data-slot": _slot,

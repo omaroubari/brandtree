@@ -81,6 +81,12 @@ without changing authored weight values.
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
+    ui: {
+      type: "UIStrings",
+      default: "props.ui",
+      description:
+        "Provides localized labels and the default sample. Brandtree MDX supplies this automatically. Pass the active page’s ui in Astro.",
+    },
     font: {
       type: '"display" | "text"',
       default: '"display"',
