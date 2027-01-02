@@ -31,6 +31,10 @@ const {
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <link
+      rel="canonical"
+      href={new URL(Astro.url.pathname.replace(/\/$/, "") || "/", Astro.site)}
+    />
     <title>{title}</title>
     <Favicon favicon={data.config.favicon} appleIcon={data.config.appleIcon} />
     <Fonts cssVars={data.fontCssVars} />

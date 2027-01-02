@@ -8,20 +8,20 @@ From the repository root:
 
 ```sh
 pnpm install --prefer-offline --network-concurrency=4 --fetch-timeout=600000 --fetch-retries=5
-pnpm docs:dev
+pnpm --filter docs dev
 ```
 
 The app uses port 4323 so it can run alongside the brand site. Node.js 22.19 or
 newer is required by Blume.
 
-| Command                         | Purpose                                                               |
-| ------------------------------- | --------------------------------------------------------------------- |
-| `pnpm docs:dev`                 | Start the docs app with hot reload.                                   |
-| `pnpm docs:build`               | Build the Cloudflare Worker and static assets into `apps/docs/dist/`. |
-| `pnpm docs:preview`             | Preview the production build.                                         |
-| `pnpm docs:deploy`              | Build the framework and docs, then deploy to Cloudflare Workers.      |
-| `pnpm --filter docs check`      | Check types and templates.                                            |
-| `pnpm --filter docs run doctor` | Diagnose config and content.                                          |
+| Command                                                          | Purpose                                                               |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `pnpm --filter docs dev`                                         | Start the docs app with hot reload.                                   |
+| `pnpm --filter brandtree build && pnpm --filter docs build`      | Build the Cloudflare Worker and static assets into `apps/docs/dist/`. |
+| `pnpm --filter docs preview`                                     | Preview the production build.                                         |
+| `pnpm --filter brandtree build && pnpm --filter docs run deploy` | Build the framework and docs, then deploy to Cloudflare Workers.      |
+| `pnpm --filter docs check`                                       | Check types and templates.                                            |
+| `pnpm --filter docs run doctor`                                  | Diagnose config and content.                                          |
 
 Blume serves the landing page at `/`, the handoff page at `/handoff`, and documentation at `/docs`.
 The custom Astro routes live in `pages/`. Add documentation under `docs/` using Markdown or MDX with `title` and `description`
@@ -87,6 +87,23 @@ pnpm --filter docs exec wrangler deploy --dry-run
 pnpm --filter docs exec wrangler dev --port 8787
 ```
 
+Check `git rev-parse --is-shallow-repository` before the production build.
+If it returns `true`, fetch history with `git fetch --unshallow origin`
+or configure your checkout to fetch all commits.
+
+After Blume generates the sitemap,
+the docs build fills missing `lastmod` values from the latest commit that added
+or modified each route's Astro or Markdown source. Dates use UTC. A shallow
+boundary, unavailable history or an untracked page supplies no date. For a
+meaningful change outside a docs page (such as a revised embedded example),
+set `lastModified: YYYY-MM-DD` in its frontmatter. Keep that override current
+or remove it to resume Git dates.
+
+Run `pnpm --filter docs test:seo` after building the framework to check generated
+canonicals and sitemap date handling. After deployment, check the live sitemap
+and inspect replacement docs URLs such as `/docs/components/logo-size-reference`
+in Search Console and Bing Webmaster Tools when available.
+
 The build writes static assets to `dist/client/`, the Worker and merged config
 to `dist/server/`, and a `.wrangler/deploy/config.json` pointer. Run Wrangler
 from the docs workspace so it follows that pointer. The dry run should report
@@ -104,13 +121,13 @@ An unknown page should return 404. Live component previews under `/blume-example
 must also load.
 
 Authenticate once with `pnpm --filter docs exec wrangler login`, then deploy
-from the repository root with `pnpm docs:deploy`.
+from the repository root with `pnpm --filter brandtree build && pnpm --filter docs run deploy`.
 The Worker is named `brandtree-docs`, with `brandtree.dev` configured as its
 custom domain in `wrangler.jsonc`. The domain's zone must be active in the
 Cloudflare account used to deploy.
 
 For Cloudflare Workers Builds, use the repository root as the build root,
-`pnpm docs:build` as the build command, and
+`pnpm --filter brandtree build && pnpm --filter docs build` as the build command, and
 `pnpm --filter docs exec wrangler deploy` as the deploy command. Set build
 variable `PNPM_VERSION=11.18.0`, and use Node.js 22.19 or newer.
 
@@ -148,7 +165,7 @@ build time. The first build needs network access to Google Fonts; subsequent
 builds can reuse Astro's font cache.
 
 Before shipping documentation changes, run the root `pnpm check`,
-`pnpm docs:build`, and `pnpm --filter docs run doctor`. Check code examples and
+`pnpm --filter brandtree build && pnpm --filter docs build`, and `pnpm --filter docs run doctor`. Check code examples and
 internal links in the generated output as well: fenced examples are prose, so a
 successful type check does not compile the code shown inside them.
 

@@ -11,6 +11,7 @@ const dmSans = {
 
 export default defineConfig({
   title: "Brandtree Docs",
+  lastModified: "frontmatter",
   deployment: cloudflare({ site: "https://brandtree.dev" }),
   logo: { image: "/logo.svg", text: "" },
   description: "Build and maintain brand guidelines with Brandtree.",
