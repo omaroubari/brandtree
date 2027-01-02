@@ -63,7 +63,6 @@ const shouldRenderToc = (tocSettings?.enabled ?? true) && toc.count >= 2;
       eyebrow={eyebrow}
       title={page.title}
       summary={page.description}
-      colors={page.coverColors}
     />
     <div class="section">
       <div class="section__content">
@@ -198,10 +197,10 @@ const shouldRenderToc = (tocSettings?.enabled ?? true) && toc.count >= 2;
 
   @media (max-width: 63.999rem) {
     :global(
-      [data-page-shell]:has(.section__mobile-toc)
-        > [data-slot="sidebar-trigger"]
+      [data-slot="page-shell"]:has(.section__mobile-toc)
+        [data-slot="sidebar-trigger"]
     ) {
-      --trigger-foreground: color-mix(in oklab, var(--ring) 50%, transparent);
+      --cover-foreground: color-mix(in oklab, var(--ring) 50%, transparent);
       position: fixed;
       inset-block-start: 0.75rem;
       inset-inline-start: var(--page-gutter);
@@ -210,8 +209,8 @@ const shouldRenderToc = (tocSettings?.enabled ?? true) && toc.count >= 2;
     }
 
     :global(
-      [data-page-shell]:has(.section__mobile-toc)
-        > [data-slot="sidebar-trigger"]:hover
+      [data-slot="page-shell"]:has(.section__mobile-toc)
+        [data-slot="sidebar-trigger"]:hover
     ) {
       background-color: var(--muted);
       color: var(--foreground);

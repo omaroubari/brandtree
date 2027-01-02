@@ -1,24 +1,27 @@
 ---
 import type { ColorScaleProps as Props } from "../../components";
-import { selectColorFamilies } from "../../brand/selections";
-import { colorCss, shadeSteps } from "../../brand/tokens";
+import { resolveColorScale } from "../../brand/selections";
 import Table from "./Table.astro";
-const { brand, ui, only } = Astro.props;
+const { ui } = Astro.props;
+const { rows, steps } = resolveColorScale(Astro.props);
 ---
 
 {
-  selectColorFamilies(brand, only).map((family) => (
-    <section>
-      <>
-        <h3>{family.name}</h3>
-        <Table
-          headers={[ui.color.shade, family.name]}
-          rows={shadeSteps.map((step) => [
-            `${family.id}-${step}`,
-            colorCss(family.shades[step]),
-          ])}
-        />
-      </>
-    </section>
-  ))
+  steps.length > 0 &&
+    rows.map((family) => (
+      <section>
+        <>
+          <h3>{family.name}</h3>
+          <Table
+            headers={[ui.color.shade, family.name]}
+            rows={steps.flatMap((step) => {
+              const value = family.shades.get(step);
+              return value === undefined
+                ? []
+                : [[family.id ? `${family.id}-${step}` : step, value]];
+            })}
+          />
+        </>
+      </section>
+    ))
 }

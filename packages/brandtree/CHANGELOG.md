@@ -1,5 +1,21 @@
 # brandtree
 
+## 0.8.0
+
+### Minor Changes
+
+- e7495ec: Set `--cover-background` and `--cover-foreground` on `:root` in `theme.css` to style covers and sidebar toggles together. Chapter frontmatter and folder colors take precedence over CSS defaults. Use the new `data-slot` hooks for layout and typography. The homepage uses the accent foreground and selects the brandmark for the accent background.
+
+## 0.7.0
+
+### Minor Changes
+
+- 7f6dc66: Replace the ColorScale `only` prop with `families`. Rename `only={["neutral"]}` to `families={["neutral"]}`. You can mix palette IDs with custom families such as `{ name: "Ocean", shades: { 500: "#3b82f6" } }`. Omit the prop to keep showing the entire palette.
+
+  Display ColorScale shades in a spaced, responsive grid. Show the exact CSS value in a tooltip on hover, keyboard focus or tap.
+
+  Rename the LogoColorways tooltip hook from `logo-colorway-spec` to `logo-colorway-tooltip`. Update any CSS selectors targeting `[data-slot="logo-colorway-spec"]` to `[data-slot="logo-colorway-tooltip"]`.
+
 ## 0.6.4
 
 ### Patch Changes

@@ -1,0 +1,75 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"button"> {
+  "data-slot": string;
+  prefix: "color-scale" | "logo-colorway";
+  colorValue: string;
+  colorName?: string;
+}
+
+const { prefix, colorValue, colorName, ...attrs } = Astro.props;
+const id = `${prefix}-${crypto.randomUUID()}`;
+// Astro's button types don't include interestfor yet.
+const targets = { popovertarget: id, interestfor: id };
+const tooltip = {
+  id,
+  popover: "auto",
+  role: "tooltip",
+  class: "caption",
+  "data-slot": `${prefix}-tooltip`,
+} as const;
+---
+
+<button {...attrs} type="button" data-copy-color={colorValue} {...targets}>
+  <slot />
+</button>
+{
+  colorName ? (
+    <span {...tooltip}>
+      <bdi data-slot={`${prefix}-name`}>{colorName}</bdi>
+      <code data-slot={`${prefix}-value`} dir="ltr">
+        {colorValue}
+      </code>
+    </span>
+  ) : (
+    <code {...tooltip} dir="ltr">
+      {colorValue}
+    </code>
+  )
+}
+
+<style>
+  @layer components {
+    :where(button) {
+      interest-delay: 0.15s;
+    }
+
+    :where([popover]) {
+      max-inline-size: min(18rem, 90vw);
+      padding: var(--space-xs) var(--space-s);
+      border: var(--rule) solid var(--border);
+      border-radius: var(--radius);
+      background: var(--popover);
+      color: var(--popover-foreground);
+      overflow-wrap: anywhere;
+    }
+
+    @supports (position-area: block-start) {
+      :where([popover]) {
+        inset: auto;
+        margin: 0;
+        position-area: block-start;
+        justify-self: anchor-center;
+        position-try-fallbacks: flip-block;
+      }
+    }
+
+    :where([popover]:popover-open) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+  }
+</style>

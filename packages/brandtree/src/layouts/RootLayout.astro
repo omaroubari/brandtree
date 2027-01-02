@@ -84,6 +84,7 @@ const contentProps =
         ui: Astro.props.ui,
       };
 
+const coverColors = contentProps?.page.coverColors;
 const pageTitle = page.title ? `${page.title} — ${site.title}` : site.title;
 const description = page.description ?? site.description;
 // Blog posts and changelog entries are dated writing, so they take `og:type:
@@ -184,7 +185,14 @@ const navigationRoot = navigation.root ?? "/";
     </script>
   </head>
 
-  <body>
+  <body
+    data-slot="page-shell"
+    data-cover={contentProps ? "chapter" : "index"}
+    data-route={page.route}
+    style={coverColors && {
+      "--cover-background": coverColors.background,
+      "--cover-foreground": coverColors.color,
+    }}>
     <div class="min-h-dvh">
       <SideNav
         brand={{
@@ -199,15 +207,6 @@ const navigationRoot = navigation.root ?? "/";
         }}
         dir={dir}
         localeSwitch={localeSwitch}
-        triggerColors={contentProps
-          ? (contentProps.page.coverColors ?? {
-              background: "var(--accent)",
-              color: "var(--accent-foreground)",
-            })
-          : {
-              background: "var(--primary)",
-              color: "var(--primary-foreground)",
-            }}
         navigationRoot={navigationRoot}
         client:load>
         <NavTree

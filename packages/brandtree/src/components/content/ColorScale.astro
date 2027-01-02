@@ -1,138 +1,160 @@
 ---
-import { selectColorFamilies } from "../../brand/selections";
-import type { BrandConfig } from "../../brand/schema";
-import { colorCss, shadeSteps } from "../../brand/tokens";
+import ColorTooltip from "./ColorTooltip.astro";
+import type { HTMLAttributes } from "astro/types";
+import {
+  resolveColorScale,
+  type ColorScaleSource,
+} from "../../brand/selections";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
-  brand: BrandConfig;
+interface Props extends HTMLAttributes<"div">, ColorScaleSource {
   ui: UIStrings;
-  /** Limit and order shade families by id. Defaults to every configured scale. */
-  only?: string[];
-  class?: string;
 }
 
-const { brand, ui, only, class: className } = Astro.props;
-
-const colors = selectColorFamilies(brand, only);
+const {
+  brand,
+  ui,
+  families,
+  "data-slot": dataSlot = "color-scale",
+  class: className,
+  "class:list": classList,
+  style,
+  ...attrs
+} = Astro.props;
+const { rows, steps } = resolveColorScale(Astro.props);
 ---
 
-<div class:list={["colour-scale", "bleed", className]}>
-  <div class="colour-scale__grid">
-    <div class="colour-scale__corner" aria-hidden="true"></div>
-    <div class="colour-scale__steps colour-scale__markers">
-      {
-        shadeSteps.map((step) => (
-          <div
-            class="colour-scale__step"
-            aria-label={`${ui.color.shade} ${step}`}>
-            {step}
-          </div>
-        ))
-      }
-    </div>
-    {
-      colors.map((color) => (
-        <>
-          <div class="colour-scale__name">{color.name}</div>
-          <div class="colour-scale__steps">
-            {shadeSteps.map((step) => {
-              const value = color.shades[step];
-              const css = colorCss(value);
-              return (
-                <button
-                  class="colour-scale__cell soft-outline"
-                  type="button"
-                  style={`background: var(--color-${color.id}-${step}); color: contrast-color(${css});`}
-                  data-copy-color={css}
-                  aria-label={`${ui.actions.copy} ${color.name} ${step}, ${ui.actions.copyToClipboard}`}>
-                  {/* <span class="colour-scale__value mono">
-                    {formatColor(value).replace("#", "")}
-                  </span> */}
-                </button>
-              );
-            })}
-          </div>
-        </>
-      ))
-    }
-  </div>
+<div
+  {...attrs}
+  data-slot={dataSlot}
+  class:list={["escape", "bleed", className, classList]}
+  style={style}>
+  {
+    steps.length > 0 && (
+      <table data-slot="color-scale-table" aria-label={ui.color.shade}>
+        <thead>
+          <tr data-slot="color-scale-header">
+            <td data-slot="color-scale-corner" />
+            {steps.map((step) => (
+              <th scope="col" data-slot="color-scale-step">
+                {step}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((family) => (
+            <tr data-slot="color-scale-family">
+              <th scope="row" data-slot="color-scale-family-name">
+                <bdi data-slot="color-scale-family-label">{family.name}</bdi>
+              </th>
+              {steps.map((step) => {
+                const css = family.shades.get(step);
+                return (
+                  <td data-slot="color-scale-cell">
+                    {css !== undefined && (
+                      <ColorTooltip
+                        data-slot="color-scale-swatch"
+                        prefix="color-scale"
+                        colorValue={css}
+                        class="soft-outline"
+                        style={{ "--shade-fill": css }}
+                        aria-label={`${ui.actions.copy} ${family.name} ${step}, ${css}`}
+                      />
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
 </div>
 
 <style>
-  .colour-scale {
-    /* border: var(--rule) solid var(--border); */
-  }
+  @layer components {
+    :where(div) {
+      min-inline-size: 0;
+      scroll-padding-inline-start: 8rem;
+    }
 
-  .colour-scale__grid {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1rem;
-    align-items: center;
-  }
+    :where([data-slot="color-scale-table"]) {
+      inline-size: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
 
-  /* .colour-scale__corner,
-  .colour-scale__step,
-  .colour-scale__name,
-  .colour-scale__cell {
-    border-inline-end: var(--rule) solid var(--border);
-    border-block-end: var(--rule) solid var(--border);
-  } */
+    :where(
+      [data-slot="color-scale-corner"],
+      [data-slot="color-scale-family-name"]
+    ) {
+      /* Let the widest family name set the column width. */
+      inline-size: 1%;
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 2;
+      background: var(--background);
+    }
 
-  .colour-scale__steps {
-    display: grid;
-    grid-template-columns: repeat(11, minmax(0, 1fr));
-    gap: 1rem;
-  }
+    :where([data-slot="color-scale-family-name"]) {
+      padding-inline-end: 1rem;
+      text-align: start;
+      font-size: var(--text-body);
+      font-weight: var(--text-body--font-weight);
+      overflow-wrap: anywhere;
+    }
 
-  .colour-scale__markers {
-    justify-items: center;
-  }
+    :where([data-slot="color-scale-family-label"]) {
+      display: block;
+      inline-size: max-content;
+      max-inline-size: 7rem;
+    }
 
-  .colour-scale__step {
-    color: var(--muted-foreground);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-  }
+    :where([data-slot="color-scale-step"], [data-slot="color-scale-cell"]) {
+      padding-inline-start: 1rem;
+    }
 
-  .colour-scale__name {
-    padding-inline-end: var(--space-s);
-    font-size: var(--text-body);
-    font-weight: var(--text-body--font-weight);
-  }
+    :where([data-slot="color-scale-step"]) {
+      min-inline-size: 3.25rem;
+      text-align: center;
+      color: var(--muted-foreground);
+      font-size: var(--text-caption);
+      font-weight: var(--text-caption--font-weight);
+      font-variant-numeric: tabular-nums;
+    }
 
-  .colour-scale__cell {
-    padding: var(--space-s);
-    border-block-start: 0;
-    border-inline-start: 0;
-    font: inherit;
-    text-align: start;
-    cursor: copy;
-    transition: filter 0.15s var(--ease);
-    aspect-ratio: 1/1;
-  }
+    :where(
+      [data-slot="color-scale-family-name"],
+      [data-slot="color-scale-cell"]
+    ) {
+      padding-block-start: 1rem;
+    }
 
-  .colour-scale__cell:hover {
-    filter: brightness(1.05);
-  }
+    :where([data-slot="color-scale-swatch"]) {
+      display: block;
+      inline-size: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: var(--radius-lg);
+      background-color: var(--shade-fill);
+      cursor: copy;
+    }
 
-  .colour-scale__cell:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: -2px;
-  }
+    @supports (position-area: block-start) {
+      :where([data-slot="color-scale-cell"])
+        :global(:where([data-slot="color-scale-tooltip"])) {
+        translate: 0 50%;
+        /* Keep the covered part of the swatch clickable. */
+        pointer-events: none;
+      }
+    }
 
-  .colour-scale__value {
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
-  }
-
-  .colour-scale__grid > :nth-last-child(-n + 12) {
-    border-block-end: 0;
-  }
-
-  .colour-scale__grid > :nth-child(12n) {
-    border-inline-end: 0;
+    :where([data-slot="color-scale-swatch"]:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+    }
   }
 </style>

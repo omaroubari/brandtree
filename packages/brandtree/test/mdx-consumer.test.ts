@@ -63,9 +63,10 @@ it("injects built-in props and preserves explicit custom props in generated dev,
   }
   const { brandmark } = config.brand.logo;
   for (const src of [brandmark.onLight, brandmark.onDark]) {
-    await copyFile(
-      new URL(`../../../apps/sandbox/public${src}`, import.meta.url),
+    // A small intrinsic size exposes artwork that fails to fill the cover slot.
+    await writeFile(
       join(root, "public", src),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><rect width="12" height="12"/></svg>',
     );
   }
   // Pin a 4.83:1 pair independently of the sandbox's brand colours.
@@ -78,9 +79,36 @@ it("injects built-in props and preserves explicit custom props in generated dev,
     { id: "black-test", name: "Test Black", color: "black" },
     { id: "gray-test", name: "Test Gray", color: "contrast-test-500" },
   );
+  // Exercise root defaults on chapters while leaving the English homepage unstyled.
+  await writeFile(
+    join(root, "theme.css"),
+    `:root:has([data-cover="chapter"]) {
+      --cover-background: var(--color-neutral-100);
+      --cover-foreground: black;
+    }
+    :lang(ar)[data-slot="page-shell"][data-cover="index"] {
+      --cover-background: white;
+      --cover-foreground: black;
+      --cover-surface: light;
+    }
+    :root[data-theme="dark"] :lang(ar)[data-slot="page-shell"][data-cover="index"] {
+      --cover-background: black;
+      --cover-foreground: white;
+      --cover-surface: dark;
+    }
+    [data-slot="page-shell"][data-route="/en/dark"] {
+      --cover-background: white;
+      --cover-foreground: black;
+    }
+    [data-slot="index-cover-mark"] { width: 56px; }
+    [data-slot="index-cover-title"] { max-width: 12ch; }
+    [data-slot="cover-downloads"] [data-slot="downloads-link"] { align-items: center; }`,
+  );
   config.fonts = [];
-  config.brand.theme.dark.accent = "neutral-950";
-  config.brand.theme.dark.accentForeground = "white";
+  config.brand.theme.light.accent = "black";
+  config.brand.theme.light.accentForeground = "white";
+  config.brand.theme.dark.accent = "white";
+  config.brand.theme.dark.accentForeground = "black";
   config.brand.logo.logotype.minSize = { screen: "96 px", print: "20 mm" };
   config.brand.logo.brandmark.minSize = { screen: "24 px", print: "8 mm" };
   config.brand.typography.display = "system-ui";
@@ -215,7 +243,10 @@ import * as Brandtree from 'brandtree/components';
 
 <ContrastMatrix id="empty-contrast" only={["missing"]} />
 
-<Shades only={[props.brand.colors.palette[0].id]} />
+<Shades families={[
+  props.brand.colors.palette[0].id,
+  { name: "Ocean", shades: { 25: "oklch(65% 0.12 230)" } },
+]} />
 
 <LogoSizeReference class="paired-scaling" />
 
@@ -267,7 +298,7 @@ import * as Brandtree from 'brandtree/components';
   );
   await writeFile(
     join(root, "content/en/collision.mdx"),
-    `---\ntitle: Collision\n---\nimport ColorPalette from '../../components/Unrelated.astro';\n\n<ColorPalette />`,
+    `---\ntitle: Collision\ncover:\n  foreground: neutral-950\n---\nimport ColorPalette from '../../components/Unrelated.astro';\n\n<ColorPalette />`,
   );
   await mkdir(join(root, "content/en/nested"));
   await writeFile(
@@ -364,6 +395,8 @@ await build({root, logLevel: 'silent'});
     );
     expect(output).not.toMatch(/astro-island|<script|<style|<ColorPalette/);
   }
+  // A custom stop outside the brand palette must survive Markdown export.
+  expect(englishMarkdown).toMatch(/\|\s*25\s*\|\s*oklch\(65% 0\.12 230\)\s*\|/);
   expect(englishMarkdown).toContain("# Injection");
   expect(arabicMarkdown).toContain(
     resolveUIStrings("ar", { defaultLocale: "en" }).typography.letters,
@@ -382,6 +415,7 @@ await build({root, logLevel: 'silent'});
   );
   const english = await html("en/guide");
   const arabic = await html("ar/guide");
+  checkCoverSlots(await html("en"));
   await checkRenderedLayouts(project.context.distDir!, english, arabic);
   const fallback = await html("ar/fallback");
   const dev = await readFile(join(project.context.outDir, "dev.html"), "utf8");
@@ -479,6 +513,7 @@ async function checkRenderedLayouts(
         return route.abort();
       });
 
+    await checkIndexCover(page, dist);
     await checkCoverToggle(page, dist);
 
     for (const [locale, dir] of [
@@ -935,72 +970,198 @@ async function checkLogoMisuse(page: Page) {
   await image.evaluate((img: HTMLImageElement) => img.decode());
 }
 
-async function checkCoverToggle(page: Page, dist: string) {
-  const trigger = page.locator('[data-slot="sidebar-trigger"]');
-  for (const slug of ["nested/plain", "light", "dark"]) {
-    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+function triggerColors(trigger: Locator) {
+  return trigger.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.color, style.borderTopColor, style.backgroundColor];
+  });
+}
+
+function checkCoverSlots(html: string) {
+  for (const slot of [
+    "cover-page",
+    "index-cover",
+    "index-cover-mark",
+    "index-cover-title",
+    "index-cover-footer",
+    "index-cover-brand",
+    "index-cover-name",
+    "index-cover-document",
+    "index-cover-year",
+    "cover-contents",
+    "cover-contents-title",
+    "cover-resources",
+    "cover-downloads",
+    "cover-downloads-title",
+    "cover-contact",
+    "cover-contact-title",
+    "cover-contact-body",
+    "cover-contact-lead",
+    "cover-contact-list",
+  ]) {
+    expect(html, slot).toContain(`data-slot="${slot}"`);
+  }
+}
+
+async function checkIndexCover(page: Page, dist: string) {
+  const originalViewport = page.viewportSize()!;
+  for (const locale of ["en", "ar"]) {
+    await page.setViewportSize(
+      locale === "en" ? originalViewport : { width: 1280, height: 800 },
+    );
+    const url = "http://localhost/index-cover/" + locale;
+    await page.route(url, (route) =>
+      route.fulfill({
+        path: join(dist, locale, "index.html"),
+      }),
+    );
+    await page.goto(url);
+    const cover = page.locator('[data-slot="index-cover"]');
+    expect(
+      await page
+        .locator(
+          '[data-slot="content-tree"][data-depth="0"] [data-slot="content-tree-title"]',
+        )
+        .count(),
+    ).toBeGreaterThan(0);
+    const download = page
+      .locator('[data-slot="downloads"] [data-slot="downloads-link"]')
+      .first();
+    expect(
+      await download.evaluate((el) => getComputedStyle(el).alignItems),
+    ).toBe("center");
+    const title = cover.locator('[data-slot="index-cover-title"]');
+    expect(
+      await title.evaluate((el) => {
+        const actual = getComputedStyle(el).maxWidth;
+        // Resolve ch in the title's font because computed styles use pixels.
+        const probe = document.createElement("span");
+        probe.style.maxWidth = "12ch";
+        el.append(probe);
+        const expected = getComputedStyle(probe).maxWidth;
+        probe.remove();
+        return actual === expected;
+      }),
+    ).toBe(true);
+    const { onLight, onDark } = fixtureConfig.brand.logo.brandmark;
+    const trigger = page.locator('[data-slot="sidebar-trigger"]');
+    await trigger.evaluate((el) => {
+      el.style.transition = "none";
+    });
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
-      for (const theme of [
-        "system",
-        colorScheme === "dark" ? "light" : "dark",
-      ]) {
-        const url = "http://localhost/cover";
-        await page.route(
-          url,
-          (route) =>
-            route.fulfill({
-              contentType: "text/html",
-              body: html.replace(
-                'data-theme="system"',
-                `data-theme="${theme}"`,
-              ),
-            }),
-          { times: 1 },
-        );
-        await page.mouse.move(0, 0);
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto(url);
-        expect(await page.locator("html").getAttribute("data-theme")).toBe(
-          theme,
-        );
-        await trigger.evaluate((el) => {
-          el.style.transition = "none";
-        });
-        const [ink, background] = await page
-          .locator(".opener")
-          .evaluate((el) => {
-            const style = getComputedStyle(el);
-            return [style.color, style.backgroundColor] as const;
-          });
-        const colors = () =>
-          trigger.evaluate((el) => {
-            const style = getComputedStyle(el);
-            return [style.color, style.borderTopColor, style.backgroundColor];
-          });
-        expect(await colors()).toEqual([ink, ink, "rgba(0, 0, 0, 0)"]);
-        await page.keyboard.press("Tab");
-        await trigger.focus();
+      // Force the opposite artwork on the styled homepage in both themes.
+      const explicit = colorScheme === "dark" ? "light" : "dark";
+      for (const theme of locale === "en" ? ["system", explicit] : [explicit]) {
+        await page
+          .locator("html")
+          .evaluate((el, value) => (el.dataset.theme = value), theme);
+        const lightSurface =
+          locale === "ar"
+            ? theme === "light"
+            : (theme === "system" ? colorScheme : theme) === "dark";
+        const background = lightSurface ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
         expect(
-          await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
-        ).toContain(ink);
-        await trigger.hover();
-        expect(await colors()).toEqual([background, ink, ink]);
-
+          await cover.evaluate((el) => getComputedStyle(el).backgroundColor),
+        ).toBe(background);
+        const ink = lightSurface ? "rgb(0, 0, 0)" : "rgb(255, 255, 255)";
+        expect(
+          await cover
+            .locator(
+              '[data-slot="index-cover-title"], [data-slot="index-cover-footer"]',
+            )
+            .evaluateAll((nodes) =>
+              nodes.map((el) => getComputedStyle(el).color),
+            ),
+        ).toEqual([ink, ink]);
+        const mark = cover.locator("img:visible");
+        expect(await mark.getAttribute("src")).toBe(
+          lightSurface ? onLight : onDark,
+        );
+        expect(await mark.evaluate((image) => image.clientWidth)).toBe(56);
         await page.mouse.move(0, 0);
-        await page.setViewportSize({ width: 375, height: 800 });
-        if (slug === "light") {
-          const bar = await page
-            .locator("[data-toc-mobile] nav")
-            .evaluate((el) => {
-              const style = getComputedStyle(el);
-              return [style.color, style.borderBottomColor];
-            });
-          expect((await colors()).slice(0, 2)).toEqual(bar);
-        } else {
-          expect((await colors()).slice(0, 2)).toEqual([ink, ink]);
-        }
+        expect(await triggerColors(trigger)).toEqual([
+          ink,
+          ink,
+          "rgba(0, 0, 0, 0)",
+        ]);
+        await trigger.hover();
+        expect(await triggerColors(trigger)).toEqual([background, ink, ink]);
       }
+    }
+  }
+  await page.setViewportSize(originalViewport);
+}
+
+async function checkCoverToggle(page: Page, dist: string) {
+  const trigger = page.locator('[data-slot="sidebar-trigger"]');
+  // The homepage covers theme switching. Check each chapter override once.
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const slug of ["dark", "nested/plain", "light", "collision"]) {
+    const html = await readFile(join(dist, "en", slug, "index.html"), "utf8");
+    expect(html).not.toContain('data-slot="index-cover-title"');
+    const url = "http://localhost/cover";
+    await page.route(
+      url,
+      (route) =>
+        route.fulfill({
+          contentType: "text/html",
+          body: html,
+        }),
+      { times: 1 },
+    );
+    await page.mouse.move(0, 0);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(url);
+    await trigger.evaluate((el) => {
+      el.style.transition = "none";
+    });
+    const [ink, background] = await page
+      .locator('[data-slot="chapter-cover"]')
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.color, style.backgroundColor] as const;
+      });
+    if (slug === "light") {
+      expect([background, ink]).toEqual([
+        "rgb(255, 255, 255)",
+        "rgb(9, 9, 11)",
+      ]);
+    } else if (slug === "dark") {
+      // An authored background and automatic foreground beat route CSS.
+      expect([background, ink]).toEqual([
+        "rgb(9, 9, 11)",
+        "rgb(255, 255, 255)",
+      ]);
+    } else {
+      expect([background, ink]).toEqual([
+        "rgb(244, 244, 245)",
+        slug === "collision" ? "rgb(9, 9, 11)" : "rgb(0, 0, 0)",
+      ]);
+    }
+    expect(await triggerColors(trigger)).toEqual([
+      ink,
+      ink,
+      "rgba(0, 0, 0, 0)",
+    ]);
+    await page.keyboard.press("Tab");
+    await trigger.focus();
+    expect(
+      await trigger.evaluate((el) => getComputedStyle(el).boxShadow),
+    ).toContain(ink);
+    await trigger.hover();
+    expect(await triggerColors(trigger)).toEqual([background, ink, ink]);
+
+    await page.mouse.move(0, 0);
+    await page.setViewportSize({ width: 375, height: 800 });
+    if (slug === "light") {
+      const bar = await page.locator("[data-toc-mobile] nav").evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.color, style.borderBottomColor];
+      });
+      expect((await triggerColors(trigger)).slice(0, 2)).toEqual(bar);
+    } else {
+      expect((await triggerColors(trigger)).slice(0, 2)).toEqual([ink, ink]);
     }
   }
 }

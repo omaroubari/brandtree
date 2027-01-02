@@ -173,6 +173,13 @@ hr {
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
+@layer components {
+  :where(:root) {
+    --cover-background: var(--accent);
+    --cover-foreground: var(--accent-foreground);
+  }
+}
+
 .page {
   flex: 1;
 }
@@ -256,7 +263,7 @@ hr {
   letter-spacing: var(--text-body-large--letter-spacing);
 }
 
-.prose code {
+.prose code:not([data-slot]) {
   font-family: var(--font-mono);
   font-size: 0.85em;
   background: color-mix(in srgb, var(--muted) 55%, transparent);
