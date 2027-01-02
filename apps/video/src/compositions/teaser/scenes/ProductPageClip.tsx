@@ -17,22 +17,22 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
       style={{
         position: "absolute",
         left: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [876, 0], {
-          easing: Easing.bezier(0.45, 0, 0.2, 1),
+          easing: Easing.bezier(0.44, 0, 0.34, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
         top: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [0, -200], {
-          easing: Easing.bezier(0.45, 0, 0.2, 1),
+          easing: Easing.bezier(0.44, 0, 0.34, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
         width: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [844, 1720], {
-          easing: Easing.bezier(0.45, 0, 0.2, 1),
+          easing: Easing.bezier(0.44, 0, 0.34, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
         height: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [680, 880], {
-          easing: Easing.bezier(0.45, 0, 0.2, 1),
+          easing: Easing.bezier(0.44, 0, 0.34, 1),
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         }),
@@ -46,7 +46,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
           [1.6 * fps, 2.8 * fps],
           ["-438px 0px", "0px 0px"],
           {
-            easing: Easing.bezier(0.65, 0, 0.35, 1),
+            easing: Easing.bezier(0.44, 0, 0.34, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           },
@@ -105,10 +105,10 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
               [
                 0,
                 3 * fps,
-                4 * fps,
-                4.4 * fps,
-                5.3 * fps,
-                5.7 * fps,
+                3.8 * fps,
+                4.2 * fps,
+                5.5 * fps,
+                5.9 * fps,
                 7 * fps,
                 7.4 * fps,
                 9.4 * fps + 4,
@@ -125,7 +125,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                 "0px -1128px",
               ],
               {
-                easing: Easing.bezier(0.45, 0, 0.2, 1),
+                easing: Easing.bezier(0.44, 0, 0.34, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               },
@@ -135,7 +135,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
             brand={brand}
             interaction={{
               toolbarSpace: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [0, 1], {
-                easing: Easing.bezier(0.45, 0, 0.2, 1),
+                easing: Easing.bezier(0.44, 0, 0.34, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               }),
@@ -163,7 +163,7 @@ function ProductPageClipInner({ brand }: { brand: VideoBrand }) {
                   extrapolateRight: "clamp",
                 },
               ),
-              pngSelected: frame >= (10.4 * fps + 4),
+              svgSelected: frame >= (10.4 * fps + 4),
               downloadHover: interpolate(
                 frame,
                 [(10.8 * fps + 4), (11 * fps + 4)],

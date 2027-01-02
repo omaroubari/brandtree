@@ -5,7 +5,7 @@ export type LogoExhibitInteraction = {
   hover: number;
   formatHover: number;
   formatOpen: number;
-  pngSelected: boolean;
+  svgSelected: boolean;
   downloadHover: number;
   downloadPress: number;
 };
@@ -37,11 +37,11 @@ export function LogoExhibitToolbar({
     hover,
     formatHover,
     formatOpen,
-    pngSelected,
+    svgSelected,
     downloadHover,
     downloadPress,
   } = interaction;
-  const selectedFormat = pngSelected ? "PNG" : "SVG";
+  const selectedFormat = svgSelected ? "SVG" : "PNG";
   const button: CSSProperties = {
     height: 36,
     padding: "0 9px",
@@ -141,7 +141,7 @@ export function LogoExhibitToolbar({
             translate: `0px ${(1 - formatOpen) * -5}px`,
             pointerEvents: "none",
           }}>
-          {["SVG", "PNG", "PDF"].map((format) => (
+          {["PNG", "SVG", "PDF"].map((format) => (
             <div
               key={format}
               style={{
@@ -152,7 +152,7 @@ export function LogoExhibitToolbar({
                 padding: "0 10px",
                 borderRadius: 4,
                 fontSize: 14,
-                background: format === "PNG" ? "var(--soft)" : "transparent",
+                background: format === "SVG" ? "var(--soft)" : "transparent",
               }}>
               {format}
               {format === selectedFormat ? (

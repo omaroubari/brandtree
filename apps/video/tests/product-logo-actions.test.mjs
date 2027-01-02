@@ -152,8 +152,8 @@ test("ghost actions wait for exhibit hover and the format choice precedes Downlo
   assert.equal(ui(286).formatOpen, 0);
   assert.ok(ui(287).formatOpen > 0, "the menu opens immediately on arrival");
   assert.equal(ui(292).formatOpen, 1);
-  assert.equal(ui(315).pngSelected, false);
-  assert.equal(ui(316).pngSelected, true);
+  assert.equal(ui(315).svgSelected, false);
+  assert.equal(ui(316).svgSelected, true);
   assert.equal(ui(319).formatOpen, 0);
   assert.equal(ui(328).downloadHover, 0);
   assert.equal(ui(334).downloadHover, 1);
@@ -174,11 +174,32 @@ test("Download visibly presses before the outro starts on mouse release", () => 
   assert.equal(evaluate(items["The outcome"].from, 0), authoringStart + 338);
 });
 
-test("reverse seeking restores the cursor, SVG selection and hidden controls", () => {
+test("reverse seeking restores the cursor, PNG selection and hidden controls", () => {
   const before = ui(254);
   const cursor = style("Logo exhibit cursor", 254);
-  assert.equal(ui(334).pngSelected, true);
+  assert.equal(ui(334).svgSelected, true);
   assert.deepEqual(ui(254), before);
   assert.deepEqual(style("Logo exhibit cursor", 254), cursor);
-  assert.equal(ui(254).pngSelected, false);
+  assert.equal(ui(254).svgSelected, false);
+});
+
+test("longer scrolls get more frames to keep peak speed consistent", () => {
+  const position = (frame) =>
+    parseFloat(style("Scroll generated page", frame).translate.split(" ")[1]);
+  const peaks = [];
+  let speed = 0;
+  let previous = position(0);
+  for (let frame = 1; frame <= 222; frame++) {
+    const current = position(frame);
+    const step = Math.abs(current - previous);
+    if (step === 0 && speed > 0) {
+      peaks.push(speed);
+      speed = 0;
+    }
+    speed = Math.max(speed, step);
+    previous = current;
+  }
+  assert.equal(peaks.length, 3);
+  // The longest move used to run almost twice as fast as the shortest.
+  assert.ok(Math.max(...peaks) / Math.min(...peaks) < 1.35);
 });

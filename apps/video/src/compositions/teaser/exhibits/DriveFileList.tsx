@@ -9,7 +9,9 @@ export const driveColumns = "minmax(0, 1fr) 140px 72px 28px";
 export function DriveFileList({
   frame,
   motion,
+  closeUp = false,
 }: {
+  closeUp?: boolean;
   frame: number;
   motion: Timeline["driveSearchMotion"];
 }) {
@@ -32,13 +34,15 @@ export function DriveFileList({
               data-selected={state.selected === entry.id}
               style={{
                 display: "grid",
-                gridTemplateColumns: driveColumns,
+                gridTemplateColumns: closeUp
+                  ? "1fr 64px 64px 28px"
+                  : driveColumns,
                 height: 46,
                 boxSizing: "border-box",
                 alignItems: "center",
                 borderBottom: `1px solid ${ui.border}`,
                 padding: "0 4px",
-                fontSize: 18,
+                fontSize: closeUp ? 29 : 18,
                 background:
                   state.selected === entry.id || state.hover === entry.id
                     ? ui.selected

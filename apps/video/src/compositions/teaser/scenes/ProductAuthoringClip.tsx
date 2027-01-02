@@ -32,7 +32,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })}
-        text="Write pages in Markdown"
+        text="Write Markdown. Get a website."
         style={{
           position: "absolute",
           top: 112,
@@ -52,7 +52,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
           inset: 0,
           transformOrigin: "960px 540px",
           scale: interpolate(frame, [7.4 * fps, 9.4 * fps + 4], [1, 1.85], {
-            easing: Easing.bezier(0.45, 0, 0.2, 1),
+            easing: Easing.bezier(0.44, 0, 0.34, 1),
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -67,7 +67,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
               [7.4 * fps, 9.4 * fps + 4],
               ["0px 0px", "-40px 90px"],
               {
-                easing: Easing.bezier(0.45, 0, 0.2, 1),
+                easing: Easing.bezier(0.44, 0, 0.34, 1),
                 extrapolateLeft: "clamp",
                 extrapolateRight: "clamp",
               },
@@ -119,7 +119,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                     easing: [
                       Easing.out(Easing.cubic),
                       Easing.linear,
-                      Easing.bezier(0.65, 0, 0.35, 1),
+                      Easing.bezier(0.44, 0, 0.34, 1),
                       Easing.linear,
                       Easing.in(Easing.cubic),
                     ],
@@ -157,10 +157,10 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                       [
                         0,
                         3 * fps,
-                        4 * fps,
-                        4.4 * fps,
-                        5.3 * fps,
-                        5.7 * fps,
+                        3.8 * fps,
+                        4.2 * fps,
+                        5.5 * fps,
+                        5.9 * fps,
                         7 * fps,
                         8 * fps,
                       ],
@@ -175,7 +175,7 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                         "0px -2080px",
                       ],
                       {
-                        easing: Easing.bezier(0.45, 0, 0.2, 1),
+                        easing: Easing.bezier(0.44, 0, 0.34, 1),
                         extrapolateLeft: "clamp",
                         extrapolateRight: "clamp",
                       },
@@ -225,12 +225,12 @@ function ProductAuthoringClipInner({ brand }: { brand: VideoBrand }) {
                 ],
                 {
                   easing: [
-                    Easing.bezier(0.45, 0, 0.2, 1),
-                    Easing.bezier(0.65, 0, 0.35, 1),
-                    Easing.bezier(0.65, 0, 0.35, 1),
-                    Easing.bezier(0.65, 0, 0.35, 1),
-                    Easing.bezier(0.65, 0, 0.35, 1),
-                    Easing.bezier(0.65, 0, 0.35, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
+                    Easing.bezier(0.44, 0, 0.34, 1),
                   ],
                   extrapolateLeft: "clamp",
                   extrapolateRight: "clamp",

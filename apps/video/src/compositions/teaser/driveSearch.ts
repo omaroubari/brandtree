@@ -58,8 +58,9 @@ const reversed = [
   folder("pdf", "PDF"),
   folder("source", "Source"),
 ];
+export const driveGoalName = "primary-reversed.svg";
 const svg = [
-  file(driveGoalId, "primary-reversed.svg"),
+  file(driveGoalId, driveGoalName),
   file("primary-reversed-final-svg", "primary-reversed-final.svg", "9 KB"),
   file(
     "primary-reversed-final-v2-svg",
