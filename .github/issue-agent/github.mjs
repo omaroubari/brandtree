@@ -4,7 +4,12 @@ import { eligible } from "./policy.mjs";
 export const repo = "omaroubari/brandtree";
 const [owner, name] = repo.split("/");
 export function gh(...args) {
+  return ghWithToken(process.env.GH_TOKEN, ...args);
+}
+
+export function ghWithToken(token, ...args) {
   return execFileSync("gh", args, {
+    env: { ...process.env, GH_TOKEN: token },
     encoding: "utf8",
     timeout: 30000,
     maxBuffer: 16 * 1024 * 1024,

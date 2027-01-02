@@ -6,8 +6,10 @@ eligible issue. No workstation or persistent runner is required.
 
 ## Setup
 
-Enable GitHub Actions and allow Actions to create PRs. Configure these repository
-secrets only for a trusted repository with restricted write access.
+Enable Actions and auto-merge. Keep the required `check` status on `main`.
+Use the release GitHub App installation with Contents and Pull requests write
+access. Configure its `RELEASE_APP_CLIENT_ID` variable and
+`RELEASE_APP_PRIVATE_KEY` secret, plus these research secrets:
 
 - `PROMIGENCE_API_KEY` is a dedicated Promigence key with run access.
 - `CODEX_AUTH_B64` is the base64-encoded auth.json from a separate ChatGPT
@@ -51,7 +53,10 @@ unprivileged worker without access to either credential.
 A separate job receives the issue snapshot, response and patch via a one-day
 workflow artifact. Only this job has GitHub write permissions. The publisher applies
 the returned patch to a temporary Git index, checks paths and revalidates the
-issue before pushing. The agent never merges. Review CI and any required
-workflow approvals on generated PRs.
+issue before pushing. The publisher uses the App token to push and open
+the PR so CI starts automatically. It requests auto-merge for that exact commit
+under the repository rules. Failed checks block merging. To stop a pending
+merge, disable auto-merge on the PR. If enabling auto-merge fails, inspect the
+existing PR and enable it manually. Issue replies still use the Actions bot.
 
 Run `node --test .github/issue-agent/*.test.mjs` for offline tests.
