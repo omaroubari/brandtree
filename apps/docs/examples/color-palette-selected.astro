@@ -4,10 +4,12 @@ import PreviewShell from "../previews/PreviewShell.astro";
 import { demoBrand as brand, demoUI as ui } from "../previews/brand";
 ---
 
-<PreviewShell colorInteractions>
+<PreviewShell copyColor>
   <ColorPalette
     brand={brand}
     ui={ui}
+    cols={2}
+    gap="var(--space-s)"
     only={brand.colors.swatches
       .slice(0, 2)
       .map((color) => color.id)

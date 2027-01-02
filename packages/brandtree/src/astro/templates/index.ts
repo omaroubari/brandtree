@@ -67,7 +67,6 @@ const layoutProps = {
   },
   imageZoom: true,
   codeWrap: false,
-  themeMode: localizedBrand.theme.default,
   fontCssVariables: config.fonts.map(({ cssVariable }) => cssVariable),
   searchEnabled: false,
   indexable: true,
@@ -112,8 +111,9 @@ const layoutProps = {
 `;
 
 /** One route serves the mount root and every configured locale cover. */
-export const indexPageTemplate = (): string => `---
+export const indexPageTemplate = (themePath?: string): string => `---
 ${coverImports()}
+${themePath ? `import ${JSON.stringify(themePath)};` : ""}
 export const prerender = true;
 
 interface Props {

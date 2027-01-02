@@ -3,11 +3,10 @@ import "../styles/global.css";
 import { Font } from "astro:assets";
 import { brandStyleSheet } from "../brand/tokens";
 import type { RootLayoutProps } from "../lib/root-layout";
-import { getInitialThemeAttributes } from "../lib/theme-state";
 import { LOCALE_COOKIE_NAME } from "../core/i18n";
 import SideNav from "../components/nav/SideNav";
 import NavTree from "../components/nav/NavTree.astro";
-import ColorPaletteInteractions from "../components/content/ColorPaletteInteractions.tsx";
+import CopyColor from "../components/content/CopyColor.tsx";
 import ThemeScript from "../components/theme-script.astro";
 import { withBase } from "../components/islands/base-paths.ts";
 import ContentLayout from "./ContentLayout.astro";
@@ -34,7 +33,6 @@ const {
   headings,
   imageZoom = true,
   codeWrap = false,
-  themeMode,
   fontCssVariables = ["--font-brand", "--font-arabic"],
   // fontCssVars,
   searchEnabled,
@@ -101,17 +99,12 @@ const twitterCard = ogImage ? "summary_large_image" : "summary";
 
 const currentRoute = Astro.url.pathname.replace(/\/$/, "") || "/";
 const tokens = brandStyleSheet(brand);
-const initialTheme = getInitialThemeAttributes(brand.theme.default);
 
 const navigationRoot = navigation.root ?? "/";
 ---
 
 <!doctype html>
-<html
-  lang={locale}
-  dir={dir}
-  data-theme={initialTheme.theme}
-  data-theme-preference={initialTheme.preference}>
+<html lang={locale} dir={dir} data-theme={brand.theme.default}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -177,8 +170,12 @@ const navigationRoot = navigation.root ?? "/";
         <Font cssVariable={cssVariable} preload />
       ))
     }
+    <!-- Component CSS can load before Tailwind. Keep resets below component defaults. -->
+    <style is:inline>
+      @layer properties, theme, base, components, utilities;
+    </style>
     <style is:global set:html={tokens}></style>
-    <ThemeScript defaultTheme={brand.theme.default} />
+    <ThemeScript />
     <script
       is:inline
       define:vars={{ locale, localeCookieName: LOCALE_COOKIE_NAME }}
@@ -193,7 +190,6 @@ const navigationRoot = navigation.root ?? "/";
         brand={{
           meta: brand.meta,
           logotype: brand.logo.logotype,
-          defaultTheme: brand.theme.default,
         }}
         ui={{
           brand: { version: ui.brand.version },
@@ -203,6 +199,15 @@ const navigationRoot = navigation.root ?? "/";
         }}
         dir={dir}
         localeSwitch={localeSwitch}
+        triggerColors={contentProps
+          ? (contentProps.page.coverColors ?? {
+              background: "var(--accent)",
+              color: "var(--accent-foreground)",
+            })
+          : {
+              background: "var(--primary)",
+              color: "var(--primary-foreground)",
+            }}
         navigationRoot={navigationRoot}
         client:load>
         <NavTree
@@ -223,7 +228,7 @@ const navigationRoot = navigation.root ?? "/";
         </main>
       </SideNav>
     </div>
-    <ColorPaletteInteractions
+    <CopyColor
       labels={{
         close: ui.nav.close,
         copied: ui.actions.copied,
@@ -234,3 +239,13 @@ const navigationRoot = navigation.root ?? "/";
     />
   </body>
 </html>
+
+<style>
+  .main {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+</style>

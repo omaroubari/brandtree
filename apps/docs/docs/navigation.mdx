@@ -80,7 +80,7 @@ export default defineMeta({
 
 The `pages` list ranks children by source names without numeric prefixes.
 It does not filter or hide unlisted pages. For an explicit order, list every
-child and put `index` first. See [Folder metadata](/folder-metadata) for all
+child and put `index` first. See [Folder metadata](/docs/folder-metadata) for all
 fields, matching rules, shared metadata, and factories.
 
 ## Group pages without adding a URL segment
@@ -110,7 +110,7 @@ one distinct URL.
 
 Use `hidden: true` or `sidebar.hidden: true` in page frontmatter to keep a page
 out of navigation while retaining its route. Use `draft: true` to exclude the
-page from normal production builds. See [Frontmatter](/frontmatter) for the
+page from normal production builds. See [Frontmatter](/docs/frontmatter) for the
 complete field reference.
 
 To display section numbering, add this top-level block to your existing
@@ -124,6 +124,75 @@ navigation: {
 
 Numbering defaults to `false`. It is a presentation setting; numeric filenames
 still control ordering when numbering is disabled.
+
+## Style the sidebar and navigation tree
+
+Inactive links keep their `sidebarForeground` text on hover and show
+`sidebarAccent` at 50% opacity behind it. Pressed links and the current page
+use the full `sidebarAccent` background with `sidebarAccentForeground` text.
+Set these colors in your [theme](/docs/themes).
+
+For spacing, typography or individual parts, use the sidebar's stable CSS
+hooks. These work without adding any classes:
+
+```css
+[data-slot="sidebar-menu-button"][data-active]
+  [data-slot="sidebar-menu-title"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+```
+
+`data-slot` identifies a part. Other attributes describe its variant or state.
+For example, `[data-active]` matches the current page even when the pointer
+moves away. Use `:hover`, `:active` and `:focus-visible` for pointer hover,
+press and keyboard focus. Keep the focus indicator visible.
+
+### Override sidebar styles
+
+Import your stylesheet in the MDX pages that use it. For a page at
+`content/en/01-guide.mdx` and a stylesheet at the project root, use:
+
+```mdx
+import "../../sidebar.css";
+```
+
+```css sidebar.css
+[data-slot="sidebar-header"] {
+  padding-block: var(--space-l);
+}
+
+[data-slot="sidebar-menu"][data-nav-depth="1"] {
+  padding-inline-start: var(--space-m);
+}
+
+[data-slot="sidebar-menu-button"]:not([data-active]):hover {
+  text-decoration: underline;
+}
+```
+
+NavTree accepts overrides directly in `@layer components` or in unlayered CSS.
+Use unlayered CSS for the surrounding sidebar's Tailwind utilities. See
+[Styling the navigation tree](/docs/styling#style-the-navigation-tree) for layer
+priority and native attributes. Avoid internal class names, element positions
+and navigation IDs.
+
+When composing the components directly, use `class` on Astro’s `NavTree` for
+the outermost menu list and `className` on React’s `SideNav` for the desktop
+sidebar container and mobile drawer. Both accept custom classes and existing
+utilities. Nested lists keep their own spacing.
+
+### Sidebar hook reference
+
+| Part          | `data-slot` values                                                                                         | Variant or state                                                                                                                                                          |
+| ------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar       | `sidebar`, `sidebar-inner`, `sidebar-trigger`                                                              | On `sidebar`, `data-side` is `left` or `right`, `data-state` is `expanded` or `collapsed`, and `data-mobile="true"` identifies the drawer                                 |
+| Header        | `sidebar-header`, `sidebar-brand`, `sidebar-logo`, `sidebar-logo-image`                                    | Images have `data-theme-art="light"` or `"dark"`                                                                                                                          |
+| Navigation    | `sidebar-content`, `sidebar-group-label`, `sidebar-navigation`, `sidebar-menu`                             | Lists have `data-nav-depth`, starting at `0`                                                                                                                              |
+| Entry         | `sidebar-menu-item`, `sidebar-menu-label`, `sidebar-menu-button`                                           | Items have `data-nav-kind="page"` or `"group"`. Links expose `data-variant` and `data-size`. Only the current link has `data-active` and `aria-current="page"`            |
+| Entry parts   | `sidebar-menu-icon`, `sidebar-menu-number`, `sidebar-menu-title`, `sidebar-menu-badge`                     | Only rendered parts are present                                                                                                                                           |
+| Footer        | `sidebar-footer`, `sidebar-locale-switcher`, `sidebar-locale-link`, `sidebar-meta`                         | The selected locale has `aria-current="page"`                                                                                                                             |
+| Theme control | `theme-toggle`, `theme-toggle-indicator`, `theme-toggle-option`, `theme-toggle-input`, `theme-toggle-icon` | The fieldset exposes `data-preference`. Options have `data-value` and the selected option has `data-active`. See [Theme toggle styling](/docs/styling#style-the-theme-toggle). |
 
 ## Mount the whole site below a path
 
@@ -140,9 +209,9 @@ navigation without creating a sidebar group. Include it in links you author
 yourself. With localization, it comes before the locale prefix, for example
 `/guidelines/ar/logo/logotype`.
 
-See [Configuration](/configuration) for site settings,
-[Localization](/localization) for translated routes, and
-[Publishing](/publishing) before deploying. Astro's
+See [Configuration](/docs/configuration) for site settings,
+[Localization](/docs/localization) for translated routes, and
+[Publishing](/docs/publishing) before deploying. Astro's
 [routing guide](https://docs.astro.build/en/guides/routing/) explains the static
 page generation underneath Brandtree; you do not need to create Astro routes
 inside a consumer project.

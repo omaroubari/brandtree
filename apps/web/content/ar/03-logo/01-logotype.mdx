@@ -13,15 +13,29 @@ description: العمل الفني للشعار الأساسي وتطبيقات�
 استخدم الملف المرفق دائماً. لا تعِد كتابة الاسم بخط العلامة — فالشعار الكتابي
 يحمل مسافات مخصّصة لا يستطيع النص المكتوب مباشرةً إعادة إنتاجها.
 
-<Panel ratio="16 / 9">
-  <Logo mark="logotype" width="66%" />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
+    <Logo src="logotype" style={{ width: "66%" }} />
+  </Panel>
+</Figure>
 
 ### على الأسود
 
 على الأسطح الداكنة يُعكس الشعار الكتابي إلى الأبيض. لا توجد نسخة ثالثة — العمل
 الفني متطابق، واللون وحده هو الذي يتغيّر.
 
-<Panel bg="black" ratio="16 / 9">
-  <Logo mark="logotype" on="dark" width="66%" />
-</Panel>
+<Figure>
+  <Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+    <Logo src="logotype" on="dark" style={{ width: "66%" }} />
+  </Panel>
+</Figure>
+
+### الشبكة المرجعية
+
+<ConstructionGrid
+  mark="logotype"
+  cols={25}
+  rows={5}
+  guides={{ centerlines: true, markers: true }}
+  caption="استخدم ملف الشعار الكتابي المرفق للحفاظ على المسافات بين الحروف."
+/>

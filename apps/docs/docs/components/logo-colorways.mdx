@@ -14,7 +14,7 @@ import variantCode from "../../snippets/logo-colorways-brandmark.mdx?raw";
 
 Display every approved colorway for the configured logotype.
 Define the foreground, background, and optional label of each combination in
-[Logos](/logos).
+[Logos](/docs/logos).
 
 ```mdx
 <LogoColorways />
@@ -25,10 +25,10 @@ Define the foreground, background, and optional label of each combination in
 ### Use two columns for the logotype
 
 The opening preview sets `cols={2}` to show approved logotype pairs in a compact
-grid. Compare it with the default three-column brandmark example below.
+grid. Use `style` to adjust the gap without changing the column count.
 
 ```mdx
-<LogoColorways cols={2} />
+<LogoColorways cols={2} style={{ gap: "var(--space-s)" }} />
 ```
 
 ### Show brandmark colorways
@@ -42,7 +42,13 @@ Set `mark="brandmark"` to apply the same approved combinations to the standalone
 Replace `brand.logo.colorways` in `brandtree.config.ts` to change the rendered
 pairs. This fragment uses the universal `black` and `white` references. Add
 palette tokens from your own configuration for other approved combinations.
-An omitted label leaves just the generated foreground/background caption.
+
+Each example shows two swatches beside an optional label. The first represents
+the artwork and the second represents the background. Activate either swatch to
+copy its CSS value. The popover shows the palette name and value. Press Escape
+or tap outside to dismiss it.
+Browsers that support `interestfor` also show the details on hover or keyboard
+focus. The artwork keeps its authored colors in both light and dark themes.
 
 ```ts
 colorways: [
@@ -54,10 +60,14 @@ colorways: [
 ## Layout and selection
 
 Every entry in `brand.logo.colorways` is rendered in configuration order; there
-is no `only` filter. `cols` controls the layout from `48rem` up. Below that
-viewport width, the grid always uses two columns, including when `cols={1}`.
+is no `only` filter. `cols` sets the maximum number of columns. The grid drops
+columns when the available width would make the color values hard to read,
+including when the exhibit is nested in a narrow panel.
 
 ## API reference
+
+Native `<div>` attributes, including `id`, `class`, `style`, `aria-*` and `data-*`,
+pass through to the root. Use the [styling hooks](/docs/styling) to target inner parts.
 
 <TypeTable
   type={{
@@ -67,14 +77,24 @@ viewport width, the grid always uses two columns, including when `cols={1}`.
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
+    ui: {
+      type: "UIStrings",
+      default: "props.ui",
+      description:
+        "Required in Astro. Brandtree MDX supplies the active locale’s interface strings automatically.",
+    },
     mark: {
       type: '"logotype" | "brandmark"',
       default: '"logotype"',
     },
     cols: {
       type: "number",
-      description: "Columns from the medium breakpoint up.",
+      description: "Maximum columns, when there is enough space.",
       default: "3",
+    },
+    style: {
+      type: "string | CSSProperties",
+      description: "Inline styles on the outer element.",
     },
     class: {
       type: "string",

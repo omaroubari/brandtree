@@ -6,7 +6,7 @@ description: Add images, SVG icon specimens, and downloadable files to authored 
 Use imported files for responsive image specimens and `public/` for files that
 need a predictable URL. Keep media in your consumer project; `.brandtree/` is
 generated output. Register shared logo artwork and download metadata once in
-[Brand assets](/brand-assets), then use them in your content.
+[Brand assets](/docs/brand-assets), then use them in your content.
 
 ## File locations
 
@@ -35,11 +35,23 @@ unchanged. An import path is relative to the MDX file, while a root-relative
 URL starts at the site's public root. Include your configured `basePath` in
 root-relative links when hosting below a path.
 
-## Imported photographs and mockups
+## Compose an exhibit
 
-Imports resolve relative to the MDX file. For
-`content/02-photography.mdx`, a photograph in `assets/photography/` uses `../assets/`.
-For `content/en/02-photography.mdx`, it uses `../../assets/`.
+| Component | Responsibility |
+| --- | --- |
+| [Photo](/docs/components/photo) | Frame one responsive image with an optional crop, treatment, and caption. |
+| [PhotoGrid](/docs/components/photo-grid) | Arrange photographs with a shared ratio and treatment. |
+| [Figure](/docs/components/figure) | Group the exhibit and its optional caption in a semantic `<figure>`. |
+| [Panel](/docs/components/panel) | Set the frame’s colors, proportions, and padding. |
+| `Image` from `astro:assets` | Generate responsive sources and render imported artwork with its alt text. |
+| [Logo](/docs/components/logo) | Select a logo file for the chosen background. |
+| [Grid](/docs/components/grid) | Arrange complete exhibits in responsive columns. |
+
+### Frame a responsive photograph
+
+In `content/02-photography.mdx`, import the file from `../assets/`. From
+`content/en/02-photography.mdx`, use `../../assets/`. Brandtree supplies
+`Photo` in MDX and generates responsive image sources for you.
 
 ```mdx
 ---
@@ -48,31 +60,39 @@ title: Photography
 
 import team from "../assets/photography/team.jpg";
 
-<Figure
+<Photo
   src={team}
-  alt="The Acme team reviewing printed layouts around a table"
-  caption="Show people doing real work."
+  alt="The team reviewing printed layouts around a table"
+  caption="Studio photography"
   ratio="3 / 2"
 />
 ```
 
-The generated MDX runtime supplies built-in components such as `Figure` and
-`PhotoGrid` and automatically supplies their shared props. An imported image lets `Figure`
-use Astro's responsive image pipeline. `Figure` also accepts a public URL string,
-which renders a regular image:
+The caption identifies the exhibit. The alt text describes what the image
+conveys. Use `alt=""` for a decorative image.
+
+Omit `ratio` to keep the original proportions. With a fixed ratio, the image
+fills the frame by default. Use `fit="contain"` to keep every edge visible.
+
+For a file in `public/`, use a native image inside `Figure`.
 
 ```mdx
-<Figure
-  src="/brand/storefront.jpg"
-  alt="Acme's wordmark above the store entrance"
-  fit="contain"
-/>
+<Figure caption="Storefront">
+  <img src="/brand/storefront.jpg" alt="Acme wordmark above the entrance" />
+</Figure>
 ```
 
-Use `fit="contain"` to show an entire mockup or mark; the default `cover` fills
-and crops the frame. A `Figure` without `src` renders a placeholder, useful while
-artwork is being prepared. Replace intentional draft placeholders before
-publishing final guidance.
+### Migrate an existing exhibit
+
+For an imported photograph, replace the old `Figure` with `Photo` and keep
+`src`, `alt`, `caption`, `ratio`, and `fit` together.
+
+For a custom frame, move `src` and `alt` from `Figure` to Astro’s `Image` and
+put `ratio` on `Panel`.
+Replace `bg`, `fg`, and `flush` with CSS `background`, `color`, and `padding: 0`
+using `class` or `style`. Replace `fit` with `objectFit` on the image. Move any `Panel`
+caption to the surrounding `Figure`. Place labels inside the panel as children.
+For draft artwork, use `{props.ui.content.artworkPending}` in place of the image.
 
 ### Photography grids
 
@@ -93,15 +113,15 @@ import workshop from "../assets/photography/workshop.jpg";
 />
 ```
 
-It also accepts bare imports (`images={[team, workshop]}`), but those render with
-empty image alternatives. Supply wrapper objects with meaningful `caption`
-values when the image conveys information: the caption is also used as its alt
-text. Optional `span` controls an item's column span. Treatments are `none`,
-`mono`, and `duotone`; duotone uses the brand's primary color.
+Bare imports (`images={[team, workshop]}`) render as decorative images. For
+informative images, give the wrapper a meaningful `alt` and use `caption` for
+visible art-direction notes. If `alt` is omitted, it falls back to the caption.
+Use `span` for emphasis and `focalPoint: [x, y]` to anchor a crop. Treatments
+are `none`, `mono`, and `duotone`; duotone uses the brand's primary color.
 
 Avoid putting full-page prose into captions. Write the photographic principles
 as MDX paragraphs beside the examples, keeping the shared images reusable across
-locales. See [Pages and MDX](/authoring) for MDX structure and [components](/components)
+locales. See [Pages and MDX](/docs/authoring) for MDX structure and [components](/docs/components)
 for the complete component surface.
 
 ## Brand icon specimens
@@ -131,8 +151,8 @@ import { icons } from "../assets/icons/index.ts";
 ```
 
 Without `only`, icons are sorted by name. `only` selects and orders items; an
-unknown requested name throws an error. `unit` describes the drawing grid shown
-on the first tile. Include a suitable SVG `viewBox`; use `currentColor` for strokes
+unknown requested name throws an error. Pass `unit` to include the drawing grid size
+in the gallery footer. Include a suitable SVG `viewBox`; use `currentColor` for strokes
 or fills that should follow the page foreground.
 
 Raw SVG is inserted into the document as markup, so use artwork you maintain or
@@ -163,7 +183,7 @@ when required; for example, `/guidelines/downloads/brand-guide.pdf`.
   <Step title="Reuse a download collection">
 
 Register shared packages in `brand.downloads`, as described in
-[Brand assets](/brand-assets), then render them with:
+[Brand assets](/docs/brand-assets), then render them with:
 
 ```mdx
 <Downloads />
@@ -178,12 +198,12 @@ Check informative images have useful alternatives, captions work in each locale,
 and each file URL opens in the built site. Test images in both themes and remove
 unwanted placeholders. Config checks warn about registered missing files; they
 do not validate every page-level link or remote URL. Read
-[Validation](/validation) before publishing.
+[Validation](/docs/validation) before publishing.
 
 <Panel title="Related asset tasks">
 
-Use [Logos](/logos) for theme-specific artwork, [Fonts](/fonts) for typeface
-registration, and [Social cards and SEO](/social-cards) for generated previews.
+Use [Logos](/docs/logos) for theme-specific artwork, [Fonts](/docs/fonts) for typeface
+registration, and [Social cards and SEO](/docs/social-cards) for generated previews.
 Astro's [image guide](https://docs.astro.build/en/guides/images/) explains the
 underlying image pipeline.
 

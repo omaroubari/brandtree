@@ -13,7 +13,7 @@
  *       The primary logo is a logotype.
  *     </Fragment>
  *     <Fragment slot="note">Small copy explaining the rule.</Fragment>
- *     <Fragment slot="content"><LogoScaling /></Fragment>
+ *     <Fragment slot="content"><LogoSizeReference /></Fragment>
  *   </Block>
  */
 interface Props {
@@ -26,26 +26,26 @@ const { id, class: className } = Astro.props;
 const hasNote = Astro.slots.has("note");
 ---
 
-<section class:list={["block", className]} id={id}>
-  <div class="block__copy">
+<section data-slot="block" class={className} id={id}>
+  <div data-slot="block-copy">
     <slot name="copy" />
 
     {
       hasNote && (
-        <aside class="block__note">
+        <aside data-slot="block-note">
           <slot name="note" />
         </aside>
       )
     }
   </div>
 
-  <div class="block__content">
+  <div data-slot="block-content">
     <slot name="content" />
   </div>
 </section>
 
 <style>
-  .block {
+  :where([data-slot="block"]) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-xl) var(--space-4xl);
@@ -53,17 +53,17 @@ const hasNote = Astro.slots.has("note");
   }
 
   @media (min-width: 48rem) {
-    .block {
+    :where([data-slot="block"]) {
       grid-template-columns: var(--side-column) minmax(0, 1fr);
     }
   }
 
-  .block__copy > :global(* + *),
-  .block__content > :global(* + *) {
+  :where([data-slot="block-copy"]) > :global(* + *),
+  :where([data-slot="block-content"]) > :global(* + *) {
     margin-block-start: 1em;
   }
 
-  .block__copy > :global(h2:first-child) {
+  :where([data-slot="block-copy"]) > :global(h2:first-child) {
     margin-block-start: 0;
     font-family: var(--font-heading);
     font-size: var(--text-title);
@@ -73,11 +73,19 @@ const hasNote = Astro.slots.has("note");
     text-wrap: balance;
   }
 
-  .block__note {
+  :where([data-slot="block-copy"]),
+  :where([data-slot="block-content"]) {
+    max-width: none;
+  }
+
+  :where([data-slot="block-copy"])
+    > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)),
+  :where([data-slot="block-note"])
+    > :global(:where(p, ul, ol, dl, blockquote, h2, h3, h4)) {
     max-width: var(--measure);
   }
 
-  .block__note > :global(* + *) {
+  :where([data-slot="block-note"]) > :global(* + *) {
     margin-block-start: 1em;
   }
 </style>

@@ -1,11 +1,6 @@
 # Brandtree
 
-Fast, beautiful, and agent-friendly brand websites.
-
-Brandtree turns your brand identity into a living guidelines website, built with
-Astro. Keep colours, typography, logos, and site settings in one typed
-`brandtree.config.ts`; write the story and usage rules in Markdown or MDX.
-Brandtree brings them together with ready-made exhibits, navigation, and themes.
+An open-source framework for building self-hosted brand guidelines websites with Astro and MDX.
 
 Your content and configuration stay in ordinary files, easy for people and coding
 agents to read, edit, and version in Git.
@@ -14,8 +9,7 @@ Brandtree is in alpha. APIs may change between releases.
 
 ## Quickstart
 
-Requires Node.js **22.12 or later**. Once Brandtree is published on npm, create a
-project with:
+Requires Node.js **22.12 or later**. Create a project with npm:
 
 ```sh
 npx brandtree init my-brand --package-manager npm
@@ -41,10 +35,8 @@ Then make it yours:
 
 1. Edit `brandtree.config.ts` with your brand name, palette, typography, and logo paths.
 2. Replace the placeholder artwork in `public/brand/` and `public/favicon.svg`.
-3. Write your guidelines in `content/`.
+3. Edit `content/01-introduction.mdx` to write your welcome page.
 4. Run `npm run check` and `npm run build` before deploying.
-
-Before the first npm release, use the local development setup below.
 
 ## Features
 
@@ -88,14 +80,16 @@ Useful options:
 
 - `init`: `--yes`, `--title`, and `--package-manager npm|pnpm|yarn|bun`.
 - `dev` and `preview`: `--host [address]`, `--port <number>`, and `--open`.
-- `dev` and `check`: `--strict` to fail on recoverable content diagnostics,
-  and `--preview` to include draft content.
-- `check`: `--isolated` to check through `.brandtree-verify/` without replacing a
-  running development session's `.brandtree/` directory.
+- `dev` and `check`: `--strict` to fail on recoverable content diagnostics.
+  Both commands include drafts. Production builds omit them.
+
+You can build and check while dev runs. Check reads the live dev app and
+types when they match the project. Otherwise it generates its own app in
+`.brandtree/check/`. Use `check --isolated` to force independent generation.
 
 Run `brandtree <command> --help` for command-specific options. Stop the development
 or preview server with Ctrl+C. Preview requires a previous build and both its
-`.brandtree/` and `dist/` directories.
+`.brandtree/build/` and `dist/` directories.
 
 ## How it works
 
@@ -216,7 +210,7 @@ site through the same CLI used by external projects.
 | -------------- | --------------------------------------------------------------- |
 | `pnpm dev`     | Start the example site.                                         |
 | `pnpm check`   | Build the framework and run framework and consumer type checks. |
-| `pnpm test`    | Run framework tests.                                            |
+| `pnpm test`    | Run framework tests (requires Google Chrome).                   |
 | `pnpm build`   | Build the framework and example site.                           |
 | `pnpm preview` | Preview the example site's existing build.                      |
 

@@ -1,0 +1,142 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandConfig } from "../../brand/schema";
+import { resolveLogoSizeItems, type LogoSizeItem } from "./logo-sizing";
+import { EN_UI, type UIStrings } from "../../core/i18n-ui";
+import Grid from "./Grid.astro";
+import { resolveIcon } from "../../core/icons";
+import ThemedLogo from "./ThemedLogo.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  brand: BrandConfig;
+  ui?: UIStrings;
+  items?: readonly LogoSizeItem[];
+  cols?: number;
+}
+
+const {
+  brand,
+  ui = EN_UI,
+  items: authoredItems,
+  cols = 2,
+  ...attrs
+} = Astro.props;
+const items = resolveLogoSizeItems(brand.logo, ui, authoredItems);
+---
+
+{
+  items.length > 0 && (
+    <Grid
+      {...attrs}
+      data-slot="logo-size-reference"
+      cols={cols}
+      minItemWidth="14rem"
+      gap="var(--space-xl)">
+      {items.map(({ mark, label, width, specs }) => (
+        <div data-slot="logo-size-reference-mark" data-mark={mark}>
+          <div
+            data-slot="logo-size-reference-artwork"
+            style={{
+              "--specimen-width": width,
+            }}>
+            <ThemedLogo brand={brand} mark={mark} width="100%" />
+          </div>
+          {label && <span data-slot="logo-size-reference-label">{label}</span>}
+          {specs.length > 0 && (
+            <dl data-slot="logo-size-reference-specs">
+              {specs.map(({ label, value, icon: name, medium }) => {
+                const icon = name && resolveIcon(name);
+                return (
+                  <div
+                    data-slot="logo-size-reference-spec"
+                    data-medium={medium}>
+                    <dt data-slot="logo-size-reference-spec-label">
+                      {icon && (
+                        <svg
+                          data-slot="logo-size-reference-spec-icon"
+                          width="14"
+                          height="14"
+                          viewBox={icon.viewBox}
+                          aria-hidden="true"
+                          focusable="false"
+                          set:html={icon.body}
+                        />
+                      )}
+                      <span>{label}</span>
+                    </dt>
+                    <dd data-slot="logo-size-reference-spec-value">
+                      <bdi>{value}</bdi>
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          )}
+        </div>
+      ))}
+    </Grid>
+  )
+}
+
+<style>
+  @layer components {
+    :where([data-slot="logo-size-reference"]) {
+      min-inline-size: 0;
+      container-type: inline-size;
+    }
+    :where([data-slot="logo-size-reference-mark"]) {
+      min-inline-size: 0;
+    }
+    :where([data-slot="logo-size-reference-artwork"]) {
+      display: flex;
+      align-items: center;
+      min-block-size: clamp(9rem, 29cqi, 15rem);
+      inline-size: var(--specimen-width, 20.75rem);
+      max-inline-size: 100%;
+    }
+    :where(
+      [data-mark="brandmark"] > [data-slot="logo-size-reference-artwork"]
+    ) {
+      inline-size: var(--specimen-width, clamp(3.5rem, 12cqi, 5.5rem));
+    }
+    :where([data-slot="logo-size-reference-label"]) {
+      display: block;
+      margin-block-end: var(--space-m);
+      font-family: var(--font-heading);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      font-weight: var(--text-title-3--font-weight);
+      letter-spacing: var(--text-heading--letter-spacing);
+      text-wrap: balance;
+    }
+    :where([data-slot="logo-size-reference-specs"]) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-m) clamp(var(--space-m), 10cqi - 3rem, var(--space-xl));
+      margin: 0;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      font-weight: var(--text-body--font-weight);
+    }
+    :where([data-slot="logo-size-reference-spec"]) {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+    :where([data-slot="logo-size-reference-spec-label"]) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--muted-foreground);
+    }
+    :where([data-slot="logo-size-reference-spec-icon"]) {
+      flex: none;
+    }
+    :where([data-slot="logo-size-reference-spec-value"]) {
+      margin: 0;
+      color: var(--foreground);
+    }
+  }
+</style>

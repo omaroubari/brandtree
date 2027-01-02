@@ -1,61 +1,103 @@
+import { z } from "astro/zod";
 import { defineConfig } from "blume";
+import { cloudflare } from "blume/deploy";
+import { filesystem } from "blume/sources";
+import { isIllustration, thumbnails } from "./components/site/thumbnails";
+
+const dmSans = {
+  name: "DM Sans",
+  variants: [{ src: "assets/fonts/DMSans-Variable.woff2" }],
+};
 
 export default defineConfig({
   title: "Brandtree Docs",
+  deployment: cloudflare({ site: "https://brandtree.dev" }),
   logo: { image: "/logo.svg", text: "" },
   description: "Build and maintain brand guidelines with Brandtree.",
   theme: {
     accent: "#2563eb",
     fonts: {
-      body: "dm-sans",
-      display: "dm-sans",
-      mono: { name: "DM Mono", provider: "google", weights: [400, 500] },
+      body: dmSans,
+      display: dmSans,
+      mono: {
+        name: "DM Mono",
+        variants: [
+          { src: "assets/fonts/DMMono-Regular.woff2", weight: 400 },
+          { src: "assets/fonts/DMMono-Medium.woff2", weight: 500 },
+        ],
+      },
     },
   },
+  redirects: [
+    ...[
+      "/brand-identity",
+      "/quickstart",
+      "/components/logo",
+      "/logos",
+      "/brand-assets",
+      "/themes",
+      "/authoring",
+      "/brand-configuration",
+      "/media",
+      "/configuration",
+      "/assets",
+      "/localization",
+      "/components/glyphs",
+      "/publishing",
+    ].map((from) => ({ from, to: `/docs${from}`, status: 301 as const })),
+    {
+      from: "/docs/components/logo-scaling",
+      to: "/docs/components/logo-size-reference",
+      status: 301,
+    },
+  ],
   navigation: {
-    // Group by author workflow while keeping published page URLs stable.
+    actions: [
+      { label: "Blog", href: "/blog" },
+      { label: "Done for you", href: "/handoff" },
+    ],
     sidebar: [
       {
         label: "Getting started",
-        items: ["/", "/quickstart", "/project-structure"],
+        items: ["/docs", "/docs/quickstart", "/docs/project-structure"],
       },
       {
         label: "Brand configuration",
         items: [
-          "/brand-configuration",
-          "/brand-identity",
-          "/colors",
-          "/themes",
-          "/typography",
-          "/fonts",
-          "/logos",
-          "/brand-assets",
-          "/contact",
+          "/docs/brand-configuration",
+          "/docs/brand-identity",
+          "/docs/colors",
+          "/docs/themes",
+          "/docs/typography",
+          "/docs/fonts",
+          "/docs/logos",
+          "/docs/brand-assets",
+          "/docs/contact",
         ],
       },
       {
         label: "Content creation",
         items: [
-          "/authoring",
+          "/docs/authoring",
           {
             label: "Components",
-            root: "/components",
+            root: "/docs/components",
             display: "group",
             collapsed: true,
             items: [
-              "/components",
+              "/docs/components",
               {
                 label: "Layout and prose",
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/block",
-                  "/components/grid",
-                  "/components/panel",
-                  "/components/figure",
-                  "/components/callout",
-                  "/components/spec-list",
-                  "/components/statement",
+                  "/docs/components/block",
+                  "/docs/components/grid",
+                  "/docs/components/panel",
+                  "/docs/components/figure",
+                  "/docs/components/callout",
+                  "/docs/components/spec-list",
+                  "/docs/components/statement",
                 ],
               },
               {
@@ -63,12 +105,13 @@ export default defineConfig({
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/logo",
-                  "/components/logo-clearspace",
-                  "/components/logo-colorways",
-                  "/components/logo-scaling",
-                  "/components/construction-grid",
-                  "/components/logo-misuse",
+                  "/docs/components/logo",
+                  "/docs/components/logo-clearspace",
+                  "/docs/components/logo-colorways",
+                  "/docs/components/logo-size-reference",
+                  "/docs/components/logo-proportion-tester",
+                  "/docs/components/construction-grid",
+                  "/docs/components/logo-misuse",
                 ],
               },
               {
@@ -76,10 +119,10 @@ export default defineConfig({
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/color-palette",
-                  "/components/color-swatch",
-                  "/components/color-scale",
-                  "/components/contrast-matrix",
+                  "/docs/components/color-palette",
+                  "/docs/components/color-swatch",
+                  "/docs/components/color-scale",
+                  "/docs/components/contrast-matrix",
                 ],
               },
               {
@@ -87,10 +130,10 @@ export default defineConfig({
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/type-specimen",
-                  "/components/type-scale",
-                  "/components/font-weights",
-                  "/components/glyphs",
+                  "/docs/components/type-specimen",
+                  "/docs/components/type-scale",
+                  "/docs/components/font-weights",
+                  "/docs/components/glyphs",
                 ],
               },
               {
@@ -98,9 +141,9 @@ export default defineConfig({
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/tone-sliders",
-                  "/components/value-grid",
-                  "/components/persona-card",
+                  "/docs/components/tone-sliders",
+                  "/docs/components/value-grid",
+                  "/docs/components/persona-card",
                 ],
               },
               {
@@ -108,37 +151,39 @@ export default defineConfig({
                 display: "group",
                 collapsed: true,
                 items: [
-                  "/components/icon-grid",
-                  "/components/photo-grid",
-                  "/components/downloads",
-                  "/components/layout-grid",
+                  "/docs/components/icon-grid",
+                  "/docs/components/photo",
+                  "/docs/components/photo-grid",
+                  "/docs/components/downloads",
+                  "/docs/components/layout-grid",
                 ],
               },
             ],
           },
-          "/media",
-          "/customization",
-          "/styling",
+          "/docs/assets",
+          "/docs/media",
+          "/docs/customization",
+          "/docs/styling",
         ],
       },
       {
         label: "Site management",
         items: [
-          "/navigation",
-          "/localization",
-          "/social-cards",
-          "/validation",
-          "/publishing",
+          "/docs/navigation",
+          "/docs/localization",
+          "/docs/social-cards",
+          "/docs/validation",
+          "/docs/publishing",
         ],
       },
       {
         label: "Reference",
         items: [
-          "/configuration",
-          "/frontmatter",
-          "/folder-metadata",
-          "/cli",
-          "/troubleshooting",
+          "/docs/configuration",
+          "/docs/frontmatter",
+          "/docs/folder-metadata",
+          "/docs/cli",
+          "/docs/troubleshooting",
         ],
       },
     ],
@@ -148,6 +193,24 @@ export default defineConfig({
     css: "examples.css",
   },
   content: {
-    root: "docs",
+    types: {
+      blog: {
+        frontmatter: {
+          thumbnail: z
+            .string()
+            .refine(
+              (value) => isIllustration(value) || /^\/[^/\\]/.test(value),
+              `Use a public image path such as /blog/images/example.webp or one of: ${Object.keys(thumbnails).join(", ")}.`,
+            )
+            .optional(),
+        },
+      },
+    },
+    sources: [
+      filesystem({
+        root: ".",
+        include: ["docs/**/*.{md,mdx}", "blog/**/*.{md,mdx}"],
+      }),
+    ],
   },
 });

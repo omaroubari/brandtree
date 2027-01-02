@@ -8,7 +8,19 @@
  * explicitly, including when Brandtree is installed under node_modules. */
 @source "../";
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@custom-variant dark {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme="light"]),
+      :root:not([data-theme="light"]) *
+    ) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Global styles for the brand guidelines site.
@@ -68,12 +80,6 @@ body {
   color: var(--primary);
 }
 
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
 /*a {
   color: inherit;
   text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
@@ -131,25 +137,6 @@ hr {
   text-wrap: balance;
 }
 
-/**
- * Two-line page title — medium over light, same size, set tight. Used on every
- * content spread ("Logotype" / "Primary logo").
- */
-.doc-title {
-  font-family: var(--font-heading);
-  font-size: var(--text-title);
-  line-height: var(--text-title--line-height);
-  letter-spacing: var(--text-title--letter-spacing);
-  font-weight: var(--text-title--font-weight);
-  text-wrap: balance;
-  display: block;
-}
-
-.doc-title__sub {
-  display: block;
-  font-weight: 300;
-}
-
 /** Small uppercase label used for eyebrows, captions and spec keys. */
 .label {
   font-family: var(--font-body);
@@ -161,25 +148,14 @@ hr {
   color: var(--muted-foreground);
 }
 
-/**
- * The running meta stack in the top-right corner of every divider and cover
- * page: brand, document, version, year — right-aligned, one line each.
- */
-.colophon {
-  display: grid;
-  gap: 0.1rem;
-  justify-items: end;
-  text-align: end;
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-}
-
-.caption {
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  letter-spacing: var(--text-caption--letter-spacing);
-  font-weight: var(--text-caption--font-weight);
-  color: var(--muted-foreground);
+@layer components {
+  :where(.caption) {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+    letter-spacing: var(--text-caption--letter-spacing);
+    font-weight: var(--text-caption--font-weight);
+    color: var(--muted-foreground);
+  }
 }
 
 .mono {
@@ -197,82 +173,8 @@ hr {
 
 /* ── Shell ────────────────────────────────────────────────────────────────── */
 
-.main {
-  flex: 1 1 0%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
-/* Tailwind handles the sidebar's layout and visual styling. These selectors
-   are only the no-JavaScript theme fallback for artwork that cannot use a
-   colour variable. */
-
-:root[data-theme="dark"] .theme-light-art,
-:root[data-theme="dark"] .theme-sun {
-  display: none;
-}
-
-:root[data-theme="dark"] .theme-dark-art,
-:root[data-theme="dark"] .theme-moon {
-  display: block;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-light-art,
-  :root:not([data-theme="light"]) .theme-sun {
-    display: none;
-  }
-
-  :root:not([data-theme="light"]) .theme-dark-art,
-  :root:not([data-theme="light"]) .theme-moon {
-    display: block;
-  }
-}
-
 .page {
   flex: 1;
-}
-
-/* ── Content navigation ──────────────────────────────────────────────────── */
-
-.nav-sidebar__label {
-  display: flex;
-  min-height: 2rem;
-  width: 100%;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  font-size: var(--text-caption);
-  line-height: var(--text-caption--line-height);
-  letter-spacing: var(--text-caption--letter-spacing);
-  font-weight: var(--text-label--font-weight);
-}
-
-.nav-sidebar__title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-sidebar__number {
-  flex: 0 0 auto;
-  color: color-mix(in srgb, currentColor 40%, transparent);
-  font-weight: 400;
-}
-
-.nav-sidebar__badge {
-  flex: 0 0 auto;
-  margin-inline-start: auto;
-  border: var(--rule) solid var(--sidebar-border);
-  border-radius: 999px;
-  padding-inline: 0.35rem;
-  color: var(--muted-foreground);
-  font-size: var(--text-caption);
-  line-height: 1.4;
-  white-space: nowrap;
 }
 
 /* Wide blocks may break the measure but never the page. */
@@ -285,15 +187,11 @@ hr {
 
 /* The measure belongs to the text, not to the container — otherwise every
    specimen, palette and diagram inherits a 34rem cage. */
-.prose,
-.block__copy,
-.block__content {
+.prose {
   max-width: none;
 }
 
-.prose > :where(p, ul, ol, dl, blockquote, h2, h3, h4),
-.block__copy > :where(p, ul, ol, dl, blockquote, h2, h3, h4),
-.block__note > :where(p, ul, ol, dl, blockquote, h2, h3, h4) {
+.prose > :where(p, ul, ol, dl, blockquote, h2, h3, h4) {
   max-width: var(--measure);
 }
 
@@ -331,16 +229,22 @@ hr {
   font-weight: 600;
 }
 
-.prose ul,
-.prose ol {
-  padding-inline-start: 1.1em;
+/* Restore markers after Preflight while leaving component lists alone. */
+.prose ul:not([class], [data-slot]) {
+  list-style-type: disc;
+  padding-inline-start: 1.5em;
 }
 
-.prose li + li {
+.prose ol:not([class], [data-slot]) {
+  list-style-type: decimal;
+  padding-inline-start: 2em;
+}
+
+.prose :where(ul, ol):not([class], [data-slot]) > li + li {
   margin-block-start: var(--space-xs);
 }
 
-.prose li::marker {
+.prose :where(ul, ol):not([class], [data-slot]) > li::marker {
   color: var(--muted-foreground);
 }
 
@@ -369,33 +273,6 @@ hr {
    the two are combined. */
 .escape {
   max-width: none;
-}
-
-/* ── Surfaces ─────────────────────────────────────────────────────────────── */
-
-.panel {
-  background: var(--card);
-  display: grid;
-  place-items: center;
-  padding: clamp(1.5rem, 5vw, 3.5rem);
-  position: relative;
-  overflow: hidden;
-}
-
-.panel--flush {
-  padding: 0;
-}
-
-.grid {
-  display: grid;
-  gap: var(--space-m);
-  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-}
-
-@media (max-width: 47.999rem) {
-  .grid {
-    grid-template-columns: repeat(var(--cols-sm, 1), minmax(0, 1fr));
-  }
 }
 
 /* ── Utilities ────────────────────────────────────────────────────────────── */
@@ -468,6 +345,10 @@ hr {
  ---break---
  */
 @layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
   * {
     @apply border-border outline-ring/50;
   }
@@ -479,8 +360,8 @@ hr {
   }
 }
 
-@layer utilities {
-  .soft-outline {
+@layer components {
+  :where(.soft-outline) {
     outline-offset: calc(1px * -1);
     outline: 1px solid
       color-mix(in oklab, var(--color-foreground) 8%, transparent);

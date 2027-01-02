@@ -191,7 +191,7 @@ export default defineConfig({
         muted: "neutral-200",
         mutedForeground: "neutral-600",
         accent: "orange-500",
-        accentForeground: "white",
+        accentForeground: "black",
         destructive: "orange-500",
         destructiveForeground: "white",
         border: "neutral-200",
@@ -225,7 +225,7 @@ export default defineConfig({
         muted: "neutral-800",
         mutedForeground: "neutral-200",
         accent: "orange-500",
-        accentForeground: "white",
+        accentForeground: "black",
         destructive: "orange-500",
         destructiveForeground: "white",
         border: "neutral-800",
@@ -305,6 +305,10 @@ export default defineConfig({
         onLight: "/brand/logotype-dark.svg",
         onDark: "/brand/logotype-light.svg",
         aspect: 4.615384615384615,
+        minSize: {
+          screen: "96 px wide",
+          print: "20 mm wide",
+        },
       },
       brandmark: {
         onLight: "/brand/brandmark-dark.svg",
@@ -313,14 +317,6 @@ export default defineConfig({
       },
       favicon: "/favicon.svg",
       pronunciation: "FIELD • work",
-      clearspace: {
-        unit: "the height of the lowercase “e”",
-        ratio: 0.34,
-      },
-      minSize: {
-        digital: "96 px wide",
-        print: "20 mm wide",
-      },
       colorways: [
         {
           id: "primary",
@@ -365,9 +361,6 @@ export default defineConfig({
         },
         logo: {
           pronunciation: "فيلد • وورك",
-          clearspace: {
-            unit: "ارتفاع الحرف الصغير «e»",
-          },
           colorways: [
             {
               id: "primary",

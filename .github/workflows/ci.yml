@@ -28,5 +28,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      - run: node --test .github/issue-agent/*.test.mjs
       - name: Verify package contents
         run: pnpm --filter brandtree exec npm pack --dry-run

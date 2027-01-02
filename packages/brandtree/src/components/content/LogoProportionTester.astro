@@ -1,0 +1,494 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import type { BrandConfig } from "../../brand/schema";
+import { EN_UI, type UIStrings } from "../../core/i18n-ui";
+import { resolveIcon } from "../../core/icons";
+import { resolveLogoModes, type LogoMinimums } from "./logo-sizing";
+import WidthTester from "./WidthTester";
+import ThemedLogo from "./ThemedLogo.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  brand: BrandConfig;
+  ui?: UIStrings;
+  minSizes?: LogoMinimums;
+  /** The first percentage is the starting and reset value. */
+  proportionPresets?: readonly number[];
+}
+
+const {
+  brand,
+  ui = EN_UI,
+  minSizes,
+  proportionPresets = [20, 40],
+  ...attrs
+} = Astro.props;
+if (
+  !Array.isArray(proportionPresets) ||
+  proportionPresets.some(
+    (value) => !Number.isFinite(value) || value <= 0 || value > 100,
+  )
+) {
+  throw new Error(
+    "[LogoProportionTester] proportionPresets must be an array of percentages greater than 0 and at most 100.",
+  );
+}
+const modes = resolveLogoModes(brand.logo, ui, minSizes).map((mode) => ({
+  ...mode,
+  icon: resolveIcon(mode.icon),
+}));
+const labels = ui.logo;
+---
+
+{
+  modes.length > 0 && (
+    <div {...attrs} data-slot="logo-proportion-tester">
+      <WidthTester
+        client:load
+        modes={modes}
+        presets={[...new Set(proportionPresets)]}
+        labels={labels}
+        infoIcon={resolveIcon("info")}
+        aspects={{
+          logotype: brand.logo.logotype.aspect,
+          brandmark: brand.logo.brandmark.aspect,
+        }}>
+        <ThemedLogo
+          slot="logotype"
+          brand={brand}
+          mark="logotype"
+          width="100%"
+        />
+        <ThemedLogo
+          slot="brandmark"
+          brand={brand}
+          mark="brandmark"
+          width="100%"
+        />
+      </WidthTester>
+    </div>
+  )
+}
+<style is:global>
+  @layer components {
+    :where([data-slot="logo-proportion-tester"]) {
+      min-inline-size: 0;
+      container: logo-proportion-tester / inline-size;
+    }
+    :where(
+      [data-slot="logo-proportion-tester"]:has(
+        [data-slot="logo-proportion-tester-test"][hidden]
+      )
+    ) {
+      display: none;
+    }
+    :where([data-slot="logo-proportion-tester-test"]:not([hidden])) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    @media print {
+      :where([data-slot="logo-proportion-tester"]) {
+        display: none;
+      }
+    }
+    :where(
+      [data-slot="logo-proportion-tester-modes"],
+      [data-slot="logo-proportion-tester-presets"],
+      [data-slot="logo-proportion-tester-lock"]
+    ) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-m);
+    }
+    :where([data-slot="logo-proportion-tester-modes"]) {
+      justify-self: end;
+      gap: 0;
+      padding: 0.1875rem;
+      border-radius: var(--radius-lg);
+      background: var(--background);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-mode"],
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]
+    ) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      block-size: 1.75rem;
+      padding-inline: 0.625rem;
+      border: var(--rule) solid transparent;
+      border-radius: min(var(--radius-md), 12px);
+      background-clip: padding-box;
+      font-size: 0.8rem;
+      font-weight: var(--text-title-3--font-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color 150ms,
+        color 150ms;
+    }
+    :where([data-slot="logo-proportion-tester-mode"]) {
+      gap: var(--space-2xs);
+      color: var(--muted-foreground);
+    }
+    :where([data-slot="logo-proportion-tester-mode"]:hover) {
+      color: var(--foreground);
+    }
+    :where([data-slot="logo-proportion-tester-mode"][aria-selected="true"]) {
+      background-color: var(--muted);
+      color: var(--foreground);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]
+    ) {
+      padding-inline: clamp(var(--space-2xs), 10cqi - 1.25rem, 0.625rem);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]:hover
+    ) {
+      background-color: var(--muted);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"][aria-pressed="true"]
+    ) {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--secondary);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]:active
+    ) {
+      translate: 0 1px;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-mode"],
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]:not([aria-pressed="true"])
+    ):focus-visible {
+      border-color: var(--ring);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-mode"],
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-preset"]
+    ):focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--ring) 50%, transparent);
+      outline-offset: 0;
+    }
+    :where([data-slot="logo-proportion-tester-preview"]) {
+      position: relative;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      min-width: 0;
+      margin: 0;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-info"],
+      [data-slot="logo-proportion-tester-feedback"]
+    ) {
+      position: absolute;
+      inset-block-start: 0;
+      block-size: var(--space-xl);
+      color: var(--muted-foreground);
+    }
+    :where([data-slot="logo-proportion-tester-info"]) {
+      inset-inline-end: 0;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      inline-size: var(--space-xl);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-info"]:is(
+        :hover,
+        :focus-visible,
+        [data-popup-open]
+      )
+    ) {
+      color: var(--foreground);
+    }
+    :where([data-slot="logo-proportion-tester-measure"]) {
+      text-align: center;
+      font-size: var(--text-caption);
+      background: var(--muted);
+      border-radius: var(--radius);
+      inline-size: 100%;
+      min-block-size: max(
+        clamp(13rem, 34cqi, 16rem),
+        calc(var(--artwork-height) + 5rem)
+      );
+      padding-block: 2.5rem;
+      display: grid;
+      place-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      position: relative;
+    }
+    :where([data-slot="logo-proportion-tester-sample"]) {
+      position: relative;
+    }
+    :where([data-slot="logo-proportion-tester-dimension"]) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 100%;
+      min-inline-size: 0;
+      font-size: var(--text-caption);
+      line-height: var(--text-caption--line-height);
+      color: var(--muted-foreground);
+
+      & > :where(bdi) {
+        flex: none;
+        padding-inline: var(--space-xs);
+        white-space: nowrap;
+      }
+
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        block-size: var(--space-xs);
+        opacity: 0.6;
+        background: linear-gradient(currentColor, currentColor) center / 100%
+          var(--rule) no-repeat;
+      }
+      &::before {
+        border-inline-start: var(--rule) solid;
+      }
+      &::after {
+        border-inline-end: var(--rule) solid;
+      }
+
+      &:where([data-stacked]) {
+        flex-wrap: wrap;
+        row-gap: var(--space-2xs);
+      }
+      &:where([data-stacked])::before {
+        flex-basis: 100%;
+        border-inline-end: var(--rule) solid;
+      }
+      &:where([data-stacked])::after {
+        display: none;
+      }
+    }
+    :where(
+      [data-slot="logo-proportion-tester-dimension"][data-dimension="artwork"]
+    ) {
+      position: absolute;
+      inset-inline-start: 0;
+      inset-block-start: calc(100% + var(--space-xs));
+    }
+    :where([data-slot="logo-proportion-tester-panel"]) {
+      min-inline-size: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      row-gap: var(--space-m);
+      column-gap: 9%;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-panel"]
+        > :not([data-slot="logo-proportion-tester-field"])
+    ) {
+      grid-column: 1 / -1;
+    }
+    :where([data-slot="logo-proportion-tester-presets"]) {
+      font-size: var(--text-caption);
+      gap: var(--space-xs);
+      margin-block-start: var(--space-s);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="available"]
+        [data-slot="logo-proportion-tester-presets"]
+    ) {
+      container-type: inline-size;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-presets"]
+    ) {
+      position: relative;
+      isolation: isolate;
+      margin-block-start: var(--space-2xs);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-bubble"],
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-preset"]
+    ) {
+      padding: var(--space-2xs) var(--space-xs);
+      border-radius: min(var(--radius-md), 12px);
+      white-space: nowrap;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-preset"]
+    ) {
+      position: absolute;
+      background: var(--background);
+      box-shadow: inset 0 0 0 var(--rule) var(--border);
+      color: var(--muted-foreground);
+      cursor: pointer;
+      transition:
+        background-color 150ms,
+        color 150ms;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-preset"][aria-pressed="true"]
+    ) {
+      z-index: 1;
+      background: var(--muted);
+      color: var(--foreground);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-preset"]:is(:hover, :active)
+    ) {
+      z-index: 2;
+      color: var(--foreground);
+    }
+    :where(
+      [data-slot="logo-proportion-tester-field"][data-field="artwork"]
+        [data-slot="logo-proportion-tester-preset"]:focus-visible
+    ) {
+      z-index: 3;
+    }
+    :where([data-slot="logo-proportion-tester-percentage"]) {
+      display: block;
+      inline-size: fit-content;
+      margin-inline-start: auto;
+      font-size: var(--text-caption);
+      font-weight: var(--text-title-3--font-weight);
+    }
+    :where([data-slot="logo-proportion-tester-lock"]) {
+      justify-self: start;
+      cursor: pointer;
+      font-size: var(--text-body);
+      gap: var(--space-xs);
+    }
+    :where([data-slot="logo-proportion-tester-lock"] input) {
+      accent-color: var(--foreground);
+    }
+    @container logo-proportion-tester (max-width:38rem) {
+      :where([data-slot="logo-proportion-tester-panel"]) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    :where([data-slot="logo-proportion-tester-width"]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-s);
+      font-size: var(--text-body);
+      font-weight: var(--text-title-3--font-weight);
+    }
+    :where([data-slot="logo-proportion-tester-entry"]) {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-2xs);
+      border-block-end: var(--rule) solid var(--border);
+      padding-block: var(--space-2xs);
+    }
+    :where([data-slot="logo-proportion-tester-unit"]) {
+      color: var(--muted-foreground);
+    }
+    :where([data-slot="logo-proportion-tester-entry"]:focus-within) {
+      border-color: var(--foreground);
+    }
+    :where([data-slot="logo-proportion-tester-number"]) {
+      inline-size: 5ch;
+      text-align: end;
+      font-size: inherit;
+      color: var(--foreground);
+      appearance: textfield;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-number"]
+    )::-webkit-inner-spin-button,
+    :where(
+      [data-slot="logo-proportion-tester-number"]
+    )::-webkit-outer-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+    :where([data-slot="logo-proportion-tester-range"]) {
+      position: relative;
+      container-type: inline-size;
+      isolation: isolate;
+      margin-block-start: var(--space-m);
+      margin-block-end: var(--space-xs);
+      cursor: ew-resize;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-range"] [data-slot="slider-control"]
+    ) {
+      block-size: var(--space-l);
+    }
+    :where([data-slot="logo-proportion-tester-tick"]) {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: calc(50% + var(--space-s));
+      transform: translate(-50%, -50%);
+      inline-size: calc(2 * var(--snap-radius));
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    :where([data-slot="logo-proportion-tester-tick"]:focus-visible) {
+      outline-offset: -2px;
+    }
+    :where([data-slot="logo-proportion-tester-tick"])::before {
+      content: "";
+      inline-size: var(--space-2xs);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--muted-foreground);
+      opacity: 0.55;
+    }
+    :where(
+      [data-slot="logo-proportion-tester-tick"]:is(
+        [aria-pressed="true"],
+        :hover,
+        :focus-visible
+      )
+    )::before {
+      background: var(--primary);
+      opacity: 1;
+    }
+    :where([data-slot="logo-proportion-tester-tick"]:dir(rtl)) {
+      transform: translate(50%, -50%);
+    }
+    :where([data-slot="logo-proportion-tester-bubble"]) {
+      display: none;
+      position: absolute;
+      bottom: 100%;
+      transform: translateX(-50%);
+      background: var(--foreground);
+      color: var(--background);
+      font-size: var(--text-caption);
+      pointer-events: none;
+    }
+    :where([data-dragging] ~ [data-slot="logo-proportion-tester-bubble"]) {
+      display: block;
+    }
+    :where([data-slot="logo-proportion-tester-feedback"]) {
+      inset-inline: calc(var(--space-xl) + var(--space-xs));
+      line-height: var(--text-caption--line-height);
+      align-content: center;
+    }
+  }
+</style>

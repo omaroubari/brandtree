@@ -38,12 +38,3 @@ export function selectTypeStyles(brand: BrandConfig, only?: string[]) {
       })
     : brand.typography.scale;
 }
-
-/** The demonstration sizes used by both logo-scaling renderers. */
-export const defaultLogoSizes = [
-  { width: "18rem", label: "288 px / 49 mm" },
-  { width: "11.25rem", label: "180 px / 30 mm" },
-  { width: "9rem", label: "144 px / 24 mm" },
-  { width: "4.5rem", label: "72 px / 12 mm" },
-  { width: "2.25rem", label: "36 px / 6 mm" },
-];

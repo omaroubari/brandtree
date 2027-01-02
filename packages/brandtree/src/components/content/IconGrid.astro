@@ -1,25 +1,37 @@
 ---
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+import type { BrandtreeBaseComponentProps } from "../base-props";
+import Badge from "../ui/Badge.astro";
+
+interface Props extends HTMLAttributes<"div"> {
+  ui?: BrandtreeBaseComponentProps["ui"];
   /** Explicit named SVG data supplied by the author. */
   icons: Array<{ name: string; svg: string }>;
   /** Restrict and order by names in the supplied icon set. */
   only?: string[];
-  /** Grid the icons are drawn on, shown as an overlay on the first tile. */
+  /** Grid the icons are drawn on, shown in the gallery footer. */
   unit?: number;
-  /** Version label printed under each icon. */
+  /** Version label printed once below the gallery. */
   version?: string;
+  /** Show the shared metadata below the gallery. */
+  footer?: boolean;
   cols?: number;
-  class?: string;
 }
 
 const {
+  brand: _brand,
+  ui,
   icons: suppliedIcons,
   only,
-  unit = 24,
+  unit,
   version = "v1.0",
+  footer = true,
   cols = 4,
   class: className,
-} = Astro.props;
+  "class:list": classList,
+  style,
+  ...attributes
+} = Astro.props as Props & Partial<BrandtreeBaseComponentProps>;
 
 const all = [...suppliedIcons].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -34,91 +46,113 @@ const icons = only
     })
   : all;
 
-const label = (name: string) =>
-  name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
+const columns = Number.isInteger(cols) && cols > 0 ? cols : 4;
+const showUnit = unit !== undefined && Number.isInteger(unit) && unit > 0;
+const gridStyle =
+  typeof style === "string"
+    ? `--icon-grid-cols: ${columns}; ${style}`
+    : { "--icon-grid-cols": columns, ...style };
 ---
 
 <div
-  class:list={["icons", "escape", className]}
-  style={`--cols: ${cols}; --unit: ${unit};`}>
+  {...attributes}
+  data-slot="icon-grid"
+  class:list={[className, classList]}
+  style={gridStyle}>
   {
-    icons.map((icon, i) => (
-      <figure class="icons__item">
-        <div class:list={["icons__field", i === 0 && "icons__field--gridded"]}>
-          <span class="icons__art" set:html={icon.svg} />
+    icons.length > 0 && (
+      <>
+        <div data-slot="icon-grid-tiles">
+          {icons.map((icon) => (
+            <figure data-slot="icon-grid-item">
+              <span
+                data-slot="icon-grid-art"
+                aria-hidden="true"
+                set:html={icon.svg}
+              />
+              <figcaption data-slot="icon-grid-caption" class="caption">
+                <bdi data-slot="icon-grid-key">{icon.name}</bdi>
+              </figcaption>
+            </figure>
+          ))}
         </div>
-        <figcaption class="caption icons__caption">
-          <span class="icons__name">{label(icon.name)}</span>
-          <span class="icons__version mono">{version}</span>
-        </figcaption>
-      </figure>
-    ))
+        {footer && (ui || showUnit || version) && (
+          <div data-slot="icon-grid-details" class="caption">
+            {ui && (
+              <span data-slot="icon-grid-count">
+                {icons.length}{" "}
+                {icons.length === 1 ? ui.content.icon : ui.content.icons}
+              </span>
+            )}
+            {showUnit && (
+              <span data-slot="icon-grid-unit">
+                <bdi>
+                  {unit} × {unit}
+                </bdi>
+              </span>
+            )}
+            {version && <Badge data-slot="icon-grid-version">{version}</Badge>}
+          </div>
+        )}
+      </>
+    )
   }
 </div>
 
 <style>
-  .icons {
-    display: grid;
-    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-    gap: var(--space-m);
-  }
-
-  @media (max-width: 47.999rem) {
-    .icons {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @layer components {
+    :where([data-slot="icon-grid"]) {
+      container-type: inline-size;
     }
-  }
 
-  .icons__item {
-    margin: 0;
-    display: grid;
-    gap: var(--space-xs);
-    min-width: 0;
-  }
+    :where([data-slot="icon-grid-tiles"]) {
+      display: grid;
+      grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, max(5rem, 100% / var(--icon-grid-cols))), 1fr)
+      );
+      row-gap: var(--space-l);
+      padding-block: var(--space-l);
+    }
 
-  .icons__field {
-    position: relative;
-    aspect-ratio: 1;
-    border: var(--rule) solid var(--border);
-    display: grid;
-    place-items: center;
-    padding: 22%;
-  }
+    :where([data-slot="icon-grid-item"]) {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: var(--space-s);
+      min-width: 0;
+      margin: 0;
+    }
 
-  /* The first tile shows the pixel grid the set is drawn on. */
-  .icons__field--gridded::before {
-    content: "";
-    position: absolute;
-    inset: 22%;
-    background-image:
-      linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-    background-size:
-      calc(100% / var(--unit)) calc(100% / var(--unit)),
-      calc(100% / var(--unit)) calc(100% / var(--unit));
-    background-repeat: repeat;
-    opacity: 0.7;
-  }
+    :where([data-slot="icon-grid-art"]) {
+      display: grid;
+      place-items: center;
+      width: min(100%, clamp(2.125rem, 6cqi, 2.75rem));
+      aspect-ratio: 1;
+      color: var(--foreground);
+    }
 
-  .icons__art {
-    display: block;
-    width: 100%;
-    position: relative;
-  }
+    :where([data-slot="icon-grid-art"]) :global(svg) {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
 
-  .icons__art :global(svg) {
-    width: 100%;
-    height: auto;
-    color: var(--foreground);
-  }
+    :where([data-slot="icon-grid-caption"]) {
+      color: var(--muted-foreground);
+      text-align: center;
+      overflow-wrap: anywhere;
+      padding-inline: calc(var(--space-xs) / 2);
+    }
 
-  .icons__caption {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-xs);
-  }
-
-  .icons__name {
-    color: var(--foreground);
+    :where([data-slot="icon-grid-details"]) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      color: var(--muted-foreground);
+      overflow-wrap: anywhere;
+    }
   }
 </style>

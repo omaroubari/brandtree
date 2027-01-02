@@ -1,158 +1,345 @@
 ---
+import type { HTMLAttributes } from "astro/types";
 import type { BrandConfig } from "../../brand/schema";
-import {
-  colorCss,
-  contrastGrade,
-  contrastRatio,
-  resolveColor,
-} from "../../brand/tokens";
+import { colorToHex, contrastRatio, resolveColor } from "../../brand/tokens";
+import { resolveIcon } from "../../core/icons";
 import type { UIStrings } from "../../core/i18n-ui";
 
-interface Props {
+interface Props extends HTMLAttributes<"div"> {
   brand: BrandConfig;
   ui: UIStrings;
   /** Restrict the matrix to these palette ids. */
   only?: string[];
-  /** Ratio for normal body text. WCAG AA is 4.5. */
+  /** Minimum ratio to highlight, independent of text size. */
   threshold?: number;
-  class?: string;
 }
 
-const { brand, ui, only, threshold = 4.5, class: className } = Astro.props;
+const {
+  brand,
+  ui,
+  only,
+  threshold = 4.5,
+  class: className,
+  ...attrs
+} = Astro.props;
+const {
+  matrixCaption: caption,
+  matrixText: text,
+  matrixSurface: surface,
+  matrixSample: sample,
+  matrixCutoff: cutoff,
+  matrixMeets: meets,
+  matrixBelow: below,
+  matrixEmpty: empty,
+  sameColorNoContrast,
+} = ui.color;
 
-const colors = only
-  ? brand.colors.swatches.filter((c) => only.includes(c.id))
-  : brand.colors.swatches;
+// Keep each swatch name isolated even when its direction differs from the label.
+const [beforeText, afterText] = text.split("{color}");
+const [beforeSurface, afterSurface] = surface.split("{color}");
+const black = resolveColor(brand, "black");
+const white = resolveColor(brand, "white");
+const minus = resolveIcon("minus")!;
+const indicators = {
+  meets: { label: meets, icon: resolveIcon("check-circle-fill")! },
+  below: { label: below, icon: resolveIcon("x-bold")! },
+};
 
+const colors = brand.colors.swatches
+  .filter(({ id }) => !only || only.includes(id))
+  .map((swatch) => {
+    const value = resolveColor(brand, swatch.color).value;
+    const marker =
+      contrastRatio(value, black.value) >= contrastRatio(value, white.value)
+        ? black.css
+        : white.css;
+    return { ...swatch, value, hex: colorToHex(value), marker };
+  });
 const rows = colors.map((fg) => ({
   fg,
   cells: colors.map((bg) => {
-    const foreground = resolveColor(brand, fg.color);
-    const background = resolveColor(brand, bg.color);
-    const ratio = contrastRatio(foreground.value, background.value);
+    const ratio = contrastRatio(fg.value, bg.value);
+    const result = ratio >= threshold ? "meets" : "below";
     return {
       bg,
-      foreground,
-      background,
       ratio,
-      grade: contrastGrade(ratio),
-      passes: ratio >= threshold,
-      // A colour on itself would print invisibly; say so instead.
-      same: bg.color === fg.color,
+      result,
+      ...indicators[result],
+      same: fg.hex === bg.hex,
     };
   }),
 }));
 ---
 
-<div class:list={["matrix-wrap", "bleed", "escape", className]}>
-  <table class="matrix">
-    <caption class="visually-hidden">
-      {ui.color.textOn} — WCAG contrast ratios for every pairing in the palette.
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col"><span class="label">{ui.color.textOn} →</span></th>
-        {
-          colors.map((c) => (
-            <th scope="col" class="label matrix__head">
-              {c.name}
-            </th>
-          ))
-        }
-      </tr>
-    </thead>
-    <tbody>
-      {
-        rows.map((row) => (
-          <tr>
-            <th scope="row" class="label matrix__head matrix__head--row">
-              {row.fg.name}
-            </th>
-            {row.cells.map((cell) =>
-              cell.same ? (
-                <td class="matrix__cell matrix__cell--same">
-                  <span class="matrix__ratio mono" aria-hidden="true">
-                    —
-                  </span>
-                  <span class="visually-hidden">
-                    {ui.color.sameColorNoContrast}
-                  </span>
-                </td>
-              ) : (
-                <td
-                  class:list={[
-                    "matrix__cell",
-                    !cell.passes && "matrix__cell--fail",
-                  ]}
-                  style={`background: ${colorCss(cell.background.value)}; color: ${colorCss(cell.foreground.value)};`}>
-                  <span class="matrix__ratio mono">
-                    {cell.ratio.toFixed(2)}
-                  </span>
-                  <span class="matrix__grade mono">{cell.grade}</span>
-                </td>
-              ),
-            )}
-          </tr>
-        ))
-      }
-    </tbody>
-  </table>
+<div {...attrs} data-slot="contrast-matrix" class:list={["escape", className]}>
+  {
+    colors.length ? (
+      <div
+        data-slot="contrast-matrix-scroll"
+        role="region"
+        aria-label={caption}
+        tabindex="0">
+        <table data-slot="contrast-matrix-table">
+          <caption data-slot="contrast-matrix-title" class="visually-hidden">
+            {caption}
+          </caption>
+          <thead>
+            <tr>
+              <td data-slot="contrast-matrix-corner" />
+              {colors.map((color) => (
+                <th scope="col" data-slot="contrast-matrix-axis">
+                  <span
+                    data-slot="contrast-matrix-chip"
+                    class="soft-outline"
+                    style={`--sample: ${color.hex}`}
+                    aria-hidden="true"
+                  />
+                  {beforeSurface}
+                  <bdi>{color.name}</bdi>
+                  {afterSurface}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ fg, cells }) => (
+              <tr>
+                <th
+                  scope="row"
+                  data-slot="contrast-matrix-axis"
+                  data-axis="row">
+                  <span
+                    data-slot="contrast-matrix-chip"
+                    class="soft-outline"
+                    style={`--sample: ${fg.hex}`}
+                    aria-hidden="true"
+                  />
+                  {beforeText}
+                  <bdi>{fg.name}</bdi>
+                  {afterText}
+                </th>
+                {cells.map(({ bg, ratio, result, icon, label, same }) => (
+                  <td data-slot="contrast-matrix-cell">
+                    <div
+                      data-slot="contrast-matrix-sample"
+                      class="soft-outline"
+                      data-same={same || undefined}
+                      style={`--sample-bg: ${bg.hex}; --sample-fg: ${fg.hex}`}
+                      aria-hidden="true">
+                      <svg
+                        data-slot="contrast-matrix-status"
+                        data-result={result}
+                        color={bg.marker}
+                        width="16"
+                        height="16"
+                        viewBox={icon.viewBox}
+                        aria-hidden="true"
+                        focusable="false"
+                        set:html={icon.body}
+                      />
+                      {same ? (
+                        <svg
+                          width="24"
+                          height="24"
+                          color={bg.marker}
+                          viewBox={minus.viewBox}
+                          focusable="false"
+                          set:html={minus.body}
+                        />
+                      ) : (
+                        <bdi>{sample}</bdi>
+                      )}
+                    </div>
+                    <div data-slot="contrast-matrix-reading">
+                      <bdi dir="ltr" class="mono">
+                        {ratio.toFixed(2)}:1
+                      </bdi>
+                      <span class="visually-hidden">
+                        {label}
+                        {same ? `. ${sameColorNoContrast}` : ""}
+                      </span>
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div data-slot="contrast-matrix-key">{empty}</div>
+    )
+  }
+  {
+    colors.length > 0 && (
+      <div data-slot="contrast-matrix-footer">
+        <span data-slot="contrast-matrix-key">
+          {cutoff} <bdi dir="ltr">{threshold}:1</bdi>
+        </span>
+        <div data-slot="contrast-matrix-legend">
+          {Object.entries(indicators).map(([result, { icon, label }]) => (
+            <span>
+              <svg
+                data-slot="contrast-matrix-status"
+                data-result={result}
+                width="16"
+                height="16"
+                viewBox={icon.viewBox}
+                aria-hidden="true"
+                focusable="false"
+                set:html={icon.body}
+              />
+              {label}
+            </span>
+          ))}
+        </div>
+      </div>
+    )
+  }
 </div>
 
 <style>
-  .matrix-wrap {
-    border: var(--rule) solid var(--border);
-    contain: layout;
-  }
+  @layer components {
+    :where([data-slot="contrast-matrix"]) {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      contain: layout;
+      background: var(--background);
+      color: var(--foreground);
+    }
 
-  .matrix {
-    border-collapse: collapse;
-    width: 100%;
-    min-width: 34rem;
-  }
+    :where(
+      [data-slot="contrast-matrix-footer"],
+      [data-slot="contrast-matrix-legend"]
+    ) {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs) var(--space-m);
+      flex-wrap: wrap;
+    }
 
-  .matrix__head {
-    padding: var(--space-xs) var(--space-s);
-    text-align: start;
-    vertical-align: bottom;
-    white-space: nowrap;
-    font-weight: var(--text-label--font-weight);
-  }
+    :where([data-slot="contrast-matrix-footer"]) {
+      justify-content: space-between;
+      padding-block: var(--space-s);
+      color: var(--muted-foreground);
+      font-size: var(--text-body);
+      overflow-wrap: anywhere;
+    }
 
-  .matrix__head--row {
-    border-inline-end: var(--rule) solid var(--border);
-  }
+    :where([data-slot="contrast-matrix-key"]) {
+      color: var(--muted-foreground);
+      font-size: var(--text-body);
+    }
 
-  .matrix__cell {
-    padding: var(--space-s);
-    text-align: start;
-    vertical-align: top;
-    min-width: 5.5rem;
-    line-height: var(--text-body--line-height);
-  }
+    :where([data-slot="contrast-matrix-key"]) :where(bdi) {
+      white-space: nowrap;
+    }
 
-  .matrix__ratio {
-    display: block;
-  }
+    :where([data-slot="contrast-matrix-scroll"]) {
+      max-inline-size: 100%;
+      overflow: auto;
+      overscroll-behavior-inline: contain;
+    }
 
-  .matrix__grade {
-    display: block;
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    font-weight: var(--text-label--font-weight);
-    text-transform: uppercase;
-    opacity: 0.75;
-  }
+    :where([data-slot="contrast-matrix-scroll"]):focus-visible {
+      outline: 2px solid var(--foreground);
+      outline-offset: -2px;
+    }
 
-  /* A failing pair is struck through, so it reads as unusable even where the
-	   ratio itself is illegible — which is exactly the point. */
-  .matrix__cell--fail .matrix__ratio {
-    text-decoration: line-through;
-  }
+    :where([data-slot="contrast-matrix-table"]) {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
 
-  .matrix__cell--same {
-    color: var(--muted-foreground);
-    background: none;
+    :where([data-slot="contrast-matrix-table"]) :where(th, td) {
+      vertical-align: middle;
+    }
+
+    :where([data-slot="contrast-matrix-table"])
+      :where(th:not(:last-child), td:not(:last-child)) {
+      padding-inline-end: var(--space-m);
+    }
+
+    :where([data-slot="contrast-matrix-corner"]),
+    :where([data-slot="contrast-matrix-axis"]) {
+      padding-block: var(--space-s);
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      font-weight: var(--font-weight-medium);
+      overflow-wrap: anywhere;
+      background: var(--background);
+    }
+
+    :where([data-slot="contrast-matrix-corner"]),
+    :where([data-slot="contrast-matrix-axis"][data-axis="row"]) {
+      text-align: start;
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      width: 8rem;
+      min-width: 7.25rem;
+    }
+
+    :where([data-slot="contrast-matrix-axis"]:not([data-axis="row"])) {
+      text-align: center;
+    }
+
+    :where([data-slot="contrast-matrix-chip"]) {
+      display: inline-block;
+      width: 0.65rem;
+      height: 0.65rem;
+      margin-inline-end: 0.35em;
+      background: var(--sample);
+      border-radius: 50%;
+    }
+
+    :where([data-slot="contrast-matrix-cell"]) {
+      min-width: 8rem;
+      padding-block: var(--space-xs) var(--space-m);
+      padding-inline-start: 0;
+    }
+
+    :where([data-slot="contrast-matrix-sample"]) {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: clamp(5rem, 8vw, 7rem);
+      border-radius: var(--space-xs);
+      background: var(--sample-bg);
+      color: var(--sample-fg);
+      font-size: var(--text-display-3);
+      font-weight: var(--text-label--font-weight);
+    }
+
+    :where([data-slot="contrast-matrix-sample"])
+      :where([data-slot="contrast-matrix-status"]) {
+      position: absolute;
+      inset-block-start: var(--space-xs);
+      inset-inline-end: var(--space-xs);
+    }
+
+    :where([data-slot="contrast-matrix-sample"][data-same])
+      :where(svg:not([data-slot])) {
+      transform: rotate(-45deg);
+    }
+
+    :where([data-slot="contrast-matrix-reading"]) {
+      color: var(--muted-foreground);
+      text-align: center;
+      padding-block-start: var(--space-xs);
+      font-size: var(--text-body);
+      white-space: nowrap;
+    }
+
+    :where([data-slot="contrast-matrix-status"]) {
+      flex: none;
+    }
+
+    :where([data-slot="contrast-matrix-legend"]) > :where(span) {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+    }
   }
 </style>

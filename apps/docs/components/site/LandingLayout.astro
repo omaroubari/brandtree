@@ -1,0 +1,74 @@
+---
+import data from "blume:data";
+import "blume:theme";
+import Favicon from "blume/components/layout/Favicon.astro";
+import LandingHeader from "./LandingHeader.astro";
+import Fonts from "blume/components/layout/Fonts.astro";
+import { THEME_INIT_SCRIPT } from "blume/components/layout/head-scripts.ts";
+
+interface Props {
+  title: string;
+  description: string;
+  defaultTheme?: "light" | "dark" | "system";
+}
+
+const {
+  title,
+  description,
+  defaultTheme = data.config.theme.mode,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth motion-reduce:scroll-auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <title>{title}</title>
+    <Favicon favicon={data.config.favicon} appleIcon={data.config.appleIcon} />
+    <Fonts cssVars={data.fontCssVars} />
+    <script is:inline data-mode={defaultTheme} set:html={THEME_INIT_SCRIPT} />
+  </head>
+  <body
+    id="top"
+    class="bg-background text-foreground min-w-80 px-4 font-sans md:px-6">
+    <a class="skip" href="#main">Skip to content</a>
+    <LandingHeader
+      site={{ title: data.config.title }}
+      logo={data.config.logo}
+    />
+    <slot />
+    <footer
+      class="text-muted-foreground flex min-h-24 items-center justify-between text-sm">
+      <slot name="footer" />
+      <a
+        class="text-muted-foreground hover:text-foreground ms-auto font-medium transition-colors"
+        href="#top">
+        Back to top <span aria-hidden="true">↑</span>
+      </a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    transform: translateY(-200%);
+    background: var(--blume-background);
+    color: var(--blume-foreground);
+    padding: 0.5rem;
+    z-index: 1;
+  }
+  .skip:focus {
+    transform: none;
+  }
+</style>

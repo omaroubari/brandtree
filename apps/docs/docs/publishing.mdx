@@ -20,7 +20,7 @@ URLs. Do not ship the example brand's URL or a localhost address.
 Use `basePath` only when intentionally mounting the guidelines at a route such
 as `/guidelines`. It changes generated routes; it is not an Astro deployment
 `base` option and does not rewrite every hand-authored URL. See
-[navigation](/navigation) and test your actual host's path arrangement.
+[navigation](/docs/navigation) and test your actual host's path arrangement.
 
 Replace sample artwork and photography, confirm font/image licenses, and add the
 final download files to `public/`. Check that download URLs point to actual files;
@@ -33,10 +33,9 @@ authentication if they require private access.
 
 ## Build a reviewed release
 
-Follow [Validation](/validation) to run strict checking, build, and inspect the
+Follow [Validation](/docs/validation) to run strict checking, build, and inspect the
 static output. Run `pnpm build` using the script created by init, or invoke
-`pnpm brandtree build` directly. Stop development before building because it
-shares the generated runtime.
+`pnpm brandtree build` directly. You can leave dev running during the build.
 
 Upload the contents of your project’s `dist/`. The
 `.brandtree/` directory contains generated source, not the release artifact.

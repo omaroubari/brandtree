@@ -25,13 +25,13 @@ project dependencies, `pnpm brandtree …` runs the version recorded by that pro
 
 ## Available commands
 
-| Command      | Result                                                                           |
-| ------------ | -------------------------------------------------------------------------------- |
-| `init [dir]` | Create missing starter files in the target directory and print next steps.       |
-| `dev`        | Scan authored inputs, generate `.brandtree/`, start Astro, and watch changes.    |
-| `check`      | Prepare a runtime, run Astro sync, and type-check once; leave `dist/` unchanged. |
-| `build`      | Prepare `.brandtree/` and build a static website into `dist/`.                   |
-| `preview`    | Serve the existing production output through the generated Astro app.            |
+| Command      | Result                                                                            |
+| ------------ | --------------------------------------------------------------------------------- |
+| `init [dir]` | Create missing starter files in the target directory and print next steps.        |
+| `dev`        | Scan authored inputs, generate `.brandtree/dev/`, start Astro, and watch changes. |
+| `check`      | Scan inputs and type-check using current dev files or an independent runtime.     |
+| `build`      | Prepare `.brandtree/build/` and build a static website into `dist/`.              |
+| `preview`    | Serve the existing production output through the generated Astro app.             |
 
 `deploy`, `doctor`, and translation commands are not implemented
 Brandtree subcommands. Blume's docs-app commands are a separate CLI and are not
@@ -65,7 +65,7 @@ pnpm dlx brandtree init my-brand --yes --title Acme --package-manager pnpm
 
 If Brandtree is already installed in your project, use
 `pnpm brandtree init my-brand` to run that installed version.
-[Quickstart](/quickstart) walks through installation and the first page.
+[Quickstart](/docs/quickstart) walks through installation and the first page.
 
 | Argument or option  | Behavior                                                                                                                                      |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ Init creates a minimal `brandtree.config.ts`, three numbered pages in `content/`
 placeholder logo SVGs in `public/brand/`, a favicon, and a `package.json` when
 absent. The new manifest includes `dev`, `build`, `check`, and `preview` scripts.
 The starter uses system fonts and has no locale folders. Configure additional
-languages later with [Localization](/localization).
+languages later with [Localization](/docs/localization).
 
 Existing files are skipped. An existing supported config is preserved even when
 it uses another extension. Init appends missing `node_modules/`, `.brandtree/`,
@@ -91,7 +91,7 @@ config. With a new manifest it prints install/dev script commands. With an
 existing manifest it prints commands to add Brandtree and invoke its CLI directly.
 
 Init does not install dependencies, start a server, or initialize Git. Review
-its output, install dependencies, then run from the target project directory. [Project structure](/project-structure) explains ownership.
+its output, install dependencies, then run from the target project directory. [Project structure](/docs/project-structure) explains ownership.
 
 ## Development options
 
@@ -103,7 +103,6 @@ its output, install dependencies, then run from the target project directory. [P
 | `--open`              | Open the site in your browser.                                                    |
 | `--debug`             | Enable verbose Astro/Vite logging.                                                |
 | `--strict`            | Abort initial preparation when error diagnostics exist. Warnings remain nonfatal. |
-| `--preview`           | Include draft content explicitly. Development mode already retains drafts.        |
 
 Read the actual listening URL printed by Astro: another service can occupy the
 requested port. Stop with Ctrl+C or SIGTERM, so the watcher, server, and lock
@@ -130,37 +129,51 @@ Use the existing server or stop it before starting another. A later invocation
 replaces a stale lock after its process has exited. Never delete an active lock
 to force two servers to share a generated runtime.
 
-Other commands do not acquire this lock. Stop dev before an ordinary `check` or
-`build`; use isolated checking when you need to keep dev running.
-
 ## Check options and failure behavior
 
-```sh
-pnpm brandtree check --strict --isolated
-pnpm brandtree check --strict --isolated --preview
-```
+Run `pnpm brandtree check` to scan the project, including drafts, and check
+types. Both flags are optional and work independently.
 
-| Option       | Behavior                                                                            |
-| ------------ | ----------------------------------------------------------------------------------- |
-| `--strict`   | Fail during preparation on error diagnostics, including invalid frontmatter values. |
-| `--preview`  | Include drafts in the graph and generated content being checked.                    |
-| `--isolated` | Generate and sync `.brandtree-verify/` instead of touching `.brandtree/`.           |
+| Command                               | When to use it                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `brandtree check`                     | Check your work while editing. Recoverable content errors can leave a page out of the result. |
+| `brandtree check --strict`            | Fail on content errors before type-checking. Use this before publishing.                      |
+| `brandtree check --isolated`          | Generate an independent app and run Astro sync even if dev is ready.                          |
+| `brandtree check --strict --isolated` | Run a strict check from freshly generated files while keeping dev open.                       |
+
+### What makes a check fail?
+
+Suppose a page has `draft: "yes"` in its frontmatter. Brandtree expects a
+boolean, so it reports `BRANDTREE_FRONTMATTER_INVALID` and counts the page
+as dropped. Plain `check` can still exit successfully if the remaining checks
+pass. With `--strict`, the command exits with code 1 before type-checking.
+Use `draft: true` to keep the page visible in dev and out of the production build.
+
+Type errors, malformed YAML, invalid configuration, and unsafe source paths
+fail either way. Warnings alone never fail a check. The `build` command has
+no strict option, so run [strict checking before a release](/docs/validation).
+
+### How check uses a running dev server
+
+You can leave dev running during checks and builds. Every check scans your
+source files. When the scan matches the current dev app, check reads its
+generated files and Astro types without writing to `.brandtree/dev/`.
+
+Check waits up to one second for a pending dev update. If dev is unavailable,
+regeneration fails, or the files are missing or out of date, check prepares
+`.brandtree/check/` independently. If dev regenerates during type-checking,
+check discards the first result and reruns independently.
+
+CI uses the independent path automatically. Pass `--strict` in CI if
+recoverable content errors should fail the job.
+
+### Which files are type-checked?
 
 Checking selects one TypeScript project. If your project has `tsconfig.json`,
 that controls compiler settings and file coverage. Otherwise Brandtree uses its
 generated tsconfig, which covers the runtime and authored Astro, React, and
 TypeScript files. The configs are not merged. Content scanning still runs even
 when a file is outside your tsconfig's `include` list.
-
-Type errors fail checking. Valid YAML containing an invalid frontmatter value
-produces `BRANDTREE_FRONTMATTER_INVALID` and a dropped-page count. Without
-`--strict`, preparation can continue with that page omitted; with `--strict`,
-it fails before generating the runtime. Malformed YAML, invalid configuration,
-and unsafe source paths always fail. Warnings alone do not fail strict checking.
-
-Use strict checking as a release gate: a green build can otherwise hide a page
-that was dropped. The `build` command has no implemented strict or preview
-options. Check strictly first, then build normally.
 
 ## Preview options
 
@@ -171,15 +184,14 @@ pnpm brandtree preview --port 4322
 ```
 
 Preview accepts `--host [address]`, `--port` (1–65535, default 4321), and
-`--open`. It serves existing root-level `dist/` through `.brandtree/` without
+`--open`. It serves existing root-level `dist/` through `.brandtree/build/` without
 regenerating or rebuilding. Source and public-file changes need another build.
 Stop with Ctrl+C or SIGTERM.
 
-Both the generated `.brandtree/astro.config.mjs` and nonempty `dist/` output must
+Both the generated `.brandtree/build/astro.config.mjs` and nonempty `dist/` output must
 exist. Otherwise the command exits nonzero with
-``No build found. Run `brandtree build` first.`` The `preview` command is separate
-from the `--preview` flag used to include drafts during dev or checking.
+``No build found. Run `brandtree build` first.`` Preview serves only the pages included in the build.
 
 ## Related guides
 
-See [Validation](/validation) for a release workflow and [Troubleshooting](/troubleshooting) for common fixes.
+See [Validation](/docs/validation) for a release workflow and [Troubleshooting](/docs/troubleshooting) for common fixes.

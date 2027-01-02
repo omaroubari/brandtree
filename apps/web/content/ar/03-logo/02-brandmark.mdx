@@ -13,19 +13,26 @@ description: المونوغرام والشبكة المرجعية للاستخد
 
 <Grid cols={2}>
 
-<Panel bg="white" ratio="4 / 3">
-  <Logo mark="brandmark" on="light" width="7rem" />
-</Panel>
+<Figure>
+  <Panel ratio="4 / 3" style={{ background: "var(--color-white)" }}>
+    <Logo src="brandmark" on="light" style={{ width: "7rem" }} />
+  </Panel>
+</Figure>
 
-<Panel bg="black" ratio="4 / 3">
-  <Logo mark="brandmark" on="dark" width="7rem" />
-</Panel>
+<Figure>
+  <Panel ratio="4 / 3" style={{ background: "var(--color-black)" }}>
+    <Logo src="brandmark" on="dark" style={{ width: "7rem" }} />
+  </Panel>
+</Figure>
 
 </Grid>
 
-### الشبكة
+### الشبكة المرجعية
 
-بُني الرمز على شبكة مرجعية كي تحافظ نسبه ومحاذاته على سلامته في كل تطبيق.
-أعد إنتاجه من العمل الفني المرفق — ولا تعِد رسمه أبداً.
-
-<ConstructionGrid mark="brandmark" cols={10} rows={10} />
+<ConstructionGrid
+  mark="brandmark"
+  cols={10}
+  rows={10}
+  guides={{ centerlines: true, markers: true }}
+  caption="الشبكة مرجع بصري فقط. استخدم ملف الرمز المرفق بنسبه الأصلية، ولا تمدّده أو تعِد رسمه."
+/>

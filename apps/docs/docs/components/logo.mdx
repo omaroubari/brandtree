@@ -1,6 +1,6 @@
 ---
 title: Logo
-description: Display approved logo artwork that follows the page theme.
+description: Render a configured logo or a custom image on a chosen surface.
 sidebar:
   order: 8
 ---
@@ -8,14 +8,14 @@ sidebar:
 import previewCode from "../../snippets/logo.mdx?raw";
 import example0 from "../../snippets/logo-brandmark.mdx?raw";
 import example1 from "../../snippets/logo-background.mdx?raw";
-import example2 from "../../snippets/logo-tint.mdx?raw";
+import example2 from "../../snippets/logo-custom.mdx?raw";
 
 <ComponentPreview path="logo" code={previewCode} />
 
 ## Usage
 
 Render the current brand’s logotype. Configure artwork, aspect ratios,
-and alternative text in [Logos](/logos).
+and alternative text in [Logos](/docs/logos).
 
 ```mdx
 <Logo />
@@ -25,36 +25,28 @@ and alternative text in [Logos](/logos).
 
 ### Show the brandmark
 
-Select `brandmark` for the symbol alone. Use `width` to size either mark; its height follows the configured aspect ratio.
+Use `src="brandmark"` for the symbol. Native `width` and `height` specify
+pixel dimensions. Use CSS for relative sizes such as `style={{ width: "66%" }}`.
 
 <ComponentPreview path="logo-brandmark" code={example0} />
 
 ### Choose artwork for the background
 
-Set `on="light"` or `on="dark"` to match a fixed panel background. The light and dark panels keep their artwork when you switch the page theme; the automatic example follows it. These neutral shade tokens come from the sample palette; use tokens from your own configuration.
-
-The opening preview uses `on="auto"`, the default, to follow the page theme instead.
+Match `on` to the panel background. Both panels keep their artwork when the
+reader switches themes. The default is `on="light"`.
 
 <ComponentPreview path="logo-background" code={example1} />
 
-### Tint a single-color mark
+### Use a custom source
 
-Use a configured CSS token to recolor a single-color SVG.
+Pass a path or URL and describe the image with `alt`. Custom sources use the
+same file on every surface. The example uses an SVG from the docs site.
 
-<ComponentPreview path="logo-tint" code={example2} />
+<ComponentPreview path="logo-custom" code={example2} />
 
-## Artwork and theme behavior
-
-`on="auto"` switches between the configured light and dark artwork with the page
-theme, including the system preference when no explicit theme is selected. It
-works without JavaScript. `on="light"` and `on="dark"` choose artwork for a fixed
-background; they do not paint that background.
-
-`tint` takes precedence over `on` and uses the light-background SVG as a mask.
-It replaces all artwork colors with one color, so avoid it for multicolor marks.
-For approved pairings and protected space, see
-[LogoColorways](/components/logo-colorways) and
-[LogoClearspace](/components/logo-clearspace).
+Each Logo renders a single `<img>`. Native attributes such as `loading`,
+`decoding`, `srcset`, `class`, and `style` pass through. Use `alt=""` for decorative
+artwork. See [Logo Colorways](/docs/components/logo-colorways) for approved color pairings.
 
 ## API reference
 
@@ -66,31 +58,23 @@ For approved pairings and protected space, see
       description:
         "Override the resolved brand for this component. Supplied automatically in Brandtree MDX.",
     },
-    mark: {
-      type: '"logotype" | "brandmark"',
-      description: "Which piece of artwork to draw.",
+    src: {
+      type: "string",
       default: '"logotype"',
+      description: "Use logotype, brandmark, or a custom image path or URL.",
     },
     on: {
-      type: '"auto" | "light" | "dark"',
-      description:
-        "Which background the logo sits on. auto follows the page theme; light/dark pin it, for panels with a fixed background.",
-      default: '"auto"',
+      type: '"light" | "dark"',
+      default: '"light"',
+      description: "Background for the configured artwork.",
     },
-    tint: {
+    alt: {
       type: "string",
-      description:
-        "Paint the artwork in an arbitrary colour (any CSS colour or custom property). Uses the SVG as a mask, so it only suits single-colour marks.",
+      description: "Defaults to the configured description or brand and mark name. Custom sources default to the brand name.",
     },
     width: {
-      type: "string",
-      description:
-        "Any CSS width. Height follows from the artwork's aspect ratio.",
-      default: '"12rem"',
-    },
-    class: {
-      type: "string",
-      description: "Additional class on the outer element.",
+      type: "number | string",
+      description: "Native image width in pixels.",
     },
   }}
 />

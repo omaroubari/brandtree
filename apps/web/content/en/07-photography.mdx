@@ -19,11 +19,24 @@ progress — anything that should feel open and unguarded.
 
 Type sits directly on these images in black, so shoot with a quiet area reserved for it.
 
-<PhotoGrid
-  images={[{ src: photo01, span: 2 }, { src: photo02 }, { src: photo03 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
+  <Photo
+    src={photo01}
+    alt="White desk with a monitor, keyboard and stacked notebooks"
+    ratio="4 / 3"
+    data-grid-span="2"
+  />
+  <Photo
+    src={photo02}
+    alt="Wooden watch beside a white keyboard"
+    ratio="4 / 3"
+  />
+  <Photo
+    src={photo03}
+    alt="Silver phone on a pale gray background"
+    ratio="4 / 3"
+  />
+</Grid>
 
 ## Dark style
 
@@ -32,11 +45,20 @@ where the message needs gravity.
 
 Type reverses to white; keep the subject away from the corner the type will occupy.
 
-<PhotoGrid
-  images={[{ src: photo04 }, { src: photo05 }, { src: photo06, span: 2 }]}
-  cols={3}
-  ratio="4 / 3"
-/>
+<Grid cols={3} minItemWidth="14rem" gap="var(--space-s)">
+  <Photo
+    src={photo04}
+    alt="Illuminated laptop against a dark background"
+    ratio="4 / 3"
+  />
+  <Photo src={photo05} alt="Watch on a wrist in low light" ratio="4 / 3" />
+  <Photo
+    src={photo06}
+    alt="White chair and keyboard at a dark wooden desk"
+    ratio="4 / 3"
+    data-grid-span="2"
+  />
+</Grid>
 
 ## Duotone
 

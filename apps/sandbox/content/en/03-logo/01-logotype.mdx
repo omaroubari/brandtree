@@ -1,5 +1,7 @@
 ---
 title: Logotype
+cover:
+  foreground: orange-700
 description: The primary logo artwork and its light and dark applications.
 ---
 
@@ -13,8 +15,8 @@ a single piece of artwork. It is the default in every context where there is roo
 Always place the supplied file. Never re-set the name in the typeface — the logotype
 carries custom spacing that live text will not reproduce.
 
-<Panel brand={props.brand} ratio="16 / 9">
-  <Logo brand={props.brand} mark="logotype" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-white)" }}>
+  <Logo src="logotype" style={{ width: "66%" }} />
 </Panel>
 
 ### On black
@@ -22,6 +24,20 @@ carries custom spacing that live text will not reproduce.
 On dark surfaces the logotype reverses to white. There is no third version — the artwork
 is identical, only the colour changes.
 
-<Panel brand={props.brand} bg="black" ratio="16 / 9">
-  <Logo brand={props.brand} mark="logotype" on="dark" width="66%" />
+<Panel ratio="16 / 9" style={{ background: "var(--color-black)" }}>
+  <Logo src="logotype" on="dark" style={{ width: "66%" }} />
 </Panel>
+
+### Clear space
+
+Leave at least 1X on all four sides of the logotype. Keep text, images and other
+graphics outside this area.
+
+<LogoClearspace
+  units={{
+    X: {
+      size: 34 / props.brand.logo.logotype.aspect,
+      label: "34% of the logotype’s height",
+    },
+  }}
+/>
