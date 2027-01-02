@@ -9,7 +9,7 @@ export function getFontWeightExhibit(
 
   for (const step of typography.scale) {
     // TypeScale renders the text slot and 400 when these fields are absent.
-    if ((step.font ?? "text") !== font) continue;
+    if (typography[step.font ?? "text"] !== typography[font]) continue;
     const weight = step.weight ?? 400;
     const names = styleNames.get(weight) ?? [];
     names.push(step.name);

@@ -45,6 +45,15 @@ describe("getFontWeightExhibit", () => {
     ).toEqual([[], ["Body", "Caption"], []]);
   });
 
+  it("includes text styles when both slots use the same font stack", () => {
+    const shared = { ...typography, text: typography.display };
+    expect(getFontWeightExhibit(shared, "display").rows[1]?.styles).toEqual([
+      "Title",
+      "Body",
+      "Caption",
+    ]);
+  });
+
   it("does not invent a family or a weight for empty configuration", () => {
     const result = getFontWeightExhibit({ ...typography, weights: [] }, "text");
     expect(result).toEqual({ family: undefined, rows: [] });
