@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { Img, staticFile } from "remotion";
 import type { VideoBrand } from "../../../brand/types";
 
+import { SwatchDetails } from "./SwatchDetails";
+
 function Sidebar({
   brand,
   compact = false,
@@ -95,30 +97,20 @@ function Sidebar({
 
 function Swatch({ swatch }: { swatch: VideoBrand["swatches"][number] }) {
   return (
-    <div style={{ flex: 1, minWidth: 0, border: "1px solid var(--line)" }}>
-      <div
-        style={{
-          background: swatch.color,
-          color: swatch.on,
-          height: 118,
-          padding: 20,
-          boxSizing: "border-box",
-          fontSize: 22,
-        }}>
-        {swatch.name}
-      </div>
-      <div
-        style={{
-          padding: "12px 20px",
-          display: "flex",
-          justifyContent: "space-between",
-          fontSize: 16,
-          color: "var(--muted)",
-          borderTop: "1px solid var(--line)",
-        }}>
-        <span>{swatch.color.toUpperCase()}</span>
-        <span aria-hidden="true">▢</span>
-      </div>
+    <div
+      style={{
+        flex: 1,
+        minWidth: 0,
+        background: swatch.color,
+        color: swatch.on,
+        height: 160,
+        padding: 16,
+        boxSizing: "border-box",
+        borderRadius: 16,
+        outline: "1px solid color-mix(in oklab, var(--ink) 8%, transparent)",
+        outlineOffset: -1,
+      }}>
+      <SwatchDetails swatch={swatch} size={0.8} />
     </div>
   );
 }

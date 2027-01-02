@@ -20,6 +20,8 @@ const {
   resolveBrand,
   resolveColor,
   colorCss,
+  colorToHex,
+  colorToRgb,
   contrastRatio,
   contrastGrade,
   resolveUIStrings,
@@ -114,28 +116,34 @@ try {
           colorCss(resolveColor(brand, value).value),
         ]),
       );
-    const swatches = brand.colors.swatches.map((s) => ({
-      name: s.name,
-      category: s.category,
-      color: colorCss(resolveColor(brand, s.color).value),
-      on: colorCss(
-        resolveColor(
-          brand,
-          s.on ??
-            [brand.theme.light.foreground, brand.theme.light.background].sort(
-              (a, b) =>
-                contrastRatio(
-                  resolveColor(brand, s.color).value,
-                  resolveColor(brand, b).value,
-                ) -
-                contrastRatio(
-                  resolveColor(brand, s.color).value,
-                  resolveColor(brand, a).value,
-                ),
-            )[0],
-        ).value,
-      ),
-    }));
+    const ui = resolveUIStrings(source.locale, {
+      defaultLocale: parsed.i18n?.defaultLocale ?? "en",
+    });
+    const black = resolveColor(brand, "black").value;
+    const white = resolveColor(brand, "white").value;
+    const swatches = brand.colors.swatches.map((s) => {
+      const { value } = resolveColor(brand, s.color);
+      const color = colorCss(value);
+      const specs = [{ label: value.space.toUpperCase(), value: color }];
+      if (value.space !== "hex")
+        specs.push({ label: ui.color.hex, value: colorToHex(value) });
+      specs.push({ label: ui.color.rgb, value: colorToRgb(value).join(", ") });
+      if (s.cmyk)
+        specs.push({ label: ui.color.cmyk, value: s.cmyk.join(", ") });
+      if (s.pantone) specs.push({ label: ui.color.pantone, value: s.pantone });
+      const foreground = s.on
+        ? resolveColor(brand, s.on).value
+        : contrastRatio(value, black) >= contrastRatio(value, white)
+          ? black
+          : white;
+      return {
+        name: s.name,
+        category: s.category,
+        color,
+        on: colorCss(foreground),
+        specs,
+      };
+    });
     if (!swatches.length)
       throw new Error(`${id}: add at least one brand swatch`);
     const displayFont = parsed.fonts.find(
@@ -176,9 +184,7 @@ try {
       brand.colors.swatches[0];
     const componentMarkdown = await componentMarkdownRenderer.render(
       brand,
-      resolveUIStrings(source.locale, {
-        defaultLocale: parsed.i18n?.defaultLocale ?? "en",
-      }),
+      ui,
       semanticSwatch,
     );
     brands[id] = {
@@ -200,6 +206,7 @@ try {
           : brand.typography.mono,
         displayName: displayFont.name,
         weights: brand.typography.weights,
+        scale: brand.typography.scale.slice(0, 2),
       },
       logo: {
         ...logo,
@@ -215,6 +222,15 @@ try {
       light: theme("light"),
       dark: theme("dark"),
       swatches,
+      colorScale: brand.colors.palette.slice(0, 2).map(({ name, shades }) => ({
+        name,
+        shades: Object.fromEntries(
+          Object.entries(shades).map(([step, value]) => [
+            step,
+            colorCss(value),
+          ]),
+        ),
+      })),
       contrast: brand.colors.swatches.slice(0, 3).map((fg) =>
         brand.colors.swatches.slice(0, 3).map((bg) => {
           const ratio = contrastRatio(
@@ -301,20 +317,9 @@ try {
           if (section.kind === "colorways")
             return {
               ...section,
-              colorways: brand.logo.colorways.map((way) => ({
-                label: way.label ?? way.id,
-                background: colorCss(resolveColor(brand, way.bg).value),
-                logo:
-                  contrastRatio(
-                    resolveColor(brand, way.fg).value,
-                    resolveColor(brand, brand.theme.light.background).value,
-                  ) >
-                  contrastRatio(
-                    resolveColor(brand, way.fg).value,
-                    resolveColor(brand, brand.theme.light.foreground).value,
-                  )
-                    ? logo.light
-                    : logo.dark,
+              colorways: brands[id].logo.colorways.map((way) => ({
+                ...way,
+                logo: logo.light,
               })),
             };
           return section;

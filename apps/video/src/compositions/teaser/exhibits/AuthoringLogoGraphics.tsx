@@ -1,3 +1,5 @@
+import { ColorwayPanel } from "./ColorwayPanel";
+import { ClearspaceDiagram } from "./ClearspaceDiagram";
 import { Img, staticFile } from "remotion";
 import type { VideoAuthoringSection, VideoBrand } from "../../../brand/types";
 import {
@@ -48,74 +50,18 @@ export function AuthoringLogoGraphic({
           />
         </figure>
       );
-    case "clearspace": {
-      const logoWidth = 480;
-      const logoHeight = logoWidth / brand.logo.aspect;
-      const space = logoHeight * brand.logo.clearspace.ratio;
+    case "clearspace":
       return (
-        <figure
+        <div
           style={{
-            margin: "26px 0 0",
-            padding: 28,
+            marginTop: 26,
             height: 320,
-            boxSizing: "border-box",
-            border: "1px solid var(--line)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 28,
+            display: "grid",
+            placeItems: "center",
           }}>
-          <div
-            style={{
-              width: logoWidth + space * 2,
-              height: logoHeight + space * 2,
-              position: "relative",
-              border: "1px dashed var(--accent)",
-            }}>
-            <div
-              style={{
-                position: "absolute",
-                inset: space,
-                border: "1px solid var(--line)",
-              }}>
-              <Img
-                src={staticFile(brand.logo.light)}
-                alt={`${brand.name} clear space`}
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-                showInTimeline={false}
-              />
-            </div>
-            <span
-              style={{
-                position: "absolute",
-                left: -20,
-                top: space / 2 - 10,
-                color: "var(--accent)",
-                fontSize: 17,
-                fontFamily: "var(--type-mono)",
-              }}>
-              x
-            </span>
-            <span
-              style={{
-                position: "absolute",
-                left: space / 2 - 4,
-                top: -26,
-                color: "var(--accent)",
-                fontSize: 17,
-                fontFamily: "var(--type-mono)",
-              }}>
-              x
-            </span>
-          </div>
-          <figcaption
-            style={{ fontSize: 17, lineHeight: 1.35, color: "var(--muted)" }}>
-            x = {brand.logo.clearspace.unit}
-          </figcaption>
-        </figure>
+          <ClearspaceDiagram brand={brand} maxHeight={270} />
+        </div>
       );
-    }
     case "colorways":
       return (
         <div
@@ -126,43 +72,16 @@ export function AuthoringLogoGraphic({
             gap: 10,
           }}>
           {section.colorways.map((way) => (
-            <figure
-              key={way.label}
+            <div
+              key={way.id}
               style={{
-                margin: 0,
+                display: "grid",
+                gridTemplateRows: "196px 24px",
+                gap: 10,
                 minWidth: 0,
-                border: "1px solid var(--line)",
               }}>
-              <div
-                style={{
-                  height: 156,
-                  background: way.background,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  padding: 20,
-                }}>
-                <Img
-                  src={staticFile(way.logo)}
-                  alt={`${brand.name} — ${way.label}`}
-                  style={{
-                    width: "100%",
-                    height: "auto",
-                    objectFit: "contain",
-                  }}
-                  showInTimeline={false}
-                />
-              </div>
-              <figcaption
-                style={{
-                  padding: "12px 14px",
-                  borderTop: "1px solid var(--line)",
-                  fontSize: 15,
-                  lineHeight: 1.3,
-                }}>
-                {way.label}
-              </figcaption>
-            </figure>
+              <ColorwayPanel brand={brand} way={way} logo={way.logo} compact />
+            </div>
           ))}
         </div>
       );

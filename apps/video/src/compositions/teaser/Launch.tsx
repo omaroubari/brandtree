@@ -170,11 +170,14 @@ export function Launch({ project }: { project: VideoProject }) {
         playbackRate={90 / 98}
         style={{
           ...transition(frame, 363, 461),
-          // Tighten the crop as the source camera pulls back, keeping the
-          // opening framing and word cadence while reducing camera travel.
-          scale: interpolate(frame, [363, 461], [1, 1.19], clamp),
+          // Ease into a four-column view, compensating for the source camera's
+          // continued pullback so the left edge stays outside the shot.
+          scale: interpolate(frame, [363, 420, 461], [1, 0.755, 0.855], {
+            ...clamp,
+            easing: [Easing.out(Easing.quad), Easing.linear],
+          }),
         }}>
-        {source}
+        <Teaser project={project} overflow="visible" />
       </Sequence>
       <Sequence
         name="Author and download"

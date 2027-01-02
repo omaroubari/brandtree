@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { VideoBrand } from "../../../brand/types";
+import { SwatchDetails } from "./SwatchDetails";
 import { comparisonBorder } from "./styles";
 import { ComponentGridCards } from "./ComponentGridCards";
 import {
@@ -17,9 +18,12 @@ export function componentSwatches(brand: VideoBrand) {
   return primary.length ? primary : brand.swatches.slice(0, 2);
 }
 
+const paletteHeadingHeight = 24;
+const paletteHeadingSpace = paletteHeadingHeight + 24;
+const swatchGap = 16;
+
 function Palette({
   brand,
-  motionAmount,
   translation,
   contentX,
   contentY,
@@ -27,7 +31,6 @@ function Palette({
   cardScale,
 }: {
   brand: VideoBrand;
-  motionAmount: number;
   translation: number;
   contentX: number;
   contentY: number;
@@ -37,16 +40,19 @@ function Palette({
   const swatches = componentSwatches(brand);
   const originalContent = gridToScene({
     x: paletteGridBounds.x + componentGrid.padding + 1,
-    y: paletteGridBounds.y + componentGrid.padding + 1 + 36,
+    y: paletteGridBounds.y + componentGrid.padding + 1 + paletteHeadingSpace,
   });
   const originalWidth =
     (paletteGridBounds.width -
       componentGrid.padding * 2 -
       2 -
-      2 * (swatches.length - 1)) /
+      swatchGap * (swatches.length - 1)) /
     swatches.length;
   const originalHeight =
-    paletteGridBounds.height - componentGrid.padding * 2 - 2 - 36;
+    paletteGridBounds.height -
+    componentGrid.padding * 2 -
+    2 -
+    paletteHeadingSpace;
   return (
     <div
       data-component-palette
@@ -64,7 +70,7 @@ function Palette({
               index === 0
                 ? 0
                 : (originalContent.x +
-                    index * (originalWidth + 2) * componentGridScale -
+                    index * (originalWidth + swatchGap) * componentGridScale -
                     contentX) /
                   cardScale,
             top: index === 0 ? 0 : (originalContent.y - contentY) / cardScale,
@@ -80,31 +86,18 @@ function Palette({
             opacity: index === 0 ? 1 : 1 - translation,
             overflow: "hidden",
             minWidth: 0,
-            padding: index === 0 ? 28 - 8 * motionAmount : 20,
+            padding: index === 0 ? 20 + 8 * translation : 20,
             background: swatch.color,
             color: swatch.on,
-            display: "flex",
-            flexDirection: "column",
-            borderRadius: "24px",
+            borderRadius: 24,
+            outline:
+              "1px solid color-mix(in oklab, var(--ink) 8%, transparent)",
+            outlineOffset: -1,
           }}>
-          <div
-            style={{
-              fontSize: index === 0 ? 30 + 18 * translation : 30,
-              fontWeight: 500,
-              overflowWrap: "anywhere",
-            }}>
-            {swatch.name}
-          </div>
-          <div
-            style={{
-              marginTop: "auto",
-              position: "relative",
-              fontFamily: "var(--type-mono)",
-              fontSize: index === 0 ? 16 + 8 * translation : 16,
-              overflowWrap: "anywhere",
-            }}>
-            {swatch.color}
-          </div>
+          <SwatchDetails
+            swatch={swatch}
+            size={index === 0 ? 1 + 0.4 * translation : 1}
+          />
         </div>
       ))}
     </div>
@@ -140,7 +133,6 @@ export function ProductComponents({
   const cellPadding = mix(componentGrid.padding, 40, translation);
   const border = comparisonBorder(translation);
   const contentInset = cellPadding + border.borderWidth;
-  const labelGap = 24;
   const usageSpace = brand.componentMarkdown.usage ? 88 * translation : 0;
   return (
     <div
@@ -194,16 +186,16 @@ export function ProductComponents({
           }}>
           <div
             style={{
-              height: 16,
-              marginBottom: labelGap,
+              height: paletteHeadingSpace,
               color: "var(--muted)",
               fontFamily: "var(--type-text)",
-              lineHeight: "24px",
+              lineHeight: `${paletteHeadingHeight}px`,
               boxSizing: "border-box",
-              fontSize: 22 + 2 * translation,
+              fontSize: 16 + 8 * translation,
+              letterSpacing: `${0.04 * (1 - translation)}em`,
             }}>
             <span style={{ opacity: 1 - translation }}>
-              01 / {brand.guidelines?.sections[0]?.title ?? "Primary colours"}
+              02 / {brand.guidelines?.sections[0]?.title ?? "Primary colours"}
             </span>
             <span
               style={{
@@ -216,15 +208,14 @@ export function ProductComponents({
           </div>
           <div
             style={{
-              height: `calc(100% - ${24 + labelGap + usageSpace}px)`,
+              height: `calc(100% - ${paletteHeadingSpace + usageSpace}px)`,
             }}>
             <Palette
               brand={brand}
-              motionAmount={1 - translation}
               translation={translation}
               contentX={paletteX + contentInset * cardScale}
               contentY={
-                paletteY + (contentInset + 24 + labelGap) * cardScale
+                paletteY + (contentInset + paletteHeadingSpace) * cardScale
               }
               contentWidth={paletteWidth - contentInset * 2}
               cardScale={cardScale}

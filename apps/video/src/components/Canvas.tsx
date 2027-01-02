@@ -25,6 +25,7 @@ export function Canvas({
     "--on-accent": t.primaryForeground,
     "--line": t.border,
     "--type-display": brand.typography.sans,
+    "--type-text": brand.typography.sans,
     "--type-mono": brand.typography.mono,
   } as CSSProperties;
   return (

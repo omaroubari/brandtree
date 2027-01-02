@@ -5,11 +5,17 @@ import { CameraRig } from "./CameraRig";
 import { World } from "./World";
 import { ProductIntroduction } from "./scenes/ProductIntroduction";
 
-export function Teaser({ project }: { project: VideoProject }) {
+export function Teaser({
+  project,
+  overflow = "hidden",
+}: {
+  project: VideoProject;
+  overflow?: "visible" | "hidden";
+}) {
   useBrandFonts(Object.values(project.brands));
   const presentation = project.brands[project.presentation];
   return (
-    <Canvas brand={presentation}>
+    <Canvas brand={presentation} overflow={overflow}>
       <CameraRig>
         <World project={project} />
       </CameraRig>

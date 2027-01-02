@@ -1,4 +1,4 @@
-import type { BrandScheme } from "brandtree";
+import type { BrandScheme, TypeStyle } from "brandtree";
 
 export type VideoCode = {
   language: string;
@@ -14,6 +14,7 @@ export type VideoFont = {
   path: string;
 };
 export type VideoTheme = Record<keyof BrandScheme, string>;
+type VideoColorway = { id: string; fg: string; bg: string; label?: string };
 export type VideoAuthoringSection = {
   title: string;
   group?: string;
@@ -26,7 +27,7 @@ export type VideoAuthoringSection = {
   | { kind: "clearspace" }
   | {
       kind: "colorways";
-      colorways: { label: string; background: string; logo: string }[];
+      colorways: (VideoColorway & { logo: string })[];
     }
   | { kind: "specs"; items: { term: string; value: string }[] }
 );
@@ -40,6 +41,7 @@ export type VideoBrand = {
     sans: string;
     mono: string;
     displayName: string;
+    scale: TypeStyle[];
     weights: { name: string; weight: number; italic?: boolean }[];
   };
   logo: {
@@ -48,11 +50,18 @@ export type VideoBrand = {
     mark: string;
     aspect: number;
     clearspace: { ratio: number; unit: string };
-    colorways: { id: string; fg: string; bg: string; label?: string }[];
+    colorways: VideoColorway[];
   };
   light: VideoTheme;
   dark: VideoTheme;
-  swatches: { name: string; color: string; on: string; category?: string }[];
+  colorScale: { name: string; shades: Record<number, string> }[];
+  swatches: {
+    name: string;
+    color: string;
+    on: string;
+    specs: { label: string; value: string }[];
+    category?: string;
+  }[];
   /** ContrastMatrix preview, in the same order as the first three swatches. */
   contrast: {
     ratio: number;
