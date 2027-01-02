@@ -1,5 +1,6 @@
 ---
 import type { HTMLAttributes } from "astro/types";
+import { resolveIcon } from "../../core/icons";
 import type { UIStrings } from "../../core/i18n-ui";
 import type { BrandConfig } from "../../brand/schema";
 import Figure from "./Figure.astro";
@@ -19,12 +20,18 @@ export type MisuseEffect =
   | "shadow"
   | "pattern";
 
+type MisuseItem = { title: string; note: string } & (
+  { effect: MisuseEffect; src?: never } | { src: string; effect?: never }
+);
+
 interface Props extends HTMLAttributes<"div"> {
   ui?: UIStrings;
   brand: BrandConfig;
-  items: Array<{ effect: MisuseEffect; title: string; note: string }>;
+  items: MisuseItem[];
   mark?: "logotype" | "brandmark";
   cols?: number;
+  minItemWidth?: string;
+  numbered?: boolean;
 }
 
 const {
@@ -32,41 +39,57 @@ const {
   items,
   mark = "logotype",
   cols = 3,
+  minItemWidth = "14rem",
+  numbered = false,
   ui: _ui,
   ...attrs
 } = Astro.props;
+const cross = resolveIcon("ph:x-bold");
+const columns = Number.isFinite(cols) ? Math.max(1, Math.floor(cols)) : 3;
 ---
 
-<Grid {...attrs} data-slot="logo-misuse" cols={cols} colsSm={2}>
+<Grid
+  {...attrs}
+  data-slot="logo-misuse"
+  cols={columns}
+  minItemWidth={minItemWidth}>
   {
     items.map((item, i) => (
       <Figure data-slot="logo-misuse-item">
-        <Panel data-slot="logo-misuse-field" data-effect={item.effect}>
-          <span data-slot="logo-misuse-cross" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2">
-              <path d="M5 5l14 14M19 5L5 19" />
-            </svg>
-          </span>
+        <Panel
+          data-slot="logo-misuse-field"
+          data-effect={item.effect}
+          aria-hidden="true">
           <span data-slot="logo-misuse-artwork">
             <Logo
               brand={brand}
-              src={mark}
+              src={item.src ?? mark}
               on={item.effect === "low-contrast" ? "dark" : "light"}
             />
           </span>
+          <span data-slot="logo-misuse-cross">
+            {cross && (
+              <svg
+                width="16"
+                height="16"
+                viewBox={cross.viewBox}
+                focusable="false"
+                set:html={cross.body}
+              />
+            )}
+          </span>
         </Panel>
-        <figcaption data-slot="logo-misuse-caption" class="caption">
-          <strong data-slot="logo-misuse-title">
-            {i + 1}. {item.title}
-          </strong>{" "}
-          {item.note}
-        </figcaption>
+        <div slot="caption" data-slot="logo-misuse-caption">
+          {numbered && (
+            <span data-slot="logo-misuse-index" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          )}
+          <div data-slot="logo-misuse-rule">
+            <strong data-slot="logo-misuse-title">{item.title}</strong>
+            <span data-slot="logo-misuse-note">{item.note}</span>
+          </div>
+        </div>
       </Figure>
     ))
   }
@@ -74,6 +97,25 @@ const {
 
 <style>
   @layer components {
+    :where([data-slot="logo-misuse-caption"]) {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+      overflow-wrap: anywhere;
+    }
+
+    :where([data-slot="logo-misuse-index"]) {
+      font-variant-numeric: tabular-nums;
+      flex: none;
+      color: var(--foreground);
+      opacity: 0.6;
+    }
+
+    :where([data-slot="logo-misuse-rule"]) {
+      display: grid;
+      gap: var(--space-2xs);
+    }
+
     :where([data-slot="logo-misuse-artwork"]) :global(:where(img)) {
       width: 72%;
       height: 100%;
@@ -81,12 +123,12 @@ const {
     }
 
     :where([data-slot="logo-misuse-field"]) {
-      aspect-ratio: 3 / 2;
+      aspect-ratio: 2 / 1;
+      border-radius: var(--radius);
       grid-template: minmax(0, 1fr) / minmax(0, 1fr);
       outline: none;
       padding: var(--space-m);
       background: var(--color-white);
-      border: var(--rule) solid var(--border);
     }
 
     :where([data-slot="logo-misuse-artwork"]) {
@@ -101,7 +143,8 @@ const {
       position: absolute;
       inset-block-start: var(--space-xs);
       inset-inline-end: var(--space-xs);
-      color: var(--primary);
+      color: var(--color-white);
+      mix-blend-mode: difference;
       z-index: 2;
     }
 
@@ -140,10 +183,19 @@ const {
       position: absolute;
       inset-block-start: 18%;
       inset-inline-start: 12%;
-      width: 38%;
+      width: 28%;
       aspect-ratio: 1;
-      background: var(--foreground);
+      background: var(--color-black);
       z-index: 1;
+    }
+
+    :where([data-effect="rotate"])::before {
+      content: "";
+      position: absolute;
+      inset-inline: 8%;
+      inset-block-start: 50%;
+      border-block-start: 1px dashed
+        color-mix(in srgb, var(--color-black) 29%, transparent);
     }
 
     :where([data-effect="rotate"]) :where([data-slot="logo-misuse-artwork"]) {

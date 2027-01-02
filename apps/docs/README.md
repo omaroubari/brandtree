@@ -23,7 +23,8 @@ newer is required by Blume.
 | `pnpm --filter docs check`      | Check types and templates.                                            |
 | `pnpm --filter docs run doctor` | Diagnose config and content.                                          |
 
-Add pages under `docs/` using Markdown or MDX with `title` and `description`
+Blume serves the landing page at `/`, the handoff page at `/handoff`, and documentation at `/docs`.
+The custom Astro routes live in `pages/`. Add documentation under `docs/` using Markdown or MDX with `title` and `description`
 frontmatter. The explicit sidebar in `blume.config.ts` places pages in the author workflow;
 add each new page there so it appears in navigation. Keep site-wide settings
 in `blume.config.ts`. The root `pnpm check` includes this app automatically.
@@ -31,6 +32,43 @@ in `blume.config.ts`. The root `pnpm check` includes this app automatically.
 `--prefer-offline` reuses pnpm's package cache while still downloading missing
 packages. Four concurrent requests reduce contention on a slow connection;
 the timeout allows ten minutes per request, with up to five retries.
+
+## Where components belong
+
+- `components/posts/` holds illustrations and examples authors place inside blog MDX.
+- `components/site/` holds layouts, navigation, homepage demos and blog index
+  cards. Card artwork lives in `components/site/thumbnails/`.
+- `components/docs/` holds documentation previews and the docs sidebar.
+- `previews/colors.ts` supplies example colors to both posts and thumbnails.
+
+Register MDX components and layout overrides in `components.ts`. Blume shares
+the MDX registry across content types. Import page-only components directly
+where they render.
+
+## Blog posts
+
+Add an MDX file under `blog/` with `type: blog`, a title, description and
+publication date. Use `mode: center` and `pagination: false` for the post
+layout. The index lists published posts newest first.
+
+Use one optional `thumbnail` field in the post's frontmatter.
+
+| Frontmatter                            | Card artwork                                 |
+| -------------------------------------- | -------------------------------------------- |
+| `thumbnail: palette`                   | Blue swatches with Blue 600 highlighted      |
+| `thumbnail: spacing`                   | Brandmark with clear space guides            |
+| `thumbnail: typography`                | Letterforms in three weights                 |
+| `thumbnail: /blog/images/example.webp` | Image from `public/blog/images/example.webp` |
+| Omitted                                | Text-only card                               |
+
+Cards crop images to a 7:2 strip. Keep the subject near the center and
+include essential information in the title or description. The thumbnail
+is independent of the post artwork and social preview.
+
+To add a coded illustration, create an Astro component in
+`components/site/thumbnails/` that fills its parent. Register its name and
+dynamic import in `components/site/thumbnails/index.ts`. Blume validates the
+names from this registry before Astro renders the cards.
 
 ## Cloudflare Workers
 
@@ -43,7 +81,8 @@ The production origin is `https://brandtree.dev`, configured in
 `blume.config.ts` for canonical links and the sitemap. To verify the build locally:
 
 ```sh
-pnpm docs:build
+pnpm --filter brandtree build
+pnpm --filter docs build
 pnpm --filter docs exec wrangler deploy --dry-run
 pnpm --filter docs exec wrangler dev --port 8787
 ```
@@ -54,7 +93,12 @@ from the docs workspace so it follows that pointer. The dry run should report
 `dist/server/wrangler.json` as its configuration. Rebuild after changing the
 author-owned Wrangler config.
 
-For a local smoke check, request `http://localhost:8787/quickstart` normally,
+Keep legacy documentation paths in `blume.config.ts` under `redirects`. Blume
+generates the Worker rules and Cloudflare `_redirects` file, including Markdown
+and MDX variants. With Wrangler running, run `node --test apps/docs/redirects.test.mjs`
+from the repository root in another terminal to verify the redirects.
+
+For a local smoke check, request `http://localhost:8787/docs/quickstart` normally,
 then with `Accept: text/markdown`; expect HTML and Markdown respectively.
 An unknown page should return 404. Live component previews under `/blume-examples/`
 must also load.
@@ -80,7 +124,7 @@ component catalog is nested under Content creation, with subgroups for layout,
 logos, colors, typography, voice, and collections. The explicit sidebar in
 `blume.config.ts` controls order while preserving existing page URLs.
 
-`components/Sidebar.astro` uses Blume's navigation tree with eager child rows.
+`components/docs/Sidebar.astro` uses Blume's navigation tree with eager child rows.
 Groups retain their configured collapsed state, but opening a group does not
 need JavaScript or a fragment request. The Sidebar layout override also supplies
 the mobile drawer. Keep this behavior when changing sidebar components.

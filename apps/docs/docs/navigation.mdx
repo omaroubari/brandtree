@@ -80,7 +80,7 @@ export default defineMeta({
 
 The `pages` list ranks children by source names without numeric prefixes.
 It does not filter or hide unlisted pages. For an explicit order, list every
-child and put `index` first. See [Folder metadata](/folder-metadata) for all
+child and put `index` first. See [Folder metadata](/docs/folder-metadata) for all
 fields, matching rules, shared metadata, and factories.
 
 ## Group pages without adding a URL segment
@@ -110,7 +110,7 @@ one distinct URL.
 
 Use `hidden: true` or `sidebar.hidden: true` in page frontmatter to keep a page
 out of navigation while retaining its route. Use `draft: true` to exclude the
-page from normal production builds. See [Frontmatter](/frontmatter) for the
+page from normal production builds. See [Frontmatter](/docs/frontmatter) for the
 complete field reference.
 
 To display section numbering, add this top-level block to your existing
@@ -130,7 +130,7 @@ still control ordering when numbering is disabled.
 Inactive links keep their `sidebarForeground` text on hover and show
 `sidebarAccent` at 50% opacity behind it. Pressed links and the current page
 use the full `sidebarAccent` background with `sidebarAccentForeground` text.
-Set these colors in your [theme](/themes).
+Set these colors in your [theme](/docs/themes).
 
 For spacing, typography or individual parts, use the sidebar's stable CSS
 hooks. These work without adding any classes:
@@ -173,7 +173,7 @@ import "../../sidebar.css";
 
 NavTree accepts overrides directly in `@layer components` or in unlayered CSS.
 Use unlayered CSS for the surrounding sidebar's Tailwind utilities. See
-[Styling the navigation tree](/styling#style-the-navigation-tree) for layer
+[Styling the navigation tree](/docs/styling#style-the-navigation-tree) for layer
 priority and native attributes. Avoid internal class names, element positions
 and navigation IDs.
 
@@ -192,7 +192,7 @@ utilities. Nested lists keep their own spacing.
 | Entry         | `sidebar-menu-item`, `sidebar-menu-label`, `sidebar-menu-button`                                           | Items have `data-nav-kind="page"` or `"group"`. Links expose `data-variant` and `data-size`. Only the current link has `data-active` and `aria-current="page"`            |
 | Entry parts   | `sidebar-menu-icon`, `sidebar-menu-number`, `sidebar-menu-title`, `sidebar-menu-badge`                     | Only rendered parts are present                                                                                                                                           |
 | Footer        | `sidebar-footer`, `sidebar-locale-switcher`, `sidebar-locale-link`, `sidebar-meta`                         | The selected locale has `aria-current="page"`                                                                                                                             |
-| Theme control | `theme-toggle`, `theme-toggle-indicator`, `theme-toggle-option`, `theme-toggle-input`, `theme-toggle-icon` | The fieldset exposes `data-preference`. Options have `data-value` and the selected option has `data-active`. See [Theme toggle styling](/styling#style-the-theme-toggle). |
+| Theme control | `theme-toggle`, `theme-toggle-indicator`, `theme-toggle-option`, `theme-toggle-input`, `theme-toggle-icon` | The fieldset exposes `data-preference`. Options have `data-value` and the selected option has `data-active`. See [Theme toggle styling](/docs/styling#style-the-theme-toggle). |
 
 ## Mount the whole site below a path
 
@@ -209,9 +209,9 @@ navigation without creating a sidebar group. Include it in links you author
 yourself. With localization, it comes before the locale prefix, for example
 `/guidelines/ar/logo/logotype`.
 
-See [Configuration](/configuration) for site settings,
-[Localization](/localization) for translated routes, and
-[Publishing](/publishing) before deploying. Astro's
+See [Configuration](/docs/configuration) for site settings,
+[Localization](/docs/localization) for translated routes, and
+[Publishing](/docs/publishing) before deploying. Astro's
 [routing guide](https://docs.astro.build/en/guides/routing/) explains the static
 page generation underneath Brandtree; you do not need to create Astro routes
 inside a consumer project.

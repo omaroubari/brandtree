@@ -1,3 +1,8 @@
+/* Keep the wordmark at the same inset as the homepage when the drawer appears. */
+[data-blume-header] [data-blume-nav-toggle] {
+  order: 1;
+}
+
 .prose {
   font-size: 1rem;
 }
@@ -5,4 +10,24 @@
 /* Step titles should read as headings rather than supporting prose. */
 .prose [data-blume-step] > p {
   color: var(--blume-foreground);
+}
+
+/* Keep the post and its date aligned within Blume's centered layout. */
+main:has([data-blog-header]) .prose {
+  max-width: 48rem;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+main:has([data-blog-header]) .prose > svg {
+  margin-block: 2rem;
+}
+
+main:has([data-blog-header]) [data-blume-page-feedback] {
+  display: none;
+}
+
+/* The marketing header has no toggle for Blume's offscreen docs drawer. */
+[data-blume-doc-grid]:has([data-blog-header]) > [data-blume-nav-drawer] {
+  display: none;
 }

@@ -320,7 +320,7 @@ Brand guideline MDX files can use built-in components directly:
 
 ```mdx
 <ColorPalette />
-<ColorPalette category="primary" />
+<ColorPalette category="primary" cols={2} colsSm={2} />
 <Logo src="brandmark" />
 <Glyphs />
 ```
@@ -403,14 +403,15 @@ failures struck through).
 **Type** — `TypeSpecimen`, `FontWeights`, `Glyphs`, `TypeScale` (renders each
 step at its real size beside its spec).
 
-**Logo** — `Logo`, `LogoColorways`, `LogoScaling`, `LogoClearspace`,
+**Logo** — `Logo`, `LogoColorways`, `LogoSizeReference`, `LogoProportionTester`, `LogoClearspace`,
 `LogoMisuse`, `ConstructionGrid`.
 
-**Everything else** — `IconGrid`, `PhotoGrid`, `LayoutGrid`, `ValueGrid`,
+**Everything else** — `IconGrid`, `LayoutGrid`, `ValueGrid`,
 `PersonaCard`, `ToneSliders`, `Downloads`.
 
-Wrap each exhibit in `Figure` and put its caption there. Use `Panel` for
-framing and import `Image` from `astro:assets` for responsive photographs.
+Use `Photo` for a single imported photograph and `PhotoGrid` for a set.
+Both include the frame and optional caption. For custom exhibits, wrap the
+content in `Figure` and add `Panel` when you need a separate surface.
 In draft panels, replace `{props.ui.content.artworkPending}` with the image
 when the mockup is ready. See `content/en/07-photography.mdx` for examples.
 

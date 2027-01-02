@@ -1,0 +1,17 @@
+---
+import { LogoSizeReference } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand } from "../previews/brand";
+---
+
+<PreviewShell>
+  <LogoSizeReference
+    brand={brand}
+    cols={3}
+    items={[
+      { mark: "logotype", label: "Desktop", width: "160px" },
+      { mark: "logotype", label: "Mobile", width: "120px" },
+      { mark: "brandmark", label: "App icon", width: "48px" },
+    ]}
+  />
+</PreviewShell>

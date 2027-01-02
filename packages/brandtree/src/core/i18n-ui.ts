@@ -31,7 +31,21 @@ const colorSchema = z
   .object({
     copied: z.string().default("Color copied"),
     textOn: z.string().default("Text on"),
+    artwork: z.string().default("Artwork"),
+    background: z.string().default("Background"),
+    black: z.string().default("Black"),
+    white: z.string().default("White"),
     sameColorNoContrast: z.string().default("Same color, no contrast"),
+    matrixCaption: z
+      .string()
+      .default("Color contrast, foreground by background"),
+    matrixText: z.string().default("{color} text"),
+    matrixSurface: z.string().default("On {color}"),
+    matrixSample: z.string().default("Aa"),
+    matrixCutoff: z.string().default("Minimum"),
+    matrixMeets: z.string().default("Meets minimum"),
+    matrixBelow: z.string().default("Below minimum"),
+    matrixEmpty: z.string().default("No matching colors."),
     shade: z.string().default("Shade"),
     hex: z.string().default("HEX"),
     rgb: z.string().default("RGB"),
@@ -42,6 +56,8 @@ const colorSchema = z
 
 const contentSchema = z
   .object({
+    icon: z.string().default("icon"),
+    icons: z.string().default("icons"),
     note: z.string().default("Note"),
     do: z.string().default("Do"),
     dont: z.string().default("Don't"),
@@ -61,6 +77,30 @@ const logoSchema = z
       .default("Top {top}, right {right}, bottom {bottom}, left {left}"),
     clearspaceDimension: z.string().default("{size}% of the logo’s width"),
     minimumSize: z.string().default("Minimum size"),
+    screen: z.string().default("Screen"),
+    logotype: z.string().default("Logotype"),
+    brandmark: z.string().default("Brandmark"),
+    minimumValue: z.string().default("{size} minimum"),
+    previewMedium: z.string().default("Preview medium"),
+    logoWidth: z.string().default("Logo width"),
+    proportion: z.string().default("Logo proportion"),
+    logotypeFits: z.string().default("The logotype fits at {size} and above."),
+    brandmarkFits: z.string().default("Below {size}, use the brandmark."),
+    keepProportion: z.string().default("Scale logo with available width"),
+    availableSize: z.string().default("{size} available"),
+    tooWide: z.string().default("Artwork exceeds the available width."),
+    previewInfo: z.string().default("About this preview"),
+    proportionNote: z.string().default("Preview scaled to fit."),
+    availableWidth: z.string().default("Available width"),
+    printScaleNote: z
+      .string()
+      .default("Check physical dimensions before printing."),
+    belowMinimum: z.string().default("Below minimum"),
+    scalingPreviewNote: z
+      .string()
+      .default(
+        "Previews may shrink to fit. Use the listed widths for production.",
+      ),
     clearspaceInstruction: z.string().default("{symbol} = {unit}"),
   })
   .strict();
@@ -102,6 +142,9 @@ const typographySchema = z
     leading: z.string().default("Leading"),
     tracking: z.string().default("Tracking"),
     weight: z.string().default("Weight"),
+    capHeight: z.string().default("Cap height"),
+    xHeight: z.string().default("x-height"),
+    baseline: z.string().default("Baseline"),
     print: z.string().default("Print"),
     display: z.string().default("Display"),
     text: z.string().default("Text"),

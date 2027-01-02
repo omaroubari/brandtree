@@ -1,0 +1,9 @@
+---
+import { LogoProportionTester } from "brandtree/components";
+import PreviewShell from "../previews/PreviewShell.astro";
+import { demoBrand as brand } from "../previews/brand";
+---
+
+<PreviewShell>
+  <LogoProportionTester brand={brand} proportionPresets={[15, 25, 40]} />
+</PreviewShell>

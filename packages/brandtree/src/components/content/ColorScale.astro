@@ -27,9 +27,8 @@ const colors = selectColorFamilies(brand, only);
 <div
   {...attrs}
   data-slot="color-scale"
-  class:list={["escape", className, classList]}
-  style={style}
-  data-color-palette>
+  class:list={["escape", "bleed", className, classList]}
+  style={style}>
   {
     colors.map((family) => (
       <section data-slot="color-scale-family" aria-label={family.name}>

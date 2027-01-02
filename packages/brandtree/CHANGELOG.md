@@ -1,5 +1,77 @@
 # brandtree
 
+## 0.6.4
+
+### Patch Changes
+
+- 12e26b3: Update the npm description and README to describe Brandtree as an open-source framework for self-hosted brand guidelines websites.
+
+## 0.6.3
+
+### Patch Changes
+
+- bdb0a23: Update the npm description and homepage and show where to edit the first page after running `brandtree init`.
+
+## 0.6.2
+
+### Patch Changes
+
+- 6eeaa88: Panel now clips artwork and draws its outline using the theme’s `--radius` by default.
+
+## 0.6.1
+
+### Patch Changes
+
+- 0bac986: Frame only the image in Photo and PhotoGrid so captions sit directly on the page with standard Figure spacing.
+
+## 0.6.0
+
+### Minor Changes
+
+- f5e4fd3: Mix custom artwork with preset effects in a responsive `LogoMisuse` grid. Provide either `src` or `effect` for each item. Set `minItemWidth` to control when examples wrap. Captions now omit numbers by default. Add `numbered` to show them and export the rules as an ordered Markdown list instead of bullets.
+
+## 0.5.1
+
+### Patch Changes
+
+- 8bee7de: `IconGrid` now displays a responsive gallery with exact icon names and a shared footer. Set `footer={false}` to hide the metadata in HTML and Markdown. The first icon’s construction overlay is gone. Pass `unit` to show the drawing dimensions in the footer. The version badge now matches the centered font-weight badge in `TypeSpecimen`.
+
+  If you maintain a complete `UIStrings` dictionary, add `icon` and `icons` under `content` for the gallery count. You can spread `EN_UI.content` before your translations to inherit the English defaults. Partial overrides need no changes.
+
+## 0.5.0
+
+### Minor Changes
+
+- 31f0e47: Display type specimens with a responsive Figure caption, the requested font weight and an outline on hover. Add `guides` to show the cap height, x-height and baseline of a Latin sample.
+
+  If you construct a complete `UIStrings` dictionary by hand, add `capHeight`, `xHeight` and `baseline` under `typography`. You can spread `EN_UI.typography` before your translations to inherit the English defaults. Existing MDX and partial UI overrides need no changes.
+
+## 0.4.1
+
+### Patch Changes
+
+- c8aab51: Match the sidebar toggle to the chapter cover, including hover and keyboard focus, while keeping the mobile table of contents bar themed separately.
+
+## 0.4.0
+
+### Minor Changes
+
+- afae934: Add Photo for responsive photographs with optional captions, cropping and color treatments. PhotoGrid shares the same styling and supports independent alt text, focal points and spans that fit the available width.
+
+## 0.3.1
+
+### Patch Changes
+
+- 99ae3f6: Keep `ColorSwatch` values selectable without triggering a copy, preserve channel order in right-to-left layouts, and choose a contrasting foreground when no `on` color is set. Swatches now accept native article attributes and expose styling hooks for their individual parts.
+
+## 0.3.0
+
+### Minor Changes
+
+- 53af857: Set `minItemWidth` on `Grid` to fit columns to the available container width, with `cols` as the maximum. Omit it to keep the existing `cols` and `colsSm` viewport breakpoints.
+
+  Use `data-grid-span="3"` on a direct child to span up to three columns, or `data-grid-wide` to fill a row. Numbered spans shrink as fewer columns fit and fall back to one column in browsers without the required CSS support.
+
 ## 0.2.0
 
 ### Minor Changes
